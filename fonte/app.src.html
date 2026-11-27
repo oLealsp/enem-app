@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#101112">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calmo e focado, como uma sala de prova bem iluminada
    IDEA: o caderno azul do ENEM + o cartão-resposta
@@ -179,6 +179,48 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:8px;vertical-align:middle}
 .dot{border-radius:0;width:7px;height:7px}.dot.s1{background:var(--red)}.dot.s2{background:var(--mut)}.dot.s3{background:var(--ink)}
 .enun p{margin:0 0 8px}
+
+/* ===== v5: refinos editoriais (pesquisa: sem preto puro, sans na interface, 1 acento, medida de leitura, menos caixas) ===== */
+:root{--mut:#ADA89E;--mut2:#8F8A81;--bad:#D07A6F;--sans:"Source Sans 3",system-ui,sans-serif;--rule:#2A2C2F}
+body{font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{max-width:720px}
+header small,nav a,h3,label,th,.kicker,.trd,button,.tag,.kpi span{font-family:var(--sans)}
+header small{font-weight:600;letter-spacing:.38em}
+nav a{font-weight:600;letter-spacing:.14em}
+h2{font-weight:700}
+h3{font-weight:700;font-size:11.5px;letter-spacing:.22em}
+button{font-weight:600;font-size:15px;min-height:46px}
+button.chip{font-size:14px;min-height:40px;font-weight:500}
+.mut{color:var(--mut)}
+/* menos caixas: seções separadas por fio, como numa revista */
+.card{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:22px 0 20px}
+.card.go,.card.warn,.card.fb,.ses-card{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--red);padding:20px 18px;border-radius:2px}
+.abre{padding:4px 0 22px}
+.kicker{font:600 11.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--mut2);margin:0 0 6px}
+.saud{font-size:clamp(38px,11vw,54px);margin:0 0 18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:2px}
+.seg button{border:0;border-radius:0;min-height:58px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 14px;gap:0;background:none;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button b{font:700 15px var(--sans);color:inherit}.seg button span{font-size:12.5px;letter-spacing:.06em}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+.go h2{font-size:26px;line-height:1.15}
+.kpis{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);gap:0}
+.kpi{background:none;padding:14px 12px 14px 0}.kpi:nth-child(even){border-left:1px solid var(--rule);padding-left:14px}.kpi:nth-child(n+3){border-top:1px solid var(--rule)}
+.kpi span{color:var(--mut);font-size:12.5px;letter-spacing:.02em;line-height:1.35;display:block;margin-top:4px}
+.tr-a{padding:16px 0}.tr-a summary{padding:4px 0}
+.tr-it{border-bottom:1px solid var(--rule)}
+/* leitura das questões: serifa por padrão, medida ~66 caracteres */
+.base,.enun,.alt .t{font-family:var(--serif);max-width:68ch}
+body.ler-sans .base,body.ler-sans .enun,body.ler-sans .alt .t{font-family:var(--sans)}
+.base{font-size:var(--fs,17px);line-height:1.7;color:#DCD9D1}
+.enun{font-size:calc(var(--fs,17px) + 1px);line-height:1.55;font-weight:600;margin-top:18px}
+.alt{max-width:72ch}.alt .t{font-size:var(--fs,17px);line-height:1.5;font-weight:400}
+table td{padding-top:10px;padding-bottom:10px;border-color:var(--rule)}
+.alt .eye{font-family:var(--sans);font-size:12px;letter-spacing:.08em}
+main>.card:first-child{border-top:0;padding-top:4px}
+.tr-b .chip.on{background:transparent;color:var(--ink);border-color:var(--mut)}
+::selection{background:var(--red);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -509,9 +551,9 @@ function vHoje(){
   }
   const prox=S.foco?'':`<div class="card go"><h3>Próximo passo</h3><h2 style="font-size:22px;margin:6px 0">${esc(p.t)}</h2><p class="mut" style="margin:0 0 12px">${esc(p.d)}</p><div class="row"><button class="pri" data-act="${p.act}" data-v="${esc(p.v||'')}" data-rot="${esc(p.rot||'')}" data-disc="${esc(p.disc||'')}">${esc(p.b)}</button>${p.b2?`<button data-act="${p.act2}" data-v="${p.v2}">${esc(p.b2)}</button>`:''}</div></div>`;
   const rec=[...S.estudo].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,4);
-  return `<div class="card"><h2>${saud}</h2>
-   <p class="mut" style="margin:0 0 10px">Onde você está?</p>
-   <div class="row">${Object.entries(BLOCOS).map(([k,b])=>`<button class="chip ${S.bloco===k?'on':''}" data-act="bloco" data-v="${k}">${b.n} · ${b.d}</button>`).join('')}</div></div>
+  const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  return `<section class="abre"><p class="kicker">${esc(dt)}</p><h2 class="saud">${saud}</h2>
+   <div class="seg" role="group" aria-label="Onde você está">${Object.entries(BLOCOS).map(([k,b])=>`<button class="${S.bloco===k?'on':''}" data-act="bloco" data-v="${k}" aria-pressed="${S.bloco===k}"><b>${b.n}</b><span>${b.min} min</span></button>`).join('')}</div></section>
   ${foco}${prox}
   <div class="card"><h3>Mínimo de hoje</h3>
    <p style="margin:6px 0">${ok?'<b>Mínimo cumprido.</b> O resto é bônus. Pode parar sem culpa.':'10 questões <b>ou</b> 1 bloco de foco. Qualquer um conta.'}</p>
@@ -580,7 +622,7 @@ function vQuestao(){
     let c='alt';if(r.alt===a.letra)c+=' sel';if(risc.includes(a.letra))c+=' risc';
     if(feito){if(a.letra===x.gabarito)c+=' ok';else if(r.alt===a.letra)c+=' bad'}
     const img=a.img&&/^data:image\//.test(a.img)?`<img src="${esc(a.img)}" alt="" style="max-width:100%">`:'';
-    return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span>${esc(a.texto)}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
+    return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span class="t">${esc(a.texto)}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
   const usadas=new Set(),baseH=comImg(x.textoBase,x,usadas),enunH=comImg(x.enunciado,x,usadas);
   const imgs=(x.imagens||[]).map((i,k)=>usadas.has(k)||!/^data:image\//.test(i.src||'')?'':`<p>${imgTag(i)}</p>`).join('');
   const restante=sim&&!rev?ses.limite-(Date.now()-ses.ini):0;
@@ -612,7 +654,7 @@ function vQuestao(){
   return `<div class="qbar"><span class="n">${ses.i+1}<span class="mut"> / ${ses.ids.length}</span></span>${sim&&!rev?`<span class="timer ${restante<5*60000?'low':''}" id="tm">${mmss(restante)}</span>`:''}<span class="row"><button data-act="fav" aria-label="${S.fav[id]?'Desfavoritar':'Favoritar'}">${S.fav[id]?'★':'☆'}</button><button data-act="sair">${rev?'Fechar':'Sair'}</button></span></div>
   <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${x.disciplina?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!(x.conferencia&&x.conferencia.status==='conferida')?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
   <div class="base">${baseH}${imgs}</div><div class="enun">${enunH}</div><div class="alts">${alts}</div>${acao}</div>${nav}
-  <div class="row" style="margin-top:16px"><span class="mut">Texto:</span><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>`;
+  <div class="row" style="margin-top:16px"><span class="mut">Letra:</span><button class="chip ${S.pref.ff!=='sans'?'on':''}" data-act="ff" data-v="serif">Serifa</button><button class="chip ${S.pref.ff==='sans'?'on':''}" data-act="ff" data-v="sans">Sem serifa</button><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>`;
 }
 
 function vResultado(){
@@ -690,7 +732,7 @@ function render(){
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
   $('#app').innerHTML=r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vDesempenho():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():vHoje();
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
-  document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');
+  document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
   if(r==='dados')estimar();
   if(r==='inicio'&&!OFI&&!ofiTent)carregaOfi();
   clearInterval(tick);tick=null;
@@ -815,6 +857,7 @@ $('#app').addEventListener('click',async ev=>{
     endSes();location.hash='#inicio';render();
   }
   else if(a==='fav'){const id=ses.ids[ses.i];if(S.fav[id])delete S.fav[id];else S.fav[id]=hoje();save();render()}
+  else if(a==='ff'){S.pref.ff=v;save();render()}
   else if(a==='fs'){S.pref.fs=Math.max(14,Math.min(26,(S.pref.fs||17)+(+v)*2));save();render()}
   else if(a==='zoom'){const d=document.createElement('div');d.className='lb';d.innerHTML=`<button data-lb="x">Fechar</button><img src="${esc(b.src)}" alt="${esc(b.alt||'')}">`;document.body.appendChild(d)}
   else if(a==='claude'){const id=ses.ids[ses.i],t=textoClaude(porId(id),ses.resp[id]||{});if(!await copiar(t,'Copiado. Cole no chat do Claude.'))$('#cpfb').innerHTML=`<label>Não consegui copiar sozinho. Segure no texto e copie:</label><textarea readonly>${esc(t)}</textarea>`}
