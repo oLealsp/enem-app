@@ -138,12 +138,23 @@ select,input[type=number],input[type=search],textarea{background:var(--bg);borde
 .strip i{background:linear-gradient(180deg,#9db8ff,#3f6bff)}
 .base img,.q img{background:#fff}
 header h1{white-space:nowrap}@media(max-width:520px){header small{display:none}header .top{justify-content:flex-start}}
+
+.trd{font:800 13px Archivo,sans-serif;color:var(--mut);margin:16px 0 4px;letter-spacing:.04em;text-transform:uppercase}
+.tr-a summary{display:flex;justify-content:space-between;font:800 18px Archivo,sans-serif;list-style:none}
+.tr-a summary::-webkit-details-marker{display:none}
+.tr-a summary::after{content:"›";transform:rotate(90deg);color:var(--mut);margin-left:8px}.tr-a[open] summary::after{transform:rotate(-90deg)}
+.tr-it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.tr-n{flex:1 1 180px;font-size:15px}.tr-n .mut{font-size:12px}
+.tr-b{flex:none}.tr-b .chip{min-height:36px;padding:4px 12px;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:8px;vertical-align:middle}
+.dot.s1{background:#5b8cff}.dot.s2{background:#9db8ff}.dot.s3{background:var(--ok)}
+.enun p{margin:0 0 8px}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>ENEM Hub</h1><small>estudo + questões em um só lugar</small></div>
-  <nav id="nav"><a href="#hoje" data-r="hoje">Hoje</a><a href="#inicio" data-r="inicio">Treinar</a><a href="#desempenho" data-r="desempenho">Desempenho</a><a href="#dados" data-r="dados">Dados</a></nav>
+  <nav id="nav"><a href="#hoje" data-r="hoje">Hoje</a><a href="#trilha" data-r="trilha">Trilha</a><a href="#inicio" data-r="inicio">Questões</a><a href="#desempenho" data-r="desempenho">Progresso</a><a href="#dados" data-r="dados">Dados</a></nav>
 </header>
 <main id="app"></main>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -183,7 +194,7 @@ q('ex-lc-04','LC','Inglês','Compreensão de textos (língua estrangeira)','Noti
 ]};
 
 /* ================= estado e armazenamento (IndexedDB; plano B em memória) ================= */
-function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',foco:null,estudo:[],mapa:{},lac:[],seedOk:false,
+function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,
   filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:''},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
 let S=novo(),ses=null,PACKS=[],IDX=new Map(),LIST=[],UC=null,db=null,modo='memória (some ao fechar)',persist=null,pedido=false;
 const idb={
@@ -202,6 +213,8 @@ const pedirPersist=async()=>{if(pedido)return;pedido=true;try{if(navigator.stora
 /* ================= utilidades ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const imgTag=i=>`<img data-act="zoom" src="${esc(i.src)}" alt="${esc(i.alt||'')}" tabindex="0">`;
+const comImg=(t,x,us)=>txt(t).replace(/\[\[img:(\d+)\]\]/g,(m,k)=>{const i=(x.imagens||[])[+k];if(!i||!/^data:image\//.test(i.src||''))return '';us.add(+k);return imgTag(i)});
 const txt=s=>s?esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join(''):'';
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -209,7 +222,7 @@ const hoje=()=>ymd(new Date());
 const mais=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
-const mmss=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+pad(s)};
+const mmss=ms=>{ms=Math.max(0,ms);if(ms>=3600000){const h=Math.floor(ms/3600000),mi=Math.floor(ms/60000)%60;return h+'h'+pad(mi)}const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+pad(s)};
 const hm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h'+pad(m):m?m+' min':s+' s'};
 const dur=min=>min>=60?Math.floor(min/60)+'h'+(min%60?pad(min%60):''):min+' min';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -286,7 +299,7 @@ function iniciar(tipo,lista,extra){
   extra=extra||{};
   const ids=lista.map(z=>typeof z==='string'?z:z.id);
   if(!ids.length){toast('Nenhuma questão com esses filtros.');return}
-  ses={tipo,fase:'fazendo',ids,i:0,resp:{},flag:{},ini:Date.now(),qIni:Date.now(),min:extra.min||3,limite:tipo==='simulado'?ids.length*(extra.min||3)*60000:0};
+  ses={tipo,fase:'fazendo',ids,i:0,resp:{},flag:{},ini:Date.now(),qIni:Date.now(),min:extra.min||3,limite:tipo==='simulado'?(extra.limiteMin?extra.limiteMin*60000:ids.length*(extra.min||3)*60000):0,nome:extra.nome||''};
   saveSes();location.hash='#questao';render();
 }
 function marcaTempo(){
@@ -362,6 +375,84 @@ function textoClaude(x,r){
 const sel=(id,label,val,pairs)=>`<label for="${id}">${label}</label><select id="${id}">${pairs.map(([v,t])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
 
 
+/* ================= provas oficiais (pacotes em packs/) ================= */
+let OFI=null,ofiTent=false,ofiErr='',baixando='';
+async function carregaOfi(){
+  ofiTent=true;
+  if(!/^https?:/.test(location.protocol)){ofiErr='As provas oficiais só aparecem no app publicado.';render();return}
+  try{const r=await fetch('packs/index.json',{cache:'no-cache'});if(!r.ok)throw 0;OFI=await r.json();ofiErr=''}catch(e){ofiErr='Sem internet agora. As provas já baixadas continuam disponíveis abaixo.'}
+  if(rota()==='inicio')render();
+}
+const temPack=y=>PACKS.some(p=>p.pacoteId==='enem-'+y);
+const TEMPO_DIA=(y,d)=>y>=2017?(d===1?330:300):(d===1?270:330);
+function vOficiais(){
+  const anos=OFI?OFI.map(o=>o.ano):PACKS.filter(p=>/^enem-\d{4}$/.test(p.pacoteId)).map(p=>+p.pacoteId.slice(5));
+  const lin=S.lingua;
+  const linha=y=>{const o=OFI&&OFI.find(z=>z.ano===y),tem=temPack(y);
+    return `<tr><td><b>${y}</b><div class="mut">${o?o.questoes+' questões':''}</div></td><td style="text-align:right">${tem?`<div class="row" style="justify-content:flex-end"><button data-act="ofi-dia" data-v="${y}-1">Dia 1</button><button data-act="ofi-dia" data-v="${y}-2">Dia 2</button></div>`:baixando===String(y)?'<span class="mut">baixando…</span>':`<button data-act="ofi-baixa" data-v="${y}">Baixar${o?' · '+o.mb+' MB':''}</button>`}</td></tr>`};
+  return `<div class="card"><h3>Provas oficiais do ENEM</h3>
+   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev: gabaritos ainda não conferidos com o INEP.</p>
+   <div class="row" style="margin-bottom:6px"><span class="mut">Língua estrangeira:</span><button class="chip ${lin==='ingles'?'on':''}" data-act="lingua" data-v="ingles">Inglês</button><button class="chip ${lin==='espanhol'?'on':''}" data-act="lingua" data-v="espanhol">Espanhol</button></div>
+   ${ofiErr?`<p class="mut">${esc(ofiErr)}</p>`:''}
+   ${anos.length?`<table><tbody>${[...new Set(anos)].sort((a,b)=>b-a).map(linha).join('')}</tbody></table>`:(!OFI&&!ofiErr?'<p class="mut">Carregando lista…</p>':'')}</div>`;
+}
+async function baixaOfi(y){
+  const o=OFI&&OFI.find(z=>z.ano===+y);if(!o)return;
+  baixando=String(y);render();
+  try{const r=await fetch('packs/'+o.arquivo);if(!r.ok)throw 0;const p=await r.json();const {erros}=validar(p);
+    if(erros.length){toast('Pacote com problema: '+erros[0]);baixando='';render();return}
+    const ok=await guardarPack(p);sanFiltro();save();pedirPersist();toast(ok?`ENEM ${y} baixado: ${p.questoes.length} questões.`:'Baixado só até fechar o app.');
+  }catch(e){toast('Não consegui baixar. Confira a internet.')}
+  baixando='';render();
+}
+function diaOfi(v){
+  const [y,d]=v.split('-').map(Number);
+  const l=LIST.filter(x=>x._p==='enem-'+y&&x.dia===d&&(!x.lingua||x.lingua===S.lingua)).sort((a,b)=>(a.posicao||0)-(b.posicao||0));
+  iniciar('simulado',l,{limiteMin:TEMPO_DIA(y,d),nome:`ENEM ${y} · Dia ${d}`});
+}
+
+/* ================= Trilha do conhecimento (Mapa + progresso) ================= */
+const STS=['Não iniciado','Em estudo','Estudado','Em revisão','Consolidado'];
+const DOMS=['Não avaliado','Inicial','Parcial','Bom','Consolidado'];
+const AREA_DE={'Linguagens':'LC','Ciências Humanas':'CH','Ciências da Natureza':'CN','Matemática':'MT','Redação':'RD'};
+const AREA_NOME={LC:'Linguagens',CH:'Ciências Humanas',CN:'Ciências da Natureza',MT:'Matemática',RD:'Redação'};
+function arvore(){
+  const t={};for(const a in TAX)for(const d in TAX[a])for(const c of TAX[a][d]){((t[a]??={})[d]??=[]).push(c)}
+  for(const [c,m] of Object.entries(S.mapa)){if(ASS[c])continue;const a=AREA_DE[m.area]||'LC',d=m.disciplina||'Geral';const l=((t[a]??={})[d]??=[]);if(!l.includes(c))l.push(c)}
+  return t;
+}
+const stOf=c=>(S.mapa[c]&&S.mapa[c].status)||'Não iniciado';
+const dmOf=c=>(S.mapa[c]&&S.mapa[c].dominio)||'Não avaliado';
+function setMapa(c,k,v){const m=S.mapa[c]||(S.mapa[c]={area:ASS[c]?AREA_NOME[ASS[c].area]:'',disciplina:ASS[c]?ASS[c].disc:'',status:'Não iniciado',dominio:'Não avaliado'});m[k]=v;if(k==='status'&&v!=='Não iniciado'&&!m.inicio)m.inicio=hoje();save()}
+function vTrilha(){
+  const t=arvore(),u=ultima(),qa={};
+  for(const [id,tt] of Object.entries(u)){const x=IDX.get(id);if(x&&x.assunto){const g=qa[x.assunto]||(qa[x.assunto]={n:0,ok:0});g.n++;if(tt.ok)g.ok++}}
+  const temQ=new Set(LIST.map(x=>x.assunto).filter(Boolean));
+  const todos=Object.values(t).flatMap(o=>Object.values(o).flat());
+  const ini=todos.filter(c=>stOf(c)!=='Não iniciado').length,cons=todos.filter(c=>stOf(c)==='Consolidado').length;
+  const sem7=S.estudo.filter(e=>e.data>=mais(-6)),min7=sem7.reduce((a,e)=>a+(e.min||0),0);
+  const lacA=S.lac.map((l,i)=>[l,i]).filter(([l])=>l.status!=='Resolvida');
+  const fl=S.trf;
+  const passa=c=>fl==='todos'||(fl==='andamento'?['Em estudo','Em revisão'].includes(stOf(c)):fl==='nao'?stOf(c)==='Não iniciado':stOf(c)!=='Não iniciado');
+  const cor={'Não iniciado':'','Em estudo':'s1','Estudado':'s2','Em revisão':'s1','Consolidado':'s3'};
+  const areas=['MT','LC','CH','CN','RD'].filter(a=>t[a]).map(a=>{
+    const cs=Object.values(t[a]).flat(),ia=cs.filter(c=>stOf(c)!=='Não iniciado').length;
+    const corpo=Object.entries(t[a]).sort((x,y)=>x[0]<y[0]?-1:1).map(([d,l])=>{
+      const vis=l.filter(passa);if(!vis.length)return '';
+      return `<h4 class="trd">${esc(d)}</h4>${vis.map(c=>{const g=qa[c],st=stOf(c);return `<div class="tr-it"><div class="tr-n"><span class="dot ${cor[st]}"></span>${esc(c)}<div class="mut">${esc(dmOf(c))}${g?` · ${g.ok}/${g.n} questões`:''}</div></div><div class="row tr-b"><button class="chip ${cor[st]?'on':''}" data-act="tr-st" data-v="${esc(c)}">${esc(st)}</button><button class="chip" data-act="foco" data-rot="${esc(c)}" data-disc="${esc(d)}" data-v="map:${esc(c)}" title="Bloco de foco">Foco</button>${temQ.has(c)?`<button class="chip" data-act="treinar-ass" data-v="${esc(c)}">Questões</button>`:''}</div></div>`}).join('')}`}).join('');
+    return `<details class="card tr-a" data-a="${a}" ${S.trOpen[a]?'open':''}><summary><span>${AREA_NOME[a]}</span><span class="mut">${ia}/${cs.length}</span></summary><div class="bar" style="margin:6px 0 4px"><i style="width:${Math.round(100*ia/cs.length)}%"></i></div>${corpo||'<p class="mut">Nada neste filtro.</p>'}</details>`}).join('');
+  return `<div class="card"><h2>Trilha</h2>
+   <div class="kpis"><div class="kpi"><b>${ini}</b><span>de ${todos.length} conteúdos iniciados</span></div><div class="kpi"><b>${cons}</b><span>consolidados</span></div><div class="kpi"><b>${dur(min7)}</b><span>estudo em 7 dias</span></div><div class="kpi"><b>${lacA.length}</b><span>lacunas abertas</span></div></div>
+   <p class="mut" style="margin:12px 0 6px">Toque no status para avançar: Não iniciado → Em estudo → Estudado → Em revisão → Consolidado.</p>
+   <div class="row">${[['todos','Todos'],['andamento','Em andamento'],['iniciados','Iniciados'],['nao','Não iniciados']].map(([k,v])=>`<button class="chip ${fl===k?'on':''}" data-act="tr-f" data-v="${k}">${v}</button>`).join('')}</div></div>
+  ${areas}
+  <div class="card"><h3>Lacunas e dúvidas</h3>${lacA.length?lacA.map(([l,i])=>`<div class="tr-it"><div class="tr-n">${esc(l.duvida)}<div class="mut">${esc(l.disciplina||'')}${l.como_resolver?' · '+esc(l.como_resolver):''}</div></div><div class="row tr-b"><button class="chip" data-act="foco" data-rot="${esc(l.duvida)}" data-disc="${esc(l.disciplina||'')}" data-v="lac:${i}">Foco</button><button class="chip" data-act="lac-ok" data-v="${i}">Resolvida</button></div></div>`).join(''):'<p class="mut">Nenhuma lacuna aberta.</p>'}
+   <label for="lc-t">Nova dúvida</label><input id="lc-t" type="search" maxlength="160" placeholder="O que não ficou claro?"><div class="row" style="margin-top:8px"><button data-act="lac-add">Adicionar</button></div></div>
+  <div class="card"><h3>Diário de estudos</h3>
+   <div class="row"><input id="rg-t" type="search" maxlength="120" placeholder="O que estudou" style="flex:2 1 160px"><input id="rg-m" type="number" min="1" max="600" placeholder="min" style="width:84px"><button data-act="reg">Registrar</button></div>
+   <table style="margin-top:10px"><tbody>${[...S.estudo].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,12).map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}${e.resultado?`<div class="mut">${esc(e.resultado)}</div>`:''}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')||'<tr><td class="mut">Nada registrado ainda.</td></tr>'}</tbody></table></div>`;
+}
+
 /* ================= Hoje: o próximo passo, sem menu ================= */
 const BLOCOS={onibus:{n:'Ônibus',min:30,d:'30 min de foco pleno'},casa:{n:'Em casa',min:25,d:'25 min, com pausa depois'}};
 const estudoHoje=()=>S.estudo.filter(e=>e.data===hoje());
@@ -425,7 +516,7 @@ function vInicio(){
     const left=ses.tipo==='simulado'?ses.limite-(Date.now()-ses.ini):0;
     cont1=`<div class="card go"><h3>${ses.tipo==='simulado'?'Simulado':'Treino'} em andamento</h3><p class="mut" style="margin:0 0 10px">Questão ${ses.i+1} de ${ses.ids.length}${ses.tipo==='simulado'?' · '+(left>0?'restam '+mmss(left):'tempo esgotado'):''}</p><div class="row"><button class="pri" data-act="continuar">${left<=0&&ses.tipo==='simulado'?'Ver resultado':'Continuar'}</button><button data-act="descartar">Descartar</button></div></div>`;
   }
-  return `${semBk?`<div class="card warn"><b>Faça um backup do progresso.</b> <span class="mut">Seu histórico fica só neste aparelho.</span> <a href="#dados">Ir para Dados</a></div>`:''}${cont1}
+  return `${vOficiais()}${semBk?`<div class="card warn"><b>Faça um backup do progresso.</b> <span class="mut">Seu histórico fica só neste aparelho.</span> <a href="#dados">Ir para Dados</a></div>`:''}${cont1}
   ${pend?`<div class="card"><h3>${pend} questão(ões) para revisar hoje</h3><button class="pri" data-act="revisar">Revisar agora</button></div>`:''}
   <div class="card"><h2>O que vamos treinar?</h2>
   <label>Área</label><div class="row">${Object.entries(AREAS).map(([k,v])=>`<button class="chip ${f.areas.includes(k)?'on':''}" data-act="area" data-v="${k}">${v}</button>`).join('')}</div>
@@ -460,7 +551,8 @@ function vQuestao(){
     if(feito){if(a.letra===x.gabarito)c+=' ok';else if(r.alt===a.letra)c+=' bad'}
     const img=a.img&&/^data:image\//.test(a.img)?`<img src="${esc(a.img)}" alt="" style="max-width:100%">`:'';
     return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span>${esc(a.texto)}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
-  const imgs=(x.imagens||[]).filter(i=>/^data:image\//.test(i.src||'')).map(i=>`<p><img data-act="zoom" src="${esc(i.src)}" alt="${esc(i.alt||'')}" tabindex="0"></p>`).join('');
+  const usadas=new Set(),baseH=comImg(x.textoBase,x,usadas),enunH=comImg(x.enunciado,x,usadas);
+  const imgs=(x.imagens||[]).map((i,k)=>usadas.has(k)||!/^data:image\//.test(i.src||'')?'':`<p>${imgTag(i)}</p>`).join('');
   const restante=sim&&!rev?ses.limite-(Date.now()-ses.ini):0;
   let acao='';
   if(rev||feito){
@@ -489,7 +581,7 @@ function vQuestao(){
   }
   return `<div class="qbar"><span class="n">${ses.i+1}<span class="mut"> / ${ses.ids.length}</span></span>${sim&&!rev?`<span class="timer ${restante<5*60000?'low':''}" id="tm">${mmss(restante)}</span>`:''}<span class="row"><button data-act="fav" aria-label="${S.fav[id]?'Desfavoritar':'Favoritar'}">${S.fav[id]?'★':'☆'}</button><button data-act="sair">${rev?'Fechar':'Sair'}</button></span></div>
   <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${x.disciplina?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!(x.conferencia&&x.conferencia.status==='conferida')?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
-  <div class="base">${txt(x.textoBase)}${imgs}</div><p class="enun">${esc(x.enunciado)}</p><div class="alts">${alts}</div>${acao}</div>${nav}
+  <div class="base">${baseH}${imgs}</div><div class="enun">${enunH}</div><div class="alts">${alts}</div>${acao}</div>${nav}
   <div class="row" style="margin-top:16px"><span class="mut">Texto:</span><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>`;
 }
 
@@ -566,10 +658,11 @@ function render(){
   if((r==='questao'||r==='resultado')&&!ses)r='hoje';
   if(r==='resultado'&&ses.fase!=='revisao')r='questao';
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
-  $('#app').innerHTML=r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vDesempenho():r==='dados'?vDados():r==='inicio'?vInicio():vHoje();
+  $('#app').innerHTML=r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vDesempenho():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():vHoje();
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');
   if(r==='dados')estimar();
+  if(r==='inicio'&&!OFI&&!ofiTent)carregaOfi();
   clearInterval(tick);tick=null;
   if(r==='hoje'&&S.foco)tick=setInterval(()=>{const el=$('#ft');if(!el)return;const left=S.foco.ini+S.foco.min*60000-Date.now();el.textContent=mmss(left);if(left<=0){clearInterval(tick);toast('Bloco concluído. Toque em Terminei.');render()}},1000);
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo')tick=setInterval(()=>{
@@ -618,16 +711,19 @@ function validar(p){
   if(dup)avisos.push(dup+' id(s) já existem em outro pacote e serão sobrescritos');
   return {erros,avisos};
 }
+async function guardarPack(p){
+  const salvo=await idb.put('pack:'+p.pacoteId,p);
+  const i=PACKS.findIndex(z=>z.pacoteId===p.pacoteId);if(i>=0)PACKS[i]=p;else PACKS.push(p);
+  if(!S.packIds.includes(p.pacoteId))S.packIds.push(p.pacoteId);
+  reindex();return salvo;
+}
 async function importar(files){
   const out=[];
   for(const f of files){
     try{
       const p=JSON.parse(await f.text()),{erros,avisos}=validar(p);
       if(erros.length){out.push(`<b>${esc(f.name)} recusado:</b><br>`+erros.slice(0,6).map(esc).join('<br>')+(erros.length>6?`<br>… e mais ${erros.length-6}`:''));continue}
-      const salvo=await idb.put('pack:'+p.pacoteId,p);
-      const i=PACKS.findIndex(z=>z.pacoteId===p.pacoteId);if(i>=0)PACKS[i]=p;else PACKS.push(p);
-      if(!S.packIds.includes(p.pacoteId))S.packIds.push(p.pacoteId);
-      reindex();
+      const salvo=await guardarPack(p);
       out.push(`<b>${esc(f.name)}</b>: ${p.questoes.length} questões${salvo?'':' <b>(não foi gravado no aparelho: vale só até fechar)</b>'}${avisos.length?'<br>Avisos: '+esc(avisos.join(' · ')):''}`);
     }catch(e){out.push(`${esc(f.name)}: não é um JSON válido.`)}
   }
@@ -653,11 +749,18 @@ $('#app').addEventListener('click',async ev=>{
     else l=ordena(l).slice(0,c.n);
     iniciar('simulado',l,{min:c.min});
   }
+  else if(a==='ofi-baixa')baixaOfi(v);
+  else if(a==='ofi-dia')diaOfi(v);
+  else if(a==='lingua'){S.lingua=v;save();render()}
+  else if(a==='tr-f'){S.trf=v;save();render()}
+  else if(a==='tr-st'){setMapa(v,'status',STS[(STS.indexOf(stOf(v))+1)%STS.length]);render()}
+  else if(a==='lac-add'){const t=($('#lc-t').value||'').trim();if(!t){toast('Escreva a dúvida.');return}S.lac.push({duvida:t,status:'Aberta',origem:hoje()});save();toast('Dúvida anotada.');render()}
+  else if(a==='reg'){const t=($('#rg-t').value||'').trim(),m=Math.max(0,Math.min(600,parseInt($('#rg-m').value)||0));if(!t){toast('Escreva o que estudou.');return}logEstudo({titulo:t,min:m,metodo:'Registro'});toast('Registrado.');render()}
   else if(a==='bloco'){S.bloco=v;save();render()}
   else if(a==='foco'){S.foco={ini:Date.now(),min:BLOCOS[S.bloco].min,rot:b.dataset.rot||'Bloco de foco',disc:b.dataset.disc||'',ref:v};save();render()}
   else if(a==='foco-fim'&&S.foco){const mm=Math.max(1,Math.min(S.foco.min,Math.round((Date.now()-S.foco.ini)/60000)));logEstudo({titulo:S.foco.rot,disciplina:S.foco.disc,min:mm,metodo:'Foco'});const ref=S.foco.ref||'';if(ref.startsWith('map:')&&S.mapa[ref.slice(4)]&&S.mapa[ref.slice(4)].status==='Não iniciado')S.mapa[ref.slice(4)].status='Em estudo';S.foco=null;save();toast('Registrado: '+mm+' min. Boa.');render()}
   else if(a==='foco-cancela'){S.foco=null;save();render()}
-  else if(a==='lac-ok'){const l=S.lac[+v];if(l){l.status='Resolvida';save();render()}}
+  else if(a==='lac-ok'){const l=S.lac[+v];if(l){l.status='Resolvida';l.resolvida=hoje();save();toast('Lacuna resolvida.');render()}}
   else if(a==='treinar-ass'){const l=LIST.filter(x=>x.assunto===v);iniciar('treino',ordena(l).slice(0,10))}
   else if(a==='livre'){iniciar('treino',ordena(LIST).slice(0,10))}
   else if(a==='revisar')iniciar('treino',embaralha(pendentes()));
@@ -723,6 +826,7 @@ $('#app').addEventListener('change',async ev=>{
   else if(t.id==='rsf'&&t.files[0]){$('#rs').value=await t.files[0].text()}
   else if(t.id==='pk'&&t.files.length){await importar([...t.files]);t.value=''}
 });
+$('#app').addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.a){S.trOpen[d.dataset.a]=d.open;save();flush()}},true);
 $('#app').addEventListener('input',ev=>{if(ev.target.id==='rs'&&restArm){restArm=false;const bt=document.querySelector('[data-act=restaurar]');if(bt)bt.textContent='Restaurar'}if(ev.target.id==='perfil'){S.perfil=ev.target.value.trim().slice(0,30);save()}if(ev.target.id==='nota'&&ses){const id=ses.ids[ses.i],v=ev.target.value.trim();if(v)S.nota[id]=v;else delete S.nota[id];save()}});
 addEventListener('keydown',ev=>{
   const lb=document.querySelector('.lb');if(lb){if(ev.key==='Escape')lb.remove();return}
@@ -738,7 +842,7 @@ addEventListener('pagehide',()=>{marcaTempo();flush()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){marcaTempo();if(ses)ses.qIni=0;flush()}else if(ses&&ses.fase==='fazendo')ses.qIni=Date.now();
 });
-window.__t={S:()=>S,ses:()=>ses,idx:()=>IDX.size,flush};
+window.__t={S:()=>S,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id),flush};
 
 /* ================= início ================= */
 (async()=>{
