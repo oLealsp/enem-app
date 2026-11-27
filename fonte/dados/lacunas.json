@@ -1,0 +1,29 @@
+{
+ "fonte": "Notion Dúvidas e Lacunas (exportado 2026-11-27)",
+ "lacunas": [
+  {
+   "duvida": "Hidrofobicidade das penas — encharcamento e flutuação",
+   "disciplina": "Biologia",
+   "status": "Aberta",
+   "origem": "Biologia 2026-11-13",
+   "como_resolver": "Pesquisar a relação entre hidrofobicidade, impermeabilização, encharcamento e flutuação em aves aquáticas; depois explicar com as próprias palavras.",
+   "relacionado": "Biofísica; propriedades da água e penas de aves aquáticas"
+  },
+  {
+   "duvida": "Genes do ciclo circadiano — funcionamento e expressão",
+   "disciplina": "Biologia",
+   "status": "Aberta",
+   "origem": "Biologia 2026-11-13",
+   "como_resolver": "Pesquisar como funcionam e se expressam os genes do relógio biológico; depois resumir o mecanismo com as próprias palavras.",
+   "relacionado": "Genética e biologia molecular; ciclo circadiano"
+  },
+  {
+   "duvida": "Lipase ácida lisossômica — degradação de lipídios e deficiência",
+   "disciplina": "Biologia",
+   "status": "Aberta",
+   "origem": "Biologia 2026-11-13",
+   "como_resolver": "Pesquisar a função da lipase ácida lisossômica na degradação de colesterol esterificado e triglicerídeos e as consequências da deficiência; resumir com as próprias palavras.",
+   "relacionado": "Bioquímica e citologia; metabolismo de lipídios"
+  }
+ ]
+}
