@@ -1,0 +1,41 @@
+import os,subprocess,time
+from playwright.sync_api import sync_playwright
+srv=subprocess.Popen(['python3','-m','http.server','8765'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+URL='http://localhost:8765/index.html';f=[];err=[]
+def ok(c,m):
+    print(('OK   ' if c else 'FALHA ')+m)
+    if not c:f.append(m)
+try:
+  with sync_playwright() as p:
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},device_scale_factor=2,service_workers='block');pg=ctx.new_page()
+    pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
+    pg.goto(URL+'#trilha');pg.wait_for_timeout(500)
+    t=pg.inner_text('#app');ok('Trilha' in t and 'conteúdos iniciados' in t and 'Lacunas' in t,'Trilha com painel, lacunas e diário')
+    pg.click('details[data-a=MT] summary');pg.wait_for_timeout(150);print('trOpen',pg.evaluate('JSON.stringify(__t.S().trOpen)'))
+    ok('Frações e operações fundamentais' in pg.inner_text('#app'),'Matemática abre com conteúdos do Mapa')
+    pg.screenshot(path='t_trilha.png',full_page=False)
+    st=pg.evaluate('__t.S().mapa["Razão, proporção e regra de três"].status')
+    pg.click('[data-act=tr-st][data-v="Razão, proporção e regra de três"]');pg.wait_for_timeout(100)
+    ok(pg.evaluate('__t.S().mapa["Razão, proporção e regra de três"].status')=='Em estudo','status avança ao tocar')
+    pg.reload();pg.wait_for_timeout(400);ok(pg.evaluate('document.querySelector("details[data-a=MT]").open'),'área aberta continua aberta')
+    pg.fill('#rg-t','Revisão de frações');pg.fill('#rg-m','20');pg.click('[data-act=reg]');pg.wait_for_timeout(100)
+    ok(pg.evaluate('__t.S().estudo.slice(-1)[0].min')==20,'registrar estudo no diário')
+    pg.fill('#lc-t','Não entendi MMC');pg.click('[data-act=lac-add]');ok(pg.evaluate('__t.S().lac.length')==4,'nova lacuna')
+    w=pg.evaluate('[document.documentElement.scrollWidth,innerWidth]');ok(w[0]<=w[1],'trilha sem rolagem horizontal')
+    pg.goto(URL+'#inicio');pg.wait_for_timeout(800)
+    ok('Provas oficiais' in pg.inner_text('#app') and pg.query_selector('[data-act=ofi-baixa][data-v="2023"]') is not None,'lista de provas oficiais carrega')
+    pg.click('[data-act=ofi-baixa][data-v="2023"]');pg.wait_for_selector('[data-act=ofi-dia][data-v="2023-1"]',timeout=60000)
+    ok(pg.evaluate('__t.idx()')>=180,'ENEM 2023 baixado e indexado')
+    pg.click('[data-act=ofi-dia][data-v="2023-1"]');pg.wait_for_timeout(300)
+    s=pg.evaluate('__t.ses()');ok(88<=len(s['ids'])<=90 and s['limite']==330*60000,f'Dia 1 = 90 questões e 5h30 ({len(s["ids"])})')
+    ok(s['ids'][0].startswith('enem2023-1') and 'espanhol' not in ''.join(s['ids']),'começa na Q1 em inglês, sem espanhol')
+    pg.screenshot(path='t_q1.png')
+    # questão com imagem inline
+    ids=s['ids'];k=next(i for i,x in enumerate(ids) if pg.evaluate(f'(__t.q("{x}").imagens||[]).length>0'))
+    pg.evaluate(f'(()=>{{const s=__t.ses();s.i={k}}})()');pg.goto(URL+'#questao');pg.wait_for_timeout(300)
+    ok(pg.evaluate('document.querySelectorAll("#app .base img, #app .enun img").length')>0,'imagem aparece no texto da questão')
+    pg.screenshot(path='t_img.png')
+    pg.reload();pg.wait_for_timeout(600);ok(pg.evaluate('__t.idx()')>=180,'pacote continua após recarregar')
+    b.close()
+finally: srv.terminate()
+print('ERROS',err,'FALHAS',len(f))
