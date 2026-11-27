@@ -454,6 +454,13 @@ async function carregaOfi(){
   if(!/^https?:/.test(location.protocol)){ofiErr='As provas oficiais só aparecem no app publicado.';render();return}
   try{const r=await fetch('packs/index.json',{cache:'no-cache'});if(!r.ok)throw 0;OFI=await r.json();ofiErr=''}catch(e){ofiErr='Sem internet agora. As provas já baixadas continuam disponíveis abaixo.'}
   if(rota()==='inicio')render();
+  if(OFI)atualizaOfi();
+}
+async function atualizaOfi(){ // pacotes já baixados com versão antiga: baixa a nova em silêncio
+  const velhos=OFI.filter(o=>{const p=PACKS.find(z=>z.pacoteId==='enem-'+o.ano);return p&&(+p.versao||1)<(+o.versao||1)});
+  let n=0;
+  for(const o of velhos){try{const r=await fetch('packs/'+o.arquivo,{cache:'no-cache'});if(!r.ok)continue;const p=await r.json();if(validar(p).erros.length)continue;await guardarPack(p);n++}catch(e){}}
+  if(n){sanFiltro();save();toast(n===1?'Prova atualizada com os assuntos.':n+' provas atualizadas com os assuntos.');render()}
 }
 const temPack=y=>PACKS.some(p=>p.pacoteId==='enem-'+y);
 const TEMPO_DIA=(y,d)=>y>=2017?(d===1?330:300):(d===1?270:330);
@@ -463,7 +470,7 @@ function vOficiais(){
   const linha=y=>{const o=OFI&&OFI.find(z=>z.ano===y),tem=temPack(y);
     return `<tr><td><b>${y}</b><div class="mut">${o?o.questoes+' questões':''}</div></td><td style="text-align:right">${tem?`<div class="row" style="justify-content:flex-end"><button data-act="ofi-dia" data-v="${y}-1">Dia 1</button><button data-act="ofi-dia" data-v="${y}-2">Dia 2</button></div>`:baixando===String(y)?'<span class="mut">baixando…</span>':`<button data-act="ofi-baixa" data-v="${y}">Baixar${o?' · '+o.mb+' MB':''}</button>`}</td></tr>`};
   return `<div class="card"><h3>Provas oficiais do ENEM</h3>
-   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev: gabaritos ainda não conferidos com o INEP.</p>
+   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev: gabaritos ainda não conferidos com o INEP. Assuntos classificados automaticamente: podem ter erros.</p>
    <div class="row" style="margin-bottom:6px"><span class="mut">Língua estrangeira:</span><button class="chip ${lin==='ingles'?'on':''}" data-act="lingua" data-v="ingles">Inglês</button><button class="chip ${lin==='espanhol'?'on':''}" data-act="lingua" data-v="espanhol">Espanhol</button></div>
    ${ofiErr?`<p class="mut">${esc(ofiErr)}</p>`:''}
    ${anos.length?`<table><tbody>${[...new Set(anos)].sort((a,b)=>b-a).map(linha).join('')}</tbody></table>`:(!OFI&&!ofiErr?'<p class="mut">Carregando lista…</p>':'')}</div>`;
