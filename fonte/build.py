@@ -1,6 +1,8 @@
 import json, pathlib
 d = pathlib.Path(__file__).parent
-tax = json.loads((d / "dados" / "taxonomia-mapa.json").read_text(encoding="utf-8"))["areas"]
+ordem = json.loads((d / "dados" / "trilha-ordem.json").read_text(encoding="utf-8"))["areas"]
+tax = {A: {D: [c for c, _ in l] for D, l in ds.items()} for A, ds in ordem.items()}
+termo = {c: t for ds in ordem.values() for l in ds.values() for c, t in l}
 cod = {"Linguagens": "LC", "Ciências Humanas": "CH", "Ciências da Natureza": "CN", "Matemática": "MT"}
 out = {}
 for area, discs in tax.items():
@@ -9,6 +11,8 @@ src = (d / "app.src.html").read_text(encoding="utf-8")
 assert "/*TAX*/{}" in src
 seed = {"diario": json.loads((d / "dados" / "diario.json").read_text(encoding="utf-8")), "mapa": json.loads((d / "dados" / "mapa-progresso.json").read_text(encoding="utf-8")), "lacunas": json.loads((d / "dados" / "lacunas.json").read_text(encoding="utf-8"))}
 assert "/*SEED*/{}" in src
+assert "/*TERMO*/{}" in src
+src = src.replace("/*TERMO*/{}", json.dumps(termo, ensure_ascii=False))
 res = src.replace("/*TAX*/{}", json.dumps(out, ensure_ascii=False)).replace("/*SEED*/{}", json.dumps(seed, ensure_ascii=False).replace("</", "<\\/"))
 (d / "index.html").write_text(res, encoding="utf-8")
 print("ok", sum(len(s) for a in out.values() for s in a.values()), "assuntos")
