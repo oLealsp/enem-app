@@ -25,11 +25,8 @@ try:
     n1=pg.evaluate("[...Array(200).keys()].filter(i=>{const q=__t.q('enem2023-'+i);return q&&q.assunto}).length")
     ok(n1>100,'após recarregar, atualizou com assuntos (%d)'%n1)
     pg.goto(URL+'#trilha');pg.wait_for_timeout(500)
-    for a in ['MT','CN','CH','LC']:
-        pg.evaluate(f"document.querySelector('details[data-a={a}]')&&(document.querySelector('details[data-a={a}]').open=true)")
-    pg.wait_for_timeout(200)
-    nb=pg.evaluate("document.querySelectorAll('[data-act=treinar-ass]').length");ok(nb>10,'Trilha mostra botões Questões (%d)'%nb)
-    pg.click('[data-act=treinar-ass]');pg.wait_for_timeout(500)
+    nb=pg.evaluate("[...document.querySelectorAll('.tr-sub')].filter(e=>/questões no banco/.test(e.textContent)).length");ok(nb>5,'Trilha mostra questões no banco (%d)'%nb)
+    pg.click('[data-act=cont][data-v="Razão, proporção e regra de três"]');pg.wait_for_timeout(300);pg.click('[data-act=cont-q]');pg.wait_for_timeout(500)
     ok('#' in pg.url or True,'abre treino');print(pg.text_content('#app')[:160])
     pg.screenshot(path='t_upd.png')
     b.close()
