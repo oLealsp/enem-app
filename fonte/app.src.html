@@ -297,7 +297,7 @@ const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
 const CONT=/*CONT*/{};
-const VERSAO='29/11 · Sessão livre';
+const VERSAO='29/11 · Sincronização';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -356,7 +356,7 @@ q('ex-lc-04','LC','Inglês','Compreensão de textos (língua estrangeira)','Noti
 ]};
 
 /* ================= estado e armazenamento (IndexedDB; plano B em memória) ================= */
-function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,
+function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,motivo:{},plano:{},
   filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:'',dif:'',ord:'sorteio'},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
 let S=novo(),ses=null,PACKS=[],IDX=new Map(),LIST=[],UC=null,db=null,modo='memória (some ao fechar)',persist=null,pedido=false;
 const idb={
@@ -365,8 +365,70 @@ const idb={
   put:(k,v)=>new Promise(res=>{if(!db)return res(false);try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)}catch(e){res(false)}}),
   del:k=>new Promise(res=>{if(!db)return res(false);try{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})
 };
+
+const LSX={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}};
+/* ================= sincronização entre aparelhos (repositório privado no GitHub) ================= */
+const SY={repo:()=>LSX.get('sync-repo')||'oLealsp/enem-dados',tok:()=>LSX.get('sync-token')||'',st:'',ult:LSX.get('sync-ult')||'',busy:false,t:null,de:null};
+const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=b=>decodeURIComponent(escape(atob(String(b).replace(/\s/g,''))));
+async function ghReq(path,opt){opt=opt||{};const r=await fetch('https://api.github.com/repos/'+SY.repo()+'/contents/'+path,{method:opt.m||'GET',headers:Object.assign({Authorization:'Bearer '+SY.tok(),Accept:opt.raw?'application/vnd.github.raw':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store'});return r}
+const unir=(a,b,k)=>{const m=new Map();for(const x of [...(b||[]),...(a||[])])if(x)m.set(k(x),x);return [...m.values()]};
+const STI=v=>Math.max(0,['Não iniciado','Em estudo','Estudado','Em revisão','Consolidado'].indexOf(v||''));
+function mesclaMapa(a,b){const o=Object.assign({},b,a);
+  for(const c of Object.keys(b||{})){const x=a[c],y=b[c];if(!x){o[c]=y;continue}if(!y)continue;const z=Object.assign({},y,x);
+    if(STI(y.status)>STI(x.status)){z.status=y.status;z.dominio=y.dominio||x.dominio}
+    z.etapas=Object.assign({},y.etapas||{},x.etapas||{});for(const k in y.etapas||{})if(y.etapas[k])z.etapas[k]=y.etapas[k];
+    if((y.resumo||'').trim().length>(x.resumo||'').trim().length)z.resumo=y.resumo;
+    z.revs=Math.max(x.revs||0,y.revs||0);z.revEm=[x.revEm,y.revEm].filter(Boolean).sort().pop();
+    z.fim=[x.fim,y.fim].filter(Boolean).sort()[0];z.inicio=[x.inicio,y.inicio].filter(Boolean).sort()[0];
+    z.perg=unir(x.perg,y.perg,q=>q.id).map(q=>{const p=[...(x.perg||[]),...(y.perg||[])].filter(w=>w.id===q.id).sort((u,v)=>(v.ult||0)-(u.ult||0))[0];return p||q});
+    z.fotos=unir(x.fotos,y.fotos,f=>f.id);for(const k of Object.keys(z))if(z[k]===undefined)delete z[k];o[c]=z}
+  return o}
+function mescla(L,Rm){ // nunca apaga: une o que veio dos dois aparelhos
+  const ultTs=(arr,id)=>{let t=0;for(const x of arr||[])if(x.q===id&&x.ts>t)t=x.ts;return t};
+  const o={};o.tent=unir(L.tent,Rm.tent,t=>t.q+'|'+t.ts).sort((a,b)=>a.ts-b.ts);
+  o.rev=Object.assign({},Rm.rev||{},L.rev||{});for(const id of Object.keys(Rm.rev||{}))if(L.rev&&L.rev[id]&&ultTs(Rm.tent,id)>ultTs(L.tent,id))o.rev[id]=Rm.rev[id];
+  for(const k of ['fav','nota','risc','motivo'])o[k]=Object.assign({},Rm[k]||{},L[k]||{});
+  o.sims=unir(L.sims,Rm.sims,x=>x.id).sort((a,b)=>a.ts-b.ts);
+  o.rep=unir(L.rep,Rm.rep,x=>JSON.stringify(x));
+  o.estudo=unir(L.estudo,Rm.estudo,e=>e.ts+'|'+e.titulo).sort((a,b)=>a.ts-b.ts);
+  o.mapa=mesclaMapa(L.mapa||{},Rm.mapa||{});
+  o.lac=unir(L.lac,Rm.lac,l=>l.duvida);for(const l of o.lac){const r=(Rm.lac||[]).find(z=>z.duvida===l.duvida);if(r&&r.status==='Resolvida')l.status='Resolvida'}
+  o.packIds=[...new Set([...(L.packIds||[]),...(Rm.packIds||[])])];
+  o.plano=Object.assign({},Rm.plano||{},L.plano||{});
+  o.perfil=L.perfil||Rm.perfil||'';o.seedOk=L.seedOk||Rm.seedOk;
+  return o}
+const CAMPOS_SYNC=['tent','rev','fav','nota','risc','motivo','sims','rep','estudo','mapa','lac','packIds','plano','perfil','seedOk'];
+async function sincronizar(manual){
+  if(!SY.tok()||SY.busy||!navigator.onLine)return;SY.busy=true;SY.st='Sincronizando…';pintaSync();
+  try{
+    for(let tent=0;tent<3;tent++){
+      let r=await ghReq('progresso.json'),sha=null,rem=null;
+      if(r.status===200){const j=await r.json();sha=j.sha;if(j.content)rem=JSON.parse(b64d(j.content));else{const rr=await ghReq('progresso.json',{raw:true});rem=await rr.json()}}
+      else if(r.status===401||r.status===403){throw new Error('A chave não tem acesso ao repositório '+SY.repo()+'. Confira a chave e a permissão Contents: Read and write.')}
+      else if(r.status!==404)throw new Error('GitHub respondeu '+r.status);
+      if(rem){const m=mescla(S,rem);const antes=S.tent.length+S.estudo.length+Object.keys(S.mapa).length;Object.assign(S,m);UC=null;
+        const faltam=S.packIds.filter(id=>!PACKS.some(p=>p.pacoteId===id)&&/^enem-\d{4}$/.test(id));if(faltam.length)baixaFaltantes(faltam);
+        if(S.tent.length+S.estudo.length+Object.keys(S.mapa).length!==antes){reindex();}}
+      const corpo={};for(const k of CAMPOS_SYNC)corpo[k]=S[k];corpo.atualizado=new Date().toISOString();corpo.aparelho=navigator.userAgent.slice(0,80);
+      const put=await ghReq('progresso.json',{m:'PUT',body:Object.assign({message:'progresso '+corpo.atualizado,content:b64e(JSON.stringify(corpo))},sha?{sha}:{})});
+      if(put.status===409||put.status===422){continue}
+      if(!put.ok)throw new Error('Não consegui salvar no GitHub ('+put.status+').');
+      await enviaFotos();
+      SY.ult=new Date().toISOString();LSX.set('sync-ult',SY.ult);SY.st='';idb.put('estado',S);break;
+    }
+    if(manual)toast('Sincronizado.');
+  }catch(e){SY.st=String(e.message||e);if(manual)toast(SY.st)}
+  SY.busy=false;pintaSync();if(rota()!=='questao')render();
+}
+async function baixaFaltantes(ids){for(const id of ids){try{const r=await fetch('packs/'+id+'.json');if(!r.ok)continue;const p=await r.json();if(!validar(p).erros.length)await guardarPack(p)}catch(e){}}reindex();sanFiltro();render()}
+function agendaSync(){if(!SY.tok())return;clearTimeout(SY.t);SY.t=setTimeout(()=>sincronizar(false),20000)}
+function pintaSync(){const el=$('#sy-st');if(el)el.textContent=SY.st||(SY.ult?'Última sincronização: '+new Date(SY.ult).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.')}
+async function enviaFotos(){const pend=[];for(const [c,m] of Object.entries(S.mapa))for(const f of m.fotos||[])if(!f.up)pend.push(f);
+  for(const f of pend){const d=await idb.get('foto:'+f.id);if(!d)continue;const ex=await ghReq('fotos/'+f.id+'.jpg');if(ex.status===200){f.up=1;continue}const r=await ghReq('fotos/'+f.id+'.jpg',{m:'PUT',body:{message:'foto '+f.id,content:d.split(',')[1]}});if(r.ok)f.up=1}}
+async function pegaFoto(id){let d=await idb.get('foto:'+id);if(d||!SY.tok())return d;try{const r=await ghReq('fotos/'+id+'.jpg');if(r.status===200){const j=await r.json();if(j.content){d='data:image/jpeg;base64,'+j.content.replace(/\s/g,'');await idb.put('foto:'+id,d)}}}catch(e){}return d}
+
 let tS=null,tQ=null;
-const save=()=>{clearTimeout(tS);tS=setTimeout(()=>idb.put('estado',S),250)};
+const save=()=>{clearTimeout(tS);tS=setTimeout(()=>idb.put('estado',S),250);agendaSync()};
 const saveSes=()=>{clearTimeout(tQ);tQ=null;idb.put('ses',ses)};
 const flush=()=>{if(tS){clearTimeout(tS);tS=null;idb.put('estado',S)}if(tQ){clearTimeout(tQ);tQ=null;idb.put('ses',ses)}};
 const endSes=()=>{ses=null;clearTimeout(tQ);tQ=null;idb.put('ses',null)};
@@ -912,6 +974,7 @@ function vDados(){
   const nimg=p=>p.questoes.filter(x=>(x.imagens||[]).length).length;
   return `<div class="card"><h2>Dados</h2><p class="mut">Tudo fica neste aparelho, neste navegador. Nada é enviado automaticamente para o Notion nem para a internet.</p>
    <table><tbody><tr><td>Versão do app</td><td>${VERSAO}</td></tr><tr><td>Onde está salvo</td><td>${esc(modo)}</td></tr><tr><td>Proteção contra limpeza</td><td id="d-pers">${persist===true?'ativa':persist===false?'não concedida pelo navegador':'verificando…'}</td></tr><tr><td>Espaço usado</td><td id="d-est">…</td></tr><tr><td>Último backup</td><td>${S.ultimoBackup?br(S.ultimoBackup):'nunca'}</td></tr></tbody></table></div>
+  <div class="card"><h3>Sincronizar celular e notebook</h3>${SY.tok()?`<p style="margin:0 0 8px">Ligada. O progresso é guardado no repositório privado <b>${esc(SY.repo())}</b> e juntado entre os aparelhos, sem apagar nada.</p><p class="mut" id="sy-st" style="margin:0 0 10px"></p><div class="row"><button class="pri" data-act="sy-agora">Sincronizar agora</button><button data-act="sy-sair">${SY.de?'Toque de novo para desligar':'Desligar neste aparelho'}</button></div>`:`<p class="mut" style="margin:0 0 8px">Cole a chave do GitHub (fine-grained token com acesso só ao repositório ${esc(SY.repo())}, permissão Contents: Read and write). Faça isso uma vez em cada aparelho.</p><label for="sy-tk">Chave do GitHub</label><input id="sy-tk" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row" style="margin-top:10px"><button class="pri" data-act="sy-ligar">Ligar sincronização</button></div><p class="mut" id="sy-st" style="margin:8px 0 0"></p>`}</div>
   <div class="card"><h3>Perfil</h3><label for="perfil">Seu nome (aparece na tela Hoje)</label><input id="perfil" type="search" value="${esc(S.perfil)}" maxlength="30"></div>
   <div class="card"><h3>Painel ENEM 2027</h3><p class="mut">O Painel é a sua central de estudos. Depois de um treino ou simulado, use <b>Copiar resumo para o Claude</b> (nas telas de Resultado e Desempenho) e cole na conversa para registrar no Diário e em Dúvidas e Lacunas.</p><p><a style="display:inline-block;background:var(--blue);color:var(--bg);padding:12px 16px;border-radius:12px;text-decoration:none;font-weight:700" href="https://claude.ai/artifact/JfgPQKxv9FtedHNG9Yv3KC" target="_blank" rel="noopener">Abrir o Painel ENEM 2027</a></p></div>
   <div class="card"><h3>Backup do progresso</h3><p class="mut">Gera um texto com respostas, revisões, simulados, favoritas, anotações e fila de correções. Copie e guarde no Google Drive.</p>
@@ -939,7 +1002,7 @@ function render(){
   $('#app').innerHTML=faixa+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():vHoje());
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
-  if(r==='dados')estimar();
+  if(r==='dados'){estimar();pintaSync()}
   if(r==='inicio'&&!OFI&&!ofiTent)carregaOfi();
   clearInterval(tick);tick=null;
   clearInterval(tickF);tickF=null;
@@ -1092,6 +1155,9 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='copiaSessao'){const t=resumo(ses.ids.map(id=>{const r=ses.resp[id]||{},x=porId(id);return r.alt&&x?{q:id,ok:r.alt===x.gabarito,c:r.conf||''}:null}).filter(Boolean),(ses.tipo==='simulado'?'Simulado':'Treino')+' · '+br(hoje()));if(!t)toast('Nenhuma resposta nesta sessão.');else if(!await copiar(t,'Resumo copiado. Cole no chat do Claude.'))toast('Não consegui copiar.')}
   else if(a==='copiaResumo'){const t=resumo(S.tent.filter(t=>t.ts>=Date.now()-7*864e5&&IDX.has(t.q)),'Resumo de questões · últimos 7 dias');if(!await copiar(t,'Resumo copiado. Cole no chat do Claude.'))toast('Não consegui copiar.')}
   else if(a==='copiaTax'){if(!await copiar(JSON.stringify(TAX),'Lista copiada.'))toast('Não consegui copiar.')}
+  else if(a==='sy-ligar'){const t=(($('#sy-tk')||{}).value||'').trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)){toast('Isso não parece uma chave do GitHub. Ela começa com github_pat_.');return}LSX.set('sync-token',t);SY.st='';await sincronizar(true);if(SY.st){LSX.set('sync-token','');}render()}
+  else if(a==='sy-agora'){sincronizar(true)}
+  else if(a==='sy-sair'){if(!SY.de){SY.de=1;render();setTimeout(()=>{SY.de=null;if(rota()==='dados')render()},4000);return}LSX.set('sync-token','');SY.de=null;SY.ult='';LSX.set('sync-ult','');toast('Sincronização desligada neste aparelho. O progresso continua salvo aqui.');render()}
   else if(a==='backup'){S.ultimoBackup=hoje();save();$('#bk').value=JSON.stringify({tipo:'progresso-enem',v:2,gerado:new Date().toISOString(),tent:S.tent,rev:S.rev,fav:S.fav,nota:S.nota,risc:S.risc,sims:S.sims,rep:S.rep,pref:S.pref,perfil:S.perfil,bloco:S.bloco,estudo:S.estudo,mapa:S.mapa,lac:S.lac});toast('Backup gerado. Agora toque em Copiar.')}
   else if(a==='copiabk'){const t=$('#bk').value;if(!t){toast('Gere o backup primeiro.');return}if(!await copiar(t,'Backup copiado.')){$('#bk').select();toast('Segure no texto para copiar.')}}
   else if(a==='restaurar'){
@@ -1163,7 +1229,10 @@ window.__t={S:()=>S,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id),flush};
   aplicarSeed();migraMapa();reindex();sanFiltro();
   if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
   render();
+  if(SY.tok())setTimeout(()=>sincronizar(false),800);
 })();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SY.tok()&&SY.t){clearTimeout(SY.t);SY.t=null;sincronizar(false)}else if(!document.hidden&&SY.tok()){const u=SY.ult?Date.now()-new Date(SY.ult).getTime():1e12;if(u>60000)sincronizar(false)}});
+addEventListener('online',()=>{if(SY.tok())sincronizar(false)});
 }
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)location.reload()})}}catch(e){}
 </script>
