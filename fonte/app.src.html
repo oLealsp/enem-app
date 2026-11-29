@@ -300,7 +300,7 @@ const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
 const CONT=/*CONT*/{};
-const VERSAO='29/11 · Caderno e flashcards';
+const VERSAO='29/11 · Rascunho do resumo';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -361,6 +361,7 @@ q('ex-lc-04','LC','Inglês','Compreensão de textos (língua estrangeira)','Noti
 /* ================= estado e armazenamento (IndexedDB; plano B em memória) ================= */
 function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,motivo:{},plano:{},
   filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:'',dif:'',ord:'sorteio'},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
+const INC=/*INC*/{};
 let S=novo(),ses=null,PACKS=[],IDX=new Map(),LIST=[],UC=null,db=null,modo='memória (some ao fechar)',persist=null,pedido=false;
 const idb={
   open:()=>new Promise(res=>{try{const r=indexedDB.open('enem-questoes',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}),
@@ -390,7 +391,8 @@ function mescla(L,Rm){ // nunca apaga: une o que veio dos dois aparelhos
   const ultTs=(arr,id)=>{let t=0;for(const x of arr||[])if(x.q===id&&x.ts>t)t=x.ts;return t};
   const o={};o.tent=unir(L.tent,Rm.tent,t=>t.q+'|'+t.ts).sort((a,b)=>a.ts-b.ts);
   o.rev=Object.assign({},Rm.rev||{},L.rev||{});for(const id of Object.keys(Rm.rev||{}))if(L.rev&&L.rev[id]&&ultTs(Rm.tent,id)>ultTs(L.tent,id))o.rev[id]=Rm.rev[id];
-  for(const k of ['fav','nota','risc','motivo'])o[k]=Object.assign({},Rm[k]||{},L[k]||{});
+  for(const k of ['fav','nota','risc','motivo','incom'])o[k]=Object.assign({},Rm[k]||{},L[k]||{});
+  o.tent=o.tent.filter(t=>!INC[t.q]&&!o.incom[t.q]);
   o.sims=unir(L.sims,Rm.sims,x=>x.id).sort((a,b)=>a.ts-b.ts);
   o.rep=unir(L.rep,Rm.rep,x=>JSON.stringify(x));
   o.estudo=unir(L.estudo,Rm.estudo,e=>e.ts+'|'+e.titulo).sort((a,b)=>a.ts-b.ts);
@@ -400,7 +402,7 @@ function mescla(L,Rm){ // nunca apaga: une o que veio dos dois aparelhos
   o.plano=Object.assign({},Rm.plano||{},L.plano||{});
   o.perfil=L.perfil||Rm.perfil||'';o.seedOk=L.seedOk||Rm.seedOk;
   return o}
-const CAMPOS_SYNC=['tent','rev','fav','nota','risc','motivo','sims','rep','estudo','mapa','lac','packIds','plano','perfil','seedOk'];
+const CAMPOS_SYNC=['incom','tent','rev','fav','nota','risc','motivo','sims','rep','estudo','mapa','lac','packIds','plano','perfil','seedOk'];
 async function sincronizar(manual){
   if(!SY.tok()||SY.busy||!navigator.onLine)return;SY.busy=true;SY.st='Sincronizando…';pintaSync();
   try{
@@ -464,9 +466,10 @@ function reindex(){
   IDX=new Map();
   for(const p of [EXEMPLO,...PACKS])for(const x of p.questoes){
     const a=ASS[x.assunto];
-    IDX.set(x.id,Object.assign({},x,{_p:p.pacoteId,_pn:p.nome||p.pacoteId,disciplina:x.disciplina||(a?a.disc:''),assunto:x.assunto||''}));
+    IDX.set(x.id,Object.assign({},x,{_inc:INC[x.id]||(S.incom&&S.incom[x.id])||'',_p:p.pacoteId,_pn:p.nome||p.pacoteId,disciplina:x.disciplina||(a?a.disc:''),assunto:x.assunto||''}));
   }
-  LIST=[...IDX.values()].filter(x=>!x.anulada&&(x._p!=='exemplo'||!PACKS.length)); // exemplos fictícios somem quando há prova oficial
+  if(S.tent)S.tent=S.tent.filter(t=>!INC[t.q]&&!(S.incom&&S.incom[t.q]));
+  LIST=[...IDX.values()].filter(x=>!x.anulada&&!x._inc&&(x._p!=='exemplo'||!PACKS.length)); // exemplos fictícios somem quando há prova oficial
 }
 const porId=id=>IDX.get(id);
 function sanFiltro(){
@@ -748,7 +751,7 @@ function vConteudo(){
   ${passo(3,e.resumo,'Fazer o resumo',`<p class="mut">Escolha um jeito. <b>No caderno:</b> de app fechado, escreva de memória (ideias, fórmulas, esquema), confira e complete de outra cor, anote 3 perguntas na margem e tire a foto. Escreva <b>${codigo(c)||'o código'}</b> no topo da página. <b>No app:</b> digite com suas palavras as 3 ideias principais, 1 exemplo e o que ficou confuso (mínimo de ${MINRES} caracteres).</p>
    <div class="fotos">${(m.fotos||[]).map(f=>`<figure><img data-foto="${esc(f.id)}" data-act="zoom" alt="Página do caderno"><button class="chip" data-act="foto-rm" data-v="${esc(f.id)}">${S.fotoArm===f.id?'Toque de novo':'Remover'}</button></figure>`).join('')}</div>
    <label class="btn" for="ft-in" style="display:inline-flex;margin:4px 0 12px">${(m.fotos||[]).length?'Adicionar outra página':'Foto da página do caderno'}</label><input id="ft-in" type="file" accept="image/*" capture="environment" style="display:none">
-   <p class="mut" style="margin:0 0 6px">Ou digite aqui:</p><textarea id="rs-t" rows="7" maxlength="6000" placeholder="1. …">${esc(m.resumo||'')}</textarea><div class="row" style="margin-top:8px"><button class="${e.resumo?'':'pri'}" data-act="rs">Salvar resumo</button><span class="mut" id="rs-n">${len} caracteres</span></div>
+   <p class="mut" style="margin:0 0 6px">Ou digite aqui:</p><textarea id="rs-t" rows="7" maxlength="6000" placeholder="1. …">${esc((S.rasc&&S.rasc[c]!=null)?S.rasc[c]:(m.resumo||''))}</textarea><div class="row" style="margin-top:8px"><button class="${e.resumo?'':'pri'}" data-act="rs">Salvar resumo</button><span class="mut" id="rs-n">${len} caracteres</span>${S.rasc&&S.rasc[c]!=null&&S.rasc[c]!==(m.resumo||'')?'<span class="mut"> · rascunho guardado, toque em Salvar resumo</span>':''}</div>
    <div class="perg"><h4 style="margin:16px 0 6px">Minhas perguntas <span class="mut">${(m.perg||[]).length}</span></h4><p class="mut" style="margin:0 0 8px">As perguntas da margem do caderno. Elas voltam como flashcards em 1, 3, 7, 14 e 30 dias: dá para revisar no ônibus.</p>
     ${(m.perg||[]).map(q=>`<div class="pq"><b>${esc(q.q)}</b><span class="mut">${esc(q.a)}</span><button class="chip" data-act="pq-rm" data-v="${esc(q.id)}">Remover</button></div>`).join('')}
     <input id="pq-q" type="search" maxlength="200" placeholder="Pergunta (ex.: O que é eutrofização?)"><input id="pq-a" type="search" maxlength="400" placeholder="Resposta curta" style="margin-top:6px"><div class="row" style="margin-top:8px"><button data-act="pq-add">Adicionar pergunta</button></div></div>`)}
@@ -903,7 +906,8 @@ function vQuestao(){
     const img=a.img&&/^data:image\//.test(a.img)?`<img src="${esc(a.img)}" alt="" style="max-width:100%">`:'';
     return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span class="t">${inlMd(esc(a.texto))}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
   const usadas=new Set(),baseH=comImg(x.textoBase,x,usadas),enunH=comImg(x.enunciado,x,usadas);
-  const imgs=(x.imagens||[]).map((i,k)=>usadas.has(k)||!/^data:image\//.test(i.src||'')?'':`<p>${imgTag(i)}</p>`).join('');
+  const aviso=x._inc?`<div class="card" style="border-color:var(--bad,#9B3D35)"><b>Questão incompleta neste banco.</b> <span class="mut">${esc(x._inc)}. Não conta no desempenho. Procure a prova original (INEP) para ver a figura.</span></div>`:'';
+  const imgs=aviso+(x.imagens||[]).map((i,k)=>usadas.has(k)||!/^data:image\//.test(i.src||'')?'':`<p>${imgTag(i)}</p>`).join('');
   const restante=sim&&!rev?ses.limite-(Date.now()-ses.ini):0;
   let acao='';
   if(rev||feito){
@@ -911,7 +915,7 @@ function vQuestao(){
     acao=`<div class="fb ${vazio?'bad':ok?'ok':'bad'}" aria-live="polite"><h3>${vazio?'Em branco':ok?'Acertou':'Errou'}: gabarito ${x.gabarito}${!ok&&!vazio?', você marcou '+r.alt:''}${r.conf?' · '+CONF[r.conf]:''}${r.t?' · '+Math.round(r.t/1000)+' s':''}</h3>${x.explicacao?txt(x.explicacao):'<p class="mut">Sem explicação neste pacote. Use "Copiar para o Claude".</p>'}
       ${!ok&&r.alt?`<p class="mut" style="margin:10px 0 6px">Por que errei?</p><div class="row">${MOT.map(([k,n])=>`<button class="chip ${S.motivo[id]===k?'on':''}" data-act="mot" data-v="${k}">${n}</button>`).join('')}</div>${S.motivo[id]?`<p style="margin:8px 0 0">${DICA_MOT[S.motivo[id]]}</p>`:''}`:''}${!ok&&r.alt&&r.conf==='confiante'?'<p><b>Erro com certeza:</b> são os que mais valem revisar. Ela volta amanhã.</p>':''}${!ok&&r.conf==='chutei'?'<p><b>Chute errado:</b> sinal de conteúdo a estudar, não só de questão a refazer.</p>':''}${ok&&r.conf==='chutei'?'<p>Acerto no chute não conta como domínio. Ela volta em 3 dias.</p>':''}</div>
     <label for="nota">Sua anotação</label><textarea id="nota" placeholder="Por que errei, o que lembrar…">${esc(S.nota[id]||'')}</textarea>
-    <div class="row" style="margin-top:12px"><button data-act="claude">Copiar para o Claude</button><button data-act="rpt">Reportar problema</button></div>
+    <div class="row" style="margin-top:12px"><button data-act="claude">Copiar para o Claude</button><button data-act="rpt">Reportar problema</button>${x._inc?'':'<button data-act="semfig">Falta figura</button>'}</div>
     ${ses.rpt?`<div class="card" style="margin-top:10px"><label for="rt">O que está errado?</label><select id="rt">${RPT.map(t=>`<option>${esc(t)}</option>`).join('')}</select><label for="rx">Detalhe (opcional)</label><textarea id="rx" style="min-height:60px"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="rptsave">Salvar na fila de correções</button><button data-act="rpt">Cancelar</button></div></div>`:''}<div id="cpfb"></div>`;
   }else if(!sim){
     acao=`<p class="mut" style="margin:14px 0 0">${r.alt?'Com que certeza você marcou '+r.alt+'? Isso confirma a resposta.':'Escolha uma alternativa.'}</p><div class="conf">${Object.entries(CONF).map(([k,v])=>`<button class="${k==='confiante'?'pri':''}" data-act="conf" data-v="${k}" ${r.alt?'':'disabled'}>${v}</button>`).join('')}</div>`;
@@ -1159,7 +1163,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='cont-voltar'){const i=ASS[S.trSel];if(i){S.trArea=i.area;(S.trDisc??={})[i.area]=i.disc}save();flush();location.hash='#trilha';render()}
   else if(a==='et'){marcaFeito(S.trSel,v);const m=mexe(S.trSel);(m.etapas??={})[v]=!m.etapas[v];save();render()}
   else if(a==='lk'){const u=($('#lk-'+v).value||'').trim();if(u&&!/^https?:\/\//.test(u)){toast('Cole um link começando com http.');return}const m=mexe(S.trSel);m[v==='texto'?'lkTexto':'lkVideo']=u;save();toast(u?'Link salvo.':'Voltou para a busca automática.');render()}
-  else if(a==='rs'){marcaFeito(S.trSel,'resumo');const m=mexe(S.trSel);m.resumo=$('#rs-t').value;save();toast((m.resumo.trim().length>=MINRES)?'Resumo salvo.':'Salvo. Ainda curto: escreva pelo menos '+MINRES+' caracteres.');render()}
+  else if(a==='rs'){marcaFeito(S.trSel,'resumo');const m=mexe(S.trSel);m.resumo=$('#rs-t').value;if(S.rasc)delete S.rasc[S.trSel];save();toast((m.resumo.trim().length>=MINRES)?'Resumo salvo.':'Salvo. Ainda curto: escreva pelo menos '+MINRES+' caracteres.');render()}
   else if(a==='cont-q'){const c=S.trSel;mexe(c);const u=ultima(),l=questoesDe(c);const nov=porNivel(l.filter(x=>!u[x.id])),vel=ordena(l.filter(x=>u[x.id]));iniciar('treino',[...nov,...vel].slice(0,10));if(ses){ses.assunto=c;saveSes()}}
   else if(a==='revc-q'){const c=S.trSel,u=ultima(),l=questoesDe(c);const err=l.filter(x=>u[x.id]&&!u[x.id].ok),nov=porNivel(l.filter(x=>!u[x.id])),cer=ordena(l.filter(x=>u[x.id]&&u[x.id].ok));iniciar('treino',[...err,...nov,...cer].slice(0,5));if(ses){ses.assunto=c;saveSes()}}
   else if(a==='revc-ok'){marcaFeito(S.trSel,'rev');const c=S.trSel,m=S.mapa[c],r=revDe(c);if(!r)return;m.revs=r.k+1;m.revEm=hoje();m.status=m.revs>=REVC.length?'Consolidado':'Em revisão';logEstudo({titulo:'Revisão '+m.revs+': '+c,disciplina:(ASS[c]||{}).disc||m.disciplina||'',min:15});save();toast(m.revs>=REVC.length?'Conteúdo consolidado.':'Próxima revisão em '+(REVC[m.revs]-REVC[m.revs-1])+' dias.');render();scrollTo(0,0)}
@@ -1175,6 +1179,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='pq-add'){const q=(($('#pq-q')||{}).value||'').trim(),r=(($('#pq-a')||{}).value||'').trim();if(!q||!r){toast('Escreva a pergunta e a resposta.');return}const m=mexe(S.trSel);(m.perg??=[]).push({id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),q,a:r,b:0,due:mais(1),ult:Date.now()});marcaFeito(S.trSel,'perg');save();render();toast('Pergunta salva. Ela volta amanhã.')}
   else if(a==='pq-rm'){const m=S.mapa[S.trSel];if(m&&m.perg){m.perg=m.perg.filter(q=>q.id!==v);save();render()}}
   else if(a==='foto-rm'){if(S.fotoArm!==v){S.fotoArm=v;render();setTimeout(()=>{if(S.fotoArm===v){S.fotoArm=null;if(rota()==='conteudo')render()}},4000);return}const m=S.mapa[S.trSel];if(m&&m.fotos){m.fotos=m.fotos.filter(f=>f.id!==v);idb.del('foto:'+v)}S.fotoArm=null;save();render()}
+  else if(a==='semfig'){const id=ses.ids[ses.i];(S.incom??={})[id]='você marcou que falta figura ou tabela';save();reindex();toast('Marcada. Ela sai dos treinos e não conta no desempenho.');render()}
   else if(a==='mot'){const id=ses.ids[ses.i];if(S.motivo[id]===v)delete S.motivo[id];else S.motivo[id]=v;save();render()}
   else if(a==='ref-err'){const l=LIST.filter(x=>{const t=ultima()[x.id];return t&&!t.ok});if(!l.length){toast('Nenhuma questão errada para refazer.');return}iniciar('treino',porNivel(l).slice(0,15))}
   else if(a==='ea-area'){S.eaAreaSel=v;S.eaDia=hoje();S.eaArea=v;S.eaCont='';save();render()}
@@ -1262,7 +1267,7 @@ $('#app').addEventListener('change',async ev=>{
   else if(t.id==='pk'&&t.files.length){await importar([...t.files]);t.value=''}
 });
 $('#app').addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.a){S.trOpen[d.dataset.a]=d.open;save();flush()}},true);
-$('#app').addEventListener('input',ev=>{if(ev.target.id==='rs'&&restArm){restArm=false;const bt=document.querySelector('[data-act=restaurar]');if(bt)bt.textContent='Restaurar'}if(ev.target.id==='perfil'){S.perfil=ev.target.value.trim().slice(0,30);save()}if(ev.target.id==='nota'&&ses){const id=ses.ids[ses.i],v=ev.target.value.trim();if(v)S.nota[id]=v;else delete S.nota[id];save()}});
+$('#app').addEventListener('input',ev=>{if(ev.target.id==='rs-t'&&S.trSel){(S.rasc??={})[S.trSel]=ev.target.value;const n=$('#rs-n');if(n)n.textContent=ev.target.value.trim().length+' caracteres';clearTimeout(window._rasT);window._rasT=setTimeout(save,500)}if(ev.target.id==='rs'&&restArm){restArm=false;const bt=document.querySelector('[data-act=restaurar]');if(bt)bt.textContent='Restaurar'}if(ev.target.id==='perfil'){S.perfil=ev.target.value.trim().slice(0,30);save()}if(ev.target.id==='nota'&&ses){const id=ses.ids[ses.i],v=ev.target.value.trim();if(v)S.nota[id]=v;else delete S.nota[id];save()}});
 addEventListener('keydown',ev=>{
   const lb=document.querySelector('.lb');if(lb){if(ev.key==='Escape')lb.remove();return}
   if(rota()!=='questao'||!ses||ev.ctrlKey||ev.metaKey||ev.altKey)return;
@@ -1278,7 +1283,7 @@ addEventListener('pagehide',()=>{marcaTempo();flush()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){marcaTempo();if(ses)ses.qIni=0;flush()}else if(ses&&ses.fase==='fazendo')ses.qIni=Date.now();
 });
-window.__t={S:()=>S,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id),flush};
+window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id),flush};
 
 /* ================= início ================= */
 (async()=>{
