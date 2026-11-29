@@ -56,5 +56,12 @@ try:
     B.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))");B.wait_for_timeout(2500)
     rem=json.loads(base64.b64decode(REPO['progresso.json'][0]).decode());ok(len(rem['tent'])==7,'ao sair do app ele envia sozinho (%d no repositório)'%len(rem['tent']))
     ok('sync-token' not in json.dumps(rem) and TOK not in json.dumps(rem),'a chave não vai para o arquivo')
+    # foto do caderno viaja
+    A.evaluate("__t.S().trSel='Probabilidade'");A.evaluate('location.hash="#conteudo"');A.wait_for_timeout(200)
+    from PIL import Image;Image.new('RGB',(800,1000),'white').save('/tmp/pg2.jpg')
+    A.set_input_files('#ft-in','/tmp/pg2.jpg');A.wait_for_timeout(1200);sync(A)
+    ok(any(k.startswith('fotos/') for k in REPO),'foto do caderno enviada ao repositório')
+    sync(B);B.evaluate("__t.S().trSel='Probabilidade'");B.evaluate('location.hash="#conteudo"');B.wait_for_timeout(1500)
+    ok(B.evaluate("(document.querySelector('img[data-foto]')||{}).src||''").startswith('data:image/jpeg'),'foto aparece no notebook')
     print('ERROS',err,'FALHAS',len(f))
 finally: srv.terminate()
