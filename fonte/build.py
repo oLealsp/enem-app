@@ -12,6 +12,7 @@ assert "/*TAX*/{}" in src
 seed = {"diario": json.loads((d / "dados" / "diario.json").read_text(encoding="utf-8")), "mapa": json.loads((d / "dados" / "mapa-progresso.json").read_text(encoding="utf-8")), "lacunas": json.loads((d / "dados" / "lacunas.json").read_text(encoding="utf-8"))}
 assert "/*SEED*/{}" in src
 assert "/*TERMO*/{}" in src
+src = src.replace("/*INC*/{}", (d / "dados" / "incompletas.json").read_text(encoding="utf-8"))
 src = src.replace("/*TERMO*/{}", json.dumps(termo, ensure_ascii=False))
 cont = {}
 for f in sorted((d / "dados").glob("conteudos-*.json")):
