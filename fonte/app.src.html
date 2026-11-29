@@ -256,6 +256,9 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .dobra summary{cursor:pointer;font:600 15px var(--sans);display:flex;justify-content:space-between;list-style:none;padding:2px 0}
 .dobra summary::-webkit-details-marker{display:none}
 .dobra[open] summary{margin-bottom:10px}
+
+/* cabeçalho compacto no celular */
+@media(max-width:480px){header{padding-top:14px}header .top{padding-top:10px}header h1{font-size:27px;line-height:1}header small{margin-top:6px;font-size:9.5px;letter-spacing:.3em}nav a{padding:12px 7px 10px;font-size:10.5px;letter-spacing:.05em}}
 </style>
 </head>
 <body>
@@ -271,7 +274,7 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
-const VERSAO='28/11 · trilha 2';
+const VERSAO='29/11 · revisão 1';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -347,7 +350,7 @@ function reindex(){
     const a=ASS[x.assunto];
     IDX.set(x.id,Object.assign({},x,{_p:p.pacoteId,_pn:p.nome||p.pacoteId,disciplina:x.disciplina||(a?a.disc:''),assunto:x.assunto||''}));
   }
-  LIST=[...IDX.values()].filter(x=>!x.anulada);
+  LIST=[...IDX.values()].filter(x=>!x.anulada&&(x._p!=='exemplo'||!PACKS.length)); // exemplos fictícios somem quando há prova oficial
 }
 const porId=id=>IDX.get(id);
 function sanFiltro(){
@@ -605,12 +608,12 @@ const qHoje=()=>S.tent.filter(t=>t.d===hoje()).length;
 function proximo(){
   const pend=pendentes();
   if(pend.length)return {k:'rev',t:'Revisão do dia',d:pend.length+' questão(ões) para rever. É curto e já conta como começar.',b:'Começar revisão',act:'revisar'};
-  const lac=S.lac.findIndex(l=>l.status!=='Resolvida');
-  if(lac>=0){const l=S.lac[lac];return {k:'lac',t:'Lacuna: '+l.duvida,d:l.como_resolver||'',b:'Estudar isto ('+BLOCOS[S.bloco].min+' min)',act:'foco',v:'lac:'+lac,rot:l.duvida,disc:l.disciplina,b2:'Já resolvi',act2:'lac-ok',v2:lac}}
   const itens=Object.entries(S.mapa).map(([c,m])=>({c,...m}));
   const ordem={Alta:0,'Média':1,Baixa:2};
   const em=itens.filter(m=>m.status==='Em estudo').sort((a,b)=>(ordem[a.prioridade]??3)-(ordem[b.prioridade]??3))[0];
   if(em){const e=etapas(em.c),f=!e.texto?'ler o texto':!e.video?'assistir à videoaula':!e.resumo?'fazer o resumo':!e.q?'resolver as questões':'finalizar';return {k:'map',t:em.c,d:'Próxima etapa: '+f+'.',b:'Continuar',act:'cont',v:em.c}}
+  const lac=S.lac.findIndex(l=>l.status!=='Resolvida');
+  if(lac>=0){const l=S.lac[lac];return {k:'lac',t:'Lacuna: '+l.duvida,d:l.como_resolver||'',b:'Estudar isto ('+BLOCOS[S.bloco].min+' min)',act:'foco',v:'lac:'+lac,rot:l.duvida,disc:l.disciplina,b2:'Já resolvi',act2:'lac-ok',v2:lac}}
   return {k:'livre',t:'Questões novas',d:'Nada pendente. Faça 10 questões inéditas.',b:'Começar',act:'livre'};
 }
 function vHoje(){
@@ -680,7 +683,7 @@ function vInicio(){
   <p class="mut">Duração: <b>${dur(Math.round(Math.min(c.n,Math.max(n,1))*c.min))}</b> para ${Math.min(c.n,n)} questões${n<c.n?` (só há ${n} com esses filtros)`:''}.</p>
   <button class="pri" data-act="simulado" ${n?'':'disabled'}>Começar simulado</button></div>
   <div class="card"><div class="kpis"><div class="kpi"><b>${feitas}</b><span>questões feitas</span></div><div class="kpi"><b>${pct(acertos,feitas)}</b><span>acerto (última tentativa)</span></div><div class="kpi"><b>${pend}</b><span>revisões para hoje</span></div><div class="kpi"><b>${LIST.length}</b><span>questões no banco</span></div></div></div>
-  <p class="mut">As ${EXEMPLO.questoes.length} questões de exemplo foram escritas para testar o app. Não são do ENEM. As provas reais entram como pacotes, na aba Dados.</p>`;
+  ${PACKS.length?'':`<p class="mut">As ${EXEMPLO.questoes.length} questões de exemplo foram escritas para testar o app. Não são do ENEM. Baixe uma prova acima e elas saem do banco.</p>`}`;
 }
 
 function vQuestao(){
