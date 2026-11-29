@@ -109,7 +109,7 @@ try:
   ok(pg.evaluate("__f.ext(1985)")=='mil novecentos e oitenta e cinco' and pg.evaluate("__f.extR(2.5)")=='dois reais e cinquenta centavos','números por extenso para a voz')
   F=pg.evaluate('__f.F()');ok(len(F['sess'])>=20,'sessões registradas (%d)'%len(F['sess']))
   pg.evaluate("__f.ir('casa')");pg.click('[data-f=trocar]');pg.wait_for_timeout(100);ok(pg.is_visible('#gate'),'trocar pessoa volta para a escolha')
-  pg.click('[data-g=adm]');pg.wait_for_timeout(300);ok(pg.is_visible('body>header') and 'Próximo passo' in pg.text_content('#app'),'Everton abre o app de estudos sem mudança')
+  pg.click('[data-g=adm]');pg.wait_for_timeout(300);ok(pg.is_visible('body>header') and 'Estudar agora' in pg.text_content('#app'),'Everton abre o app de estudos sem mudança')
   ok(pg.locator('.troca-hd').count()==1,'Adm tem botão Trocar no topo')
   pg.reload();pg.wait_for_timeout(500);ok(not pg.is_visible('#gate'),'Adm lembrado ao reabrir')
   # outro aparelho (Adm), importa o relatório
