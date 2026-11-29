@@ -13,6 +13,12 @@ seed = {"diario": json.loads((d / "dados" / "diario.json").read_text(encoding="u
 assert "/*SEED*/{}" in src
 assert "/*TERMO*/{}" in src
 src = src.replace("/*TERMO*/{}", json.dumps(termo, ensure_ascii=False))
+fat = (d / "fatima.html").read_text(encoding="utf-8")
+i0, i1 = fat.index("<style>"), fat.index("</style>") + len("</style>")
+src = src.replace("</head>", fat[i0:i1] + "\n</head>", 1)
+src = src.replace("<body>", "<body>\n<script>try{var q=localStorage.getItem('quem');document.body.className+=q==='fatima'?' modo-fatima':q==='adm'?'':' modo-gate'}catch(e){}</script>", 1)
+k = src.rindex("</body>")
+src = src[:k] + fat[:i0] + fat[i1:] + "\n" + src[k:]
 res = src.replace("/*TAX*/{}", json.dumps(out, ensure_ascii=False)).replace("/*SEED*/{}", json.dumps(seed, ensure_ascii=False).replace("</", "<\\/"))
 (d / "index.html").write_text(res, encoding="utf-8")
 print("ok", sum(len(s) for a in out.values() for s in a.values()), "assuntos")

@@ -7,7 +7,7 @@ def ok(c,m):
     if not c:f.append(m)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');pg=ctx.new_page()
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');pg=(ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
     pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
     # simula pacote antigo (v1, sem assuntos) servido antes
     def velho(route):

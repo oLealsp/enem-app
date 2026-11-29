@@ -7,7 +7,7 @@ def ok(c,m):
     if not c:f.append(m)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},device_scale_factor=2,service_workers='block');pg=ctx.new_page()
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},device_scale_factor=2,service_workers='block');pg=(ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
     pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
     pg.goto(URL+'#trilha');pg.wait_for_timeout(500)
     t=pg.text_content('#app');ok('Trilha' in t and 'conteúdos finalizados' in t and 'Lacunas' in t,'Trilha com resumo, lacunas e diário')
