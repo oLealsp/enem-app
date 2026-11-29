@@ -8,10 +8,10 @@ with sync_playwright() as p:
     b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},device_scale_factor=2);pg=(ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
     pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
     pg.goto(URL);pg.wait_for_timeout(400)
-    ok('Próximo passo' in pg.text_content('#app'),'abre direto na tela Hoje')
+    ok('Estudar agora' in pg.text_content('#app'),'abre direto na tela Hoje')
     S=pg.evaluate('__t.S()')
     ok(len(S['estudo'])==4 and len(S['lac'])==3 and len(S['mapa'])>=30,'dados do Notion carregados (4 sessões, 3 lacunas, mapa)')
-    ok('Próxima etapa' in pg.text_content('#app'),'sem revisões, prioriza o conteúdo da trilha em estudo')
+    ok('próxima etapa' in pg.text_content('#app').lower(),'sem revisões, prioriza o conteúdo da trilha em estudo')
     pg.evaluate("Object.values(__t.S().mapa).forEach(m=>{if(m.status==='Em estudo')m.status='Estudado'})");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(100);pg.evaluate('location.hash="#hoje"');pg.wait_for_timeout(200)
     ok('Lacuna' in pg.text_content('#app'),'sem conteúdo em estudo, mostra a lacuna aberta')
     pg.screenshot(path='h_hoje.png')
