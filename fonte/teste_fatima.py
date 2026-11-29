@@ -46,6 +46,7 @@ try:
   pg.reload();pg.wait_for_timeout(600);ok(pg.is_visible('#fat') and not pg.is_visible('#gate'),'lembra que é a Fátima ao reabrir')
   w=pg.evaluate('[document.documentElement.scrollWidth,innerWidth]');ok(w[0]<=w[1],'sem rolagem horizontal')
   # percorrer TODAS as lições de todas as matérias (acertando)
+  pg.evaluate("__f.ir('materia','mat')");pg.wait_for_timeout(80);pg.screenshot(path='f_mat0.png',full_page=True)
   for m in ['ler','mat','cel']:
     n=pg.evaluate(f"__f.MATERIAS.{m}.lic.length")
     for i in range(n):
