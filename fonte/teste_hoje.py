@@ -16,7 +16,7 @@ with sync_playwright() as p:
     ok('Lacuna' in pg.text_content('#app'),'sem conteúdo em estudo, mostra a lacuna aberta')
     pg.screenshot(path='h_hoje.png')
     pg.click('[data-act=foco]');pg.wait_for_timeout(300)
-    ok(pg.query_selector('#ft') is not None and 'Em foco' in pg.text_content('#app'),'foco inicia com timer')
+    ok(pg.query_selector('#ft') is not None and 'Estudando' in pg.text_content('#app'),'foco inicia com timer')
     pg.reload();pg.wait_for_timeout(400)
     ok(pg.query_selector('#ft') is not None,'foco sobrevive a recarregar')
     pg.click('[data-act=foco-fim]');pg.wait_for_timeout(200)
