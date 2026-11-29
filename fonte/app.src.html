@@ -274,7 +274,7 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
-const VERSAO='29/11 · Fátima 1';
+const VERSAO='29/11 · Fátima 2';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -747,6 +747,10 @@ function vResultado(){
   <div class="row"><button data-act="copiaSessao">Copiar resumo para o Claude</button>${ses.assunto?`<button class="pri" data-act="res-cont">Voltar ao conteúdo</button>`:`<button class="pri" data-act="fimrev">Voltar ao início</button>`}</div>`;
 }
 
+function vProg(){
+  const ab=S.progAba==='fatima'&&window.fatPainel?'fatima':'eu';
+  return `<div class="tabs" role="tablist"><button role="tab" class="tab ${ab==='eu'?'on':''}" data-act="prog-aba" data-v="eu">Meu progresso</button><button role="tab" class="tab ${ab==='fatima'?'on':''}" data-act="prog-aba" data-v="fatima">Fátima</button></div>`+(ab==='fatima'?window.fatPainel():vDesempenho());
+}
 function vDesempenho(){
   const P=S.perf,lim=P?Date.now()-P*864e5:0,todos=S.tent.filter(t=>IDX.has(t.q)&&t.ts>=lim);
   const per=[[7,'7 dias'],[30,'30 dias'],[0,'Tudo']].map(([k,v])=>`<button class="chip ${P===k?'on':''}" data-act="perf" data-v="${k}">${v}</button>`).join('');
@@ -805,7 +809,7 @@ function render(){
   if((r==='questao'||r==='resultado')&&!ses)r='hoje';
   if(r==='resultado'&&ses.fase!=='revisao')r='questao';
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
-  $('#app').innerHTML=r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vDesempenho():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():vHoje();
+  $('#app').innerHTML=r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():vHoje();
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
   if(r==='dados')estimar();
@@ -899,6 +903,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='ofi-baixa')baixaOfi(v);
   else if(a==='ofi-dia')diaOfi(v);
   else if(a==='lingua'){S.lingua=v;save();render()}
+  else if(a==='prog-aba'){S.progAba=v;save();render();scrollTo(0,0)}
   else if(a==='tr-area'){S.trArea=v;save();flush();render()}
   else if(a==='tr-disc'){(S.trDisc??={})[document.querySelector('.tab.on[data-act=tr-area]').dataset.v]=v;save();flush();render()}
   else if(a==='cont'){S.trSel=v;save();location.hash='#conteudo';render();scrollTo(0,0)}
