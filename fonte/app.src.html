@@ -268,6 +268,16 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .txt-c p{margin:8px 0}.txt-c p.ex{background:var(--paper,#1C1E20);border-left:2px solid var(--mut);padding:10px 12px;margin:10px 0;font-size:.95em}
 .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* legibilidade no celular (auditoria 29/11) */
+h3{font-size:12.5px}.kicker{font-size:12.5px}label{font-size:12.5px}th{font-size:12.5px}.tag{font-size:12.5px}
+.tabs{flex-wrap:wrap;overflow:visible}.tabs .tab{flex:0 0 auto}
+.etapa h3 .num{font-size:1em}
+.lnk[data-act=cont-voltar]{min-height:44px;display:inline-flex;align-items:center}
+.troca-hd{min-height:40px!important}
+.tag.dif{color:var(--ink);border-color:var(--mut2,#6f6c66)}.tag.dif.d3,.tag.dif.d4{border-color:var(--red);color:var(--ink)}
+.tri{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}.tri>div{border:1px solid var(--line);padding:10px 12px}.tri b{display:block;font:600 28px var(--disp);color:var(--ink)}.tri span{font-size:13px;color:var(--mut)}
+.tr-inc{color:var(--red)}
+.tr-sub{font-size:13px!important}.tr-num{font-size:13px!important}.alt .eye{font-size:13px}
 </style>
 </head>
 <body>
@@ -284,11 +294,38 @@ const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
 const CONT=/*CONT*/{};
-const VERSAO='29/11 · Fátima 3';
+const VERSAO='29/11 · TRI oficial';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
 const CONF={confiante:'Confiante',duvida:'Dúvida',chutei:'Chutei'};
+/* ================= TRI: dificuldade oficial do INEP e nota estimada ================= */
+const nivel=x=>x&&x.tri?Math.round(500+100*x.tri.b):0;
+const DIF=[['f','Fácil'],['m','Média'],['d','Difícil'],['md','Muito difícil']];
+const difDe=x=>{const n=nivel(x);return !n?'':n<600?'f':n<700?'m':n<800?'d':'md'};
+const difNome=k=>(DIF.find(d=>d[0]===k)||['',''])[1];
+const porNivel=l=>[...l].sort((a,b)=>(nivel(a)||999)-(nivel(b)||999));
+function profic(tents){ // estimativa EAP no modelo de 3 parâmetros, com os parâmetros oficiais dos itens
+  const it=[],vis=new Set();
+  for(let i=tents.length-1;i>=0;i--){const t=tents[i];if(vis.has(t.q))continue;vis.add(t.q);const x=IDX.get(t.q);if(x&&x.tri)it.push([[x.tri.a,x.tri.b,x.tri.c],!!t.ok])}
+  if(it.length<8)return null;
+  const th=[],ll=[];
+  for(let v=-3;v<=5.0001;v+=0.05){let l=-v*v/2;for(const [[a,b,c],ok] of it){const p=c+(1-c)/(1+Math.exp(-a*(v-b)));l+=Math.log(ok?p:1-p)}th.push(v);ll.push(l)}
+  const mx=Math.max(...ll);let sw=0,sm=0,ss=0;
+  for(let i=0;i<th.length;i++){const w=Math.exp(ll[i]-mx);sw+=w;sm+=w*th[i];ss+=w*th[i]*th[i]}
+  const m=sm/sw,sd=Math.sqrt(Math.max(0,ss/sw-m*m));
+  return {nota:Math.round(500+100*m),ep:Math.round(100*sd),n:it.length};
+}
+const porArea=(tents,a)=>tents.filter(t=>{const x=IDX.get(t.q);return x&&x.area===a});
+function triCard(tents,titulo,nota,soCom){
+  const cel=Object.entries(AREAS).map(([k,v])=>{const r=profic(porArea(tents,k));if(soCom&&!r)return '';return `<div><span>${v}</span><b>${r?r.nota:'—'}</b><span>${r?'± '+r.ep+' · '+r.n+' questões':'mín. 8 questões'}</span></div>`}).join('');
+  return `<div class="card"><h3>${titulo}</h3><div class="tri">${cel}</div><p class="mut" style="margin:10px 0 0">${nota}</p></div>`;
+}
+function difTabela(tents){
+  const g={};for(const t of tents){const x=IDX.get(t.q),k=difDe(x);if(!k)continue;const z=g[k]||(g[k]={n:0,ok:0});z.n++;if(t.ok)z.ok++}
+  if(!Object.keys(g).length)return '';
+  return `<table><thead><tr><th>Dificuldade</th><th class="n">Certas</th><th class="n">Acerto</th></tr></thead><tbody>${DIF.filter(([k])=>g[k]).map(([k,v])=>`<tr><td>${v}</td><td class="n">${g[k].ok}/${g[k].n}</td><td class="n">${pct(g[k].ok,g[k].n)}</td></tr>`).join('')}</tbody></table>`;
+}
 const RPT=['Gabarito parece errado','Texto ou alternativa errada','Imagem faltando ou ruim','Assunto (categoria) errado','Outro'];
 const X='Exemplo fictício',MAXT=600;
 const q=(id,area,disc,assunto,textoBase,enunciado,alts,gabarito,explicacao)=>({id,area,disciplina:disc,assunto,fonte:X,textoBase,enunciado,alternativas:alts.map((t,i)=>({letra:'ABCDE'[i],texto:t})),gabarito,explicacao,anulada:false});
@@ -317,7 +354,7 @@ q('ex-lc-04','LC','Inglês','Compreensão de textos (língua estrangeira)','Noti
 
 /* ================= estado e armazenamento (IndexedDB; plano B em memória) ================= */
 function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,
-  filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:''},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
+  filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:'',dif:'',ord:'sorteio'},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
 let S=novo(),ses=null,PACKS=[],IDX=new Map(),LIST=[],UC=null,db=null,modo='memória (some ao fechar)',persist=null,pedido=false;
 const idb={
   open:()=>new Promise(res=>{try{const r=indexedDB.open('enem-questoes',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}),
@@ -327,7 +364,7 @@ const idb={
 };
 let tS=null,tQ=null;
 const save=()=>{clearTimeout(tS);tS=setTimeout(()=>idb.put('estado',S),250)};
-const saveSes=()=>{clearTimeout(tQ);tQ=setTimeout(()=>idb.put('ses',ses),250)};
+const saveSes=()=>{clearTimeout(tQ);tQ=null;idb.put('ses',ses)};
 const flush=()=>{if(tS){clearTimeout(tS);tS=null;idb.put('estado',S)}if(tQ){clearTimeout(tQ);tQ=null;idb.put('ses',ses)}};
 const endSes=()=>{ses=null;clearTimeout(tQ);tQ=null;idb.put('ses',null)};
 const pedirPersist=async()=>{if(pedido)return;pedido=true;try{if(navigator.storage&&navigator.storage.persist)persist=await navigator.storage.persist()}catch(e){}};
@@ -337,7 +374,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgTag=i=>`<img data-act="zoom" src="${esc(i.src)}" alt="${esc(i.alt||'')}" tabindex="0">`;
 const comImg=(t,x,us)=>txt(t).replace(/\[\[img:(\d+)\]\]/g,(m,k)=>{const i=(x.imagens||[])[+k];if(!i||!/^data:image\//.test(i.src||''))return '';us.add(+k);return imgTag(i)});
-const txt=s=>s?esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join(''):'';
+const inlMd=h=>h.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(“"'—–-])_([^_\n]+?)_(?=[\s.,;:!?)”"'—–-]|$)/gm,'$1<i>$2</i>').replace(/\\\*/g,'*').replace(/&lt;(\/?)(sub|sup)&gt;/g,'<$1$2>');
+const txt=s=>s?inlMd(esc(s)).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join(''):'';
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hoje=()=>ymd(new Date());
@@ -403,6 +441,7 @@ function filtrar(f){
     if(f.prova&&x._p!==f.prova)return false;
     if(f.ano&&String(x.ano||'')!==f.ano)return false;
     if(f.aplic&&(x.aplicacao||'')!==f.aplic)return false;
+    if(f.dif&&difDe(x)!==f.dif)return false;
     if(qq){if(!x._s)x._s=norm(x.textoBase+' '+x.enunciado+' '+x.assunto+' '+x.alternativas.map(a=>a.texto).join(' '));if(!x._s.includes(qq))return false}
     const t=u[x.id];
     switch(f.status){
@@ -510,7 +549,7 @@ async function atualizaOfi(){ // pacotes já baixados com versão antiga: baixa 
   const velhos=OFI.filter(o=>{const p=PACKS.find(z=>z.pacoteId==='enem-'+o.ano);return p&&(+p.versao||1)<(+o.versao||1)});
   let n=0;
   for(const o of velhos){try{const r=await fetch('packs/'+o.arquivo,{cache:'no-cache'});if(!r.ok)continue;const p=await r.json();if(validar(p).erros.length)continue;await guardarPack(p);n++}catch(e){}}
-  if(n){sanFiltro();save();toast(n===1?'Prova atualizada com os assuntos.':n+' provas atualizadas com os assuntos.');render()}
+  if(n){sanFiltro();save();toast(n===1?'Prova atualizada: assuntos revisados e dificuldade oficial.':n+' provas atualizadas: assuntos revisados e dificuldade oficial.');render()}
 }
 const temPack=y=>PACKS.some(p=>p.pacoteId==='enem-'+y);
 const TEMPO_DIA=(y,d)=>y>=2017?(d===1?330:300):(d===1?270:330);
@@ -569,14 +608,16 @@ function vTrilha(){
   const l=t[A][D],nf=l.filter(c=>FIN.includes(stOf(c))).length;
   const prox=l.find(c=>!FIN.includes(stOf(c)));
   const nomeD=d=>d==='Geral'?'Leitura':d;
+  const totA=LIST.filter(x=>x.area===A).length||1;
+  const inc=n=>n/totA>=0.08?'Cai muito':n/totA>=0.03?'Cai bastante':'';
   const row=(c,n)=>{const st=stOf(c),e=etapas(c),ne=[e.texto,e.video,e.resumo,e.q].filter(Boolean).length,g=qa[c],f=FIN.includes(st),em=!f&&(st!=='Não iniciado'||ne);
-    const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?`Em estudo · etapa ${Math.min(ne+1,4)} de 4`:(e.nq?e.nq+' questões no banco':'Sem questões no banco');
-    return `<button class="tr-row ${f?'fin':''} ${c===prox?'prox':''}" data-act="cont" data-v="${esc(c)}"><span class="tr-num">${f?'✓':n}</span><span class="tr-txt"><span class="tr-nome">${esc(c)}</span><span class="tr-sub">${esc(sub)}</span>${em?`<span class="tr-et">${[0,1,2,3].map(k=>`<i class="${k<ne?'on':''}"></i>`).join('')}</span>`:''}</span><span class="tr-chev">›</span></button>`};
+    const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?`Em estudo · etapa ${Math.min(ne+1,4)} de 4`:(e.nq?e.nq+' questões no banco':e.nt?'Questões de assuntos ligados':'Sem questões no banco');
+    return `<button class="tr-row ${f?'fin':''} ${c===prox?'prox':''}" data-act="cont" data-v="${esc(c)}"><span class="tr-num">${f?'✓':n}</span><span class="tr-txt"><span class="tr-nome">${esc(c)}</span><span class="tr-sub">${inc(e.nq)?`<b class="tr-inc">${inc(e.nq)}</b> · `:''}${esc(sub)}</span>${em?`<span class="tr-et">${[0,1,2,3].map(k=>`<i class="${k<ne?'on':''}"></i>`).join('')}</span>`:''}</span><span class="tr-chev">›</span></button>`};
   return `<div class="card tr-top"><h2>Trilha</h2><p class="mut" style="margin:4px 0 0">${fin} de ${todos.length} conteúdos finalizados · ${ini} iniciados · ${dur(min7)} de estudo em 7 dias</p></div>
   <div class="tabs" role="tablist">${ars.map(([k,n])=>`<button role="tab" class="tab ${k===A?'on':''}" data-act="tr-area" data-v="${k}">${n}</button>`).join('')}</div>
   ${discs.length>1?`<div class="tabs sub" role="tablist">${discs.map(d=>`<button role="tab" class="tab ${d===D?'on':''}" data-act="tr-disc" data-v="${esc(d)}">${esc(nomeD(d))}</button>`).join('')}</div>`:''}
   <div class="card tr-lista"><div class="tr-head"><h3>${esc(nomeD(D))}</h3><span class="mut">${nf}/${l.length}</span></div><div class="bar"><i style="width:${Math.round(100*nf/l.length)}%"></i></div>
-   <p class="mut" style="margin:10px 0 4px">Na ordem: do básico ao avançado. Toque num conteúdo para abrir texto, videoaula, resumo e questões.</p>
+   <p class="mut" style="margin:10px 0 4px">Na ordem: do básico ao avançado. <b class="tr-inc">Cai muito</b> marca o que mais aparece no ENEM. Toque num conteúdo para abrir texto, videoaula, resumo e questões.</p>
    ${l.map((c,k)=>row(c,k+1)).join('')}</div>
   <details class="card dobra"><summary>Lacunas e dúvidas <span class="mut">${lacA.length}</span></summary>${lacA.length?lacA.map(([l,i])=>`<div class="tr-it"><div class="tr-n">${esc(l.duvida)}<div class="mut">${esc(l.disciplina||'')}${l.como_resolver?' · '+esc(l.como_resolver):''}</div></div><div class="row tr-b"><button class="chip" data-act="foco" data-rot="${esc(l.duvida)}" data-disc="${esc(l.disciplina||'')}" data-v="lac:${i}">Foco</button><button class="chip" data-act="lac-ok" data-v="${i}">Resolvida</button></div></div>`).join(''):'<p class="mut">Nenhuma lacuna aberta.</p>'}
    <label for="lc-t">Nova dúvida</label><input id="lc-t" type="search" maxlength="160" placeholder="O que não ficou claro?"><div class="row" style="margin-top:8px"><button data-act="lac-add">Adicionar</button></div></details>
@@ -587,10 +628,23 @@ function vTrilha(){
 
 /* ================= Conteúdo: texto → vídeo → resumo → questões ================= */
 const MINQ=5,MINRES=150;
+const REVC=[1,7,30]; // revisão do conteúdo: 1, 7 e 30 dias depois de finalizar
+const somaDias=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+const revDe=c=>{const m=S.mapa[c];if(!m||!m.fim||!FIN.includes(m.status))return null;const k=m.revs||0;if(k>=REVC.length)return null;return {k,em:somaDias(m.revEm||m.fim,REVC[k]-(k?REVC[k-1]:0))}};
+const revsHoje=()=>Object.keys(S.mapa).filter(c=>{const r=revDe(c);return r&&r.em<=hoje()});
+/* conteúdos que quase não aparecem sozinhos no ENEM usam questões de assuntos ligados (das mais fáceis às mais difíceis) */
+const FUN='Funções (afim, quadrática, exponencial, logarítmica)',NUM='Números inteiros, racionais, irracionais';
+const REL={'Regra de três composta':['Razão, proporção e regra de três'],'Equações do 1º grau e manipulação algébrica':[FUN],'Equação do 2º grau e inequações':[FUN],'Frações e operações fundamentais':[NUM],'Potenciação, radiciação e propriedades':[NUM],'Conjuntos e operações':[NUM],'Teorema de Tales':['Triângulos','Geometria plana: áreas e perímetros'],'Trigonometria básica':['Triângulos'],'Introdução à Geometria Plana':['Geometria plana: áreas e perímetros'],'Triângulos':['Geometria plana: áreas e perímetros'],
+ 'Substantivo e artigo':['Coesão e coerência (Português)','Norma culta x linguagem coloquial'],'Adjetivo e numeral':['Coesão e coerência (Português)','Norma culta x linguagem coloquial'],'Advérbio':['Coesão e coerência (Português)','Sintaxe básica (período simples e composto)'],'Pontuação e ortografia':['Norma culta x linguagem coloquial','Sintaxe básica (período simples e composto)'],'Semântica e ambiguidade':['Figuras de linguagem','Coesão e coerência (Português)'],
+ 'Arte e Literatura: conceitos iniciais':['Intertextualidade entre literatura e outras artes'],'Vocabulário em contexto':['Compreensão de textos (língua estrangeira)'],'Falsos cognatos':['Compreensão de textos (língua estrangeira)'],'Elementos coesivos (língua estrangeira)':['Compreensão de textos (língua estrangeira)'],'Inferência textual (língua estrangeira)':['Compreensão de textos (língua estrangeira)'],
+ 'Filosofia Pré-Socrática':['Pré-socráticos e Sócrates','Conhecimentos Gerais Antigos (Filosofia)'],'Platão e Aristóteles':['Conhecimentos Gerais Antigos (Filosofia)'],'Surgimento da Sociologia':['Teorias sociológicas (Durkheim, Weber, Marx)'],'Processo de Socialização':['Cultura e identidade'],'Teorias sociológicas (Durkheim, Weber, Marx)':['Trabalho e produção'],
+ 'História Clássica':['História Antiga e Medieval'],'Baixa Idade Média':['História Antiga e Medieval'],'Cultura e Sociedade na Idade Moderna':['Formação dos Estados Modernos'],
+ 'A Ciência da Biologia':['Método Científico e Origem da Vida'],'Água e sais minerais':['Fisiologia humana'],'Conceito básico da física':['Cinemática (MRU, MRUV)'],'Análise Dimensional':['Cinemática (MRU, MRUV)'],'Termometria':['Calorimetria'],'Dilatometria':['Calorimetria'],'Termodinâmica':['Calorimetria'],'Matéria e suas transformações':['Química geral (matéria, substâncias, misturas)'],'Atomística':['Tabela periódica e ligações químicas']};
+function questoesDe(c){const own=LIST.filter(x=>x.assunto===c);if(own.length>=10||!REL[c])return own;const rel=porNivel(LIST.filter(x=>REL[c].includes(x.assunto)));return [...own,...rel.slice(0,Math.max(0,15-own.length))]}
 function etapas(c){
-  const m=S.mapa[c]||{},e=m.etapas||{},qs=LIST.filter(x=>x.assunto===c),u=ultima();
+  const m=S.mapa[c]||{},e=m.etapas||{},qs=questoesDe(c),u=ultima(),own=qs.filter(x=>x.assunto===c).length;
   const feitas=qs.filter(x=>u[x.id]),ok=feitas.filter(x=>u[x.id].ok).length,alvo=Math.min(MINQ,qs.length);
-  return {texto:!!e.texto,video:!!e.video,resumo:(m.resumo||'').trim().length>=MINRES,q:qs.length?feitas.length>=alvo:!!e.qfora,nq:qs.length,feitas:feitas.length,ok,alvo};
+  return {texto:!!e.texto,video:!!e.video,resumo:(m.resumo||'').trim().length>=MINRES,q:qs.length?feitas.length>=alvo:!!e.qfora,nq:own,nt:qs.length,feitas:feitas.length,ok,alvo};
 }
 const linkTexto=c=>(S.mapa[c]&&S.mapa[c].lkTexto)||'https://www.google.com/search?q='+encodeURIComponent((TERMO[c]||c)+' site:brasilescola.uol.com.br');
 const linkVideo=c=>(S.mapa[c]&&S.mapa[c].lkVideo)||'https://www.youtube.com/results?search_query='+encodeURIComponent((TERMO[c]||c)+' aula ENEM');
@@ -609,14 +663,15 @@ function vConteudo(){
   const troca=(k,atual,ph)=>`<details class="troca"><summary>Usar outro link</summary><div class="row"><input id="lk-${k}" type="url" placeholder="${ph}" value="${esc(m[k==='texto'?'lkTexto':'lkVideo']||'')}" style="flex:1 1 200px"><button data-act="lk" data-v="${k}">Salvar</button></div><p class="mut">Achou um texto ou vídeo melhor? Cole aqui e ele passa a abrir neste conteúdo.</p></details>`;
   const len=(m.resumo||'').trim().length;
   return `<div class="card"><button class="lnk mut" data-act="cont-voltar">← ${esc(disc&&disc!=='Geral'?disc:'Trilha')}</button><h2 style="margin:8px 0 4px">${esc(c)}</h2><p class="mut" style="margin:0">${esc(AREA_NOME[info.area]||m.area||'')}${disc&&disc!=='Geral'&&disc!==(AREA_NOME[info.area]||m.area)?' · '+esc(disc):''}</p><div class="row" style="margin-top:12px"><button class="chip ${st!=='Não iniciado'?'on':''}" data-act="tr-st" data-v="${esc(c)}" title="Tocar muda o status">${esc(st)}</button><button class="chip" data-act="foco" data-rot="${esc(c)}" data-disc="${esc(disc)}" data-v="map:${esc(c)}">Bloco de foco</button></div></div>
+  ${(()=>{const r=revDe(c);if(!r||r.em>hoje())return '';return `<div class="card go"><h3>Revisão ${r.k+1} de ${REVC.length}</h3><p style="margin:0 0 8px">Sem olhar o texto, tente lembrar as ideias principais. Depois confira com seu resumo:</p><div class="txt-c" style="border-left:2px solid var(--line);padding-left:12px;margin:0 0 12px">${md(m.resumo||'')}</div><p class="mut" style="margin:0 0 10px">Então resolva 5 questões. As que você errou antes vêm primeiro.</p><div class="row"><button class="pri" data-act="revc-q">Resolver 5 questões</button><button data-act="revc-ok">Revisão feita</button></div></div>`})()}
   ${passo(1,e.texto,'Ler o texto',CONT[c]?`<details class="txt" ${e.texto?'':'open'}><summary>Texto-base · ${Math.max(2,Math.round(CONT[c].texto.split(/\s+/).length/180))} min de leitura</summary><div class="txt-c">${md(CONT[c].texto)}</div></details><div class="row" style="margin-top:10px"><button class="${e.texto?'':'pri'}" data-act="et" data-v="texto">${e.texto?'Lido ✓':'Já li'}</button>${m.lkTexto?`<a class="btn" href="${esc(m.lkTexto)}" target="_blank" rel="noopener">Seu link</a>`:''}</div>${troca('texto',linkTexto(c),'https://… (opcional)')}`:`<p class="mut">${m.lkTexto?'Seu link.':'Texto deste conteúdo ainda não escrito. Por enquanto, abre uma busca no Brasil Escola.'}</p><div class="row"><a class="btn" href="${esc(linkTexto(c))}" target="_blank" rel="noopener">Abrir texto</a><button class="${e.texto?'':'pri'}" data-act="et" data-v="texto">${e.texto?'Lido ✓':'Já li'}</button></div>${troca('texto',linkTexto(c),'https://…')}`)}
   ${passo(2,e.video,'Assistir à videoaula',(()=>{const vs=videosDe(c);if(!vs.length)return `<p class="mut">Vídeo deste conteúdo ainda não escolhido. Por enquanto, abre uma busca no YouTube.</p><div class="row"><a class="btn" href="${esc(linkVideo(c))}" target="_blank" rel="noopener">Abrir vídeo</a><button class="${e.video?'':'pri'}" data-act="et" data-v="video">${e.video?'Assistido ✓':'Já assisti'}</button></div>${troca('video',linkVideo(c),'https://youtube.com/…')}`;
     const k=Math.min(m.vid||0,vs.length-1),v=vs[k];
     return `<p style="margin:0 0 8px">${esc(v[1])}</p>${navigator.onLine===false?`<p class="mut">Sem internet agora: o vídeo aparece quando você estiver conectado.</p>`:`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v[0])}?rel=0&playsinline=1&modestbranding=1" title="${esc(v[1])}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
     <div class="row" style="margin-top:10px"><button class="${e.video?'':'pri'}" data-act="et" data-v="video">${e.video?'Assistido ✓':'Já assisti'}</button>${vs.length>1?`<button data-act="vid-troca">Outra aula (${k+1}/${vs.length})</button>`:''}<a class="btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(v[0])}" target="_blank" rel="noopener">Abrir no YouTube</a></div>${troca('video',linkVideo(c),'Cole um link do YouTube para usar outra aula')}`})())}
   ${passo(3,e.resumo,'Fazer o resumo',`<p class="mut">Com suas palavras, sem copiar: as 3 ideias principais, 1 exemplo e o que ainda ficou confuso. Mínimo de ${MINRES} caracteres.</p><textarea id="rs-t" rows="7" maxlength="6000" placeholder="1. …">${esc(m.resumo||'')}</textarea><div class="row" style="margin-top:8px"><button class="${e.resumo?'':'pri'}" data-act="rs">Salvar resumo</button><span class="mut" id="rs-n">${len} caracteres</span></div>`)}
-  ${passo(4,e.q,'Resolver questões',e.nq?`<p class="mut">${e.nq} questões do ENEM classificadas neste assunto. Resolva pelo menos ${e.alvo}. Feitas: <b>${e.feitas}</b>${e.feitas?` · acertos ${e.ok}/${e.feitas}`:''}.</p><div class="row"><button class="${e.q?'':'pri'}" data-act="cont-q">${e.feitas?'Resolver mais':'Resolver questões'}</button></div>`:`<p class="mut">Ainda não há questões do banco neste assunto. Faça pelo menos ${MINQ} questões em livro ou site e marque abaixo.</p><button class="${e.q?'':'pri'}" data-act="et" data-v="qfora">${e.q?'Feitas fora do app ✓':'Fiz as questões'}</button>`)}
-  <div class="card go"><h3>Finalizar</h3>${fin?`<p>Conteúdo finalizado${m.fim?' em '+br(m.fim):''}. Daqui para frente ele entra nas revisões.</p><div class="row"><button class="chip on" data-act="tr-st" data-v="${esc(c)}">${esc(st)}</button></div>`:`<p class="mut" style="margin:0 0 10px">${pode?'Tudo pronto.':'Falta: '+[!e.texto&&'texto',!e.video&&'vídeo',!e.resumo&&'resumo',!e.q&&'questões'].filter(Boolean).join(', ')+'.'}</p><button class="pri" data-act="cont-fim" ${pode?'':'disabled'}>Finalizar conteúdo</button>`}</div>`;
+  ${passo(4,e.q,'Resolver questões',e.nt?`<p class="mut">${e.nq===e.nt?e.nt+' questões do ENEM classificadas neste assunto':e.nq?e.nq+' questões deste assunto e '+(e.nt-e.nq)+' de assuntos ligados':e.nt+' questões de assuntos ligados (este conteúdo quase não cai sozinho no ENEM, mas é base para eles)'}, da mais fácil à mais difícil. Resolva pelo menos ${e.alvo}. Feitas: <b>${e.feitas}</b>${e.feitas?` · acertos ${e.ok}/${e.feitas}`:''}.</p><div class="row"><button class="${e.q?'':'pri'}" data-act="cont-q">${e.feitas?'Resolver mais':'Resolver questões'}</button></div>`:`<p class="mut">Ainda não há questões do banco neste assunto. Faça pelo menos ${MINQ} questões em livro ou site e marque abaixo.</p><button class="${e.q?'':'pri'}" data-act="et" data-v="qfora">${e.q?'Feitas fora do app ✓':'Fiz as questões'}</button>`)}
+  <div class="card go"><h3>Finalizar</h3>${fin?`<p>Conteúdo finalizado${m.fim?' em '+br(m.fim):''}. ${(()=>{const r=revDe(c);return r?'Próxima revisão: '+(r.em<=hoje()?'<b>hoje</b>':br(r.em))+' ('+(r.k+1)+' de '+REVC.length+').':(m.revs>=REVC.length?'Revisões completas: consolidado.':'')})()}</p><div class="row"><button class="chip on" data-act="tr-st" data-v="${esc(c)}">${esc(st)}</button></div>`:`<p class="mut" style="margin:0 0 10px">${pode?'Tudo pronto.':'Falta: '+[!e.texto&&'texto',!e.video&&'vídeo',!e.resumo&&'resumo',!e.q&&'questões'].filter(Boolean).join(', ')+'.'}</p><button class="pri" data-act="cont-fim" ${pode?'':'disabled'}>Finalizar conteúdo</button>`}</div>`;
 }
 
 /* ================= Hoje: o próximo passo, sem menu ================= */
@@ -627,6 +682,8 @@ const qHoje=()=>S.tent.filter(t=>t.d===hoje()).length;
 function proximo(){
   const pend=pendentes();
   if(pend.length)return {k:'rev',t:'Revisão do dia',d:pend.length+' questão(ões) para rever. É curto e já conta como começar.',b:'Começar revisão',act:'revisar'};
+  const rc=revsHoje();
+  if(rc.length){const c=rc[0],r=revDe(c);return {k:'revc',t:'Revisar: '+c,d:`Revisão ${r.k+1} de ${REVC.length} deste conteúdo (${REVC[r.k]} dia${REVC[r.k]>1?'s':''} depois). Releia seu resumo e faça 5 questões. Leva uns 15 minutos.${rc.length>1?' Mais '+(rc.length-1)+' na fila.':''}`,b:'Revisar agora',act:'cont',v:c}}
   const itens=Object.entries(S.mapa).map(([c,m])=>({c,...m}));
   const ordem={Alta:0,'Média':1,Baixa:2};
   const em=itens.filter(m=>m.status==='Em estudo').sort((a,b)=>(ordem[a.prioridade]??3)-(ordem[b.prioridade]??3))[0];
@@ -656,6 +713,13 @@ function vHoje(){
   ${rec.length?`<div class="card"><h3>Últimas sessões</h3><table><tbody>${rec.map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 function logEstudo(o){S.estudo.push(Object.assign({ts:Date.now(),data:hoje()},o));save()}
+const REN_MAPA={'Regra de três e proporções':'Regra de três composta','Porcentagem e juros simples/compostos':'Juros compostos e financiamentos','Equações e inequações':'Equação do 2º grau e inequações','Geometria plana e espacial':'Geometria plana: áreas e perímetros'};
+function migraMapa(){let mud=0;
+  for(const [a,b] of Object.entries(REN_MAPA)){const m=S.mapa[a];if(!m)continue;
+    if(!S.mapa[b])S.mapa[b]=m;else{const n=S.mapa[b];n.etapas=Object.assign({},m.etapas||{},n.etapas||{});if(!(n.resumo||'').trim()&&m.resumo)n.resumo=m.resumo;if(STS.indexOf(m.status)>STS.indexOf(n.status))n.status=m.status;if(!n.inicio&&m.inicio)n.inicio=m.inicio}
+    delete S.mapa[a];mud=1}
+  if(S.trSel&&REN_MAPA[S.trSel]){S.trSel=REN_MAPA[S.trSel];mud=1}
+  if(mud)save()}
 function aplicarSeed(){
   if(S.seedOk||!SEED||!SEED.diario)return;
   for(const e of SEED.diario.sessoes)S.estudo.push({ts:new Date(e.data).getTime(),data:e.data,titulo:e.titulo,disciplina:e.disciplina,min:e.min,metodo:e.metodo,resultado:e.resultado,nota:e.nota,origem:'notion'});
@@ -675,7 +739,7 @@ function vInicio(){
   const cp=cont(LIST,x=>x._p);
   const provas=[['','Todas as provas e pacotes'],...[EXEMPLO,...PACKS].filter(p=>cp.get(p.pacoteId)).map(p=>[p.pacoteId,`${p.nome||p.pacoteId} (${cp.get(p.pacoteId)})`])];
   const st=[['todas','Todas'],['ineditas','Inéditas'],['erradas','Erradas'],['frageis','Acertos frágeis'],['chutes','Chutes'],['favoritas','Favoritas'],['revisao','Revisão de hoje']];
-  const filtrado=f.areas.length||f.disc||f.assunto||f.prova||f.ano||f.aplic||f.q||f.status!=='todas';
+  const filtrado=f.dif||f.areas.length||f.disc||f.assunto||f.prova||f.ano||f.aplic||f.q||f.status!=='todas';
   const anos=[...cont(LIST.filter(x=>x.ano),x=>String(x.ano))].sort((a,b)=>b[0]-a[0]),apls=[...cont(LIST.filter(x=>x.aplicacao),x=>x.aplicacao)].sort();
   let cont1='';
   if(ses&&ses.fase==='fazendo'){
@@ -691,6 +755,8 @@ function vInicio(){
   ${sel('f-pr','Prova',f.prova,provas)}
   ${anos.length?sel('f-an','Ano',f.ano,[['','Todos os anos'],...anos.map(([k,v])=>[k,`${k} (${v})`])]):''}${apls.length?sel('f-ap','Aplicação',f.aplic,[['','Todas as aplicações'],...apls.map(([k,v])=>[k,`${k} (${v})`])]):''}
   <label>Situação</label><div class="row">${st.map(([k,v])=>`<button class="chip ${f.status===k?'on':''}" data-act="status" data-v="${k}">${v}</button>`).join('')}</div>
+  <label>Dificuldade (parâmetro oficial do INEP)</label><div class="row"><button class="chip ${!f.dif?'on':''}" data-act="dif" data-v="">Todas</button>${DIF.map(([k,v])=>`<button class="chip ${f.dif===k?'on':''}" data-act="dif" data-v="${k}">${v}</button>`).join('')}</div>
+  <label>Ordem do treino</label><div class="row"><button class="chip ${f.ord!=='facil'?'on':''}" data-act="ord" data-v="sorteio">Sorteio</button><button class="chip ${f.ord==='facil'?'on':''}" data-act="ord" data-v="facil">Da mais fácil à mais difícil</button></div>
   <label for="f-q">Buscar no texto</label><input id="f-q" type="search" value="${esc(f.q)}" placeholder="palavra ou trecho">
   <p class="mut"><b>${n}</b> questão(ões) com esses filtros.${filtrado?' <button class="ghost" data-act="limpar" style="min-height:32px;padding:0 6px">limpar filtros</button>':''}</p>
   <div class="row"><button class="pri" data-act="treino" ${n?'':'disabled'}>Treinar com correção na hora</button></div></div>
@@ -716,7 +782,7 @@ function vQuestao(){
     let c='alt';if(r.alt===a.letra)c+=' sel';if(risc.includes(a.letra))c+=' risc';
     if(feito){if(a.letra===x.gabarito)c+=' ok';else if(r.alt===a.letra)c+=' bad'}
     const img=a.img&&/^data:image\//.test(a.img)?`<img src="${esc(a.img)}" alt="" style="max-width:100%">`:'';
-    return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span class="t">${esc(a.texto)}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
+    return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span class="t">${inlMd(esc(a.texto))}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
   const usadas=new Set(),baseH=comImg(x.textoBase,x,usadas),enunH=comImg(x.enunciado,x,usadas);
   const imgs=(x.imagens||[]).map((i,k)=>usadas.has(k)||!/^data:image\//.test(i.src||'')?'':`<p>${imgTag(i)}</p>`).join('');
   const restante=sim&&!rev?ses.limite-(Date.now()-ses.ini):0;
@@ -746,7 +812,7 @@ function vQuestao(){
     ${nr?`<div class="row" style="margin-top:10px"><button data-act="encerrar">Encerrar e ver resultado (${nr})</button></div>`:''}`;
   }
   return `<div class="qbar"><span class="n">${ses.i+1}<span class="mut"> / ${ses.ids.length}</span></span>${sim&&!rev?`<span class="timer ${restante<5*60000?'low':''}" id="tm">${mmss(restante)}</span>`:''}<span class="row"><button data-act="fav" aria-label="${S.fav[id]?'Desfavoritar':'Favoritar'}">${S.fav[id]?'★':'☆'}</button><button data-act="sair">${rev?'Fechar':'Sair'}</button></span></div>
-  <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${x.disciplina?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!(x.conferencia&&x.conferencia.status==='conferida')?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
+  <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${nivel(x)&&!(sim&&!rev)?`<span class="tag dif d${DIF.findIndex(d=>d[0]===difDe(x))+1}" title="Dificuldade calculada pelo INEP">${difNome(difDe(x))} · nível ${nivel(x)}</span>`:''}${x.disciplina?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!(x.conferencia&&x.conferencia.status==='conferida')?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
   <div class="base">${baseH}${imgs}</div><div class="enun">${enunH}</div><div class="alts">${alts}</div>${acao}</div>${nav}
   <div class="row" style="margin-top:16px"><span class="mut">Letra:</span><button class="chip ${S.pref.ff!=='sans'?'on':''}" data-act="ff" data-v="serif">Serifa</button><button class="chip ${S.pref.ff==='sans'?'on':''}" data-act="ff" data-v="sans">Sem serifa</button><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>`;
 }
@@ -759,6 +825,8 @@ function vResultado(){
   const lentas=rows.filter(r=>r.r.t).sort((a,b)=>b.r.t-a.r.t).slice(0,3);
   const nf=rows.filter(r=>ses.flag[r.id]).length,tmed=resp.length?Math.round(rows.reduce((a,r)=>a+(r.r.t||0),0)/1000/rows.length):0;
   return `<div class="card"><p class="mut">${sim?'Simulado':'Treino'} concluído · ${hm(ses.seg||0)}${sim&&ses.limite?' de '+hm(ses.limite/1000)+' previstos':''}</p><div class="big">${certas} de ${rows.length}</div><p>${pct(certas,rows.length)} de acerto${bl?` · ${bl} em branco`:''}${nf?` · ${nf} marcadas para revisar`:''}${tmed?` · média de ${tmed} s por questão`:''}</p></div>
+  ${(()=>{const tt=(sim?rows:rows.filter(r=>r.r.alt)).map(r=>({q:r.id,ok:r.ok}));const tem=Object.keys(AREAS).some(k=>profic(porArea(tt,k)));const fe=rows.filter(r=>r.x&&r.r.alt!==undefined&&difDe(r.x)==='f'&&!r.ok&&(sim||r.r.alt));const dt=difTabela(tt);
+    return (tem?triCard(tt,'Nota estimada nesta sessão','Estimativa pela TRI com os parâmetros oficiais destas questões. Com poucas questões, a margem (±) é grande.',true):'')+(fe.length?`<div class="card warn"><h3>Fáceis que você errou: ${fe.length}</h3><p style="margin:0 0 10px">Na TRI, errar questão fácil derruba mais a nota do que errar difícil. Reveja estas primeiro.</p><div class="row">${fe.map(r=>`<button class="chip" data-act="ver" data-v="${r.k}">Questão ${r.k+1}</button>`).join('')}</div></div>`:'')+(dt?`<div class="card"><h3>Acerto por dificuldade</h3>${dt}</div>`:'')})()}
   <div class="card"><h3>Por disciplina</h3><table><tbody>${Object.entries(porD).map(([k,g])=>`<tr><td>${esc(k)}</td><td style="width:34%"><div class="bar"><i style="width:${Math.round(100*g.ok/g.n)}%"></i></div></td><td class="n">${g.ok}/${g.n}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>Certeza × acerto</h3>${matriz(resp.map(r=>({c:r.r.conf||'',ok:r.ok})))}<p class="mut">O ideal é acertar quase todas as marcadas como "Confiante".</p></div>
   ${lentas.length?`<div class="card"><h3>Mais demoradas</h3><table><tbody>${lentas.map(r=>`<tr><td>${r.k+1} · ${esc(r.x?r.x.assunto||nomeDisc(r.x.disciplina):'')}</td><td class="n">${Math.round(r.r.t/1000)} s</td></tr>`).join('')}</tbody></table></div>`:''}
@@ -788,6 +856,8 @@ function vDesempenho(){
   return `<div class="card"><h2>Desempenho</h2><div class="row" style="margin-bottom:12px">${per}</div><div class="kpis">
    <div class="kpi"><b>${todos.length}</b><span>respostas</span></div><div class="kpi"><b>${pct(conf.length-errC,conf.length)}</b><span>acerto quando "Confiante"</span></div>
    <div class="kpi"><b>${errC}</b><span>erros com certeza</span></div><div class="kpi"><b>${pct(chu,todos.length)}</b><span>no chute${tmed?' · '+tmed+' s/questão':''}</span></div></div></div>
+  ${triCard(todos,'Nota estimada (TRI)','Calculada com os parâmetros oficiais do INEP, usando sua última resposta em cada questão. Questões feitas logo depois de estudar o conteúdo puxam a estimativa para cima; o simulado completo dá a medida mais fiel.')}
+  ${difTabela(ul)?`<div class="card"><h3>Acerto por dificuldade</h3>${difTabela(ul)}<p class="mut" style="margin:10px 0 0">A base da nota na TRI é acertar as fáceis e as médias. Se o acerto nas fáceis está abaixo de 85%, filtre "Fácil" em Questões e treine até firmar.</p></div>`:''}
   <div class="card"><h3>Últimos 14 dias (respostas por dia)</h3><div class="strip" role="img" aria-label="Respostas por dia nos últimos 14 dias">${dias.map(d=>{const c=cd.get(d)||0;return `<i class="${c?'':'z'}" style="height:${c?Math.max(8,Math.round(100*c/mx)):5}%" title="${br(d)}: ${c}"></i>`}).join('')}</div><div class="row sp mut"><span>${br(dias[0])}</span><span>${br(dias[13])}</span></div></div>
   <div class="card"><h3>Por área (última tentativa)</h3><table><tbody>${porAr.map(([k,g])=>`<tr><td>${esc(AREAS[k]||k)}</td><td style="width:34%"><div class="bar"><i style="width:${Math.round(100*g.ok/g.n)}%"></i></div></td><td class="n">${g.ok}/${g.n}</td><td class="n">${pct(g.ok,g.n)}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>Por disciplina (última tentativa)</h3><table><tbody>${porD.map(([k,g])=>`<tr><td>${esc(nomeDisc(k))}</td><td style="width:34%"><div class="bar"><i style="width:${Math.round(100*g.ok/g.n)}%"></i></div></td><td class="n">${g.ok}/${g.n}</td><td class="n">${pct(g.ok,g.n)}</td></tr>`).join('')}</tbody></table></div>
@@ -910,7 +980,9 @@ $('#app').addEventListener('click',async ev=>{
   if(a==='area'){f.areas=f.areas.includes(v)?f.areas.filter(z=>z!==v):[...f.areas,v];f.disc='';f.assunto='';save();render()}
   else if(a==='status'){f.status=v;save();render()}
   else if(a==='limpar'){S.filtro=novo().filtro;save();render()}
-  else if(a==='treino')iniciar('treino',ordena(filtrar(f)));
+  else if(a==='treino'){const l=ordena(filtrar(f));iniciar('treino',f.ord==='facil'?porNivel(l):l)}
+  else if(a==='dif'){f.dif=f.dif===v?'':v;save();render()}
+  else if(a==='ord'){f.ord=v;save();render()}
   else if(a==='preset'){c.n=+v;save();render()}
   else if(a==='simulado'){
     c.n=Math.max(1,Math.min(180,parseInt($('#c-n').value)||15));c.min=Math.max(1,Math.min(10,parseInt($('#c-m').value)||3));c.ordem=$('#c-o').value;c.ined=$('#c-i').checked;save();
@@ -931,7 +1003,9 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='et'){const m=mexe(S.trSel);(m.etapas??={})[v]=!m.etapas[v];save();render()}
   else if(a==='lk'){const u=($('#lk-'+v).value||'').trim();if(u&&!/^https?:\/\//.test(u)){toast('Cole um link começando com http.');return}const m=mexe(S.trSel);m[v==='texto'?'lkTexto':'lkVideo']=u;save();toast(u?'Link salvo.':'Voltou para a busca automática.');render()}
   else if(a==='rs'){const m=mexe(S.trSel);m.resumo=$('#rs-t').value;save();toast((m.resumo.trim().length>=MINRES)?'Resumo salvo.':'Salvo. Ainda curto: escreva pelo menos '+MINRES+' caracteres.');render()}
-  else if(a==='cont-q'){const c=S.trSel;mexe(c);const u=ultima(),l=LIST.filter(x=>x.assunto===c);const nov=ordena(l.filter(x=>!u[x.id])),vel=ordena(l.filter(x=>u[x.id]));iniciar('treino',[...nov,...vel].slice(0,10));if(ses){ses.assunto=c;saveSes()}}
+  else if(a==='cont-q'){const c=S.trSel;mexe(c);const u=ultima(),l=questoesDe(c);const nov=porNivel(l.filter(x=>!u[x.id])),vel=ordena(l.filter(x=>u[x.id]));iniciar('treino',[...nov,...vel].slice(0,10));if(ses){ses.assunto=c;saveSes()}}
+  else if(a==='revc-q'){const c=S.trSel,u=ultima(),l=questoesDe(c);const err=l.filter(x=>u[x.id]&&!u[x.id].ok),nov=porNivel(l.filter(x=>!u[x.id])),cer=ordena(l.filter(x=>u[x.id]&&u[x.id].ok));iniciar('treino',[...err,...nov,...cer].slice(0,5));if(ses){ses.assunto=c;saveSes()}}
+  else if(a==='revc-ok'){const c=S.trSel,m=S.mapa[c],r=revDe(c);if(!r)return;m.revs=r.k+1;m.revEm=hoje();m.status=m.revs>=REVC.length?'Consolidado':'Em revisão';logEstudo({titulo:'Revisão '+m.revs+': '+c,disciplina:(ASS[c]||{}).disc||m.disciplina||'',min:15});save();toast(m.revs>=REVC.length?'Conteúdo consolidado.':'Próxima revisão em '+(REVC[m.revs]-REVC[m.revs-1])+' dias.');render();scrollTo(0,0)}
   else if(a==='cont-fim'){const c=S.trSel,e=etapas(c);if(!(e.texto&&e.video&&e.resumo&&e.q))return;const m=S.mapa[c];m.status='Estudado';m.fim=hoje();const p=e.feitas?e.ok/e.feitas:null;if(p!==null)m.dominio=p>=.8?'Bom':p>=.5?'Parcial':'Inicial';logEstudo({titulo:'Finalizado: '+c,disciplina:(ASS[c]||{}).disc||m.disciplina||'',min:0,resultado:e.feitas?`${e.ok}/${e.feitas} questões`:'questões fora do app'});toast('Conteúdo finalizado. Ele volta nas revisões.');render()}
   else if(a==='tr-st'){setMapa(v,'status',STS[(STS.indexOf(stOf(v))+1)%STS.length]);render()}
   else if(a==='lac-add'){const t=($('#lc-t').value||'').trim();if(!t){toast('Escreva a dúvida.');return}S.lac.push({duvida:t,status:'Aberta',origem:hoje()});save();toast('Dúvida anotada.');render()}
@@ -1043,7 +1117,7 @@ window.__t={S:()=>S,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id),flush};
     for(const id of S.packIds){const p=await idb.get('pack:'+id);if(p&&Array.isArray(p.questoes))PACKS.push(p)}
     ses=await idb.get('ses');
   }
-  aplicarSeed();reindex();sanFiltro();
+  aplicarSeed();migraMapa();reindex();sanFiltro();
   if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
   render();
 })();

@@ -1,138 +1,525 @@
-{"nota":"Ordem pedagógica (do mais básico ao mais avançado) por disciplina. 'termo' = palavras usadas para buscar texto e videoaula.",
-"areas":{
-"Matemática":{"Matemática":[
- ["Números inteiros, racionais, irracionais","conjuntos numéricos números inteiros racionais irracionais"],
- ["Frações e operações fundamentais","frações operações"],
- ["Potenciação, radiciação e propriedades","potenciação radiciação"],
- ["Razão, proporção e regra de três","razão proporção regra de três simples"],
- ["Regra de três e proporções","regra de três composta"],
- ["Porcentagem e juros simples","porcentagem juros simples"],
- ["Porcentagem e juros simples/compostos","juros compostos"],
- ["Razão, escalas e gráficos","escala e leitura de gráficos"],
- ["Conjuntos e operações","conjuntos operações diagrama de Venn"],
- ["Equações do 1º grau e manipulação algébrica","equação do 1º grau"],
- ["Equações e inequações","equação do 2º grau inequações"],
- ["Funções (afim, quadrática, exponencial, logarítmica)","funções afim quadrática exponencial logarítmica"],
- ["Estatística (média, mediana, moda, desvio padrão)","estatística média mediana moda desvio padrão"],
- ["Introdução à Geometria Plana","geometria plana ângulos polígonos"],
- ["Triângulos","triângulos teorema de Pitágoras semelhança"],
- ["Teorema de Tales","teorema de Tales"],
- ["Geometria plana e espacial","áreas e volumes geometria espacial"],
- ["Trigonometria básica","trigonometria no triângulo retângulo"],
- ["Análise combinatória","análise combinatória"],
- ["Probabilidade","probabilidade"]]},
-"Linguagens":{
- "Português":[
- ["Substantivo e artigo","substantivo e artigo"],
- ["Adjetivo e numeral","adjetivo e numeral"],
- ["Advérbio","advérbio"],
- ["Pontuação e ortografia","pontuação vírgula ortografia"],
- ["Sintaxe básica (período simples e composto)","período simples e composto"],
- ["Semântica e ambiguidade","semântica ambiguidade"],
- ["Coesão e coerência (Português)","coesão e coerência"],
- ["Interpretação de texto (narrativo, dissertativo, argumentativo)","interpretação de texto tipos textuais"],
- ["Gêneros textuais","gêneros textuais"],
- ["Funções da linguagem","funções da linguagem"],
- ["Figuras de linguagem","figuras de linguagem"],
- ["Norma culta x linguagem coloquial","norma culta e linguagem coloquial"],
- ["Variação linguística","variação linguística"]],
- "Literatura":[
- ["Arte e Literatura: conceitos iniciais","o que é literatura conceito de arte"],
- ["Gêneros literários: lírico","gênero lírico"],
- ["Gêneros literários: épico e narrativo","gênero épico e narrativo"],
- ["Intertextualidade entre literatura e outras artes","intertextualidade"],
- ["Escolas literárias (Trovadorismo ao Modernismo)","escolas literárias"],
- ["Obras clássicas brasileiras","obras clássicas literatura brasileira"],
- ["Literatura contemporânea","literatura contemporânea brasileira"]],
- "(sem disciplina)":[
- ["Linguagem verbal e não-verbal","linguagem verbal e não verbal"],
- ["Leitura de imagens, gráficos e tabelas","leitura de imagens charges infográficos"],
- ["Publicidade e propaganda","linguagem publicitária"]],
- "Inglês":[
- ["Vocabulário em contexto","inglês vocabulário em contexto"],
- ["Falsos cognatos","falsos cognatos inglês"],
- ["Elementos coesivos (língua estrangeira)","conectivos em inglês linking words"],
- ["Compreensão de textos (língua estrangeira)","interpretação de texto em inglês"],
- ["Inferência textual (língua estrangeira)","inferência texto em inglês"]]},
-"Ciências Humanas":{
- "História":[
- ["Conceitos e Cultura","conceitos históricos tempo fontes históricas"],
- ["História Antiga e Medieval","antiguidade oriental Egito Mesopotâmia"],
- ["História Clássica","Grécia e Roma antiga"],
- ["Baixa Idade Média","Baixa Idade Média feudalismo crise"],
- ["Formação dos Estados Modernos","absolutismo formação dos Estados modernos"],
- ["Cultura e Sociedade na Idade Moderna","Renascimento Reforma Iluminismo"],
- ["Revolução Francesa e Industrial","Revolução Francesa e Revolução Industrial"],
- ["História da América","história da América colonização independência"],
- ["Brasil Colônia, Império e República","Brasil Colônia Império República Velha"],
- ["Primeira e Segunda Guerra Mundial","Primeira e Segunda Guerra Mundial"],
- ["Era Vargas","Era Vargas"],
- ["Ditadura Militar","Ditadura Militar no Brasil"],
- ["Cultura afro-brasileira e indígena","cultura afro-brasileira e indígena"],
- ["Cidadania e direitos humanos","cidadania e direitos humanos"]],
- "Geografia":[
- ["Cartografia e leitura de mapas","cartografia escalas projeções"],
- ["Clima, vegetação e relevo do Brasil","clima vegetação relevo do Brasil"],
- ["Recursos naturais e impactos ambientais","recursos naturais impactos ambientais"],
- ["Demografia","demografia população"],
- ["Urbanização e problemas urbanos","urbanização problemas urbanos"],
- ["Agropecuária e indústria no Brasil","agropecuária no Brasil questão agrária"],
- ["Industrialização e revoluções industriais","industrialização fordismo toyotismo"],
- ["Energia, transportes e economia global","fontes de energia matriz de transportes"],
- ["Geopolítica e globalização","geopolítica globalização"]],
- "Filosofia":[
- ["Conhecimentos Gerais Antigos (Filosofia)","introdução à filosofia mito e logos"],
- ["Filosofia Pré-Socrática","filósofos pré-socráticos"],
- ["Pré-socráticos e Sócrates","Sócrates e os sofistas"],
- ["Platão e Aristóteles","Platão e Aristóteles"],
- ["Filosofia medieval (Santo Agostinho e Tomás de Aquino)","filosofia medieval Santo Agostinho Tomás de Aquino"],
- ["Filosofia moderna (Descartes, Kant, Rousseau)","filosofia moderna Descartes Kant contratualistas"],
- ["Ética e moral","ética e moral filosofia"],
- ["Existencialismo, marxismo, niilismo","Nietzsche Marx Sartre filosofia contemporânea"]],
- "Sociologia":[
- ["Surgimento da Sociologia","surgimento da sociologia"],
- ["Processo de Socialização","socialização instituições sociais"],
- ["Cultura e identidade","cultura e identidade etnocentrismo"],
- ["Teorias sociológicas (Durkheim, Weber, Marx)","Durkheim Weber Marx"],
- ["Trabalho e produção","sociologia do trabalho"],
- ["Estratificação social e desigualdade","estratificação social desigualdade"],
- ["Cidadania e democracia","cidadania e democracia sociologia"],
- ["Movimentos sociais","movimentos sociais"]]},
-"Ciências da Natureza":{
- "Biologia":[
- ["A Ciência da Biologia","introdução à biologia características dos seres vivos"],
- ["Método Científico e Origem da Vida","origem da vida método científico"],
- ["Água e sais minerais","água e sais minerais bioquímica"],
- ["Citologia (células, organelas, DNA/RNA)","citologia célula organelas"],
- ["Reinos dos seres vivos","classificação dos seres vivos reinos"],
- ["Fisiologia humana","fisiologia humana sistemas"],
- ["Imunologia","sistema imunológico vacinas"],
- ["Parasitologia","parasitoses doenças"],
- ["Genética e evolução","genética Mendel evolução"],
- ["Biotecnologia e bioética","biotecnologia"],
- ["Conceitos básicos em Ecologia e dinâmica de populações","ecologia conceitos relações ecológicas"],
- ["Ecologia (cadeias, ciclos, impactos)","cadeias alimentares ciclos biogeoquímicos"]],
- "Física":[
- ["Conceito básico da física","grandezas físicas notação científica"],
- ["Análise Dimensional","análise dimensional"],
- ["Cinemática (MRU, MRUV)","cinemática MRU MRUV"],
- ["Dinâmica (leis de Newton)","leis de Newton"],
- ["Energia, trabalho e potência","energia trabalho potência"],
- ["Termometria","termometria escalas termométricas"],
- ["Calorimetria","calorimetria"],
- ["Dilatometria","dilatação térmica"],
- ["Termodinâmica","termodinâmica"],
- ["Óptica (espelhos, lentes)","óptica espelhos lentes"],
- ["Ondas e acústica","ondulatória acústica"],
- ["Eletricidade e eletromagnetismo","eletrodinâmica circuitos eletromagnetismo"],
- ["Física moderna (relatividade, radioatividade)","física moderna radioatividade"]],
- "Química":[
- ["Matéria e suas transformações","matéria e suas transformações estados físicos"],
- ["Química geral (matéria, substâncias, misturas)","substâncias e misturas separação de misturas"],
- ["Atomística","modelos atômicos"],
- ["Tabela periódica e ligações químicas","tabela periódica ligações químicas"],
- ["Reações químicas e balanceamento","reações químicas balanceamento"],
- ["Química físico-química (soluções, pH, concentração, estequiometria)","estequiometria soluções pH"],
- ["Eletroquímica","eletroquímica pilhas eletrólise"],
- ["Química orgânica (funções, reações, hidrocarbonetos)","química orgânica funções orgânicas"],
- ["Química ambiental (poluentes, água, solo)","química ambiental"]]}}}
+{
+ "nota": "Ordem pedagógica (do mais básico ao mais avançado) por disciplina. 'termo' = palavras usadas para buscar texto e videoaula.",
+ "areas": {
+  "Matemática": {
+   "Matemática": [
+    [
+     "Números inteiros, racionais, irracionais",
+     "conjuntos numéricos números inteiros racionais irracionais"
+    ],
+    [
+     "Frações e operações fundamentais",
+     "frações operações"
+    ],
+    [
+     "Potenciação, radiciação e propriedades",
+     "potenciação radiciação notação científica"
+    ],
+    [
+     "Razão, proporção e regra de três",
+     "razão proporção regra de três simples"
+    ],
+    [
+     "Regra de três composta",
+     "regra de três composta"
+    ],
+    [
+     "Porcentagem e juros simples",
+     "porcentagem juros simples"
+    ],
+    [
+     "Razão, escalas e gráficos",
+     "escala leitura de gráficos"
+    ],
+    [
+     "Equações do 1º grau e manipulação algébrica",
+     "equação do primeiro grau sistemas"
+    ],
+    [
+     "Conjuntos e operações",
+     "conjuntos diagrama de venn"
+    ],
+    [
+     "Equação do 2º grau e inequações",
+     "equação do segundo grau inequações"
+    ],
+    [
+     "Funções (afim, quadrática, exponencial, logarítmica)",
+     "funções afim quadrática exponencial"
+    ],
+    [
+     "Juros compostos e financiamentos",
+     "juros compostos"
+    ],
+    [
+     "Estatística (média, mediana, moda, desvio padrão)",
+     "estatística média mediana moda"
+    ],
+    [
+     "Introdução à Geometria Plana",
+     "ângulos geometria plana introdução"
+    ],
+    [
+     "Triângulos",
+     "triângulos pitágoras semelhança"
+    ],
+    [
+     "Teorema de Tales",
+     "teorema de tales"
+    ],
+    [
+     "Geometria plana: áreas e perímetros",
+     "áreas de figuras planas perímetro"
+    ],
+    [
+     "Geometria espacial: volumes e sólidos",
+     "geometria espacial volume sólidos"
+    ],
+    [
+     "Trigonometria básica",
+     "trigonometria no triângulo retângulo"
+    ],
+    [
+     "Análise combinatória",
+     "análise combinatória"
+    ],
+    [
+     "Probabilidade",
+     "probabilidade"
+    ]
+   ]
+  },
+  "Linguagens": {
+   "Português": [
+    [
+     "Substantivo e artigo",
+     "substantivo e artigo"
+    ],
+    [
+     "Adjetivo e numeral",
+     "adjetivo e numeral"
+    ],
+    [
+     "Advérbio",
+     "advérbio"
+    ],
+    [
+     "Pontuação e ortografia",
+     "pontuação vírgula ortografia"
+    ],
+    [
+     "Sintaxe básica (período simples e composto)",
+     "período simples e composto"
+    ],
+    [
+     "Semântica e ambiguidade",
+     "semântica ambiguidade"
+    ],
+    [
+     "Coesão e coerência (Português)",
+     "coesão e coerência"
+    ],
+    [
+     "Interpretação de texto (narrativo, dissertativo, argumentativo)",
+     "interpretação de texto tipos textuais"
+    ],
+    [
+     "Gêneros textuais",
+     "gêneros textuais"
+    ],
+    [
+     "Funções da linguagem",
+     "funções da linguagem"
+    ],
+    [
+     "Figuras de linguagem",
+     "figuras de linguagem"
+    ],
+    [
+     "Norma culta x linguagem coloquial",
+     "norma culta e linguagem coloquial"
+    ],
+    [
+     "Variação linguística",
+     "variação linguística"
+    ]
+   ],
+   "Literatura": [
+    [
+     "Arte e Literatura: conceitos iniciais",
+     "o que é literatura conceito de arte"
+    ],
+    [
+     "Gêneros literários: lírico",
+     "gênero lírico"
+    ],
+    [
+     "Gêneros literários: épico e narrativo",
+     "gênero épico e narrativo"
+    ],
+    [
+     "Intertextualidade entre literatura e outras artes",
+     "intertextualidade"
+    ],
+    [
+     "Escolas literárias (Trovadorismo ao Modernismo)",
+     "escolas literárias"
+    ],
+    [
+     "Obras clássicas brasileiras",
+     "obras clássicas literatura brasileira"
+    ],
+    [
+     "Literatura contemporânea",
+     "literatura contemporânea brasileira"
+    ]
+   ],
+   "(sem disciplina)": [
+    [
+     "Linguagem verbal e não-verbal",
+     "linguagem verbal e não verbal"
+    ],
+    [
+     "Leitura de imagens, gráficos e tabelas",
+     "leitura de imagens charges infográficos"
+    ],
+    [
+     "Publicidade e propaganda",
+     "linguagem publicitária"
+    ]
+   ],
+   "Inglês": [
+    [
+     "Vocabulário em contexto",
+     "inglês vocabulário em contexto"
+    ],
+    [
+     "Falsos cognatos",
+     "falsos cognatos inglês"
+    ],
+    [
+     "Elementos coesivos (língua estrangeira)",
+     "conectivos em inglês linking words"
+    ],
+    [
+     "Compreensão de textos (língua estrangeira)",
+     "interpretação de texto em inglês"
+    ],
+    [
+     "Inferência textual (língua estrangeira)",
+     "inferência texto em inglês"
+    ]
+   ]
+  },
+  "Ciências Humanas": {
+   "História": [
+    [
+     "Conceitos e Cultura",
+     "conceitos históricos tempo fontes históricas"
+    ],
+    [
+     "História Antiga e Medieval",
+     "antiguidade oriental Egito Mesopotâmia"
+    ],
+    [
+     "História Clássica",
+     "Grécia e Roma antiga"
+    ],
+    [
+     "Baixa Idade Média",
+     "Baixa Idade Média feudalismo crise"
+    ],
+    [
+     "Formação dos Estados Modernos",
+     "absolutismo formação dos Estados modernos"
+    ],
+    [
+     "Cultura e Sociedade na Idade Moderna",
+     "Renascimento Reforma Iluminismo"
+    ],
+    [
+     "Revolução Francesa e Industrial",
+     "Revolução Francesa e Revolução Industrial"
+    ],
+    [
+     "História da América",
+     "história da América colonização independência"
+    ],
+    [
+     "Brasil Colônia, Império e República",
+     "Brasil Colônia Império República Velha"
+    ],
+    [
+     "Primeira e Segunda Guerra Mundial",
+     "Primeira e Segunda Guerra Mundial"
+    ],
+    [
+     "Era Vargas",
+     "Era Vargas"
+    ],
+    [
+     "Ditadura Militar",
+     "Ditadura Militar no Brasil"
+    ],
+    [
+     "Cultura afro-brasileira e indígena",
+     "cultura afro-brasileira e indígena"
+    ],
+    [
+     "Cidadania e direitos humanos",
+     "cidadania e direitos humanos"
+    ]
+   ],
+   "Geografia": [
+    [
+     "Cartografia e leitura de mapas",
+     "cartografia escalas projeções"
+    ],
+    [
+     "Clima, vegetação e relevo do Brasil",
+     "clima vegetação relevo do Brasil"
+    ],
+    [
+     "Recursos naturais e impactos ambientais",
+     "recursos naturais impactos ambientais"
+    ],
+    [
+     "Demografia",
+     "demografia população"
+    ],
+    [
+     "Urbanização e problemas urbanos",
+     "urbanização problemas urbanos"
+    ],
+    [
+     "Agropecuária e indústria no Brasil",
+     "agropecuária no Brasil questão agrária"
+    ],
+    [
+     "Industrialização e revoluções industriais",
+     "industrialização fordismo toyotismo"
+    ],
+    [
+     "Energia, transportes e economia global",
+     "fontes de energia matriz de transportes"
+    ],
+    [
+     "Geopolítica e globalização",
+     "geopolítica globalização"
+    ]
+   ],
+   "Filosofia": [
+    [
+     "Conhecimentos Gerais Antigos (Filosofia)",
+     "introdução à filosofia mito e logos"
+    ],
+    [
+     "Filosofia Pré-Socrática",
+     "filósofos pré-socráticos"
+    ],
+    [
+     "Pré-socráticos e Sócrates",
+     "Sócrates e os sofistas"
+    ],
+    [
+     "Platão e Aristóteles",
+     "Platão e Aristóteles"
+    ],
+    [
+     "Filosofia medieval (Santo Agostinho e Tomás de Aquino)",
+     "filosofia medieval Santo Agostinho Tomás de Aquino"
+    ],
+    [
+     "Filosofia moderna (Descartes, Kant, Rousseau)",
+     "filosofia moderna Descartes Kant contratualistas"
+    ],
+    [
+     "Ética e moral",
+     "ética e moral filosofia"
+    ],
+    [
+     "Existencialismo, marxismo, niilismo",
+     "Nietzsche Marx Sartre filosofia contemporânea"
+    ]
+   ],
+   "Sociologia": [
+    [
+     "Surgimento da Sociologia",
+     "surgimento da sociologia"
+    ],
+    [
+     "Processo de Socialização",
+     "socialização instituições sociais"
+    ],
+    [
+     "Cultura e identidade",
+     "cultura e identidade etnocentrismo"
+    ],
+    [
+     "Teorias sociológicas (Durkheim, Weber, Marx)",
+     "Durkheim Weber Marx"
+    ],
+    [
+     "Trabalho e produção",
+     "sociologia do trabalho"
+    ],
+    [
+     "Estratificação social e desigualdade",
+     "estratificação social desigualdade"
+    ],
+    [
+     "Cidadania e democracia",
+     "cidadania e democracia sociologia"
+    ],
+    [
+     "Movimentos sociais",
+     "movimentos sociais"
+    ]
+   ]
+  },
+  "Ciências da Natureza": {
+   "Biologia": [
+    [
+     "A Ciência da Biologia",
+     "introdução à biologia características dos seres vivos"
+    ],
+    [
+     "Método Científico e Origem da Vida",
+     "origem da vida método científico"
+    ],
+    [
+     "Água e sais minerais",
+     "água e sais minerais bioquímica"
+    ],
+    [
+     "Citologia (células, organelas, DNA/RNA)",
+     "citologia célula organelas"
+    ],
+    [
+     "Reinos dos seres vivos",
+     "classificação dos seres vivos reinos"
+    ],
+    [
+     "Fisiologia humana",
+     "fisiologia humana sistemas"
+    ],
+    [
+     "Imunologia",
+     "sistema imunológico vacinas"
+    ],
+    [
+     "Parasitologia",
+     "parasitoses doenças"
+    ],
+    [
+     "Genética e evolução",
+     "genética Mendel evolução"
+    ],
+    [
+     "Biotecnologia e bioética",
+     "biotecnologia"
+    ],
+    [
+     "Conceitos básicos em Ecologia e dinâmica de populações",
+     "ecologia conceitos relações ecológicas"
+    ],
+    [
+     "Ecologia (cadeias, ciclos, impactos)",
+     "cadeias alimentares ciclos biogeoquímicos"
+    ]
+   ],
+   "Física": [
+    [
+     "Conceito básico da física",
+     "grandezas físicas notação científica"
+    ],
+    [
+     "Análise Dimensional",
+     "análise dimensional"
+    ],
+    [
+     "Cinemática (MRU, MRUV)",
+     "cinemática MRU MRUV"
+    ],
+    [
+     "Dinâmica (leis de Newton)",
+     "leis de Newton"
+    ],
+    [
+     "Energia, trabalho e potência",
+     "energia trabalho potência"
+    ],
+    [
+     "Termometria",
+     "termometria escalas termométricas"
+    ],
+    [
+     "Calorimetria",
+     "calorimetria"
+    ],
+    [
+     "Dilatometria",
+     "dilatação térmica"
+    ],
+    [
+     "Termodinâmica",
+     "termodinâmica"
+    ],
+    [
+     "Óptica (espelhos, lentes)",
+     "óptica espelhos lentes"
+    ],
+    [
+     "Ondas e acústica",
+     "ondulatória acústica"
+    ],
+    [
+     "Eletricidade e eletromagnetismo",
+     "eletrodinâmica circuitos eletromagnetismo"
+    ],
+    [
+     "Física moderna (relatividade, radioatividade)",
+     "física moderna radioatividade"
+    ]
+   ],
+   "Química": [
+    [
+     "Matéria e suas transformações",
+     "matéria e suas transformações estados físicos"
+    ],
+    [
+     "Química geral (matéria, substâncias, misturas)",
+     "substâncias e misturas separação de misturas"
+    ],
+    [
+     "Atomística",
+     "modelos atômicos"
+    ],
+    [
+     "Tabela periódica e ligações químicas",
+     "tabela periódica ligações químicas"
+    ],
+    [
+     "Reações químicas e balanceamento",
+     "reações químicas balanceamento"
+    ],
+    [
+     "Química físico-química (soluções, pH, concentração, estequiometria)",
+     "estequiometria soluções pH"
+    ],
+    [
+     "Eletroquímica",
+     "eletroquímica pilhas eletrólise"
+    ],
+    [
+     "Química orgânica (funções, reações, hidrocarbonetos)",
+     "química orgânica funções orgânicas"
+    ],
+    [
+     "Química ambiental (poluentes, água, solo)",
+     "química ambiental"
+    ]
+   ]
+  }
+ }
+}
