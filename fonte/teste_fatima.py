@@ -20,6 +20,7 @@ def resolve(pg,acertar=True):
     elif t=='montar':
         for s in c['cert']:
             i=[k for k,p in enumerate(c['pecas']) if p==s and k not in (pg.evaluate('__f.aula().mont')or[])][0];pg.click(f'[data-f=peca][data-v="{i}"]')
+    elif t=='digitar':pg.fill('#f-esc',c['cert'] if acertar else 'xx');pg.click('[data-f=digitou]')
     elif t=='escrever':pg.fill('#f-esc',c['cert'].lower() if acertar else 'xx');pg.click('[data-f=escreveu]')
     elif t=='pix':
         tf=c['tarefa']
@@ -54,6 +55,37 @@ try:
         resolve(pg,True);g+=1
       if i==0 and m=='ler':pg.screenshot(path='f_fim.png')
     ok(pg.evaluate(f"Object.keys(__f.F().lic).filter(k=>k.startsWith('{m}:')).length")==n,f'{m}: todas as {n} lições concluídas sem travar')
+  # ajuda em etapas
+  pg.evaluate("__f.ir('materia','ler')");pg.click('[data-f=licao][data-i="0"]');pg.wait_for_timeout(50)
+  for _ in range(20):
+    a=pg.evaluate('__f.aula()');c=a['cards'][a['pos']]
+    if c['t']=='esc' and len(c['ops'])>2:break
+    resolve(pg,True)
+  pg.click('[data-f=ajuda]');pg.wait_for_timeout(50)
+  ok(pg.locator('#fat .bt.fora').count()==1,'ajuda risca uma alternativa errada')
+  pg.click(f'[data-f=resp][data-v="{c["cert"]}"]');pg.wait_for_timeout(50)
+  ok('com ajuda' in pg.text_content('#fat'),'acerto com ajuda é sinalizado')
+  ok(pg.evaluate(f'__f.F().itens["{c["k"]}"].aj')>=1,'ajuda registrada no item')
+  pg.click('[data-f=seguir]')
+  for _ in range(30):
+    a=pg.evaluate('__f.aula()');c=a['cards'][a['pos']]
+    if c['t']=='escrever':break
+    resolve(pg,True)
+  pg.fill('#f-esc','CA');pg.click('[data-f=ajuda]');pg.click('[data-f=ajuda]');pg.click('[data-f=ajuda]');pg.wait_for_timeout(100)
+  ok(c['cert'] in pg.text_content('.dica'),'última dica mostra a palavra')
+  ok(pg.input_value('#f-esc')=='CA','o que ela já escreveu não se perde ao pedir dica')
+  pg.wait_for_timeout(3800);ok(c['cert'] not in pg.text_content('.dica'),'a palavra some depois de alguns segundos')
+  pg.click('[data-f=parar]');pg.wait_for_timeout(50)
+  # teclado
+  pg.evaluate("__f.ir('materia','cel')");pg.click('[data-f=licao][data-i="0"]');pg.click('[data-f=seguir]');pg.wait_for_timeout(50)
+  pg.click('[data-f=seguir]') if pg.evaluate("__f.aula().cards[__f.aula().pos].t")!='digitar' else None
+  a=pg.evaluate('__f.aula()')
+  for _ in range(3):
+    if a['cards'][a['pos']]['k']=='cel:dig-apagar':break
+    resolve(pg,True);a=pg.evaluate('__f.aula()')
+  ok(pg.input_value('#f-esc')=='CHAVR','exercício de correção começa com o erro escrito')
+  pg.fill('#f-esc','CHAVE');pg.click('[data-f=digitou]');ok('Correto' in pg.text_content('#fat'),'corrigir CHAVR para CHAVE')
+  pg.click('[data-f=parar]')
   # aula de hoje com erro: errado volta na mesma aula e entra na revisão
   pg.evaluate("__f.ir('casa')");pg.click('[data-f=hoje]');pg.wait_for_timeout(100)
   pg.screenshot(path='f_aula.png',full_page=True)
@@ -84,7 +116,7 @@ try:
   p2.goto(U);p2.wait_for_timeout(500);p2.click('[data-g=adm]');p2.wait_for_timeout(200);p2.evaluate('location.hash="#desempenho"');p2.wait_for_timeout(200)
   p2.click('[data-act=prog-aba][data-v=fatima]');p2.wait_for_timeout(300)
   p2.fill('#fp-rel',txt);p2.click('[data-fp=importar]');p2.wait_for_timeout(300)
-  t=p2.text_content('#app');ok('Fátima' in t and 'relatório' in t and '14/14' in t and 'Pontos de atenção' in t,'aba Fátima no Progresso do Everton lê o relatório')
+  t=p2.text_content('#app');ok('Fátima' in t and 'relatório' in t and '17/17' in t and 'Pontos de atenção' in t,'aba Fátima no Progresso do Everton lê o relatório')
   p2.click('[data-act=prog-aba][data-v=eu]');p2.wait_for_timeout(200);ok('Responda' in p2.text_content('#app') or 'Desempenho' in p2.text_content('#app'),'volta para o próprio progresso')
   p2.click('[data-act=prog-aba][data-v=fatima]');p2.wait_for_timeout(200)
   p2.screenshot(path='f_painel.png',full_page=True)
