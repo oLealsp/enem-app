@@ -277,6 +277,7 @@ h3{font-size:12.5px}.kicker{font-size:12.5px}label{font-size:12.5px}th{font-size
 .tag.dif{color:var(--ink);border-color:var(--mut2,#6f6c66)}.tag.dif.d3,.tag.dif.d4{border-color:var(--red);color:var(--ink)}
 .tri{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}.tri>div{border:1px solid var(--line);padding:10px 12px}.tri b{display:block;font:600 28px var(--disp);color:var(--ink)}.tri span{font-size:13px;color:var(--mut)}
 .tr-inc{color:var(--red)}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 14px}.semana div{text-align:center}.semana i{display:block;height:30px;border:1px solid var(--line)}.semana .on i{background:var(--red);border-color:var(--red)}.semana .hj span{color:var(--ink);font-weight:700}.semana span{font-size:12.5px;color:var(--mut)}
 .tr-sub{font-size:13px!important}.tr-num{font-size:13px!important}.alt .eye{font-size:13px}
 </style>
 </head>
@@ -294,7 +295,7 @@ const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
 const CONT=/*CONT*/{};
-const VERSAO='29/11 · TRI oficial';
+const VERSAO='29/11 · Etapas e acompanhamento';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -838,11 +839,30 @@ function vProg(){
   const ab=S.progAba==='fatima'&&window.fatPainel?'fatima':'eu';
   return `<div class="tabs" role="tablist"><button role="tab" class="tab ${ab==='eu'?'on':''}" data-act="prog-aba" data-v="eu">Meu progresso</button><button role="tab" class="tab ${ab==='fatima'?'on':''}" data-act="prog-aba" data-v="fatima">Fátima</button></div>`+(ab==='fatima'?window.fatPainel():vDesempenho());
 }
+function vSemana(){
+  const dias=[];for(let i=6;i>=0;i--)dias.push(mais(-i));
+  const at=new Set([...S.tent.map(t=>t.d),...S.estudo.map(e=>e.data)]);
+  let seq=0,d=hoje();if(!at.has(d))d=mais(-1);while(at.has(d)&&seq<999){seq++;d=somaDias(d,-1)}
+  const sem=new Set(dias),minE=S.estudo.filter(e=>sem.has(e.data)).reduce((a,e)=>a+(e.min||0),0),tq=S.tent.filter(t=>sem.has(t.d)),minQ=Math.round(tq.reduce((a,t)=>a+(t.t||0),0)/60);
+  const fin=S.estudo.filter(e=>sem.has(e.data)&&/^Finalizado/.test(e.titulo||'')).length,rv=S.estudo.filter(e=>sem.has(e.data)&&/^Revisão/.test(e.titulo||'')).length,L='DSTQQSS';
+  return `<div class="card"><h3>Sua semana</h3><div class="semana">${dias.map(x=>`<div class="${at.has(x)?'on':''}${x===hoje()?' hj':''}"><i></i><span>${L[new Date(x+'T12:00:00').getDay()]}</span></div>`).join('')}</div>
+   <div class="kpis"><div class="kpi"><b>${seq}</b><span>dia${seq===1?'':'s'} seguido${seq===1?'':'s'}</span></div><div class="kpi"><b>${dur(minE+minQ)}</b><span>de estudo em 7 dias</span></div><div class="kpi"><b>${tq.length}</b><span>questões em 7 dias</span></div><div class="kpi"><b>${fin}</b><span>conteúdos finalizados${rv?' · '+rv+' revisões':''}</span></div></div>
+   <p class="mut" style="margin:10px 0 0">${at.has(hoje())?'Hoje já contou.':seq?'Estude hoje para manter a sequência de '+seq+' dia'+(seq>1?'s':'')+'.':'Qualquer estudo hoje começa uma sequência nova.'}</p></div>`;
+}
+function vTrilhaAreas(){
+  const t=arvore(),rc=revsHoje().length;
+  const rows=AREAS_TR.filter(([k])=>t[k]).map(([k,n])=>{const cs=Object.values(t[k]).flat(),f=cs.filter(c=>FIN.includes(stOf(c))).length,co=cs.filter(c=>stOf(c)==='Consolidado').length,er=cs.filter(c=>stOf(c)==='Em revisão').length,es=cs.filter(c=>stOf(c)==='Em estudo').length;
+    return `<tr><td>${esc(n)}<div class="mut" style="font-size:12.5px">${es} em estudo · ${er} em revisão · ${co} consolidados</div></td><td style="width:30%"><div class="bar"><i style="width:${Math.round(100*f/cs.length)}%"></i></div></td><td class="n">${f}/${cs.length}</td></tr>`}).join('');
+  return `<div class="card"><h3>Trilha por área</h3><table><tbody>${rows}</tbody></table><p class="mut" style="margin:10px 0 0">Finalizado conta texto, vídeo, resumo e questões. Consolidado é depois das 3 revisões (1, 7 e 30 dias).${rc?` <b>${rc} revisão${rc>1?'ões':''} de conteúdo para hoje.</b>`:''}</p></div>`;
+}
+const AB={LC:'Lin',CH:'Hum',CN:'Nat',MT:'Mat'};
+function notasSim(sm){const tt=sm.det.filter(d=>IDX.has(d[0])).map(d=>({q:d[0],ok:d[1]===IDX.get(d[0]).gabarito}));return Object.keys(AREAS).map(k=>{const r=profic(porArea(tt,k));return r?AB[k]+' '+r.nota:''}).filter(Boolean).join(' · ')||'—'}
 function vDesempenho(){
   const P=S.perf,lim=P?Date.now()-P*864e5:0,todos=S.tent.filter(t=>IDX.has(t.q)&&t.ts>=lim);
   const per=[[7,'7 dias'],[30,'30 dias'],[0,'Tudo']].map(([k,v])=>`<button class="chip ${P===k?'on':''}" data-act="perf" data-v="${k}">${v}</button>`).join('');
-  if(!S.tent.length)return `<div class="card"><h2>Desempenho</h2><p>Responda algumas questões e os números aparecem aqui.</p></div>`;
-  if(!todos.length)return `<div class="card"><h2>Desempenho</h2><div class="row">${per}</div><p>Nada neste período.</p></div>`;
+  const topo=vSemana()+vTrilhaAreas();
+  if(!S.tent.length)return topo+`<div class="card"><h2>Desempenho</h2><p>Responda algumas questões e os números de questões aparecem aqui.</p></div>`;
+  if(!todos.length)return topo+`<div class="card"><h2>Desempenho</h2><div class="row">${per}</div><p>Nada neste período.</p></div>`;
   const ult={};for(const t of todos)ult[t.q]=t;const ul=Object.values(ult);
   const conf=todos.filter(t=>t.c==='confiante'),errC=conf.filter(t=>!t.ok).length,chu=todos.filter(t=>t.c==='chutei').length;
   const porAr=Object.entries(agrupa(ul,x=>x.area)).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -853,7 +873,7 @@ function vDesempenho(){
   const fila=Object.entries(S.rev).filter(([id])=>IDX.has(id)).sort((a,b)=>a[1].p<b[1].p?-1:1),pend=pendentes().length;
   const sims=[...S.sims].reverse().slice(0,6),tm=todos.filter(t=>t.t),tmed=tm.length?Math.round(tm.reduce((a,t)=>a+t.t,0)/tm.length):0;
   const rs=resumo(S.tent.filter(t=>t.ts>=Date.now()-7*864e5&&IDX.has(t.q)),'Resumo de questões · últimos 7 dias');
-  return `<div class="card"><h2>Desempenho</h2><div class="row" style="margin-bottom:12px">${per}</div><div class="kpis">
+  return `${topo}<div class="card"><h2>Desempenho</h2><div class="row" style="margin-bottom:12px">${per}</div><div class="kpis">
    <div class="kpi"><b>${todos.length}</b><span>respostas</span></div><div class="kpi"><b>${pct(conf.length-errC,conf.length)}</b><span>acerto quando "Confiante"</span></div>
    <div class="kpi"><b>${errC}</b><span>erros com certeza</span></div><div class="kpi"><b>${pct(chu,todos.length)}</b><span>no chute${tmed?' · '+tmed+' s/questão':''}</span></div></div></div>
   ${triCard(todos,'Nota estimada (TRI)','Calculada com os parâmetros oficiais do INEP, usando sua última resposta em cada questão. Questões feitas logo depois de estudar o conteúdo puxam a estimativa para cima; o simulado completo dá a medida mais fiel.')}
@@ -863,7 +883,7 @@ function vDesempenho(){
   <div class="card"><h3>Por disciplina (última tentativa)</h3><table><tbody>${porD.map(([k,g])=>`<tr><td>${esc(nomeDisc(k))}</td><td style="width:34%"><div class="bar"><i style="width:${Math.round(100*g.ok/g.n)}%"></i></div></td><td class="n">${g.ok}/${g.n}</td><td class="n">${pct(g.ok,g.n)}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>Assuntos do Mapa para atacar</h3><table><tbody>${porA.map(([k,g])=>`<tr><td>${esc(k)}${g.ec?` <span class="tag">${g.ec} c/ certeza</span>`:''}</td><td class="n">${g.ok}/${g.n}</td><td><button class="chip" data-act="trAss" data-v="${esc(k)}">Treinar</button></td></tr>`).join('')}</tbody></table><p class="mut">Os piores primeiro. "Treinar" monta uma sessão só com as questões desse assunto que você ainda não domina.</p></div>
   <div class="card"><h3>Certeza × acerto</h3>${matriz(todos)}</div>
-  ${sims.length?`<div class="card"><h3>Simulados</h3><table><tbody>${sims.map(s=>`<tr><td>${br(s.d)}</td><td class="n">${s.ok}/${s.n} · ${pct(s.ok,s.n)}</td><td class="n">${hm(s.seg)}</td><td><button class="chip" data-act="reabrir" data-v="${s.id}">Rever</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${sims.length?`<div class="card"><h3>Simulados</h3><p class="mut" style="margin:0 0 8px">Abaixo do acerto, a nota estimada pela TRI em cada área com 8 ou mais questões. Compare simulados parecidos para ver a evolução.</p><table><tbody>${sims.map(s=>`<tr><td>${br(s.d)}</td><td class="n">${s.ok}/${s.n} · ${pct(s.ok,s.n)}<div class="mut" style="font-size:12.5px">${esc(notasSim(s))}</div></td><td class="n">${hm(s.seg)}</td><td><button class="chip" data-act="reabrir" data-v="${s.id}">Rever</button></td></tr>`).join('')}</tbody></table></div>`:''}
   <div class="card"><h3>Fila de revisão</h3>${pend?`<div class="row" style="margin-bottom:8px"><button class="pri" data-act="revisar">Revisar as ${pend} de hoje</button></div>`:''}
    <table><thead><tr><th>Questão</th><th class="n">Volta em</th></tr></thead><tbody>${fila.slice(0,30).map(([id,r])=>{const x=porId(id);return `<tr><td>${esc(x.assunto||nomeDisc(x.disciplina))}${r.lac?' <span class="tag">estudar teoria</span>':''}</td><td class="n">${r.p<=hoje()?'<b>hoje</b>':br(r.p)}</td></tr>`}).join('')}</tbody></table>
    <p class="mut">Errou: volta em 1 dia. Acertou com dúvida ou chute: 3 dias. Acertou com certeza: 7, depois 14 e 30 dias.</p></div>
