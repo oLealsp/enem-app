@@ -77,6 +77,11 @@ body>header{position:relative}
 #fat .linha{display:flex;gap:10px}#fat .linha>*{flex:1}
 #fat .placar{display:flex;border:1px solid var(--line);margin:12px 0;background:var(--card)}#fat .placar div{flex:1;padding:12px 6px;text-align:center;border-right:1px solid var(--line)}#fat .placar div:last-child{border:0}
 #fat .placar b{display:block;font:700 1.6em/1 "Cormorant Garamond",Georgia,serif}#fat .placar span{display:block;margin-top:6px;font-size:10.5px;line-height:1.3;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+#fat .dica{border-left:3px solid var(--mut);background:#F4F0E7;padding:10px 14px;margin:12px 0 0;font-size:.88em}
+#fat .dica p{margin:.3em 0}
+#fat .bt.fora{text-decoration:line-through;opacity:.35}
+#fat .sil.alvo{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,61,53,.25)}
+#fat input.esc.dig{text-transform:none}
 /* painel da Fátima dentro do Progresso do Everton */
 .fp-dias{display:flex;gap:4px;align-items:flex-end;height:80px;margin:12px 0 6px}
 .fp-dias div{flex:1;background:var(--acc,#9B3D35);min-height:2px}.fp-dias div.zero{background:var(--line,#2E3033)}
@@ -144,8 +149,11 @@ addEventListener('pagehide',()=>{if(F&&corpo.classList.contains('modo-fatima'))f
 /* ================= CONTEÚDO ================= */
 /* LEITURA E ESCRITA — leitora adulta: padrões de escrita difíceis com vocabulário do dia a dia + textos reais */
 const LER=[
+ {id:'silabas',tit:'Sílabas simples',intro:'Toda palavra é feita de pedaços chamados sílabas. Ler e escrever devagar, um pedaço de cada vez, evita erros: CA-SA, ME-SA, PA-NE-LA.',pal:[['CASA',['CA','SA']],['MESA',['ME','SA']],['PANELA',['PA','NE','LA']]],graf:[['SAPATO','SABATO','SAPADO'],['CADEIRA','CADERA','CADEIRRA'],['JANELA','JANERA','GANELA']],dit:['CASA','BOLO','MALA']},
+ {id:'parecidas',tit:'Leitura atenta: palavras parecidas',intro:'Muitas palavras se parecem e mudam por uma letra só. Antes de responder, leia letra por letra, da esquerda para a direita.',atencao:[['CHAVE',['CHAVE','CHAVA','CHUVE']],['CASA',['CASA','CAÇA','CASO']],['PRATO',['PRATO','PARTO','PRETO']],['FALTA',['FALTA','FATAL','FLATA']],['SENHA',['SENHA','SONHA','SENA']]],errada:[['Qual palavra está escrita errado?',['CAMIZA','CAMISA','CALÇA']],['Qual palavra está escrita errado?',['CHAVI','CHAVE','CHUVA']]]},
  {id:'lh-nh-ch',tit:'LH, NH e CH',intro:'Algumas letras andam juntas e fazem um som só: LH, como em trabalho; NH, como em senha; CH, como em chave.',pal:[['TRABALHO',['TRA','BA','LHO']],['VIZINHO',['VI','ZI','NHO']],['CHAMADA',['CHA','MA','DA']]],graf:[['SENHA','SENIA','CENHA'],['FILHO','FILIO','FILLO'],['CHUVA','XUVA','CHUFA']],dit:['BANHO','CHAVE']},
  {id:'mensagem',tit:'Mensagem de celular',leitura:'Mãe, bom dia. Hoje saio do trabalho às 18h e passo no mercado. Precisa de alguma coisa? Me avise até as 17h.',pergs:[['Que horas ele sai do trabalho?',['Às 18h','Às 17h','Às 8h']],['Até que horas ela deve avisar?',['Até as 17h','Até as 18h','Até o meio-dia']],['Onde ele vai passar?',['No mercado','Na farmácia','No banco']]]},
+ {id:'frases-atentas',tit:'Leitura atenta: frases',intro:'Em avisos e mensagens, os detalhes importam: números, horários, dias e nomes. Leia a frase inteira antes de olhar as respostas.',frasesAt:[['O ônibus 412 passa às 7h10 na Rua das Flores.','Qual é o número do ônibus?',['412','421','142']],['O ônibus 412 passa às 7h10 na Rua das Flores.','A que horas ele passa?',['7h10','7h01','10h07']],['A consulta foi remarcada de terça para quinta, às 9h.','Em que dia é a consulta agora?',['Quinta','Terça','Sexta']],['Pague até o dia 10 para não pagar multa.','Até que dia pode pagar sem multa?',['Dia 10','Dia 1','Dia 100']],['Não tome este remédio junto com leite.','O que este aviso diz?',['Não tomar com leite','Tomar com leite','Tomar só com leite']]]},
  {id:'r-s',tit:'R e RR, S e SS',intro:'Entre vogais, um R só tem som fraco (caro) e RR tem som forte (carro). Com o S é parecido: entre vogais, S tem som de Z (casa) e SS tem som de S (passagem).',pal:[['CARRO',['CAR','RO']],['PASSAGEM',['PAS','SA','GEM']],['PESSOA',['PES','SO','A']]],graf:[['ARROZ','AROZ','ARROS'],['ASSINATURA','ASINATURA','ACINATURA'],['CASA','CAZA','CASSA']],dit:['CORREIO','PASSEIO']},
  {id:'posto',tit:'Aviso do posto de saúde',leitura:'POSTO DE SAÚDE\nVacinação de segunda a sexta, das 8h às 16h.\nTraga documento com foto e a carteira de vacinação.',pergs:[['Em que dias tem vacinação?',['De segunda a sexta','Só no sábado','Todos os dias']],['O que é preciso levar?',['Documento com foto e carteira de vacinação','Receita médica','Comprovante de residência']],['Até que horas tem vacinação?',['Até as 16h','Até as 8h','Até as 12h']]]},
  {id:'cao',tit:'Ç, ÇÃO e ÃO',intro:'O Ç tem som de S e só aparece antes de A, O e U: preço, açúcar. Muitas palavras terminam em ÇÃO (informação) ou em ÃO (cartão).',pal:[['INFORMAÇÃO',['IN','FOR','MA','ÇÃO']],['AÇÚCAR',['A','ÇÚ','CAR']],['CORAÇÃO',['CO','RA','ÇÃO']]],graf:[['PREÇO','PRESSO','PRECO'],['CABEÇA','CABESSA','CABESA'],['ENDEREÇO','ENDERESSO','ENDERESO']],dit:['CARTÃO','ALMOÇO']},
@@ -166,6 +174,17 @@ function cardsLer(u){
     for(const [p,ops] of u.pergs)c.push({t:'esc',k:'ler:'+u.id+':'+sem(p).slice(0,24),perg:p,fala:p,ops:emb(ops),cert:ops[0],texto:u.leitura});
     return c;
   }
+  if(u.atencao){
+    c.push({t:'ver',html:`<p>${esc(u.intro)}</p>`,fala:u.intro});
+    for(const [w,ops] of u.atencao)c.push({t:'esc',k:'ler:atn:'+w,perg:'Toque na palavra escrita exatamente igual a esta:',html:`<div class="grande">${w}</div>`,fala:'',ops:emb(ops),cert:w,grande:true,dica:'Compare letra por letra: '+w.split('').join(' - ')+'.'});
+    for(const [p,ops] of u.errada)c.push({t:'esc',k:'ler:err:'+ops[0],perg:p,fala:p,ops:emb(ops),cert:ops[0],grande:true,dica:ops[0]+' se escreve '+ops[1]+'.'});
+    return c;
+  }
+  if(u.frasesAt){
+    c.push({t:'ver',html:`<p>${esc(u.intro)}</p>`,fala:u.intro});
+    for(const [fr,p,ops] of u.frasesAt)c.push({t:'esc',k:'ler:fat:'+sem(p).slice(0,20)+sem(fr).slice(0,8),perg:p,fala:fr+' '+p,frase:fr,ops:emb(ops),cert:ops[0],dica:'Releia a frase procurando a parte que responde à pergunta.'});
+    return c;
+  }
   if(u.frases){
     c.push({t:'ver',html:`<p>${esc(u.intro)}</p>`,fala:u.intro});
     for(const fr of u.frases){const w=fr.split(' ');c.push({t:'montar',k:'ler:frase:'+sem(fr),perg:'Coloque as palavras na ordem certa.',fala:fr,cert:w,pecas:emb(w),sep:' '})}
@@ -176,9 +195,11 @@ function cardsLer(u){
   const outras=LER.filter(x=>x.pal&&x!==u).flatMap(x=>x.pal.flatMap(p=>p[1]));
   for(const [p,s] of u.pal.slice(0,2)){const dist=emb(outras.filter(x=>!s.includes(x))).slice(0,1);c.push({t:'montar',k:'ler:mont:'+p,perg:'Monte a palavra que você ouvir, tocando nas sílabas em ordem.',fala:p,cert:s,pecas:emb([...s,...dist])})}
   for(const g of u.graf)c.push({t:'esc',k:'ler:graf:'+g[0],perg:'Ouça e escolha a forma correta de escrever.',fala:g[0],ops:emb(g),cert:g[0],grande:true});
-  for(const d of u.dit)c.push({t:'escrever',k:'ler:dit:'+d,perg:'Escreva a palavra que você ouvir.',fala:d,cert:d});
+  const silDe=Object.fromEntries(LER.filter(x=>x.pal).flatMap(x=>x.pal));
+  for(const d of u.dit)c.push({t:'escrever',k:'ler:dit:'+d,perg:'Escreva a palavra que você ouvir.',fala:d,cert:d,sil:silDe[d]||SILS[d]||null});
   return c;
 }
+const SILS={BOLO:['BO','LO'],MALA:['MA','LA'],BANHO:['BA','NHO'],CHAVE:['CHA','VE'],CORREIO:['COR','REI','O'],PASSEIO:['PAS','SEI','O'],CARTÃO:['CAR','TÃO'],ALMOÇO:['AL','MO','ÇO'],JANEIRO:['JA','NEI','RO'],CEBOLA:['CE','BO','LA'],TELEFONE:['TE','LE','FO','NE'],HOSPITAL:['HOS','PI','TAL'],HOJE:['HO','JE'],PAPEL:['PA','PEL']};
 
 /* MATEMÁTICA DO DIA A DIA — dinheiro, troco, horas, parcelas (concreto → representação → número) */
 const NOTAS=[100,50,20,10,5,2];
@@ -211,10 +232,19 @@ const MAT=[
  {id:'parcelas',tit:'À vista ou parcelado',expl:'Para comparar, multiplique a parcela pelo número de vezes e compare com o preço à vista. 4 vezes de R$ 30 dá R$ 120.',
   gen:()=>{const av=rnd(8,40)*10,n=rnd(2,10);let parc=Math.random()<.3?Math.floor(av*.95/n):Math.ceil(av*(1+rnd(2,25)/100)/n);if(n*parc===av)parc++;const T=n*parc;return {k:'mat:parcelas',perg:`À vista: ${brl(av)}\nOu ${n} vezes de ${brl(parc)}\nQual sai mais barato?`,fala:`À vista, ${extR(av)}. Ou ${ext(n)} vezes de ${extR(parc)}. Qual sai mais barato?`,ops:['À vista','Parcelado'],cert:T>av?'À vista':'Parcelado',dica:`${n} × ${brl(parc)} = ${brl(T)} no total, contra ${brl(av)} à vista.`}}},
 ];
-function cardsMat(u){const c=[{t:'ver',html:`<p>${esc(u.expl)}</p>`,fala:u.expl}];for(let i=0;i<6;i++){const g=u.gen();c.push(Object.assign({t:g.tecl?'tecl':'esc'},g))}return c}
+function cardsMat(u){const c=[{t:'ver',html:`<p>${esc(u.expl)}</p>`,fala:u.expl}];for(let i=0;i<6;i++){const g=u.gen();c.push(Object.assign({t:g.tecl?'tecl':'esc',expl:u.expl},g))}return c}
 
 /* CELULAR E INTERNET — passo a passo, prática no próprio aparelho, simulação segura */
 const CEL=[
+ {id:'teclado',tit:'O teclado do celular',cards:[
+  {t:'passos',tit:'As teclas mais importantes',intro:'Toque no lugar de escrever: o teclado aparece na parte de baixo da tela.',passos:['⌫ Apagar: apaga a letra antes do tracinho que pisca. Segure para apagar várias.','Barra comprida embaixo: espaço entre as palavras.','⇧ Seta para cima: a próxima letra sai maiúscula.','?123: mostra números e sinais. ABC volta para as letras.','Acento: segure a letra (por exemplo, o E) e escolha É ou Ê.','Para corrigir no meio da palavra, toque bem em cima do lugar: o tracinho vai para lá.'],nota:'O tracinho que pisca mostra onde a próxima letra vai entrar.'},
+  {t:'digitar',k:'cel:dig-casa',perg:'Toque no espaço abaixo e escreva a palavra CASA.',cert:'CASA',dica:'Toque no retângulo branco. Quando o teclado aparecer, toque nas letras C, A, S, A.'},
+  {t:'digitar',k:'cel:dig-apagar',perg:'Está escrito CHAVR. Corrija para CHAVE: apague a última letra e escreva E.',inicial:'CHAVR',cert:'CHAVE',dica:'Toque no fim da palavra. Aperte ⌫ uma vez para apagar o R. Depois toque no E.'},
+  {t:'digitar',k:'cel:dig-espaco',perg:'Escreva BOM DIA, com espaço entre as duas palavras.',cert:'BOM DIA',dica:'Escreva BOM, toque na barra comprida de baixo (espaço) e escreva DIA.'},
+  {t:'digitar',k:'cel:dig-acento',perg:'Escreva CAFÉ, com o acento no É.',cert:'CAFÉ',acento:true,dica:'Escreva CAF. Depois segure o dedo em cima do E até aparecerem opções e escolha É.'},
+  {t:'digitar',k:'cel:dig-trocar',perg:'Está escrito OBRIGADA MUITO. Apague tudo e escreva MUITO OBRIGADA.',inicial:'OBRIGADA MUITO',cert:'MUITO OBRIGADA',dica:'Segure o ⌫ até apagar tudo. Depois escreva MUITO, espaço, OBRIGADA.'},
+  {t:'digitar',k:'cel:dig-nome',perg:'Escreva o seu nome com a primeira letra maiúscula e acento: Fátima.',cert:'Fátima',acento:true,caixa:true,dica:'Toque em ⇧ e depois no F. As outras letras saem minúsculas. Para o á, segure o A e escolha á.'},
+  {t:'esc',k:'cel:apagar',perg:'Para apagar a última letra que escrevi, eu toco em...',ops:['⌫ Apagar','Espaço','Enviar'],cert:'⌫ Apagar'}]},
  {id:'botoes',tit:'Botões e tamanho da letra',cards:[
   {t:'passos',tit:'Três botões essenciais',intro:'Na parte de baixo da tela, quase todo celular tem três botões ou três traços:',passos:['◀ Voltar: retorna à tela anterior.','● Início: vai para a tela principal.','||| Recentes: mostra os aplicativos abertos.'],nota:'O desenho pode variar conforme o aparelho. Se abrir algo por engano, use Voltar.'},
   {t:'pratica',k:'cel:p-voltar',txt:'No seu celular: abra o WhatsApp e use o botão Voltar até sair dele.'},
@@ -267,8 +297,8 @@ const proxLic=m=>MATERIAS[m].lic.find(u=>!(F.lic[m+':'+u.id]&&F.lic[m+':'+u.id].
 
 /* ---------- revisão espaçada (intervalos crescentes) ---------- */
 const INT=[1,2,4,7,15,30];
-function registra(k,ok,card){if(!k)return;const it=F.itens[k]||(F.itens[k]={b:0,ok:0,er:0});if(ok){it.ok++;it.b=Math.min(it.b+1,INT.length)}else{it.er++;it.b=0}it.due=somaDias(hojeS(),ok?INT[Math.max(0,it.b-1)]:1);it.ult=hojeS();const cc=Object.assign({},card);delete cc.rev;it.card=JSON.stringify(cc)}
-function revisoesHoje(max){const h=hojeS();return Object.entries(F.itens).filter(([k,it])=>it.due&&it.due<=h&&it.card).sort((a,b)=>a[1].due<b[1].due?-1:1).slice(0,max).map(([k,it])=>{const c=JSON.parse(it.card);if(c.k&&c.k.startsWith('mat:')){const id=c.k.slice(4),u=MAT.find(x=>x.id===id||(x.id==='horas'&&id==='duracao')||(x.id==='metade'&&id==='desconto'));if(u){const g=u.gen();return Object.assign({t:g.tecl?'tecl':'esc',rev:true},g)}}if(c.ops)c.ops=emb(c.ops);if(c.pecas)c.pecas=emb(c.pecas);c.rev=true;return c})}
+function registra(k,ok,card,ajuda){if(!k)return;const it=F.itens[k]||(F.itens[k]={b:0,ok:0,er:0});if(ok&&ajuda){it.ok++;it.aj=(it.aj||0)+1}else if(ok){it.ok++;it.b=Math.min(it.b+1,INT.length)}else{it.er++;it.b=0}it.due=somaDias(hojeS(),ok&&!ajuda?INT[Math.max(0,it.b-1)]:1);it.ult=hojeS();const cc=Object.assign({},card);delete cc.rev;it.card=JSON.stringify(cc)}
+function revisoesHoje(max){const h=hojeS();return Object.entries(F.itens).filter(([k,it])=>it.due&&it.due<=h&&it.card).sort((a,b)=>a[1].due<b[1].due?-1:1).slice(0,max).map(([k,it])=>{const c=JSON.parse(it.card);if(c.k&&c.k.startsWith('mat:')){const id=c.k.slice(4),u=MAT.find(x=>x.id===id||(x.id==='horas'&&id==='duracao')||(x.id==='metade'&&id==='desconto'));if(u){const g=u.gen();return Object.assign({t:g.tecl?'tecl':'esc',rev:true,expl:u.expl},g)}}if(c.ops)c.ops=emb(c.ops);if(c.pecas)c.pecas=emb(c.pecas);c.rev=true;return c})}
 
 /* ================= TELAS ================= */
 let tela='casa',aula=null,arg=null;
@@ -304,6 +334,32 @@ function vAjustes(){return `<div class="topo"><button class="sair" data-f="casa"
   <div class="cartao"><p>Tamanho da letra</p><div class="linha"><button class="bt" data-f="letra" data-v="-2">Menor</button><button class="bt" data-f="letra" data-v="2">Maior</button></div></div>
   <div class="cartao"><p>Leitura em voz alta automática: <b>${F.voz?'ligada':'desligada'}</b></p><button class="bt" data-f="voz">${F.voz?'Desligar':'Ligar'}</button>${temVoz()?btOuvir('Esta é a voz do aplicativo.','Testar a voz'):'<p class="sub">Este aparelho não oferece voz.</p>'}</div>`}
 
+/* ---------- ajuda em etapas (andaime: apoio que vai sendo retirado) ---------- */
+const normDig=(v,c)=>{let x=String(v).replace(/\s+/g,' ').trim();if(!c.acento)x=x.normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!c.caixa)x=x.toUpperCase();return x};
+function dicasDe(c){
+  if(c.t==='esc'){const d=[];if(c.ops.length>2)d.push('elim');if(c.dica)d.push('dica');if(c.expl)d.push('expl');if(!d.length)d.push('reler');return d}
+  if(c.t==='tecl')return ['expl','conta'];
+  if(c.t==='escrever')return ['sil','inicio','ver'];
+  if(c.t==='digitar')return ['dica','ver'];
+  if(c.t==='montar')return Array(c.cert.length).fill('prox');
+  if(c.t==='golpe')return ['sinais'];
+  return [];
+}
+function htmlDicas(c){const ds=dicasDe(c).slice(0,aula.aj||0);if(!ds.length)return '';const sils=c.sil||(Array.isArray(c.cert)?c.cert:null);
+  return '<div class="dica">'+ds.map((d,i)=>{
+    if(d==='elim')return '<p>Uma resposta errada foi riscada.</p>';
+    if(d==='dica')return `<p>${esc(c.dica)}</p>`;
+    if(d==='expl')return `<p>${esc(c.expl)}</p>`;
+    if(d==='conta')return `<p>${esc(c.dica||'')}</p>`;
+    if(d==='reler')return '<p>Leia de novo devagar, palavra por palavra. Se preferir, toque em Ouvir.</p>';
+    if(d==='sil')return `<p>A palavra tem <b>${[...c.cert].length} letras</b>${sils?` e ${sils.length} pedaços: ${sils.map(()=>'___').join(' - ')}`:''}. Toque em Ouvir devagar.</p>${btOuvir(sils?sils.join('... '):c.cert,'Ouvir devagar')}`;
+    if(d==='inicio')return `<p>Começa assim: <b>${esc(sils?sils[0]:[...c.cert].slice(0,2).join(''))}</b>${'_'.repeat(Math.max(0,[...c.cert].length-(sils?[...sils[0]].length:2)))}</p>`;
+    if(d==='ver')return aula.mostrar?`<div class="grande">${esc(c.cert)}</div><p class="sub" style="text-align:center">Olhe bem. Ela vai sumir em instantes.</p>`:'<p>A palavra apareceu e sumiu. Agora escreva de memória e depois confira.</p>';
+    if(d==='prox')return i===ds.length-1?'<p>O pedaço destacado é o próximo.</p>':'';
+    if(d==='sinais')return '<p>Lembre dos sinais de golpe: pressa, número novo, pedido de dinheiro, senha ou código, e link para clicar.</p>';
+    return ''}).join('')+'</div>'}
+const btAjuda=c=>{const n=dicasDe(c).length;if(!n)return '';const u=aula.aj||0;return `<button class="bt sec peq" data-f="ajuda" ${u>=n?'disabled':''}>${u?(u>=n?'Sem mais dicas':'Mais uma dica'):'Preciso de ajuda'}</button>`};
+
 /* ---------- aula ---------- */
 function montaAula(m,i,comRev){const u=MATERIAS[m].lic[i];let cards=MATERIAS[m].cards(u);const rev=comRev?revisoesHoje(3):[];
   if(rev.length)cards=[{t:'ver',html:'<p class="rot" style="margin-top:0">Revisão</p><p>Primeiro, alguns itens de dias anteriores. Revisar no tempo certo é o que fixa na memória.</p>',fala:'Primeiro, uma revisão de dias anteriores.'},...rev,{t:'ver',html:`<p class="rot" style="margin-top:0">Lição</p><h2>${esc(u.tit)}</h2>`,fala:u.tit},...cards];
@@ -319,19 +375,20 @@ function vAula(){const c=aula.cards[aula.pos],n=aula.cards.length,r=aula.resp;
   else if(c.t==='passos')k=`<h2>${esc(c.tit)}</h2>${c.intro?`<p>${esc(c.intro)}</p>`:''}<ol class="passos">${c.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${c.nota?`<p class="sub">${esc(c.nota)}</p>`:''}${btOuvir([c.tit,c.intro||'',...c.passos,c.nota||''].join('. '))}`;
   else if(c.t==='pratica')k=`<p class="rot" style="margin-top:0">Prática</p><p style="font-weight:600">${esc(c.txt)}</p>${btOuvir(c.txt)}${r?'':`<button class="bt pri" data-f="pratica" data-v="1">Feito</button><button class="bt sec" data-f="pratica" data-v="0">Não consegui, vou pedir ajuda</button>`}`;
   else if(c.t==='esc')k=`${c.html||''}${c.frase?`<div class="frase">${esc(c.frase)}</div>`:''}${c.texto?`<div class="texto" style="font-size:.85em">${esc(c.texto)}</div>`:''}${titulo}${vozBt}
-    ${c.ops.map(o=>{let cl='';if(r){if(o===c.cert)cl='ok';else if(o===r.v)cl='no'}return `<button class="bt ${cl}" data-f="resp" data-v="${esc(o)}" ${r?'disabled':''} style="${c.grande?'font-size:1.15em;letter-spacing:.04em;':''}">${esc(o)}</button>`}).join('')}`;
+    ${c.ops.map(o=>{let cl='';if(r){if(o===c.cert)cl='ok';else if(o===r.v)cl='no'}const fora=!r&&(aula.fora||[]).includes(o);return `<button class="bt ${cl} ${fora?'fora':''}" data-f="resp" data-v="${esc(o)}" ${r||fora?'disabled':''} style="${c.grande?'font-size:1.15em;letter-spacing:.04em;':''}">${esc(o)}</button>`}).join('')}`;
   else if(c.t==='tecl'){const v=aula.visor||'';k=`${c.html||''}${titulo}${vozBt}<div class="visor">${v?'R$ '+esc(v):'&nbsp;'}</div>${r?'':`<div class="tecl">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-f="dig" data-v="${d}">${d}</button>`).join('')}<button data-f="dig" data-v="x" aria-label="Apagar">⌫</button><button data-f="dig" data-v="0">0</button><button class="okb" data-f="dig" data-v="ok">OK</button></div>`}`}
-  else if(c.t==='montar'){const us=aula.mont||[];k=`${titulo}${vozBt}<div class="montagem">${us.map(i=>c.pecas[i]).join(c.sep||'')||'&nbsp;'}</div><div class="sils">${c.pecas.map((p,i)=>`<button class="sil ${us.includes(i)?'usada':''}" data-f="peca" data-v="${i}" ${us.includes(i)||r?'disabled':''}>${p}</button>`).join('')}</div>${!r&&us.length?'<button class="bt sec peq" data-f="limpa">Apagar e recomeçar</button>':''}`}
-  else if(c.t==='escrever')k=`${titulo}${vozBt}<input class="esc" id="f-esc" autocomplete="off" autocapitalize="characters" spellcheck="false" ${r?'disabled':''} value="${esc(r?r.v:'')}">${r?'':'<button class="bt pri" data-f="escreveu">Conferir</button>'}`;
+  else if(c.t==='montar'){const us=aula.mont||[];k=`${titulo}${vozBt}<div class="montagem">${us.map(i=>c.pecas[i]).join(c.sep||'')||'&nbsp;'}</div><div class="sils">${(()=>{const nx=c.cert[us.length];const alvo=(aula.aj||0)>0&&!r?c.pecas.findIndex((p,i)=>p===nx&&!us.includes(i)):-1;return c.pecas.map((p,i)=>`<button class="sil ${us.includes(i)?'usada':''} ${i===alvo?'alvo':''}" data-f="peca" data-v="${i}" ${us.includes(i)||r?'disabled':''}>${p}</button>`).join('')})()}</div>${!r&&us.length?'<button class="bt sec peq" data-f="limpa">Apagar e recomeçar</button>':''}`}
+  else if(c.t==='escrever')k=`${titulo}${vozBt}<input class="esc" id="f-esc" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" ${r?'disabled':''} value="${esc(r?r.v:(aula.txt||''))}"><p class="sub">Errou uma letra? A tecla ⌫ do teclado apaga.</p>${r?'':'<button class="bt pri" data-f="escreveu">Conferir</button>'}`;
+  else if(c.t==='digitar'){if(aula.txt===undefined)aula.txt=c.inicial||'';k=`<p class="rot" style="margin-top:0">Prática no teclado</p>${titulo}${vozBt}<input class="esc dig" id="f-esc" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${r?'disabled':''} value="${esc(r?r.v:aula.txt)}">${r?'':'<button class="bt pri" data-f="digitou">Conferir</button>'}`}
   else if(c.t==='golpe')k=`<p style="font-weight:600">Esta mensagem chegou no celular. É golpe?</p><div class="msg"><small>${esc(c.de)}</small>${esc(c.txt)}</div>${btOuvir('Mensagem de '+c.de+'. '+c.txt)}${['É golpe','Parece normal'].map(o=>{let cl='';if(r){if(o===fmtCert(c))cl='ok';else if(o===r.v)cl='no'}return `<button class="bt ${cl}" data-f="resp" data-v="${o}" ${r?'disabled':''}>${o}</button>`}).join('')}`;
   else if(c.t==='pix')k=vPix(c);
   let fb='';
-  if(r&&c.t!=='pratica'&&c.t!=='pix'){const extra=(c.dica?' '+esc(c.dica):'')+(c.porque?' '+esc(c.porque):'');
-    fb=r.ok?`<div class="fb"><b>Correto.</b>${extra}</div>`:`<div class="fb ruim"><b>Resposta correta: ${esc(fmtCert(c))}.</b>${extra}<br><span class="sub">Este item volta na revisão.</span></div>`}
+  if(r&&c.t!=='pratica'&&c.t!=='pix'){const extra=(c.t!=='digitar'&&c.dica&&!(aula.aj>0)?' '+esc(c.dica):'')+(c.porque?' '+esc(c.porque):'');
+    fb=r.ok?`<div class="fb"><b>${r.aj?'Correto, com ajuda.':'Correto.'}</b>${extra}${r.aj?'<br><span class="sub">Este item volta amanhã para fixar.</span>':''}</div>`:`<div class="fb ruim"><b>Resposta correta: ${esc(fmtCert(c))}.</b>${extra}<br><span class="sub">Este item volta na revisão.</span></div>`}
   if(r&&c.t==='pratica')fb=r.ok?'<div class="fb"><b>Registrado.</b></div>':'<div class="fb ruim">Peça ajuda uma vez e depois repita sozinha. Esta prática volta na revisão.</div>';
   const pode=c.t==='ver'||c.t==='passos'||r;
   return `<div class="topo"><button class="sair" data-f="parar">Encerrar</button><span class="sub">${aula.pos+1} de ${n}</span></div><div class="barra" style="margin:0 0 4px"><i style="width:${Math.round(100*(aula.pos+1)/n)}%"></i></div>
-   <div class="cartao">${c.rev?'<p class="rot" style="margin-top:0">Revisão</p>':''}${k}${fb}</div>
+   <div class="cartao">${c.rev?'<p class="rot" style="margin-top:0">Revisão</p>':''}${k}${r?'':htmlDicas(c)+btAjuda(c)}${fb}</div>
    ${pode?`<button class="bt pri" data-f="seguir">${aula.pos===n-1?'Concluir':'Continuar'}</button>`:''}`;
 }
 function vPix(c){const t=c.tarefa,e=aula.pix||(aula.pix={passo:0,valor:''});const r=aula.resp;
@@ -343,12 +400,17 @@ function vPix(c){const t=c.tarefa,e=aula.pix||(aula.pix={passo:0,valor:''});cons
   let fb='';if(r){const certo=t.mostra===t.quem;fb=r.ok?`<div class="fb"><b>Correto.</b> ${certo?'O nome conferia com a pessoa, então era seguro confirmar.':'O nome era de outra pessoa. Cancelar evitou perder o dinheiro.'}</div>`:`<div class="fb ruim"><b>${certo?'Aqui o nome e o valor estavam certos: podia confirmar.':'O nome mostrado era '+esc(t.mostra)+', não '+esc(t.quem)+'. Quando o nome não confere, cancele.'}</b></div>`}
   return `${tarefa}<div class="banco"><div class="faixa">Simulação · não movimenta dinheiro</div>${tl}</div>${fb}`}
 
-function responde(ok,v){const c=aula.cards[aula.pos];aula.resp={ok,v};aula.tot++;if(ok)aula.ok++;
-  registra(c.k,ok,c);if(!ok&&!c.rev&&c.t!=='pratica'&&(aula.nrep=(aula.nrep||0)+1)<=4){const cp=Object.assign({},c,{rev:true});if(cp.ops)cp.ops=emb(cp.ops);if(cp.pecas)cp.pecas=emb(cp.pecas);aula.cards.splice(Math.min(aula.pos+3,aula.cards.length),0,cp)}
+function responde(ok,v){const c=aula.cards[aula.pos],aj=(aula.aj||0)>0;aula.resp={ok,v,aj};aula.tot++;if(ok)aula.ok++;if(aj)aula.h=(aula.h||0)+1;aula.mostrar=false;
+  registra(c.k,ok,c,aj);if(!ok&&!c.rev&&c.t!=='pratica'&&(aula.nrep=(aula.nrep||0)+1)<=4){const cp=Object.assign({},c,{rev:true});if(cp.ops)cp.ops=emb(cp.ops);if(cp.pecas)cp.pecas=emb(cp.pecas);aula.cards.splice(Math.min(aula.pos+3,aula.cards.length),0,cp)}
   if(F.voz)falar(ok?'Correto.':'A resposta correta é '+String(fmtCert(c)).toLowerCase());salvaF();desenha()}
-function seguir(){tempoAtivo();if(aula.pos>=aula.cards.length-1){terminaAula(true);return}aula.pos++;aula.resp=null;aula.visor='';aula.mont=[];aula.pix=null;aula.pixOps=null;desenha();scrollTo(0,0)}
+function pedeAjuda(){const c=aula.cards[aula.pos],ds=dicasDe(c),u=aula.aj||0;if(u>=ds.length)return;const d=ds[u];aula.aj=u+1;
+  if(d==='elim'){const errs=c.ops.filter(o=>o!==c.cert&&!(aula.fora||[]).includes(o));(aula.fora??=[]).push(errs[Math.floor(Math.random()*errs.length)])}
+  if(d==='ver'){aula.mostrar=true;const p=aula.pos;setTimeout(()=>{if(aula&&aula.pos===p){aula.mostrar=false;desenha()}},3500)}
+  if(F.voz){const t=d==='dica'?c.dica:d==='expl'?c.expl:d==='sil'?(c.sil||[c.cert]).join('... '):d==='reler'?(c.fala||c.perg):d==='sinais'?'Lembre dos sinais de golpe: pressa, número novo, pedido de dinheiro ou senha, e link.':d==='elim'?'Uma resposta errada foi riscada.':d==='ver'?'Olhe bem a palavra.':'';if(t)falar(t)}
+  desenha()}
+function seguir(){tempoAtivo();if(aula.pos>=aula.cards.length-1){terminaAula(true);return}aula.pos++;aula.resp=null;aula.visor='';aula.mont=[];aula.pix=null;aula.pixOps=null;aula.aj=0;aula.fora=[];aula.txt=undefined;aula.mostrar=false;desenha();scrollTo(0,0)}
 function terminaAula(completa){tempoAtivo();const min=Math.round(aula.ativo/60000*10)/10;
-  if(aula.tot||min>=.2)F.sess.push({d:hojeS(),ini:aula.ini,min,mat:aula.m,lic:aula.id,ok:aula.ok,tot:aula.tot,completa});
+  if(aula.tot||min>=.2)F.sess.push({d:hojeS(),ini:aula.ini,min,mat:aula.m,lic:aula.id,ok:aula.ok,tot:aula.tot,h:aula.h||0,completa});
   if(completa){const k=aula.m+':'+aula.id,r=F.lic[k]||(F.lic[k]={n:0});r.n++;r.ult=hojeS();r.ok=aula.ok;r.tot=aula.tot}
   salvaJa();const res={completa,min,ok:aula.ok,tot:aula.tot,m:aula.m,tit:aula.tit};aula=null;tela=completa?'fim':'casa';arg=res;desenha();scrollTo(0,0)}
 function vFim(){const r=arg||{},mh=minHoje();if(F.voz)setTimeout(()=>falar('Lição concluída.'),300);
@@ -360,7 +422,7 @@ function vFim(){const r=arg||{},mh=minHoje();if(F.voz)setTimeout(()=>falar('Liç
 
 /* ---------- relatório (WhatsApp) e painel no Progresso do Everton ---------- */
 function resumoDados(){const desde=somaDias(hojeS(),-59);const dif=Object.entries(F.itens).filter(([k,i])=>i.er>0).sort((a,b)=>(b[1].er-b[1].ok)-(a[1].er-a[1].ok)).slice(0,8).map(([k,i])=>[k,i.ok,i.er]);
-  return {v:2,em:hojeS(),s:F.sess.filter(s=>s.d>=desde).map(s=>[s.d,s.mat,Math.round(s.min*10)/10,s.ok,s.tot,s.lic]),l:Object.fromEntries(Object.entries(F.lic).map(([k,r])=>[k,[r.n,r.ult||'',r.ok||0,r.tot||0]])),d:dif}}
+  return {v:2,em:hojeS(),s:F.sess.filter(s=>s.d>=desde).map(s=>[s.d,s.mat,Math.round(s.min*10)/10,s.ok,s.tot,s.lic,s.h||0]),l:Object.fromEntries(Object.entries(F.lic).map(([k,r])=>[k,[r.n,r.ult||'',r.ok||0,r.tot||0]])),d:dif}}
 function textoRelatorio(){const sm=F.sess.filter(s=>s.d>=somaDias(hojeS(),-6)),min=Math.round(sm.reduce((a,s)=>a+s.min,0)),dias=new Set(sm.map(s=>s.d)).size;
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(resumoDados()))));
   return `Estudo da Fátima: ${min} min em ${dias} dia(s) nesta semana.\nLeitura ${feitas('ler')}/${totalLic('ler')} · Matemática ${feitas('mat')}/${totalLic('mat')} · Celular ${feitas('cel')}/${totalLic('cel')}\n\nCódigo para o app: FATIMA1:${code}`}
@@ -369,20 +431,20 @@ function lerCodigo(txt){const m=String(txt).match(/FATIMA1:([A-Za-z0-9+/=]+)/);i
 let fonteP=null;
 function dadosPainel(){const temLocal=F&&F.sess.length>0;let im=null;try{im=JSON.parse(LS.get('fatima-rel')||'null')}catch(e){}
   if(fonteP==='importado'&&im)return {d:im,fonte:'importado',ambos:temLocal};if(temLocal||!im)return {d:F?resumoDados():{s:[],l:{},d:[]},fonte:'local',ambos:!!im};return {d:im,fonte:'importado',ambos:false}}
-const NCEL={voltar:'botão Voltar','p-voltar':'prática: Voltar',fonte:'tamanho da letra',audio:'áudio','p-ditar':'prática: ditar',galeria:'galeria','p-foto':'prática: foto',chamada:'chamada de vídeo','p-video':'prática: chamada',lupa:'busca no YouTube','p-youtube':'prática: YouTube',patroc:'anúncios','p-google':'prática: pesquisa',pix1:'Pix',pix2:'Pix com nome errado',pixnome:'conferir nome no Pix',golpe1:'golpe do número novo',golpe2:'golpe do link do banco',golpe3:'mensagem legítima',golpe4:'golpe do prêmio',codigo:'código do banco'};
+const NCEL={'dig-casa':'digitar uma palavra','dig-apagar':'apagar letra errada','dig-espaco':'espaço entre palavras','dig-acento':'acento no teclado','dig-trocar':'apagar tudo e reescrever','dig-nome':'maiúscula e acento',apagar:'tecla apagar',voltar:'botão Voltar','p-voltar':'prática: Voltar',fonte:'tamanho da letra',audio:'áudio','p-ditar':'prática: ditar',galeria:'galeria','p-foto':'prática: foto',chamada:'chamada de vídeo','p-video':'prática: chamada',lupa:'busca no YouTube','p-youtube':'prática: YouTube',patroc:'anúncios','p-google':'prática: pesquisa',pix1:'Pix',pix2:'Pix com nome errado',pixnome:'conferir nome no Pix',golpe1:'golpe do número novo',golpe2:'golpe do link do banco',golpe3:'mensagem legítima',golpe4:'golpe do prêmio',codigo:'código do banco'};
 const nomeItem=k=>{const p=k.split(':');if(p[0]==='mat')return 'Matemática: '+((MAT.find(x=>x.id===p[1])||{tit:p[1]==='duracao'?'Duração':p[1]==='desconto'?'Desconto':p[1]}).tit);if(p[0]==='cel')return 'Celular: '+(NCEL[p[1]]||p[1]);
-  const t={mont:'montar',graf:'escrita de',dit:'ditado de',frase:'frase'}[p[1]];return 'Leitura: '+(t?t+' '+(p[2]||'').toLowerCase():(LER.find(x=>x.id===p[1])||{tit:p[1]}).tit)};
+  const t={mont:'montar',graf:'escrita de',dit:'ditado de',frase:'frase',atn:'atenção:',err:'achar erro:',fat:'frase atenta'}[p[1]];return 'Leitura: '+(t?t+' '+(p[2]||'').toLowerCase():(LER.find(x=>x.id===p[1])||{tit:p[1]}).tit)};
 window.fatPainel=function(){
   if(!F){F_ini().then(()=>dispatchEvent(new HashChangeEvent('hashchange')));return '<div class="card"><p>Carregando…</p></div>'}
   const {d,fonte,ambos}=dadosPainel(),s=d.s||[],h=hojeS(),br=x=>x?x.split('-').reverse().slice(0,2).join('/'):'—';
   const ult=s.length?s[s.length-1][0]:null,dias14=[...Array(14)].map((_,i)=>somaDias(h,i-13)),porDia=Object.fromEntries(dias14.map(x=>[x,0]));
   for(const x of s)if(x[0] in porDia)porDia[x[0]]+=Math.max(x[2],x[4]?.5:0);
   const mx=Math.max(5,...Object.values(porDia)),sm=s.filter(x=>x[0]>=somaDias(h,-6)),min7=Math.round(sm.reduce((a,x)=>a+x[2],0)),d7=new Set(sm.map(x=>x[0])).size;
-  const pm=m=>{const xs=s.filter(x=>x[1]===m),ok=xs.reduce((a,x)=>a+x[3],0),tot=xs.reduce((a,x)=>a+x[4],0);return {f:MATERIAS[m].lic.filter(u=>d.l&&d.l[m+':'+u.id]&&d.l[m+':'+u.id][0]).length,t:MATERIAS[m].lic.length,ac:tot?Math.round(100*ok/tot):null,min:Math.round(xs.reduce((a,x)=>a+x[2],0))}};
+  const pm=m=>{const xs=s.filter(x=>x[1]===m),ok=xs.reduce((a,x)=>a+x[3],0),tot=xs.reduce((a,x)=>a+x[4],0);return {f:MATERIAS[m].lic.filter(u=>d.l&&d.l[m+':'+u.id]&&d.l[m+':'+u.id][0]).length,t:MATERIAS[m].lic.length,ac:tot?Math.round(100*ok/tot):null,min:Math.round(xs.reduce((a,x)=>a+x[2],0)),h:xs.reduce((a,x)=>a+(x[6]||0),0)}};
   return `<div class="card"><h2>Fátima</h2><p class="mut" style="margin:0">${fonte==='local'?'Dados deste aparelho.':'Último relatório recebido em '+br(d.em)+'.'} Último estudo: <b>${br(ult)}</b>.</p>
    <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${min7}</b><span>min em 7 dias</span></div><div class="kpi"><b>${d7}/7</b><span>dias estudados</span></div><div class="kpi"><b>${Object.values(d.l||{}).filter(x=>x[0]).length}</b><span>lições concluídas</span></div></div></div>
   <div class="card"><h3>Últimos 14 dias</h3><div class="fp-dias">${dias14.map(x=>`<div class="${porDia[x]?'':'zero'}" style="height:${Math.max(3,Math.round(100*porDia[x]/mx))}%" title="${br(x)}: ${Math.round(porDia[x])} min"></div>`).join('')}</div><p class="mut" style="font-size:.85em;margin:0">${br(dias14[0])} a ${br(h)}. Meta: 10 minutos por dia. Pouco e todo dia fixa mais do que muito de uma vez.</p></div>
-  <div class="card"><h3>Por matéria</h3><table><thead><tr><th>Matéria</th><th>Lições</th><th>Acerto</th><th>Tempo</th></tr></thead><tbody>${Object.keys(MATERIAS).map(m=>{const x=pm(m);return `<tr><td>${MATERIAS[m].nome}</td><td>${x.f}/${x.t}</td><td>${x.ac===null?'—':x.ac+'%'}</td><td>${x.min} min</td></tr>`}).join('')}</tbody></table></div>
+  <div class="card"><h3>Por matéria</h3><table><thead><tr><th>Matéria</th><th>Lições</th><th>Acerto</th><th>Dicas</th><th>Tempo</th></tr></thead><tbody>${Object.keys(MATERIAS).map(m=>{const x=pm(m);return `<tr><td>${MATERIAS[m].nome}</td><td>${x.f}/${x.t}</td><td>${x.ac===null?'—':x.ac+'%'}</td><td>${x.h}</td><td>${x.min} min</td></tr>`}).join('')}</tbody></table><p class="mut" style="font-size:.85em">Dicas: quantas vezes ela pediu ajuda. Pedir ajuda faz parte do método; o que importa é esse número cair com o tempo.</p></div>
   <div class="card"><h3>Pontos de atenção</h3>${(d.d||[]).length?`<table><tbody>${d.d.map(([k,ok,er])=>`<tr><td>${esc(nomeItem(k))}</td><td>${er} erro${er>1?'s':''} · ${ok} acerto${ok!==1?'s':''}</td></tr>`).join('')}</tbody></table><p class="mut" style="font-size:.85em">Estes itens voltam sozinhos na revisão dela. Se algum persistir, vale sentar 5 minutos com ela nesse ponto.</p>`:'<p class="mut">Nenhum erro registrado ainda.</p>'}</div>
   <div class="card"><h3>Receber relatório</h3><p class="mut" style="font-size:.9em">Quando ela estuda no celular dela, os dados ficam lá. Peça para ela tocar em "Enviar meu progresso ao Everton". Copie a mensagem inteira recebida no WhatsApp e cole aqui.</p><textarea id="fp-rel" rows="4" style="width:100%" placeholder="Cole aqui a mensagem"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-fp="importar">Atualizar</button>${ambos?`<button data-fp="fonte">${fonte==='local'?'Ver relatório recebido':'Ver dados deste aparelho'}</button>`:''}</div></div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;
@@ -409,12 +471,15 @@ raiz.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.
   else if(f==='peca'){const c=aula.cards[aula.pos];(aula.mont??=[]).push(+v);if(aula.mont.length===c.cert.length){const w=aula.mont.map(i=>c.pecas[i]).join(c.sep||'');responde(w===c.cert.join(c.sep||''),w)}else desenha()}
   else if(f==='limpa'){aula.mont=[];desenha()}
   else if(f==='escreveu'){const c=aula.cards[aula.pos],w=($f('#f-esc').value||'').trim();if(!w)return;responde(sem(w)===sem(c.cert),w.toUpperCase())}
+  else if(f==='digitou'){const c=aula.cards[aula.pos],w=$f('#f-esc').value||'';if(!w.trim())return;responde(normDig(w,c)===normDig(c.cert,c),w)}
+  else if(f==='ajuda'){pedeAjuda()}
   else if(f==='pixd'){const p=aula.pix;if(v==='x')p.valor=p.valor.slice(0,-1);else if(v==='ok'){const c=aula.cards[aula.pos];if(+p.valor!==c.tarefa.valor){toast2('O valor da simulação é '+brl(c.tarefa.valor)+'. Digite de novo.');p.valor=''}else p.passo=1}else if(p.valor.length<5)p.valor+=v;desenha()}
   else if(f==='pixk'){const c=aula.cards[aula.pos];if(v!==c.tarefa.chave){toast2('Essa não é a chave indicada. Confira o número.');return}aula.pix.passo=2;desenha()}
   else if(f==='pixfim'){const t=aula.cards[aula.pos].tarefa;responde(v===(t.mostra===t.quem?'confirmar':'cancelar'),v)}
   else if(f==='enviar'){enviar()}
 });
-raiz.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-esc'){const b=$f('[data-f=escreveu]');b&&b.click()}});
+raiz.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-esc'){const b=$f('[data-f=escreveu],[data-f=digitou]');b&&b.click()}});
+raiz.addEventListener('input',e=>{if(e.target.id==='f-esc'&&aula)aula.txt=e.target.value});
 function toast2(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast2.t);toast2.t=setTimeout(()=>t.hidden=true,3500);if(F&&F.voz&&corpo.classList.contains('modo-fatima'))falar(m)}
 
 window.__f={F:()=>F,ir,lerCodigo,textoRelatorio,ext,extR,MATERIAS,aula:()=>aula};
