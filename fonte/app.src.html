@@ -259,6 +259,15 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 
 /* cabeçalho compacto no celular */
 @media(max-width:480px){header{padding-top:14px}header .top{padding-top:10px}header h1{font-size:27px;line-height:1}header small{margin-top:6px;font-size:9.5px;letter-spacing:.3em}nav a{padding:12px 7px 10px;font-size:10.5px;letter-spacing:.05em}}
+
+/* texto-base e vídeo dentro do app */
+.txt summary{cursor:pointer;color:var(--mut);font:600 13px var(--serif);letter-spacing:.06em;padding:6px 0}
+.txt-c{max-width:68ch;font-size:1em;line-height:1.7}
+.txt-c h4{font:600 12px var(--serif);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);margin:22px 0 6px;border-left:3px solid var(--red,#9B3D35);padding-left:9px}
+.txt-c ul{padding-left:1.1em;margin:6px 0}.txt-c li{margin:4px 0}
+.txt-c p{margin:8px 0}.txt-c p.ex{background:var(--paper,#1C1E20);border-left:2px solid var(--mut);padding:10px 12px;margin:10px 0;font-size:.95em}
+.vid{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
@@ -274,7 +283,8 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 const TAX=/*TAX*/{};
 const SEED=/*SEED*/{};
 const TERMO=/*TERMO*/{};
-const VERSAO='29/11 · Fátima 2';
+const CONT=/*CONT*/{};
+const VERSAO='29/11 · conteúdos MT';
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -585,6 +595,12 @@ function etapas(c){
 const linkTexto=c=>(S.mapa[c]&&S.mapa[c].lkTexto)||'https://www.google.com/search?q='+encodeURIComponent((TERMO[c]||c)+' site:brasilescola.uol.com.br');
 const linkVideo=c=>(S.mapa[c]&&S.mapa[c].lkVideo)||'https://www.youtube.com/results?search_query='+encodeURIComponent((TERMO[c]||c)+' aula ENEM');
 function mexe(c){const m=S.mapa[c];if(!m||!m.status||m.status==='Não iniciado')setMapa(c,'status','Em estudo');return S.mapa[c]}
+function md(t){const ln=String(t).split('\n');let h='',ul=false;const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  for(const l of ln){if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=true}h+='<li>'+inl(l.slice(2))+'</li>';continue}if(ul){h+='</ul>';ul=false}
+    if(l.startsWith('## '))h+='<h4>'+inl(l.slice(3))+'</h4>';else if(l.startsWith('> '))h+='<p class="ex">'+inl(l.slice(2))+'</p>';else if(l.trim())h+='<p>'+inl(l)+'</p>'}
+  return h+(ul?'</ul>':'')}
+const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null};
+function videosDe(c){const m=S.mapa[c]||{},meu=ytId(m.lkVideo),vs=((CONT[c]||{}).videos||[]).slice();if(meu)vs.unshift([meu,'Sua aula escolhida']);return vs}
 function vConteudo(){
   const c=S.trSel;if(!c)return vTrilha();
   const m=S.mapa[c]||{},e=etapas(c),st=stOf(c),fin=['Estudado','Em revisão','Consolidado'].includes(st),pode=e.texto&&e.video&&e.resumo&&e.q;
@@ -593,8 +609,11 @@ function vConteudo(){
   const troca=(k,atual,ph)=>`<details class="troca"><summary>Usar outro link</summary><div class="row"><input id="lk-${k}" type="url" placeholder="${ph}" value="${esc(m[k==='texto'?'lkTexto':'lkVideo']||'')}" style="flex:1 1 200px"><button data-act="lk" data-v="${k}">Salvar</button></div><p class="mut">Achou um texto ou vídeo melhor? Cole aqui e ele passa a abrir neste conteúdo.</p></details>`;
   const len=(m.resumo||'').trim().length;
   return `<div class="card"><button class="lnk mut" data-act="cont-voltar">← ${esc(disc&&disc!=='Geral'?disc:'Trilha')}</button><h2 style="margin:8px 0 4px">${esc(c)}</h2><p class="mut" style="margin:0">${esc(AREA_NOME[info.area]||m.area||'')}${disc&&disc!=='Geral'&&disc!==(AREA_NOME[info.area]||m.area)?' · '+esc(disc):''}</p><div class="row" style="margin-top:12px"><button class="chip ${st!=='Não iniciado'?'on':''}" data-act="tr-st" data-v="${esc(c)}" title="Tocar muda o status">${esc(st)}</button><button class="chip" data-act="foco" data-rot="${esc(c)}" data-disc="${esc(disc)}" data-v="map:${esc(c)}">Bloco de foco</button></div></div>
-  ${passo(1,e.texto,'Ler o texto',`<p class="mut">${m.lkTexto?'Seu link.':'Abre uma busca no Brasil Escola com este assunto: escolha o primeiro artigo que bater com o tema.'}</p><div class="row"><a class="btn" href="${esc(linkTexto(c))}" target="_blank" rel="noopener" data-act="abre" data-v="texto">Abrir texto</a><button class="${e.texto?'':'pri'}" data-act="et" data-v="texto">${e.texto?'Lido ✓':'Já li'}</button></div>${troca('texto',linkTexto(c),'https://…')}`)}
-  ${passo(2,e.video,'Assistir à videoaula',`<p class="mut">${m.lkVideo?'Seu link.':'Abre uma busca no YouTube. Prefira aulas de 10 a 25 minutos.'}</p><div class="row"><a class="btn" href="${esc(linkVideo(c))}" target="_blank" rel="noopener">Abrir vídeo</a><button class="${e.video?'':'pri'}" data-act="et" data-v="video">${e.video?'Assistido ✓':'Já assisti'}</button></div>${troca('video',linkVideo(c),'https://youtube.com/…')}`)}
+  ${passo(1,e.texto,'Ler o texto',CONT[c]?`<details class="txt" ${e.texto?'':'open'}><summary>Texto-base · ${Math.max(2,Math.round(CONT[c].texto.split(/\s+/).length/180))} min de leitura</summary><div class="txt-c">${md(CONT[c].texto)}</div></details><div class="row" style="margin-top:10px"><button class="${e.texto?'':'pri'}" data-act="et" data-v="texto">${e.texto?'Lido ✓':'Já li'}</button>${m.lkTexto?`<a class="btn" href="${esc(m.lkTexto)}" target="_blank" rel="noopener">Seu link</a>`:''}</div>${troca('texto',linkTexto(c),'https://… (opcional)')}`:`<p class="mut">${m.lkTexto?'Seu link.':'Texto deste conteúdo ainda não escrito. Por enquanto, abre uma busca no Brasil Escola.'}</p><div class="row"><a class="btn" href="${esc(linkTexto(c))}" target="_blank" rel="noopener">Abrir texto</a><button class="${e.texto?'':'pri'}" data-act="et" data-v="texto">${e.texto?'Lido ✓':'Já li'}</button></div>${troca('texto',linkTexto(c),'https://…')}`)}
+  ${passo(2,e.video,'Assistir à videoaula',(()=>{const vs=videosDe(c);if(!vs.length)return `<p class="mut">Vídeo deste conteúdo ainda não escolhido. Por enquanto, abre uma busca no YouTube.</p><div class="row"><a class="btn" href="${esc(linkVideo(c))}" target="_blank" rel="noopener">Abrir vídeo</a><button class="${e.video?'':'pri'}" data-act="et" data-v="video">${e.video?'Assistido ✓':'Já assisti'}</button></div>${troca('video',linkVideo(c),'https://youtube.com/…')}`;
+    const k=Math.min(m.vid||0,vs.length-1),v=vs[k];
+    return `<p style="margin:0 0 8px">${esc(v[1])}</p>${navigator.onLine===false?`<p class="mut">Sem internet agora: o vídeo aparece quando você estiver conectado.</p>`:`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v[0])}?rel=0&playsinline=1&modestbranding=1" title="${esc(v[1])}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
+    <div class="row" style="margin-top:10px"><button class="${e.video?'':'pri'}" data-act="et" data-v="video">${e.video?'Assistido ✓':'Já assisti'}</button>${vs.length>1?`<button data-act="vid-troca">Outra aula (${k+1}/${vs.length})</button>`:''}<a class="btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(v[0])}" target="_blank" rel="noopener">Abrir no YouTube</a></div>${troca('video',linkVideo(c),'Cole um link do YouTube para usar outra aula')}`})())}
   ${passo(3,e.resumo,'Fazer o resumo',`<p class="mut">Com suas palavras, sem copiar: as 3 ideias principais, 1 exemplo e o que ainda ficou confuso. Mínimo de ${MINRES} caracteres.</p><textarea id="rs-t" rows="7" maxlength="6000" placeholder="1. …">${esc(m.resumo||'')}</textarea><div class="row" style="margin-top:8px"><button class="${e.resumo?'':'pri'}" data-act="rs">Salvar resumo</button><span class="mut" id="rs-n">${len} caracteres</span></div>`)}
   ${passo(4,e.q,'Resolver questões',e.nq?`<p class="mut">${e.nq} questões do ENEM classificadas neste assunto. Resolva pelo menos ${e.alvo}. Feitas: <b>${e.feitas}</b>${e.feitas?` · acertos ${e.ok}/${e.feitas}`:''}.</p><div class="row"><button class="${e.q?'':'pri'}" data-act="cont-q">${e.feitas?'Resolver mais':'Resolver questões'}</button></div>`:`<p class="mut">Ainda não há questões do banco neste assunto. Faça pelo menos ${MINQ} questões em livro ou site e marque abaixo.</p><button class="${e.q?'':'pri'}" data-act="et" data-v="qfora">${e.q?'Feitas fora do app ✓':'Fiz as questões'}</button>`)}
   <div class="card go"><h3>Finalizar</h3>${fin?`<p>Conteúdo finalizado${m.fim?' em '+br(m.fim):''}. Daqui para frente ele entra nas revisões.</p><div class="row"><button class="chip on" data-act="tr-st" data-v="${esc(c)}">${esc(st)}</button></div>`:`<p class="mut" style="margin:0 0 10px">${pode?'Tudo pronto.':'Falta: '+[!e.texto&&'texto',!e.video&&'vídeo',!e.resumo&&'resumo',!e.q&&'questões'].filter(Boolean).join(', ')+'.'}</p><button class="pri" data-act="cont-fim" ${pode?'':'disabled'}>Finalizar conteúdo</button>`}</div>`;
@@ -907,6 +926,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='tr-area'){S.trArea=v;save();flush();render()}
   else if(a==='tr-disc'){(S.trDisc??={})[document.querySelector('.tab.on[data-act=tr-area]').dataset.v]=v;save();flush();render()}
   else if(a==='cont'){S.trSel=v;save();location.hash='#conteudo';render();scrollTo(0,0)}
+  else if(a==='vid-troca'){const m=mexe(S.trSel),n=videosDe(S.trSel).length;m.vid=((m.vid||0)+1)%n;save();render()}
   else if(a==='cont-voltar'){const i=ASS[S.trSel];if(i){S.trArea=i.area;(S.trDisc??={})[i.area]=i.disc}save();flush();location.hash='#trilha';render()}
   else if(a==='et'){const m=mexe(S.trSel);(m.etapas??={})[v]=!m.etapas[v];save();render()}
   else if(a==='lk'){const u=($('#lk-'+v).value||'').trim();if(u&&!/^https?:\/\//.test(u)){toast('Cole um link começando com http.');return}const m=mexe(S.trSel);m[v==='texto'?'lkTexto':'lkVideo']=u;save();toast(u?'Link salvo.':'Voltou para a busca automática.');render()}

@@ -19,15 +19,19 @@ try:
     pg.click(f'[data-act=cont][data-v="{C}"]');pg.wait_for_timeout(300)
     t=pg.text_content('#app');ok('Ler o texto' in t and 'videoaula' in t and 'Fazer o resumo' in t and 'Resolver questões' in t,'conteúdo mostra 4 etapas')
     ok(pg.is_disabled('[data-act=cont-fim]'),'finalizar bloqueado no início')
-    hrefs=pg.evaluate("[...document.querySelectorAll('a.btn')].map(a=>a.href)");ok('brasilescola' in hrefs[0] and 'youtube.com/results' in hrefs[1],'links de texto e vídeo')
+    t=pg.text_content('#app');ok('Ideia central' in t and 'Regra de três simples' in t and pg.is_visible('.txt-c'),'texto-base aparece dentro do app, aberto')
+    src=pg.evaluate("document.querySelector('.vid iframe').src");ok('youtube-nocookie.com/embed/FZKFeMvUerQ' in src,'videoaula escolhida embutida no app')
+    pg.click('[data-act=vid-troca]');pg.wait_for_timeout(100);ok('5jvYGGhiLWg' in pg.evaluate("document.querySelector('.vid iframe').src"),'botão Outra aula troca o vídeo')
+    ok(pg.locator('a.btn[href*="brasilescola"]').count()==0 and pg.locator('a[href*="youtube.com/results"]').count()==0,'sem buscas externas quando há conteúdo')
     pg.click('[data-act=et][data-v=texto]');pg.click('[data-act=et][data-v=video]');pg.wait_for_timeout(100)
     ok(pg.evaluate(f'__t.S().mapa["{C}"].status')=='Em estudo','abrir etapa marca Em estudo')
     pg.fill('#rs-t','curto');pg.click('[data-act=rs]');ok(pg.is_disabled('[data-act=cont-fim]'),'resumo curto não libera')
     pg.fill('#rs-t','Razão compara duas grandezas por divisão. Proporção é a igualdade entre duas razões. Regra de três resolve problemas com grandezas direta ou inversamente proporcionais. Exemplo: receita para 4 pessoas virar 6.');pg.click('[data-act=rs]')
     pg.click('[data-act=lnk]') if False else None
     pg.details=None
-    pg.click('.troca summary');pg.fill('#lk-texto','https://pt.khanacademy.org/math');pg.click('[data-act=lk][data-v=texto]');pg.wait_for_timeout(100)
-    ok(pg.evaluate("document.querySelector('a.btn').href").startswith('https://pt.khanacademy'),'link próprio substitui busca')
+    pg.evaluate("document.querySelectorAll('.troca')[1].open=true");pg.wait_for_timeout(50);pg.fill('#lk-video','https://youtu.be/dQw4w9WgXcQ');pg.click('[data-act=lk][data-v=video]');pg.wait_for_timeout(100)
+    pg.evaluate("__t.S().mapa['Razão, proporção e regra de três'].vid=0");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(150)
+    ok('dQw4w9WgXcQ' in pg.evaluate("document.querySelector('.vid iframe').src"),'link próprio do YouTube vira a aula embutida')
     pg.click('[data-act=cont-q]');pg.wait_for_timeout(400);ok('questao' in pg.url,'abre questões do assunto')
     ok(pg.evaluate('__t.ses().assunto' ) if pg.evaluate('typeof __t.ses')=='function' else True,'sessão ligada ao assunto')
     # responde 5 questões
