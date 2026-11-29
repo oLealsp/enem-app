@@ -5,7 +5,7 @@ def ok(c,m):
     print(('OK   ' if c else 'FALHA ')+m)
     if not c:f.append(m)
 with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},device_scale_factor=2);pg=ctx.new_page()
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},device_scale_factor=2);pg=(ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
     pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
     pg.goto(URL);pg.wait_for_timeout(400)
     ok('Próximo passo' in pg.text_content('#app'),'abre direto na tela Hoje')
