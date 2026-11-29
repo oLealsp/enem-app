@@ -13,6 +13,14 @@ seed = {"diario": json.loads((d / "dados" / "diario.json").read_text(encoding="u
 assert "/*SEED*/{}" in src
 assert "/*TERMO*/{}" in src
 src = src.replace("/*TERMO*/{}", json.dumps(termo, ensure_ascii=False))
+cont = {}
+for f in sorted((d / "dados").glob("conteudos-*.json")):
+    for k, v in json.loads(f.read_text(encoding="utf-8")).items():
+        assert k in termo, "conteúdo sem par na trilha: " + k
+        cont[k] = v
+assert "/*CONT*/{}" in src
+src = src.replace("/*CONT*/{}", json.dumps(cont, ensure_ascii=False).replace("</", "<\\/"))
+print("conteúdos com texto e vídeo:", len(cont))
 fat = (d / "fatima.html").read_text(encoding="utf-8")
 i0, i1 = fat.index("<style>"), fat.index("</style>") + len("</style>")
 src = src.replace("</head>", fat[i0:i1] + "\n</head>", 1)
