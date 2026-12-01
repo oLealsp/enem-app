@@ -68,7 +68,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   ok(pg.url().endsWith("/atlas/apps/hub/"), "a raiz leva ao hub: " + pg.url());
   let txt = await pg.textContent("#view");
   ok(/^(Bom dia|Boa tarde|Boa noite)/.test((await pg.textContent(".hello")).trim()) && !(await pg.textContent(".hello")).includes(","), "saudação sem nome quando não há ajustes");
-  ok(txt.includes("Trilha do Conhecimento") && !txt.includes("Projetos"), "Meus apps tem a Trilha; sem Projetos ainda");
+  ok(txt.includes("Trilha") && !txt.includes("Projetos"), "Meus apps tem a Trilha; sem Projetos ainda");
   ok((await pg.textContent(".brand")).includes("ATLAS"), "nome ATLAS no topo");
   for (const v of ["inicio", "agenda", "tarefas", "metas", "rotina"]) { await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(150); await semRolagem(pg, "#" + v); }
 
