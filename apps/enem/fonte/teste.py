@@ -1,4 +1,5 @@
 import json, os, time, sys, base64
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 URL='file://'+os.path.abspath('index.html')
 falhas=[];erros=[]
@@ -7,7 +8,7 @@ def ok(c,m):
     if not c: falhas.append(m)
 def novo(b,w=360,h=800,**kw):
     ctx=b.new_context(viewport={'width':w,'height':h},**kw)
-    ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}");pg=ctx.new_page()
+    ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}");pg=ctx.new_page()
     pg.on('pageerror',lambda e:erros.append('pageerror: '+str(e)))
     pg.on('console',lambda m:m.type=='error' and 'ERR_FAILED' not in m.text and 'fonts' not in m.text and erros.append('console: '+m.text))
     pg.route('**/fonts.g*/**',lambda r:r.abort())

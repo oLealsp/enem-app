@@ -1,4 +1,5 @@
 import os,subprocess,time,json
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8773'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8773/index.html';f=[];err=[]
@@ -8,7 +9,7 @@ def ok(c,m):
 cont={**json.load(open('dados/conteudos-CN.json')),**json.load(open('dados/conteudos-LC.json')),**json.load(open('dados/conteudos-MT.json'))}
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
     pg=ctx.new_page();pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort());pg.route('**/youtube*/**',lambda r:r.abort())
     pg.goto(URL+'#trilha');pg.wait_for_timeout(900)
     ruins=[]

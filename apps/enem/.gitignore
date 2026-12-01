@@ -1,0 +1,5 @@
+# Saídas dos testes (capturas e pacotes temporários)
+*.png
+!icon*.png
+p_*.json
+fonte/index.html

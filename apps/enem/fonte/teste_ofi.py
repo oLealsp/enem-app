@@ -1,4 +1,5 @@
 import os,subprocess,time
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8765'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8765/index.html';f=[];err=[]
@@ -7,7 +8,7 @@ def ok(c,m):
     if not c:f.append(m)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},device_scale_factor=2,service_workers='block');pg=(ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},device_scale_factor=2,service_workers='block');pg=(ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
     pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
     pg.goto(URL+'#trilha');pg.wait_for_timeout(500)
     t=pg.text_content('#app');ok('Trilha' in t and 'conteúdos finalizados' in t and 'Lacunas' in t,'Trilha com resumo, lacunas e diário')

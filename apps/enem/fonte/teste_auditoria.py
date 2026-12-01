@@ -1,4 +1,5 @@
 import os,subprocess,time,json
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8771'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8771/index.html';err=[];achados=[]
@@ -18,7 +19,7 @@ def aud(pg,nome):
 try:
   with sync_playwright() as p:
     b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':780},device_scale_factor=1,service_workers='block')
-    ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
+    ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
     pg=ctx.new_page();pg.on('pageerror',lambda e:err.append('pageerror '+str(e)));pg.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and err.append(m.text));pg.route('**/fonts.g*/**',lambda r:r.abort());pg.route('**/youtube*/**',lambda r:r.abort())
     pg.goto(URL+'#inicio');pg.wait_for_timeout(900)
     for a in ('2023','2022','2019'):
