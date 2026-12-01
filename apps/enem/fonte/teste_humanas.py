@@ -1,4 +1,5 @@
 import os,subprocess,time,json
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8783'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 f=[];err=[]
@@ -7,7 +8,7 @@ def ok(c,m):
     if not c:f.append(m)
 try:
   with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},service_workers='block');c.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
+    b=pw.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},service_workers='block');c.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
     P=c.new_page();P.on('pageerror',lambda e:err.append(str(e)));P.route('**/youtube*/**',lambda r:r.abort());P.route('**/fonts.g*/**',lambda r:r.abort())
     P.goto('http://localhost:8783/index.html#hoje');P.wait_for_timeout(900)
     nomes=P.evaluate("Object.keys(SABER)") if False else None

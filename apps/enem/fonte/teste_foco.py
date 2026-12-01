@@ -1,4 +1,5 @@
 import os,subprocess,time
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8774'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8774/index.html';f=[];err=[]
@@ -8,7 +9,7 @@ def ok(c,m):
 def volta(pg,mins):pg.evaluate(f"__t.S().foco.ini=Date.now()-{mins}*60000");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#hoje"');pg.wait_for_timeout(150)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
     pg=ctx.new_page();pg.on('pageerror',lambda e:err.append(str(e)));pg.on('console',lambda m:m.type=='error' and err.append(m.text));pg.route('**/fonts.g*/**',lambda r:r.abort())
     pg.goto(URL+'#hoje');pg.wait_for_timeout(900)
     ok(pg.locator('.seg button').count()==3 and 'Livre' in pg.text_content('.seg'),'três opções: Ônibus, Em casa e Livre')

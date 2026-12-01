@@ -16,7 +16,7 @@ Endereço no GitHub Pages: `<pages>/enem-app/apps/enem/`. O `index.html` da raiz
 - `fonte/fatima.html`: tela de escolha de pessoa e área da Fátima, embutida no index pelo build.
 - `fonte/build.py`: monta o app. Troca os marcadores `/*TAX*/`, `/*SEED*/`, `/*TERMO*/`, `/*CONT*/`, `/*SABER*/` e `/*INC*/` pelos JSON de `fonte/dados/` e embute o fatima.html.
   Fluxo: `cd fonte && python3 build.py && cp index.html ../index.html` (o `fonte/index.html` não vai para o repositório).
-- `fonte/dados/`: trilha (`trilha-ordem.json`), taxonomia, TRI, textos e vídeos por conteúdo (`conteudos-*.json`, `saber.json`), questões incompletas, além dos scripts que geram esses JSON (`fonte_*.py`, `gera_ch.py`).
+- `fonte/dados/`: trilha (`trilha-ordem.json`), taxonomia, TRI, textos e vídeos por conteúdo (`conteudos-*.json`, `saber.json`), questões incompletas, além dos scripts que geram esses JSON (`fonte_*.py`, `gera_ch.py`). Nada pessoal: o app publicado começa vazio.
 - `fonte/converter*.py`, `classificar*.py`, `casar_tri*.py`, `enriquecer.py`, `novos_anos.py`: scripts que geram os pacotes de provas.
 - `packs/`: provas oficiais em JSON (`enem-AAAA.json`, cerca de 115 MB) e `index.json`. O app baixa via `fetch('packs/…')`.
 - `sw.js`: service worker. Cache `enem-app-vN` (só apaga caches com prefixo `enem-`); a página vem sempre da rede primeiro e os packs não passam pelo cache. Suba o número da versão quando mudar os arquivos fixos.
@@ -31,7 +31,9 @@ Endereço no GitHub Pages: `<pages>/enem-app/apps/enem/`. O `index.html` da raiz
 ## Testes
 Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport de celular).
 - A maioria roda a partir de `apps/enem/` e abre `index.html`: `python3 fonte/teste_hoje.py`.
-- `teste_conteudos.py`, `teste_humanas.py` e `teste_auditoria.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá e um servidor em localhost na porta indicada no arquivo.
+- `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
+- Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
+- As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 
@@ -39,6 +41,6 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 Ainda não resolvidas. Não mude sem combinar antes.
 - Os testes são Python/Playwright, não `node --test`, e a lógica não está separada da interface.
 - Existe etapa de build (`build.py`), embora o `index.html` gerado fique no repositório e abra direto no navegador.
-- Há dados pessoais no repositório: `fonte/dados/diario.json`, `lacunas.json` e `mapa-progresso.json` (exportados do Notion e embutidos como dados iniciais).
+- O diário, as lacunas e o progresso exportados do Notion saíram do app em 01/12/2026, mas continuam no histórico do git.
 - O progresso fica no IndexedDB, não no localStorage. O backup existe, mas por texto JSON na tela, não por arquivo.
 - As chaves genéricas de localStorage (`quem`, `sync-*`) podem colidir com outros apps no mesmo domínio do GitHub Pages.

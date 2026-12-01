@@ -1,0 +1,416 @@
+{
+ "diario": {
+  "sessoes": [
+   {
+    "data": "2026-01-05",
+    "titulo": "Matemática: sessão de exemplo",
+    "disciplina": "Matemática",
+    "min": 25,
+    "metodo": null,
+    "resultado": "Compreendi",
+    "nota": "Sessão fictícia para os testes."
+   },
+   {
+    "data": "2026-01-06",
+    "titulo": "Biologia: sessão de exemplo",
+    "disciplina": "Biologia",
+    "min": 30,
+    "metodo": null,
+    "resultado": "Compreendi parcialmente",
+    "nota": "Sessão fictícia para os testes."
+   },
+   {
+    "data": "2026-01-07",
+    "titulo": "História: sessão de exemplo",
+    "disciplina": "História",
+    "min": 20,
+    "metodo": null,
+    "resultado": "Compreendi",
+    "nota": "Sessão fictícia para os testes."
+   },
+   {
+    "data": "2026-01-08",
+    "titulo": "Português: sessão de exemplo",
+    "disciplina": "Português",
+    "min": 15,
+    "metodo": null,
+    "resultado": "Compreendi",
+    "nota": "Sessão fictícia para os testes."
+   }
+  ]
+ },
+ "mapa": {
+  "itens": [
+   {
+    "conteudo": "Frações e operações fundamentais",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": "Alta",
+    "status": "Em estudo",
+    "dominio": "Inicial",
+    "inicio": "2026-01-01"
+   },
+   {
+    "conteudo": "Razão, proporção e regra de três",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": "Alta",
+    "status": "Não iniciado",
+    "dominio": "Não avaliado",
+    "inicio": null
+   },
+   {
+    "conteudo": "Porcentagem e juros simples",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": "Alta",
+    "status": "Não iniciado",
+    "dominio": "Não avaliado",
+    "inicio": null
+   },
+   {
+    "conteudo": "Potenciação, radiciação e propriedades",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": "Alta",
+    "status": "Em estudo",
+    "dominio": "Inicial",
+    "inicio": "2026-01-04"
+   },
+   {
+    "conteudo": "Equações do 1º grau e manipulação algébrica",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": "Alta",
+    "status": "Não iniciado",
+    "dominio": "Inicial",
+    "inicio": null
+   },
+   {
+    "conteudo": "Números inteiros, racionais, irracionais",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Inicial",
+    "inicio": "2026-01-06"
+   },
+   {
+    "conteudo": "Substantivo e artigo",
+    "disciplina": "Português",
+    "area": "Linguagens",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-07"
+   },
+   {
+    "conteudo": "Matéria e suas transformações",
+    "disciplina": "Química",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-08"
+   },
+   {
+    "conteudo": "Baixa Idade Média",
+    "disciplina": "História",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-09"
+   },
+   {
+    "conteudo": "História Clássica",
+    "disciplina": "História",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-10"
+   },
+   {
+    "conteudo": "Redação: conceito",
+    "disciplina": "Redação",
+    "area": "Redação",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-11"
+   },
+   {
+    "conteudo": "Termometria",
+    "disciplina": "Física",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-12"
+   },
+   {
+    "conteudo": "Teorema de Tales",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-13"
+   },
+   {
+    "conteudo": "Surgimento da Sociologia",
+    "disciplina": "Sociologia",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-14"
+   },
+   {
+    "conteudo": "Análise Dimensional",
+    "disciplina": "Física",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-15"
+   },
+   {
+    "conteudo": "Filosofia Pré-Socrática",
+    "disciplina": "Filosofia",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-16"
+   },
+   {
+    "conteudo": "Atomística",
+    "disciplina": "Química",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-17"
+   },
+   {
+    "conteudo": "Conceitos básicos em Ecologia e dinâmica de populações",
+    "disciplina": "Biologia",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-18"
+   },
+   {
+    "conteudo": "Calorimetria",
+    "disciplina": "Física",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-19"
+   },
+   {
+    "conteudo": "Gêneros literários: épico e narrativo",
+    "disciplina": "Literatura",
+    "area": "Linguagens",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-20"
+   },
+   {
+    "conteudo": "Advérbio",
+    "disciplina": "Português",
+    "area": "Linguagens",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-21"
+   },
+   {
+    "conteudo": "Adjetivo e numeral",
+    "disciplina": "Português",
+    "area": "Linguagens",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-22"
+   },
+   {
+    "conteudo": "Triângulos",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-23"
+   },
+   {
+    "conteudo": "Introdução à Geometria Plana",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-24"
+   },
+   {
+    "conteudo": "Conhecimentos Gerais Antigos (Filosofia)",
+    "disciplina": "Filosofia",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-25"
+   },
+   {
+    "conteudo": "Conjuntos e operações",
+    "disciplina": "Matemática",
+    "area": "Matemática",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-26"
+   },
+   {
+    "conteudo": "Método Científico e Origem da Vida",
+    "disciplina": "Biologia",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-27"
+   },
+   {
+    "conteudo": "Gêneros literários: lírico",
+    "disciplina": "Literatura",
+    "area": "Linguagens",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-28"
+   },
+   {
+    "conteudo": "Processo de Socialização",
+    "disciplina": "Sociologia",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-01"
+   },
+   {
+    "conteudo": "Cultura e Sociedade na Idade Moderna",
+    "disciplina": "História",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-02"
+   },
+   {
+    "conteudo": "Características: Dissertação Argumentativa e Interpretação do Tema",
+    "disciplina": "Redação",
+    "area": "Redação",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-03"
+   },
+   {
+    "conteudo": "Planejamento do Texto",
+    "disciplina": "Redação",
+    "area": "Redação",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-04"
+   },
+   {
+    "conteudo": "Dilatometria",
+    "disciplina": "Física",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-05"
+   },
+   {
+    "conteudo": "Arte e Literatura: conceitos iniciais",
+    "disciplina": "Literatura",
+    "area": "Linguagens",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-06"
+   },
+   {
+    "conteudo": "Conceitos e Cultura",
+    "disciplina": "História",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-07"
+   },
+   {
+    "conteudo": "A Ciência da Biologia",
+    "disciplina": "Biologia",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-08"
+   },
+   {
+    "conteudo": "Água e sais minerais",
+    "disciplina": "Biologia",
+    "area": "Ciências da Natureza",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-09"
+   },
+   {
+    "conteudo": "Formação dos Estados Modernos",
+    "disciplina": "História",
+    "area": "Ciências Humanas",
+    "prioridade": null,
+    "status": "Em estudo",
+    "dominio": "Não avaliado",
+    "inicio": "2026-01-10"
+   }
+  ]
+ },
+ "lacunas": {
+  "lacunas": [
+   {
+    "duvida": "Dúvida fictícia 1",
+    "disciplina": "Biologia",
+    "status": "Aberta",
+    "origem": "teste",
+    "como_resolver": "Exemplo para os testes.",
+    "relacionado": ""
+   },
+   {
+    "duvida": "Dúvida fictícia 2",
+    "disciplina": "Física",
+    "status": "Aberta",
+    "origem": "teste",
+    "como_resolver": "Exemplo para os testes.",
+    "relacionado": ""
+   },
+   {
+    "duvida": "Dúvida fictícia 3",
+    "disciplina": "Matemática",
+    "status": "Aberta",
+    "origem": "teste",
+    "como_resolver": "Exemplo para os testes.",
+    "relacionado": ""
+   }
+  ]
+ }
+}

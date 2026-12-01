@@ -9,8 +9,6 @@ for area, discs in tax.items():
     out[cod[area]] = {("Geral" if k == "(sem disciplina)" else k): v for k, v in discs.items()}
 src = (d / "app.src.html").read_text(encoding="utf-8")
 assert "/*TAX*/{}" in src
-seed = {"diario": json.loads((d / "dados" / "diario.json").read_text(encoding="utf-8")), "mapa": json.loads((d / "dados" / "mapa-progresso.json").read_text(encoding="utf-8")), "lacunas": json.loads((d / "dados" / "lacunas.json").read_text(encoding="utf-8"))}
-assert "/*SEED*/{}" in src
 assert "/*TERMO*/{}" in src
 src = src.replace("/*SABER*/{}", (d / "dados" / "saber.json").read_text(encoding="utf-8"))
 src = src.replace("/*INC*/{}", (d / "dados" / "incompletas.json").read_text(encoding="utf-8"))
@@ -29,6 +27,6 @@ src = src.replace("</head>", fat[i0:i1] + "\n</head>", 1)
 src = src.replace("<body>", "<body>\n<script>try{var q=localStorage.getItem('quem');document.body.className+=q==='fatima'?' modo-fatima':q==='adm'?'':' modo-gate'}catch(e){}</script>", 1)
 k = src.rindex("</body>")
 src = src[:k] + fat[:i0] + fat[i1:] + "\n" + src[k:]
-res = src.replace("/*TAX*/{}", json.dumps(out, ensure_ascii=False)).replace("/*SEED*/{}", json.dumps(seed, ensure_ascii=False).replace("</", "<\\/"))
+res = src.replace("/*TAX*/{}", json.dumps(out, ensure_ascii=False))
 (d / "index.html").write_text(res, encoding="utf-8")
 print("ok", sum(len(s) for a in out.values() for s in a.values()), "assuntos")

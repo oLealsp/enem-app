@@ -1,4 +1,5 @@
 import os,subprocess,time,json,base64,hashlib,re
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8776'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://localhost:8776/index.html';f=[];err=[]
@@ -23,7 +24,7 @@ def gh(route):
         sha=hashlib.sha1((b['content']+str(time.time())).encode()).hexdigest();REPO[path]=(b['content'],sha)
         return route.fulfill(status=201 if not cur else 200,body=json.dumps({'content':{'sha':sha}}),headers=h)
 def novo(b):
-    c=b.new_context(viewport={'width':390,'height':800},service_workers='block');c.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
+    c=b.new_context(viewport={'width':390,'height':800},service_workers='block');c.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
     p=c.new_page();p.on('pageerror',lambda e:err.append(str(e)));p.route('**/fonts.g*/**',lambda r:r.abort());p.route('**/youtube*/**',lambda r:r.abort());p.route('https://api.github.com/**',gh);return c,p
 def liga(P,tok=TOK):
     P.evaluate('location.hash="#dados"');P.wait_for_timeout(200);P.fill('#sy-tk',tok);P.click('[data-act=sy-ligar]');P.wait_for_timeout(2500)

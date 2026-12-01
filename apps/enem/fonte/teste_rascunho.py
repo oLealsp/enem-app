@@ -1,4 +1,5 @@
 import os,subprocess,time,json
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8779'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://localhost:8779/index.html';f=[];err=[]
@@ -8,7 +9,7 @@ def ok(c,m):
 C='Números inteiros, racionais, irracionais'
 try:
   with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(viewport={'width':360,'height':800},service_workers='block');c.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
+    b=pw.chromium.launch();c=b.new_context(viewport={'width':360,'height':800},service_workers='block');c.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")
     P=c.new_page();P.on('pageerror',lambda e:err.append(str(e)));P.route('**/fonts.g*/**',lambda r:r.abort());P.route('**/youtube*/**',lambda r:r.abort())
     P.goto(U+'#inicio');P.wait_for_timeout(900)
     for a in ('2014','2011'):P.click(f'[data-act=ofi-baixa][data-v="{a}"]');P.wait_for_timeout(2500)
