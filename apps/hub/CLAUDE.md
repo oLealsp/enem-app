@@ -12,12 +12,18 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - **Ajustes** (botão de engrenagem): nome, itens da revisão, o que evitar no Refoco, impulso para segurar no Reset, sincronização, exportar e importar.
 - Botão + captura rápido; ditado por voz pelo próprio Chrome.
 
+## Visual (Gravura)
+- Carvão quente (#1A1917), títulos em Fraunces, texto em Figtree, botões em pílula, escuro como padrão.
+- Abertura com a gravura e o lema "O sonho é impossível até se tornar inevitável." (uma vez por sessão). O lema também fica no topo do Início.
+- Emblemas dos apps (`EMB` no index.html): moeda (Financeiro), coruja (Trilha), pergaminho (Inglês), luva (Treino), blocos (Projetos), cada um sobre a cor profunda do app.
+- O botão + fica dentro da barra de baixo, para não cobrir nada.
+
 ## Arquivos
 - `index.html`: interface (HTML, CSS e JS). Veio do artefato "Hub da vida" do claude.ai.
 - `logica.js`: datas, agenda (repetições, próximo compromisso), hábitos (estabilidade, sequências, totais), validação dos dados (`clean`) e decisão e junção da sincronização (`decidirSync`, `mesclar`). Sem interface; vale no navegador (`window.HubLogica`) e no Node.
 - `../../shared/sync.js`: leitura e gravação do arquivo no repositório privado (usado aqui e, no futuro, pelos outros apps).
 - `sw.js`: modo offline (rede primeiro, cópia em cache `atlas-hub-vN`; só apaga caches `atlas-hub-`).
-- `manifest.webmanifest`: instalável, com escopo da raiz do repositório (um ícone só para todos os apps). `icone.svg`, `icone-192.png`, `icone-512.png` são provisórios; o ícone definitivo vem do agente de design.
+- `manifest.webmanifest`: instalável, com escopo da raiz do repositório (um ícone só para todos os apps). `icone.svg`, `icone-192.png`, `icone-512.png`: a gravura do Atlas (marfim sobre verde #123B22), vetorizada da imagem do dono. O 512 tem margem para o recorte do Android.
 
 ## Onde ficam os dados
 - **localStorage** `atlas:hub`: todo o estado (tarefas, agenda, metas, hábitos, ajustes). `atlas:hub:sync`: versão da última sincronização.

@@ -4,13 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ATLAS</title>
-<meta name="theme-color" content="#101112">
-<!-- A porta de entrada é o hub (apps/hub/). Esta página só leva até lá. -->
-<script>location.replace('apps/hub/'+location.search+location.hash)</script>
+<meta name="theme-color" content="#1A1917">
+<!-- Esta página só redireciona.
+     Aberta como app instalado (tela inicial), ela é o atalho antigo da Trilha, instalado quando a Trilha morava aqui:
+     vai para apps/enem/. O ATLAS instalado abre direto em apps/hub/ e nunca passa por aqui.
+     Aberta no navegador, leva ao ATLAS. -->
+<script>
+(function(){
+  var instalado=false;
+  try{instalado=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){}
+  location.replace((instalado?'apps/enem/':'apps/hub/')+location.search+location.hash);
+})();
+</script>
 <noscript><meta http-equiv="refresh" content="0; url=apps/hub/"></noscript>
-<style>body{margin:0;background:#101112;color:#eee;font:16px system-ui,sans-serif;padding:24px 16px}a{color:#8ab4ff}</style>
+<style>body{margin:0;background:#1A1917;color:#EDE6D6;font:16px system-ui,sans-serif;padding:24px 16px}a{color:#7CC49A}</style>
 </head>
 <body>
-<p><a href="apps/hub/">Abrir o ATLAS</a></p>
+<p><a href="apps/hub/">Abrir o ATLAS</a> · <a href="apps/enem/">Abrir a Trilha</a></p>
 </body>
 </html>

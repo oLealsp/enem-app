@@ -152,3 +152,20 @@ test("sincronização: item apagado num aparelho não volta", () => {
   assert.deepEqual(L.mesclar(a, b).tasks.map(t => t.id), ["t2"]);
   assert.deepEqual(L.mesclar(b, a).tasks.map(t => t.id), ["t2"], "não importa a ordem");
 });
+
+test("clean: link antigo da Trilha (raiz do GitHub Pages) passa a abrir apps/enem", () => {
+  const o = L.clean({ v: 3, apps: [
+    { id: "trilha", n: "Trilha", u: "https://olealsp.github.io/enem-app/", i: "owl", c: "#14295F" },
+    { id: "x", n: "Outro site", u: "https://exemplo.github.io/outro/", i: "link", c: "#334155" }] });
+  assert.equal(o.apps[0].u, "../enem/");
+  assert.equal(o.apps[1].u, "https://exemplo.github.io/outro/");
+});
+
+test("clean: projetos marcados como p:true no artefato viram k:proj; emblemas novos são aceitos", () => {
+  const o = L.clean({ v: 3, apps: [
+    { id: "bar", n: "Bar", u: "https://claude.ai/artifact/abc", i: "glass", c: "#3A3733", p: true },
+    { id: "fin", n: "Financeiro", u: "https://claude.ai/artifact/def", i: "coin", c: "#5A4410" }] });
+  assert.equal(o.apps[0].k, "proj");
+  assert.equal(o.apps[1].k, "app");
+  assert.equal(o.apps[1].i, "coin");
+});
