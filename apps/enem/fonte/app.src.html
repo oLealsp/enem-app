@@ -298,7 +298,9 @@ h3{font-size:12.5px}.kicker{font-size:12.5px}label{font-size:12.5px}th{font-size
 {
 /* ================= constantes e taxonomia (vem do Mapa de Conteúdos do Notion) ================= */
 const TAX=/*TAX*/{};
-const SEED=/*SEED*/{};
+// Dados iniciais: no app publicado não há nenhum (dados pessoais não entram no repositório).
+// Só os testes preenchem window.__SEED_TESTE com dados fictícios.
+const SEED=window.__SEED_TESTE||null;
 const TERMO=/*TERMO*/{};
 const CONT=/*CONT*/{};
 const SABER=/*SABER*/{};

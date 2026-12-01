@@ -1,11 +1,12 @@
 import os,json
+SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
 URL='file://'+os.path.abspath('index.html');f=[];err=[]
 def ok(c,m):
     print(('OK   ' if c else 'FALHA ')+m)
     if not c:f.append(m)
 with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},device_scale_factor=2);pg=(ctx.add_init_script("try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},device_scale_factor=2);pg=(ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}"),ctx.new_page())[1]
     pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort())
     pg.goto(URL);pg.wait_for_timeout(400)
     ok('Estudar agora' in pg.text_content('#app'),'abre direto na tela Hoje')

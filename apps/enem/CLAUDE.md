@@ -1,0 +1,46 @@
+# enem: Trilha do Conhecimento
+App de estudo para o ENEM, usado principalmente no celular e instalável como PWA (funciona offline).
+Endereço no GitHub Pages: `<pages>/enem-app/apps/enem/`. O `index.html` da raiz do repositório só redireciona para cá.
+
+## O que faz
+- **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
+- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), cada um com status, texto-base, videoaula e roteiro "O que você precisa saber".
+- **Questões**: banco de questões com filtros em cascata, simulados, revisão espaçada, favoritas, notas e caderno de erros (ponte com o caderno físico: código e foto da página).
+- **Progresso**: desempenho por área, nota estimada pela TRI e aba da Fátima.
+- **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
+- Tela de entrada escolhe a pessoa: o dono (`adm`) ou a Fátima (`fatima`), que tem uma área própria em tema claro.
+
+## Arquivos principais
+- `index.html`: o app inteiro, **gerado**. Não edite à mão.
+- `fonte/app.src.html`: código-fonte do app (HTML, CSS e JS num arquivo só). A lógica e a interface estão misturadas aqui.
+- `fonte/fatima.html`: tela de escolha de pessoa e área da Fátima, embutida no index pelo build.
+- `fonte/build.py`: monta o app. Troca os marcadores `/*TAX*/`, `/*SEED*/`, `/*TERMO*/`, `/*CONT*/`, `/*SABER*/` e `/*INC*/` pelos JSON de `fonte/dados/` e embute o fatima.html.
+  Fluxo: `cd fonte && python3 build.py && cp index.html ../index.html` (o `fonte/index.html` não vai para o repositório).
+- `fonte/dados/`: trilha (`trilha-ordem.json`), taxonomia, TRI, textos e vídeos por conteúdo (`conteudos-*.json`, `saber.json`), questões incompletas, além dos scripts que geram esses JSON (`fonte_*.py`, `gera_ch.py`). Nada pessoal: o app publicado começa vazio.
+- `fonte/converter*.py`, `classificar*.py`, `casar_tri*.py`, `enriquecer.py`, `novos_anos.py`: scripts que geram os pacotes de provas.
+- `packs/`: provas oficiais em JSON (`enem-AAAA.json`, cerca de 115 MB) e `index.json`. O app baixa via `fetch('packs/…')`.
+- `sw.js`: service worker. Cache `enem-app-vN` (só apaga caches com prefixo `enem-`); a página vem sempre da rede primeiro e os packs não passam pelo cache. Suba o número da versão quando mudar os arquivos fixos.
+- `manifest.webmanifest`, `icon.svg`: PWA.
+
+## Onde ficam os dados
+- **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
+- **localStorage**: `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
+- **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
+- **Backup**: a aba Dados gera um JSON (`tipo: progresso-enem`) e restaura a partir dele.
+
+## Testes
+Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport de celular).
+- A maioria roda a partir de `apps/enem/` e abre `index.html`: `python3 fonte/teste_hoje.py`.
+- `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
+- Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
+- As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
+- `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
+- Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
+
+## Pendências em relação às regras da raiz
+Ainda não resolvidas. Não mude sem combinar antes.
+- Os testes são Python/Playwright, não `node --test`, e a lógica não está separada da interface.
+- Existe etapa de build (`build.py`), embora o `index.html` gerado fique no repositório e abra direto no navegador.
+- O diário, as lacunas e o progresso exportados do Notion saíram do app em 01/12/2026, mas continuam no histórico do git.
+- O progresso fica no IndexedDB, não no localStorage. O backup existe, mas por texto JSON na tela, não por arquivo.
+- As chaves genéricas de localStorage (`quem`, `sync-*`) podem colidir com outros apps no mesmo domínio do GitHub Pages.
