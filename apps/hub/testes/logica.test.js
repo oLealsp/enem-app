@@ -1,0 +1,154 @@
+// Testes da lógica do hub. Rodar na raiz do repositório: node --test apps/hub/testes/
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const L = require("../logica.js");
+
+const ev = o => L.newEvent(o, "2026-01-01");
+const hab = o => L.newHabit(Object.assign({ created: "2026-01-01" }, o));
+
+test("datas: somar dias atravessa mês e ano", () => {
+  assert.equal(L.addD("2026-01-31", 1), "2026-02-01");
+  assert.equal(L.addD("2026-12-31", 1), "2027-01-01");
+  assert.equal(L.addD("2026-03-01", -1), "2026-02-28");
+  assert.equal(L.daysIn("2028-02"), 29);
+});
+
+test("semana da revisão começa na segunda", () => {
+  assert.equal(L.weekKey("2026-12-02"), "2026-11-30"); // quarta
+  assert.equal(L.weekKey("2026-11-30"), "2026-11-30"); // segunda
+  assert.equal(L.weekKey("2026-12-06"), "2026-11-30"); // domingo ainda é a mesma semana
+});
+
+test("agenda: repetições", () => {
+  const sem = ev({ d: "2026-12-06", r: "weekly", days: [0] }); // domingos
+  assert.ok(L.occurs(sem, "2026-12-13"));
+  assert.ok(!L.occurs(sem, "2026-12-14"));
+  assert.ok(!L.occurs(sem, "2026-11-29"), "não acontece antes de começar");
+  const mes = ev({ d: "2026-12-20", r: "monthly" });
+  assert.ok(L.occurs(mes, "2027-01-20"));
+  assert.ok(!L.occurs(mes, "2027-01-21"));
+  const uteis = ev({ d: "2026-12-01", r: "weekdays", until: "2026-12-31", skip: ["2026-12-25"] });
+  assert.ok(L.occurs(uteis, "2026-12-04"));
+  assert.ok(!L.occurs(uteis, "2026-12-05"), "sábado");
+  assert.ok(!L.occurs(uteis, "2026-12-25"), "dia excluído");
+  assert.ok(!L.occurs(uteis, "2027-01-04"), "depois do fim");
+  const ano = ev({ d: "2026-03-10", r: "yearly" });
+  assert.ok(L.occurs(ano, "2027-03-10"));
+});
+
+test("agenda: próximo compromisso ignora o que já acabou hoje", () => {
+  const evs = [ev({ t: "cedo", d: "2026-12-01", h: "08:00", e: "09:00" }), ev({ t: "tarde", d: "2026-12-01", h: "15:00" }), ev({ t: "amanhã", d: "2026-12-02", h: "07:00" })];
+  assert.equal(L.proximoEvento(evs, "2026-12-01", "10:00").e.t, "tarde");
+  assert.equal(L.proximoEvento(evs, "2026-12-01", "16:00").e.t, "amanhã");
+  assert.equal(L.proximoEvento([], "2026-12-01", "10:00"), null);
+});
+
+test("hábitos: sim/não, mensurável e dia pulado", () => {
+  const b = hab({ log: { "2026-01-02": 1, "2026-01-03": -1 } });
+  assert.ok(L.isDone(b, "2026-01-02"));
+  assert.ok(!L.isDone(b, "2026-01-03"));
+  assert.equal(L.dayVal(b, "2026-01-03"), null);
+  const n = hab({ type: "num", target: 60, log: { "2026-01-02": 30, "2026-01-03": 90 } });
+  assert.equal(L.dayVal(n, "2026-01-02"), 0.5);
+  assert.ok(!L.isDone(n, "2026-01-02"));
+  assert.ok(L.isDone(n, "2026-01-03"));
+  const max = hab({ type: "num", target: 2, tmode: "max", log: { "2026-01-02": 1, "2026-01-03": 3 } });
+  assert.ok(L.isDone(max, "2026-01-02"));
+  assert.ok(!L.isDone(max, "2026-01-03"));
+});
+
+test("hábitos: estabilidade sobe quando faz e desce devagar", () => {
+  const log = {}; for (let i = 0; i < 30; i++) log[L.addD("2026-01-01", i)] = 1;
+  const h = hab({ log });
+  const sc = L.calcScores(h, "2026-02-15");
+  assert.ok(sc["2026-01-30"] > sc["2026-01-10"], "sobe enquanto faz");
+  assert.ok(sc["2026-02-15"] < sc["2026-01-30"], "cai quando para");
+  assert.ok(sc["2026-01-31"] > sc["2026-01-30"] * 0.9, "um dia ruim não derruba tudo");
+  assert.equal(L.scoreAt(sc, "2025-12-01"), 0);
+  assert.equal(L.scoreAt(sc, "2026-03-01"), sc["2026-02-15"]);
+});
+
+test("hábitos: sequências não quebram em dia pulado", () => {
+  const h = hab({ log: { "2026-01-01": 1, "2026-01-02": 1, "2026-01-03": -1, "2026-01-04": 1, "2026-01-06": 1 } });
+  const st = L.streaks(h, "2026-01-07");
+  assert.equal(st[0].n, 3);
+  assert.equal(st[0].s, "2026-01-01");
+  assert.equal(st[0].e, "2026-01-04");
+  assert.equal(st[1].n, 1);
+});
+
+test("hábitos: total do mês soma histórico importado e marcações", () => {
+  const h = hab({ type: "num", target: 10, hist: { "2026-01": 100 }, log: { "2026-01-20": 15, "2026-02-01": 5 } });
+  assert.equal(L.monthVal(h, "2026-01"), 115);
+  assert.equal(L.totalVal(h), 120);
+  assert.equal(L.freqTxt(L.newHabit({ fn: 3, fp: 7 })), "3 vezes por semana");
+});
+
+test("validação: estado inválido volta ao padrão vazio, sem dados pessoais", () => {
+  const p = L.clean(null);
+  assert.equal(p.nome, "");
+  assert.deepEqual(p.tasks, []);
+  assert.deepEqual(p.habits, []);
+  assert.equal(p.impulso.nome, "");
+  assert.equal(p.apps[0].u, "../enem/");
+  assert.deepEqual(L.clean({ v: 99 }), L.padrao());
+});
+
+test("validação: aceita o estado do artefato antigo (v2) e o arquivo exportado", () => {
+  const antigo = { v: 2, apps: [{ id: "x", n: "X", u: "https://exemplo.com", i: "wallet", c: "#123456" }, { id: "mau", n: "Mau", u: "javascript:alert(1)" }], tasks: [{ id: "t1", t: "Tarefa", l: "hoje" }], review: { week: "2026-11-30", done: { entrada: true, inexistente: true } } };
+  const o = L.clean(antigo);
+  assert.equal(o.v, 3);
+  assert.equal(o.apps.length, 1, "link perigoso é descartado");
+  assert.equal(o.apps[0].k, "app");
+  assert.equal(o.tasks[0].t, "Tarefa");
+  assert.deepEqual(o.review.done, { entrada: true });
+  assert.equal(L.clean({ s: antigo }).tasks.length, 1, "formato {s} do banco do artefato");
+  assert.equal(L.clean({ tipo: "atlas-hub", dados: o }).tasks.length, 1, "formato exportado pelo ATLAS");
+});
+
+test("validação: ajustes pessoais", () => {
+  const o = L.clean({ v: 3, nome: "Fulano", revisao: [["a", "Item A"], ["", "sem id"], ["b", "  "]], evitar: ["X", 3, ""], impulso: { nome: "Vontade de algo", dicas: ["d1", ""], ajuda: "ajuda" } });
+  assert.equal(o.nome, "Fulano");
+  assert.deepEqual(o.revisao, [["a", "Item A"]]);
+  assert.deepEqual(o.evitar, ["X"]);
+  assert.deepEqual(o.impulso, { nome: "Vontade de algo", dicas: ["d1"], ajuda: "ajuda" });
+});
+
+test("links: só https ou app interno", () => {
+  assert.ok(L.okLink("../enem/"));
+  assert.ok(L.okLink("https://claude.ai/artifact/abc"));
+  assert.ok(!L.okLink("http://x.com"));
+  assert.ok(!L.okLink("../../etc"));
+  assert.ok(L.linkInterno("../financeiro/"));
+});
+
+test("sincronização: decide baixar, enviar, mesclar ou nada", () => {
+  assert.equal(L.decidirSync({ shaRemoto: null }), "enviar");
+  assert.equal(L.decidirSync({ shaRemoto: "a", shaVisto: "a", localAtualizado: 5, base: 5 }), "nada");
+  assert.equal(L.decidirSync({ shaRemoto: "b", shaVisto: "a", localAtualizado: 5, base: 5 }), "baixar");
+  assert.equal(L.decidirSync({ shaRemoto: "a", shaVisto: "a", localAtualizado: 9, base: 5 }), "enviar");
+  assert.equal(L.decidirSync({ shaRemoto: "b", shaVisto: "a", localAtualizado: 9, base: 5 }), "mesclar");
+  assert.equal(L.decidirSync({ shaRemoto: "b", shaVisto: undefined, localAtualizado: 9, base: 0 }), "mesclar", "primeira vez num aparelho com dados");
+});
+
+test("sincronização: mesclar junta tarefas e marcações dos dois aparelhos", () => {
+  const base = L.padrao();
+  const celular = Object.assign(L.padrao(), { atualizado: 200, tasks: [{ id: "t1", t: "do celular" }, { id: "t3", t: "editada no celular" }],
+    habits: [hab({ id: "h1", log: { "2026-01-01": 1 } })] });
+  const note = Object.assign(L.padrao(), { atualizado: 100, tasks: [{ id: "t2", t: "do notebook" }, { id: "t3", t: "versão velha" }],
+    habits: [hab({ id: "h1", log: { "2026-01-02": 1 } }), hab({ id: "h2" })] });
+  const m = L.mesclar(note, celular);
+  assert.deepEqual(m.tasks.map(t => t.id).sort(), ["t1", "t2", "t3"]);
+  assert.equal(m.tasks.find(t => t.id === "t3").t, "editada no celular", "o mais novo vence");
+  assert.deepEqual(Object.keys(m.habits.find(h => h.id === "h1").log).sort(), ["2026-01-01", "2026-01-02"]);
+  assert.equal(m.habits.length, 2);
+  assert.equal(m.atualizado, 200);
+  assert.equal(base.tasks.length, 0);
+});
+
+test("sincronização: item apagado num aparelho não volta", () => {
+  const a = Object.assign(L.padrao(), { atualizado: 300, tasks: [], apagados: { t1: 300 } });
+  const b = Object.assign(L.padrao(), { atualizado: 100, tasks: [{ id: "t1", t: "apagada no outro" }, { id: "t2", t: "fica" }] });
+  assert.deepEqual(L.mesclar(a, b).tasks.map(t => t.id), ["t2"]);
+  assert.deepEqual(L.mesclar(b, a).tasks.map(t => t.id), ["t2"], "não importa a ordem");
+});
