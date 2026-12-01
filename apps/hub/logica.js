@@ -21,7 +21,7 @@
   const AREAS = ["Casa", "Estudo", "Trabalho", "Finanças", "Saúde", "Pessoal"];
   const CATS = [["estudo", "Estudo", "#2340D8"], ["trabalho", "Trabalho", "#475569"], ["saude", "Saúde e treino", "#C2410C"], ["financas", "Finanças", "#0D6A5A"], ["casa", "Casa", "#0E7C86"], ["pessoal", "Pessoal", "#7C3AED"], ["", "Sem categoria", "#7D8391"]];
   const HCOL = ["#0E9AA7", "#2F7BEA", "#E0533D", "#B04BC4", "#7B61D9", "#2E9E5B", "#E08A00", "#D6336C", "#8D6E63", "#5F7A8A"];
-  const ICONES_APP = ["link", "wallet", "book", "dumbbell", "spark", "shield", "scissors", "glass", "globe", "car"];
+  const ICONES_APP = ["link", "wallet", "book", "dumbbell", "spark", "shield", "scissors", "glass", "globe", "car", "coin", "owl", "glove", "scroll", "grid"];
   /* Itens neutros. Os do dono ficam no aparelho (Ajustes) e no arquivo de importação, nunca aqui. */
   const REVISAO_PADRAO = [
     ["financas", "Olhar as finanças da semana"],
@@ -41,6 +41,8 @@
   /* link de app: https:// ou um app deste repositório (../nome/) */
   const okLink = s => typeof s === "string" && (/^https:\/\/\S+$/.test(s) || /^\.\.\/[a-z0-9-]+\/?$/.test(s));
   const linkInterno = s => /^\.\.\//.test(s);
+  /* O artefato antigo guardava a Trilha pelo endereço da raiz do GitHub Pages, que agora leva ao ATLAS. */
+  const linkTrilha = a => (a && typeof a.u === "string" && /^https:\/\/[a-z0-9-]+\.github\.io\/[a-z0-9-]+\/?$/i.test(a.u) && (a.id === "trilha" || /trilha do conhecimento|^trilha$/i.test(a.n || "")) ? "../enem/" : a && a.u);
   const arr = (a, n) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, n) : null);
   const strs = (a, n, len) => (Array.isArray(a) ? a.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, len)).slice(0, n) : null);
 
@@ -50,7 +52,7 @@
   function padrao() {
     return {
       v: 3, nome: "",
-      apps: [{ id: "trilha", n: "Trilha do Conhecimento", u: "../enem/", i: "book", c: "#7A1F1F", k: "app" }],
+      apps: [{ id: "trilha", n: "Trilha", u: "../enem/", i: "owl", c: "#14295F", k: "app" }],
       tasks: [], events: [], goals: [], habits: [],
       review: { week: "", done: {} },
       revisao: REVISAO_PADRAO.map(r => r.slice()),
@@ -92,7 +94,7 @@
     const o = { v: 3 };
     o.nome = str(src.nome, 40);
     const ap = arr(src.apps, 40);
-    o.apps = ap ? ap.filter(a => okLink(a.u)).map(a => ({ id: str(a.id, 20) || uid(), n: str(a.n, 40), u: str(a.u, 500), i: ICONES_APP.includes(a.i) ? a.i : "link", c: okHex(a.c) ? a.c : "#334155", k: a.k === "proj" ? "proj" : "app" })) : D.apps;
+    o.apps = ap ? ap.map(a => Object.assign({}, a, { u: linkTrilha(a) })).filter(a => okLink(a.u)).map(a => ({ id: str(a.id, 20) || uid(), n: str(a.n, 40), u: str(a.u, 500), i: ICONES_APP.includes(a.i) ? a.i : "link", c: okHex(a.c) ? a.c : "#334155", k: a.k === "proj" || a.p === true ? "proj" : "app" })) : D.apps;
     const ts = arr(src.tasks, 500); o.tasks = ts ? ts.map(t => ({ id: str(t.id, 20) || uid(), t: str(t.t, 140), l: ["inbox", "hoje", "depois"].includes(t.l) ? t.l : "inbox", a: AREAS.includes(t.a) ? t.a : "", done: t.done === true, doneAt: okDate(t.doneAt) ? t.doneAt : "", foco: t.foco === true })) : D.tasks;
     const ev = arr(src.events, 500); o.events = ev ? ev.map(cleanEvent).filter(Boolean) : D.events;
     const gs = arr(src.goals, 60); o.goals = gs ? gs.map(g => ({ id: str(g.id, 20) || uid(), t: str(g.t, 120), why: str(g.why, 300), hz: ["mes", "ano", "sonho"].includes(g.hz) ? g.hz : "ano", a: AREAS.includes(g.a) ? g.a : "", steps: (arr(g.steps, 40) || []).map(s => ({ id: str(s.id, 20) || uid(), t: str(s.t, 120), done: s.done === true })) })) : D.goals;
@@ -217,7 +219,7 @@
   const L = {
     pad, iso, parseD, addD, hoje, daysIn, hm2m, m2hm, weekKey, uid,
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
-    okDate, okHM, okHex, okLink, linkInterno,
+    okDate, okHM, okHex, okLink, linkInterno, linkTrilha,
     newHabit, newEvent, padrao, clean, cleanHabit, cleanEvent,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
