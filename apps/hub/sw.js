@@ -1,0 +1,9 @@
+// Modo offline do ATLAS: busca na rede primeiro e guarda uma cópia; sem internet, usa a cópia.
+const V='atlas-hub-v1',ARQ=['./','index.html','logica.js','../../shared/sync.js','manifest.webmanifest','icone.svg','icone-192.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('atlas-hub-')&&x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+  const pag=r.mode==='navigate';
+  e.respondWith(fetch(pag?new Request(r.url,{cache:'no-store'}):r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(ch=>ch.put(pag?'index.html':r,c))}return res}).catch(()=>caches.match(pag?'index.html':r).then(m=>m||caches.match('index.html'))));
+});
