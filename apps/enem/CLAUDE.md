@@ -1,6 +1,6 @@
 # enem: Trilha do Conhecimento
 App de estudo para o ENEM, usado principalmente no celular e instalável como PWA (funciona offline).
-Endereço no GitHub Pages: `<pages>/enem-app/apps/enem/`. O `index.html` da raiz do repositório só redireciona para cá.
+Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o link **← ATLAS** no topo volta para ele (`../hub/`).
 
 ## O que faz
 - **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
@@ -24,7 +24,7 @@ Endereço no GitHub Pages: `<pages>/enem-app/apps/enem/`. O `index.html` da raiz
 
 ## Onde ficam os dados
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
-- **localStorage**: `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
+- **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
 - **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
 - **Backup**: a aba Dados gera um JSON (`tipo: progresso-enem`) e restaura a partir dele.
 

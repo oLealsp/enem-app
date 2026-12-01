@@ -1,0 +1,160 @@
+// Teste do ATLAS no navegador, com tela de celular e dados fictícios.
+// Rodar na raiz do repositório: node apps/hub/testes/navegador.js
+// O GitHub é simulado: nenhuma chamada real sai daqui.
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
+
+const RAIZ = path.resolve(__dirname, "../../.."), PORTA = 8795, BASE = "http://localhost:" + PORTA + "/atlas/";
+const falhas = [], erros = [];
+const ok = (c, m) => { console.log((c ? "OK    " : "FALHA ") + m); if (!c) falhas.push(m); };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png" };
+
+// servidor simples que imita o GitHub Pages em /atlas/
+const srv = http.createServer((q, r) => {
+  let u = decodeURIComponent(q.url.split("?")[0]);
+  if (!u.startsWith("/atlas/")) { r.writeHead(404); return r.end(); }
+  let f = path.join(RAIZ, u.slice("/atlas/".length));
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
+  if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
+});
+
+// GitHub simulado: guarda o arquivo atlas/hub.json em memória
+const gh = { arquivo: null, sha: 0, puts: 0, auth: [] };
+async function simularGitHub(ctx) {
+  await ctx.route("https://api.github.com/**", async rt => {
+    const q = rt.request(), u = q.url();
+    gh.auth.push(q.headers()["authorization"]);
+    if (u.endsWith("/contents/atlas/hub.json") && q.method() === "GET") {
+      if (!gh.arquivo) return rt.fulfill({ status: 404, body: "{}" });
+      return rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sha: "s" + gh.sha, content: Buffer.from(gh.arquivo).toString("base64") }) });
+    }
+    if (u.endsWith("/contents/atlas/hub.json") && q.method() === "PUT") {
+      const b = JSON.parse(q.postData());
+      if ((b.sha || null) !== (gh.arquivo ? "s" + gh.sha : null)) return rt.fulfill({ status: 409, body: "{}" });
+      gh.arquivo = Buffer.from(b.content, "base64").toString("utf8"); gh.sha++; gh.puts++;
+      return rt.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ content: { sha: "s" + gh.sha } }) });
+    }
+    if (/\/repos\/[^/]+\/[^/]+$/.test(u)) return rt.fulfill({ status: 200, body: "{}" });
+    return rt.fulfill({ status: 404, body: "{}" });
+  });
+}
+
+const FICTICIO = { tipo: "atlas-hub", versao: 3, dados: {
+  v: 3, nome: "Pessoa Teste",
+  apps: [{ id: "trilha", n: "Trilha do Conhecimento", u: "../enem/", i: "book", c: "#7A1F1F", k: "app" }, { id: "p1", n: "Projeto X", u: "https://exemplo.com/x", i: "shield", c: "#334155", k: "proj" }],
+  tasks: [{ id: "t1", t: "Tarefa importada", l: "hoje", a: "Casa", done: false, doneAt: "", foco: true }],
+  events: [], goals: [{ id: "g1", t: "Meta fictícia", why: "porque sim", hz: "sonho", a: "Estudo", steps: [] }],
+  habits: [{ id: "h1", n: "Ler", type: "num", unit: "páginas", target: 10, log: {} }],
+  revisao: [["a", "Item fictício da revisão"]], evitar: ["Coisa fictícia"],
+  impulso: { nome: "Vontade de testar", dicas: ["Dica fictícia"], ajuda: "Apoio fictício" }
+} };
+
+async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.documentElement.scrollWidth,innerWidth]"); ok(w[0] <= w[1], nome + " sem rolagem horizontal (" + w[0] + "/" + w[1] + ")"); }
+
+(async () => {
+  await new Promise(r => srv.listen(PORTA, r));
+  const b = await chromium.launch();
+  const novo = async (extra) => {
+    const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, acceptDownloads: true }, extra || {}));
+    await ctx.route("**/fonts.g*/**", r => r.abort()); await simularGitHub(ctx);
+    const pg = await ctx.newPage(); pg.on("pageerror", e => erros.push(String(e))); pg.on("dialog", d => d.accept());
+    return { ctx, pg };
+  };
+
+  // 1. abre vazio, sem dados pessoais
+  let { ctx, pg } = await novo();
+  await pg.goto(BASE); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(400);
+  ok(pg.url().endsWith("/atlas/apps/hub/"), "a raiz leva ao hub: " + pg.url());
+  let txt = await pg.textContent("#view");
+  ok(/^(Bom dia|Boa tarde|Boa noite)/.test((await pg.textContent(".hello")).trim()) && !(await pg.textContent(".hello")).includes(","), "saudação sem nome quando não há ajustes");
+  ok(txt.includes("Trilha do Conhecimento") && !txt.includes("Projetos"), "Meus apps tem a Trilha; sem Projetos ainda");
+  ok((await pg.textContent(".brand")).includes("ATLAS"), "nome ATLAS no topo");
+  for (const v of ["inicio", "agenda", "tarefas", "metas", "rotina"]) { await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(150); await semRolagem(pg, "#" + v); }
+
+  // 2. cria tarefa e ela continua depois de recarregar
+  await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
+  await pg.fill("form[data-f=quick] input", "Comprar pão"); await pg.click("form[data-f=quick] button");
+  await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
+  ok((await pg.textContent("#view")).includes("Comprar pão"), "tarefa criada continua depois de recarregar");
+
+  // 3. ajustes
+  await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ajustes");
+  ok((await pg.textContent("#panel")).includes("Exportar JSON"), "Ajustes tem exportar e importar");
+  await pg.fill("form[data-f=ajustes] input[name=nome]", "Fulana"); await pg.click("form[data-f=ajustes] button[type=submit]");
+  await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
+  ok((await pg.textContent(".hello")).includes(", Fulana"), "nome dos Ajustes aparece na saudação");
+  await pg.click("[data-a=sos]"); await pg.waitForTimeout(200); await pg.click("[data-a=q-go][data-k=menu]"); await pg.waitForTimeout(100);
+  ok(!(await pg.textContent("#panel")).includes("Segura a onda"), "sem impulso configurado, o Reset não mostra essa opção");
+  await pg.click("[data-a=q-end]"); await pg.waitForTimeout(100);
+
+  // 4. importar arquivo
+  const arqImp = path.join(os.tmpdir(), "atlas-teste-importar.json"); fs.writeFileSync(arqImp, JSON.stringify(FICTICIO));
+  await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(100);
+  await pg.setInputFiles("#impF", arqImp); await pg.waitForTimeout(300);
+  txt = await pg.textContent("#view");
+  ok(txt.includes("Tarefa importada") && (await pg.textContent(".hello")).includes("Pessoa Teste"), "importação troca os dados");
+  ok(txt.includes("Projetos") && txt.includes("Projeto X"), "projetos aparecem em seção própria");
+  ok(await pg.getAttribute("a.app[href='https://exemplo.com/x']", "target") === "_blank", "projeto abre em outra aba");
+  ok(await pg.getAttribute("a.app[href='../enem/']", "target") === null, "a Trilha abre dentro do ATLAS");
+  await pg.click("[data-a=sos]"); await pg.waitForTimeout(200); await pg.click("[data-a=q-go][data-k=menu]"); await pg.waitForTimeout(100);
+  ok((await pg.textContent("#panel")).includes("Vontade de testar"), "impulso dos Ajustes aparece no Reset");
+  await pg.click("[data-a=q-go][data-k=urge]"); await pg.waitForTimeout(100);
+  ok((await pg.textContent("#panel")).includes("Dica fictícia") && (await pg.textContent("#panel")).includes("Apoio fictício"), "dicas e apoio vêm dos Ajustes");
+  await pg.click("[data-a=q-end]"); await pg.waitForTimeout(100);
+  await pg.evaluate(() => location.hash = "rotina"); await pg.waitForTimeout(150);
+  ok((await pg.textContent("#view")).includes("Item fictício da revisão"), "revisão da semana vem dos Ajustes");
+
+  // 5. exportar
+  await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(100);
+  const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("[data-a=exportar]")]);
+  const exp = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+  ok(exp.tipo === "atlas-hub" && exp.dados.tasks[0].t === "Tarefa importada" && /atlas-hub-\d{4}-\d{2}-\d{2}\.json/.test(dl.suggestedFilename()), "exportar baixa um JSON com os dados");
+  await pg.click("#panel button[data-a=close]");
+
+  // 6. abrir a Trilha e voltar
+  await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
+  await pg.click("a.app[href='../enem/']"); await pg.waitForURL("**/apps/enem/**"); await pg.waitForTimeout(400);
+  ok(await pg.isVisible(".voltar-atlas") || await pg.isVisible("#gate"), "a Trilha abre (tela de entrada ou app)");
+  await pg.evaluate("localStorage.setItem('quem','adm')"); await pg.reload(); await pg.waitForTimeout(400);
+  ok(await pg.isVisible(".voltar-atlas"), "Trilha mostra o botão ← ATLAS");
+  await semRolagem(pg, "Trilha com o botão ← ATLAS");
+  await pg.click(".voltar-atlas"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(300);
+  ok((await pg.textContent("#view")).includes("Tarefa importada"), "← ATLAS volta ao hub com os dados");
+
+  // 7. modo offline
+  await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
+  await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(BASE + "apps/hub/").catch(() => { }); await p2.waitForTimeout(600);
+  ok(((await p2.textContent("#view").catch(() => "")) || "").includes("Tarefa importada"), "abre sem internet");
+  await ctx.setOffline(false); await ctx.close();
+
+  // 8. sincronização entre dois aparelhos usando a chave da Trilha
+  const TK = "github_pat_" + "x".repeat(40);
+  ({ ctx, pg } = await novo());
+  await ctx.addInitScript(tk => { try { if (!localStorage.getItem("sync-token")) localStorage.setItem("sync-token", tk); } catch (e) { } }, TK);
+  await pg.goto(BASE + "apps/hub/"); await pg.waitForTimeout(800);
+  await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(100);
+  ok((await pg.textContent("#panel")).includes("chave do GitHub que você colou na Trilha"), "hub reaproveita a chave da Trilha");
+  await pg.click("#panel button[data-a=close]");
+  await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(100);
+  await pg.fill("form[data-f=quick] input", "Feita no celular"); await pg.click("form[data-f=quick] button");
+  await pg.evaluate(() => window.__atlas.sincronizar(true)); await pg.waitForTimeout(500);
+  ok(gh.arquivo && JSON.parse(gh.arquivo).tasks.some(t => t.t === "Feita no celular"), "celular envia para o repositório");
+  ok(gh.auth.every(a => a === "Bearer " + TK), "usa a chave certa");
+  const { ctx: c2, pg: n2 } = await novo();
+  await c2.addInitScript(tk => { try { localStorage.setItem("sync-token", tk); } catch (e) { } }, TK);
+  await n2.goto(BASE + "apps/hub/"); await n2.waitForTimeout(1000); await n2.evaluate(() => location.hash = "tarefas"); await n2.waitForTimeout(200);
+  ok((await n2.textContent("#view")).includes("Feita no celular"), "notebook recebe a tarefa do celular");
+  await n2.fill("form[data-f=quick] input", "Feita no notebook"); await n2.click("form[data-f=quick] button");
+  await n2.evaluate(() => window.__atlas.sincronizar(true)); await n2.waitForTimeout(500);
+  await pg.fill("form[data-f=quick] input", "Outra do celular"); await pg.click("form[data-f=quick] button");
+  await pg.evaluate(() => window.__atlas.sincronizar(true)); await pg.waitForTimeout(600);
+  const fim = JSON.parse(gh.arquivo).tasks.map(t => t.t);
+  ok(["Feita no celular", "Feita no notebook", "Outra do celular"].every(t => fim.includes(t)), "mudanças dos dois aparelhos se juntam: " + fim.join(", "));
+  ok((await pg.textContent("#sync")).includes("Sincronizado"), "status mostra Sincronizado");
+
+  ok(erros.length === 0, "sem erros de página " + JSON.stringify(erros));
+  await b.close(); srv.close();
+  console.log(falhas.length ? "\nFALHAS: " + falhas.length : "\nTudo certo.");
+  process.exit(falhas.length ? 1 : 0);
+})().catch(e => { console.error(e); srv.close(); process.exit(1); });
