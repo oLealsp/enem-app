@@ -19,6 +19,7 @@ Os 4 recursos que usavam a IA do Claude (dúvida da lição, dúvida da unidade,
 - Fontes e sincronização vêm de `../../shared/`.
 
 ## Onde ficam os dados
+- Cópias automáticas em `atlas:ingles:copias` (Progresso › Cópias automáticas); cópia antes de importar e de recomeçar do zero.
 - **localStorage** `atlas:ingles`: todo o estado. `atlas:ingles:sync`: última sincronização.
 - **Sincronização**: `atlas/ingles.json` no repositório privado `oLealsp/enem-dados`, com a chave do ATLAS. Na junção, minutos do dia ficam com o maior valor, questões com o histórico maior, textos criados e avaliações se somam.
 - **Exportar/Importar** em Progresso: `atlas-ingles-AAAA-MM-DD.json` (`{tipo:"atlas-ingles", dados}`). A importação aceita o texto do "Copiar backup" do app antigo salvo como .json.

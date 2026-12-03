@@ -205,6 +205,7 @@ a{color:var(--red)}
 <div id="run" role="dialog" aria-modal="true"></div>
 <div id="aviso" hidden></div>
 <script src="../../shared/sync.js"></script>
+<script src="../../shared/seguranca.js"></script>
 <script src="logica.js"></script>
 <script>
 {
@@ -1304,6 +1305,7 @@ async function sincronizar(manual){
   catch(e){setSync("Salvo neste aparelho");if(manual)aviso(e&&e.message?e.message:"Sem internet agora.")}
   finally{syB=false}
 }
+try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
 if(SY.token())sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!R&&SY.token())sincronizar()});
 function exportarArquivo(){
@@ -1314,6 +1316,7 @@ function exportarArquivo(){
 function importarTexto(txt){
   let j;try{j=JSON.parse(txt)}catch(e){aviso("Esse arquivo não é um JSON válido.");return}
   const n=IL.limpar(j);if(!Object.keys(n.qs).length&&!Object.keys(n.days).length&&!n.placement){aviso("Não achei progresso nesse arquivo.");return}
+  try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
   S=n;save();render();aviso("Progresso importado.");
 }
 
@@ -1675,7 +1678,8 @@ function progressoView(){
   h+=`<section class="card"><h3 style="font-size:24px">Acerto por unidade, piores primeiro<\/h3>${acc.length?acc.map(x=>`<div class="hb"><div><div class="t">${uIdx(x.u.id)+1}. ${esc(x.u.t)}<\/div><div class="track"><i style="width:${Math.round(x.a.p*100)}%"><\/i><\/div><\/div><div class="v">${Math.round(x.a.p*100)}%<\/div><\/div>`).join(""):`<p class="note">Aparece depois das primeiras sessões.<\/p>`}<\/section>`;
   h+=`<section class="card"><h3 style="font-size:24px">Avaliações da semana<\/h3>${S.evals.length?`<table><thead><tr><th>Data<\/th><th class="r">Acertos<\/th><th class="r">Domínio<\/th><\/tr><\/thead><tbody>${S.evals.slice(-8).reverse().map(e=>`<tr><td>${e.d.split("-").reverse().join("/")}<\/td><td class="r">${e.ok} de ${e.n}<\/td><td class="r">${e.pts!=null?fmt(e.pts):"–"}<\/td><\/tr>`).join("")}<\/tbody><\/table>`:`<p class="note">A primeira é no sábado.<\/p>`}<\/section>`;
   h+=`<section class="card"><h3 style="font-size:24px">Sincronizar celular e notebook<\/h3>${SY.token()?`<p class="note">Ligada${SY.origemToken()==="trilha"?" com a chave colada na Trilha":""}. O inglês fica no repositório privado <b>${esc(SY.repo())}<\/b>, junto com o ATLAS.<\/p><div class="foot"><button class="btn ghost" data-act="sy-agora">Sincronizar agora<\/button>${SY.origemToken()==="atlas"?`<button class="btn ghost" data-act="sy-sair">Desligar neste aparelho<\/button>`:""}<\/div>`:`<p class="note">Cole a chave do GitHub (a mesma do ATLAS e da Trilha). Ela fica só neste aparelho.<\/p><input class="dados-in" id="sytk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><div class="foot"><button class="btn ghost" data-act="sy-ligar">Ligar<\/button><\/div>`}<\/section>
-  <section class="card"><h3 style="font-size:24px">Seus dados<\/h3><p class="note">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia. A importação aceita também o backup copiado do app antigo (salve o texto num arquivo .json).<\/p><div class="foot"><button class="btn ghost" data-act="exp-arq">Exportar JSON<\/button><button class="btn ghost" data-act="imp-arq">Importar<\/button><button class="btn ghost" data-act="reset">Recomeçar do zero<\/button><\/div><input type="file" id="impf" accept=".json,application/json,text/plain" hidden><label class="k" for="impTxt">Veio do app antigo? Lá, em Progresso, toque em Copiar backup e cole aqui:<\/label><textarea class="dados-in" id="impTxt" rows="3"><\/textarea><div class="foot"><button class="btn ghost" data-act="imp-txt">Importar texto colado<\/button><\/div><div id="rz"><\/div><\/section><\/div><\/div>`;
+  <section class="card"><h3 style="font-size:24px">Seus dados<\/h3><p class="note">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia. A importação aceita também o backup copiado do app antigo (salve o texto num arquivo .json).<\/p><div class="foot"><button class="btn ghost" data-act="exp-arq">Exportar JSON<\/button><button class="btn ghost" data-act="imp-arq">Importar<\/button><button class="btn ghost" data-act="reset">Recomeçar do zero<\/button><\/div><input type="file" id="impf" accept=".json,application/json,text/plain" hidden><label class="k" for="impTxt">Veio do app antigo? Lá, em Progresso, toque em Copiar backup e cole aqui:<\/label><textarea class="dados-in" id="impTxt" rows="3"><\/textarea><div class="foot"><button class="btn ghost" data-act="imp-txt">Importar texto colado<\/button><\/div><div id="rz"><\/div><\/section>
+  <section class="card"><h3 style="font-size:24px">Cópias automáticas<\/h3><p class="note">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.<\/p>${(()=>{const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];return cps.length?cps.map((c,i)=>`<div class="foot" style="justify-content:space-between;align-items:center"><span>${esc(AtlasSeguranca.nome(c))}<\/span><button class="btn ghost" data-act="rest-copia" data-i="${i}">Restaurar<\/button><\/div>`).join(""):`<p class="note">A primeira cópia aparece amanhã.<\/p>`})()}<\/section><\/div><\/div>`;
   return h;
 }
 function metodoView(){
@@ -1746,7 +1750,9 @@ document.getElementById("view").addEventListener("click",async e=>{
   else if(a==="sy-sair"){SY.definirToken("");setSync("Salvo neste aparelho");render();aviso("Sincronização desligada neste aparelho")}
   else if(a==="reset"){document.getElementById("rz").innerHTML=`<div class="confirm"><p>Apagar todo o progresso, inclusive a prova de nível?<\/p><div class="foot"><button class="btn red" data-act="reset2">Apagar tudo<\/button><button class="btn ghost" data-act="reset0">Cancelar<\/button><\/div><\/div>`}
   else if(a==="reset0")document.getElementById("rz").innerHTML="";
-  else if(a==="reset2"){S=def();save();render()}
+  else if(a==="reset2"){try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=def();save();render()}
+  else if(a==="rest-copia"){const cp=AtlasSeguranca.copias(KEY)[+b.dataset.i];if(!cp)return;if(!confirm("Voltar os dados para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia."))return;
+    AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar");S=IL.limpar(cp.dados);save();render();aviso("Dados restaurados.")}
   else if(a==="gen"){
     const th=document.getElementById("gth").value,lv=document.getElementById("glv").value;genSel={th,lv};
     const words={A2:"110 a 140",B1:"170 a 210",B2:"230 a 270"}[lv];
