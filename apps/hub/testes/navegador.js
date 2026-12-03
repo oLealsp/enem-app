@@ -78,6 +78,36 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
   ok((await pg.textContent("#view")).includes("Comprar pão"), "tarefa criada continua depois de recarregar");
 
+  // 2a. animações (aprovadas em 03/12/2026): só visual, nada muda nos dados
+  await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
+  await pg.click("[data-a=ttab][data-k=inbox]"); await pg.waitForTimeout(150);
+  await pg.fill("form[data-f=quick] input", "Tarefa animada"); await pg.click("form[data-f=quick] button"); await pg.waitForTimeout(150);
+  const bx = await pg.$("form[data-f=quick] button"); const r = await bx.boundingBox();
+  await pg.mouse.move(r.x + 10, r.y + 10); await pg.mouse.down(); const onda = await pg.evaluate(() => !!document.querySelector(".mv-onda")); await pg.mouse.up();
+  ok(onda, "toque num botão solta a onda");
+  const linha = await pg.$(".it:has-text(\"Tarefa animada\") [data-a=t-done]"); await linha.click(); await pg.waitForTimeout(60);
+  ok(await pg.evaluate(() => !!document.querySelector(".mv-sai")), "concluir tarefa: a linha é riscada e sai deslizando");
+  await pg.waitForTimeout(450);
+  const feita = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:hub"))).tasks.find(t => t.t === "Tarefa animada");
+  ok(feita && feita.done, "depois da animação a tarefa fica como feita (dado salvo)");
+  await pg.evaluate(() => { localStorage.setItem("atlas:vibrar", "1"); location.hash = "inicio"; }); await pg.waitForTimeout(150);
+  await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(200); await pg.uncheck("#vibOn"); await pg.waitForTimeout(100);
+  ok(await pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "ajuste desliga a vibração ao tocar");
+  await pg.evaluate(() => { const x = document.querySelector("[data-a=close]"); if (x) x.click(); });
+  {
+    const quieto = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }); await quieto.route("**/fonts.g*/**", r => r.abort());
+    const q = await quieto.newPage(); q.on("pageerror", e => erros.push(String(e)));
+    await q.goto(BASE + "apps/hub/#tarefas"); await q.waitForTimeout(500);
+    await q.click("[data-a=ttab][data-k=inbox]"); await q.waitForTimeout(150);
+    await q.fill("form[data-f=quick] input", "Sem animação"); await q.click("form[data-f=quick] button"); await q.waitForTimeout(150);
+    await q.click(".it:has-text(\"Sem animação\") [data-a=t-done]"); await q.waitForTimeout(80);
+    const t = JSON.parse(await q.evaluate(() => localStorage.getItem("atlas:hub"))).tasks.find(t => t.t === "Sem animação");
+    ok(t && t.done && !(await q.evaluate(() => !!document.querySelector(".mv-sai"))), "reduzir movimento: conclui na hora, sem animação");
+    const dur = await q.evaluate(() => { const d = document.createElement("div"); d.className = "mv-pop"; document.body.appendChild(d); return parseFloat(getComputedStyle(d).animationDuration); });
+    ok(dur < 0.01, "reduzir movimento: animações ficam paradas (" + dur + "s)");
+    await quieto.close();
+  }
+
   // 2b. correções da análise de usabilidade (dez/2026)
   for (const v of ["inicio", "agenda", "rotina"]) {
     await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(200);

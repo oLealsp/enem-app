@@ -8,6 +8,7 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="stylesheet" href="../../shared/fontes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
 <style>
 /* VOICE: calmo e direto, feito para quem perde o fio e precisa voltar rápido; uma coisa de cada vez.
    IDEA: a tela inicial de um celular pessoal: um painel de comando com o "Agora" em cima e os apps da vida embaixo.
@@ -360,6 +361,7 @@ nav .gap{display:block}
 <script src="logica.js"></script>
 <script src="../../shared/sync.js"></script>
 <script src="../../shared/seguranca.js"></script>
+<script src="../../shared/movimento.js"></script>
 <script>
 {
 /* ---------- utilidades ---------- */
@@ -708,7 +710,7 @@ function render(){
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.v===view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current")});
   if(view==="agenda"&&agView==="dia"){const tl=$("tl"); if(tl){const m=selDay===today()?Math.max(0,hm2m(nowHM())-90):7*60; tl.scrollTop=m/60*52}}
 }
-function route(){const h=location.hash.slice(1); view=VIEWS[h]?h:"inicio"; if(view!=="rotina") habDetail=null; render(); window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1); view=VIEWS[h]?h:"inicio"; if(view!=="rotina") habDetail=null; render(); window.scrollTo(0,0); if(window.AtlasMovimento) AtlasMovimento.sequencia($("view"))}
 addEventListener("hashchange",route);
 function go(v){if(location.hash==="#"+v) route(); else location.hash=v}
 let lastCols=nCols(); addEventListener("resize",()=>{const n=nCols(); if(n!==lastCols){lastCols=n; if($("sheet").hidden) render()}});
@@ -803,6 +805,7 @@ function sheetAjustes(){
   else h+='<p class="sm muted">Cole a chave do GitHub (a mesma da Trilha serve). Ela fica só neste aparelho.</p><form data-f="sy" class="quick"><input class="in" name="tk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><button class="btn pri" type="submit">Ligar</button></form>';
   h+='<h3 class="ajh">Seus dados</h3><p class="sm muted">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p><div class="grid2"><button class="btn" type="button" data-a="exportar">Exportar JSON</button><button class="btn" type="button" data-a="importar">Importar JSON</button></div><input type="file" id="impF" accept="application/json,.json" hidden>';
   const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
+  h+='<h3 class="ajh">Toque</h3><label class="chkl"><input type="checkbox" id="vibOn"'+(window.AtlasMovimento&&AtlasMovimento.vibracaoAtiva()?' checked':'')+'> Vibração ao tocar (Android)</label>';
   h+='<h3 class="ajh">Cópias automáticas</h3><p class="sm muted">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.</p>'+(cps.length?'<div class="list">'+cps.map((c,i)=>'<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn sm" type="button" data-a="rest-copia" data-i="'+i+'">Restaurar</button></div>').join("")+'</div>':'<p class="sm muted">A primeira cópia aparece amanhã.</p>');
   h+='<button class="btn" type="button" data-a="close">Fechar</button>';
   openSheet(h,false);
@@ -990,7 +993,9 @@ function onClick(e){
     case "rest-copia": {const cp=AtlasSeguranca.copias(KEY)[+b.dataset.i]; if(!cp) break; if(!confirm("Voltar os dados para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia.")) break;
       AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar"); S=L.clean(cp.dados); closeSheet(); toast("Dados restaurados",null); commit()} break;
     case "go": if(b.dataset.tab) taskTab=b.dataset.tab; habDetail=null; go(b.dataset.v); break;
-    case "t-done": if(T){T.done=!T.done; T.doneAt=T.done?today():""; if(T.done){T.foco=false; toast("Feito. Boa!",null)} commit()} break;
+    case "t-done": if(T){const fazer=()=>{T.done=!T.done; T.doneAt=T.done?today():""; if(T.done){T.foco=false; toast("Feito. Boa!",null)} commit()};
+      /* animação: o círculo dá um pulo, o texto é riscado e a linha sai deslizando; depois a tarefa muda de lista */
+      if(!T.done&&window.AtlasMovimento&&!AtlasMovimento.parado()){const row=b.closest(".it"); b.classList.add("on"); b.innerHTML=ICON.check; AtlasMovimento.pop(b); AtlasMovimento.vibrar(12); if(row) row.classList.add("mv-sai"); setTimeout(fazer,row?340:200)} else fazer()} break;
     case "t-foco": if(T){const was=T.foco; S.tasks.forEach(x=>x.foco=false); T.foco=!was; commit()} break;
     case "t-move": if(T){T.l=b.dataset.l; commit()} break;
     case "t-edit": sheetTask(id); break;
@@ -1017,7 +1022,7 @@ function onClick(e){
     case "g-del": closeSheet(); removeFrom(S.goals,id,"Meta excluída"); break;
     case "g-step": {const g=S.goals.find(x=>x.id===b.dataset.g), s=g&&g.steps.find(x=>x.id===id); if(s){s.done=!s.done; commit()}} break;
     case "g-sdel": {const g=S.goals.find(x=>x.id===b.dataset.g); if(g) removeFrom(g.steps,id,"Passo excluído")} break;
-    case "h-cell": if(H){const d=b.dataset.d; if(H.type==="num") sheetDay(id,d); else {if(H.log[d]>0) delete H.log[d]; else H.log[d]=1; commit()}} break;
+    case "h-cell": if(H){const d=b.dataset.d; if(H.type==="num") sheetDay(id,d); else {if(H.log[d]>0) delete H.log[d]; else {H.log[d]=1; if(window.AtlasMovimento){AtlasMovimento.vibrar(15); AtlasMovimento.depois('[data-a="h-cell"][data-id="'+id+'"][data-d="'+d+'"]')}} commit()}} break;
     case "h-day": sheetDay(id,b.dataset.d); break;
     case "h-open": habDetail=id; if(view!=="rotina") go("rotina"); else {render(); window.scrollTo(0,0)} break;
     case "h-back": habDetail=null; render(); window.scrollTo(0,0); break;
@@ -1041,7 +1046,7 @@ function onClick(e){
     case "q-act": if(Q){Q.act=b.dataset.v; const i=$("qAct"); if(i) i.value=Q.act; qNextOk(); document.querySelectorAll('[data-a=q-act]').forEach(x=>x.setAttribute("aria-pressed",String(x===b)))} break;
     case "q-avoid": if(Q){const v=b.dataset.v; Q.avoid=Q.avoid.includes(v)?Q.avoid.filter(x=>x!==v):Q.avoid.concat(v); b.setAttribute("aria-pressed",String(Q.avoid.includes(v)))} break;
     case "q-urgetog": if(Q){Q.urge=!Q.urge; refRender()} break;
-    case "q-refend": endRefoco(); break;
+    case "q-refend": if(window.AtlasMovimento) AtlasMovimento.vibrar([30,40,70]); endRefoco(); break;
     case "restart": startRestart(); break;
     case "r-next": R.step=Math.min(3,R.step+1); restartStep(); break;
     case "r-timer": {let n=60; b.disabled=true; clearInterval(R.iv); R.iv=setInterval(()=>{n--; const el=$("rTimer"); if(!el||n<=0){clearInterval(R&&R.iv); if(el) el.textContent="Pronto"; return} el.textContent="0:"+pad(n)},1000)} break;
@@ -1128,6 +1133,7 @@ route();
 
 /* ---------- sincronização e modo offline ---------- */
 try{AtlasSeguranca.copiaDoDia(KEY,S); AtlasSeguranca.persistir()}catch(e){}
+if(window.AtlasMovimento){AtlasMovimento.iniciar({onda:".btn,#fab,.sosb,.app",avisos:["toast"]}); document.addEventListener("change",e=>{if(e.target.id==="vibOn") AtlasMovimento.ligarVibracao(e.target.checked)})}
 if(SY.token()) sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible") return; if(diaVisto!==today()&&$("sheet").hidden) render(); if(SY.token()) sincronizar()});
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
