@@ -7,6 +7,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<style>:root{--mv-cor:#8FA9E0}</style>
 <style>
 /* VOICE: calmo e focado, como uma sala de prova bem iluminada
    IDEA: o caderno azul do ENEM + o cartão-resposta
@@ -353,6 +355,7 @@ body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(sa
 </header>
 <main id="app"></main>
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="../../shared/movimento.js"></script>
 <script>
 {
 /* ================= constantes e taxonomia (vem do Mapa de Conteúdos do Notion) ================= */
@@ -367,7 +370,7 @@ const FIG=/*FIG*/{}; // figuras dos textos-base (SVG), de fonte/dados/figuras.py
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='03/12 · letra mínima e acessibilidade'
+const VERSAO='03/12 · animações'
 /* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
 /* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
 function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)}
@@ -628,14 +631,14 @@ function entregar(){
   S.sims.push(sim);save();
   ses.fase='revisao';ses.fim=Date.now();ses.seg=seg;ses.simId=sim.id;ses.i=0;ses.confEntrega=false;
   idb.put('ses',null);clearTimeout(tQ);tQ=null;
-  location.hash='#resultado';render();
+  location.hash='#resultado';render();if(ok)MV.celebrar(CORES_TRILHA,true);
 }
 function encerrarTreino(){
   marcaTempo();
   ses.seg=ses.ids.reduce((a,id)=>a+Math.round(((ses.resp[id]||{}).t||0)/1000),0);
   ses.fase='revisao';ses.fim=Date.now();ses.i=0;
   idb.put('ses',null);clearTimeout(tQ);tQ=null;
-  location.hash='#resultado';render();
+  location.hash='#resultado';render();if(ses.ids.some(id=>(ses.resp[id]||{}).alt))MV.celebrar(CORES_TRILHA,true);
 }
 function reabrir(id){
   const s=S.sims.find(z=>z.id===id);if(!s)return;
@@ -909,7 +912,7 @@ function vHoje(){
   ${foco}${prox}
   <div class="card"><h3>Mínimo de hoje</h3>
    <p style="margin:6px 0">${ok?'<b>Mínimo cumprido.</b> O resto é bônus: pode parar sem culpa ou seguir estudando.':`10 questões <b>ou</b> ${bl.min} min de estudo (${bl.n.toLowerCase()}). Qualquer um conta.`}</p>
-   <div class="row mut"><span>${qh}/10 questões</span><span>·</span><span>${mh} min de estudo${S.foco?' (sessão em andamento)':''}</span></div>
+   <div class="row mut"><span>${qh}/10 questões</span><span>·</span><span><span data-contar="min-hoje" data-valor="${mh}">${mh}</span> min de estudo${S.foco?' (sessão em andamento)':''}</span></div>
    <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.round(100*Math.max(qh/10,mh/bl.min)))}%"></i></div></div>
   ${rec.length?`<div class="card"><h3>Últimas sessões</h3><table><tbody>${rec.map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
@@ -1112,6 +1115,7 @@ function vDados(){
    <table><tbody><tr><td>Versão do app</td><td>${VERSAO}</td></tr><tr><td>Onde está salvo</td><td>${esc(modo)}</td></tr><tr><td>Proteção contra limpeza</td><td id="d-pers">${persist===true?'ativa':persist===false?'não concedida pelo navegador':'verificando…'}</td></tr><tr><td>Espaço usado</td><td id="d-est">…</td></tr><tr><td>Último backup</td><td>${S.ultimoBackup?br(S.ultimoBackup):'nunca'}</td></tr></tbody></table></div>
   <div class="card"><h3>Sincronizar celular e notebook</h3>${SY.tok()?`<p style="margin:0 0 8px">Ligada. O progresso é guardado no repositório privado <b>${esc(SY.repo())}</b> e juntado entre os aparelhos, sem apagar nada.</p><p class="mut" id="sy-st" style="margin:0 0 10px"></p><div class="row"><button class="pri" data-act="sy-agora">Sincronizar agora</button><button data-act="sy-sair">${SY.de?'Toque de novo para desligar':'Desligar neste aparelho'}</button></div>`:`<p class="mut" style="margin:0 0 8px">Cole a chave do GitHub (fine-grained token com acesso só ao repositório ${esc(SY.repo())}, permissão Contents: Read and write). Faça isso uma vez em cada aparelho.</p><label for="sy-tk">Chave do GitHub</label><input id="sy-tk" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row" style="margin-top:10px"><button class="pri" data-act="sy-ligar">Ligar sincronização</button></div><p class="mut" id="sy-st" style="margin:8px 0 0"></p>`}</div>
   <div class="card"><h3>Perfil</h3><label for="perfil">Seu nome (aparece na tela Hoje)</label><input id="perfil" type="search" value="${esc(S.perfil)}" maxlength="30"></div>
+  <div class="card"><h3>Toque</h3><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="vibOn" style="width:auto;min-height:0" ${MV.vibracaoAtiva()?'checked':''}> Vibração ao tocar (Android)</label><p class="mut" style="margin:6px 0 0">As animações seguem o celular: com "reduzir movimento" ligado, ficam paradas.</p></div>
     <div class="card"><h3>Backup do progresso</h3><p class="mut">Baixa um arquivo com respostas, revisões, simulados, favoritas, anotações e fila de correções. Guarde no Google Drive. Para restaurar, escolha o arquivo abaixo.</p>
    <div class="row"><button class="pri" data-act="baixabk">Baixar arquivo</button><button data-act="backup">Gerar texto</button><button data-act="copiabk">Copiar texto</button></div><textarea id="bk" readonly placeholder="O texto do backup aparece aqui"></textarea>
    <label for="rs">Restaurar: cole um backup ou escolha o arquivo</label><textarea id="rs" placeholder='{"tipo":"progresso-enem", …}'></textarea>
@@ -1139,6 +1143,7 @@ function textoBackup(){S.ultimoBackup=hoje();save();return JSON.stringify({tipo:
 /* ================= render e rotas ================= */
 let tick=null,tickF=null;
 const rota=()=>(location.hash||'#hoje').slice(1);
+var ULTR=null;
 function render(){
   let r=rota();
   if((r==='questao'||r==='resultado')&&!ses)r='hoje';
@@ -1149,16 +1154,17 @@ function render(){
   document.body.classList.toggle('sessao',r==='questao');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
+  if(r!==ULTR){if(ULTR!==null)MV.sequencia($('#app'));ULTR=r}MV.contarMarcados($('#app'));
   if(r==='dados'){estimar();pintaSync()}
   if(document.querySelector('img[data-foto]'))pintaFotos();
   if(r==='inicio'&&!OFI&&!ofiTent)carregaOfi();
   clearInterval(tick);tick=null;
   clearInterval(tickF);tickF=null;
   if(S.foco)tickF=setInterval(()=>{if(!S.foco){clearInterval(tickF);return}const f=focoTxt(),el=$('#ft');if(el)el.textContent=f.t;const sb=$('#fts');if(sb&&!S.foco.pausa)sb.textContent=f.s;const bb=$('#fbar');if(bb)bb.style.width=f.pc+'%';
-    if(S.foco.min&&!S.foco.avisou&&focoMs()>=S.foco.min*60000){S.foco.avisou=1;save();toast('Mínimo cumprido. Pode continuar: o tempo extra também conta.')}},1000);
+    if(S.foco.min&&!S.foco.avisou&&focoMs()>=S.foco.min*60000){S.foco.avisou=1;save();toast('Mínimo cumprido. Pode continuar: o tempo extra também conta.');MV.classe($('#ft'),'mv-brilho mv-pop',800);MV.vibrar([90,80,90,80,90])}},1000);
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo')tick=setInterval(()=>{
     const left=ses?ses.limite-(Date.now()-ses.ini):0,el=$('#tm');
-    if(el){el.textContent=mmss(left);el.classList.toggle('low',left<5*60000)}
+    if(el){el.textContent=mmss(left);el.classList.toggle('low',left<5*60000);el.classList.toggle('mv-pulso',left>0&&left<=10000)}
     if(left<=0){clearInterval(tick);toast('Tempo esgotado. Simulado entregue.');entregar()}
   },1000);
 }
@@ -1258,7 +1264,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='cont-q'){const c=S.trSel;mexe(c);const u=ultima(),l=questoesDe(c);const nov=porNivel(l.filter(x=>!u[x.id])),vel=ordena(l.filter(x=>u[x.id]));iniciar('treino',[...nov,...vel].slice(0,10));if(ses){ses.assunto=c;saveSes()}}
   else if(a==='revc-q'){const c=S.trSel,u=ultima(),l=questoesDe(c);const err=l.filter(x=>u[x.id]&&!u[x.id].ok),nov=porNivel(l.filter(x=>!u[x.id])),cer=ordena(l.filter(x=>u[x.id]&&u[x.id].ok));iniciar('treino',[...err,...nov,...cer].slice(0,5));if(ses){ses.assunto=c;saveSes()}}
   else if(a==='revc-ok'){marcaFeito(S.trSel,'rev');const c=S.trSel,m=S.mapa[c],r=revDe(c);if(!r)return;m.revs=r.k+1;m.revEm=hoje();m.status=m.revs>=REVC.length?'Consolidado':'Em revisão';logEstudo({titulo:'Revisão '+m.revs+': '+c,disciplina:(ASS[c]||{}).disc||m.disciplina||'',min:15});save();toast(m.revs>=REVC.length?'Conteúdo consolidado.':'Próxima revisão em '+(REVC[m.revs]-REVC[m.revs-1])+' dias.');render();scrollTo(0,0)}
-  else if(a==='cont-fim'){marcaFeito(S.trSel,'fim');const c=S.trSel,e=etapas(c);if(!(e.texto&&e.video&&e.resumo&&e.q))return;const m=S.mapa[c];m.status='Estudado';m.fim=hoje();const p=e.feitas?e.ok/e.feitas:null;if(p!==null)m.dominio=p>=.8?'Bom':p>=.5?'Parcial':'Inicial';logEstudo({titulo:'Finalizado: '+c,disciplina:(ASS[c]||{}).disc||m.disciplina||'',min:0,resultado:e.feitas?`${e.ok}/${e.feitas} questões`:'questões fora do app'});toast('Conteúdo finalizado. Ele volta nas revisões.');render()}
+  else if(a==='cont-fim'){marcaFeito(S.trSel,'fim');const c=S.trSel,e=etapas(c);if(!(e.texto&&e.video&&e.resumo&&e.q))return;const m=S.mapa[c];m.status='Estudado';m.fim=hoje();const p=e.feitas?e.ok/e.feitas:null;if(p!==null)m.dominio=p>=.8?'Bom':p>=.5?'Parcial':'Inicial';logEstudo({titulo:'Finalizado: '+c,disciplina:(ASS[c]||{}).disc||m.disciplina||'',min:0,resultado:e.feitas?`${e.ok}/${e.feitas} questões`:'questões fora do app'});toast('Conteúdo finalizado. Ele volta nas revisões.');render();MV.celebrar(CORES_TRILHA)}
   else if(a==='tr-st'){setMapa(v,'status',STS[(STS.indexOf(stOf(v))+1)%STS.length]);render()}
   else if(a==='lac-add'){const t=($('#lc-t').value||'').trim();if(!t){toast('Escreva a dúvida.');return}S.lac.push({duvida:t,status:'Aberta',origem:hoje()});save();toast('Dúvida anotada.');render()}
   else if(a==='reg'){const t=($('#rg-t').value||'').trim(),m=Math.max(0,Math.min(600,parseInt($('#rg-m').value)||0));if(!t){toast('Escreva o que estudou.');return}logEstudo({titulo:t,min:m,metodo:'Registro'});toast('Registrado.');render()}
@@ -1281,7 +1287,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='foco-pausa'&&S.foco){if(S.foco.pausa){S.foco.pz=(S.foco.pz||0)+(Date.now()-S.foco.pausa);S.foco.pausa=0}else S.foco.pausa=Date.now();save();render()}
   else if(a==='foco-ir'){location.hash='#hoje';render();scrollTo(0,0)}
   else if(a==='foco'){if(S.foco){toast('Já há uma sessão em andamento.');location.hash='#hoje';render();return}const ehC=(v||'').startsWith('map:');iniciaFoco(b.dataset.rot||'Sessão de estudo',b.dataset.disc||'',v);if(ehC){const c=v.slice(4);if(ASS[c])(S.ultCont??={})[ASS[c].area]=c;toast('Sessão iniciada. O cronômetro fica no topo.');render()}else if(location.hash!=='#hoje'){location.hash='#hoje'}}
-  else if(a==='foco-fim'&&S.foco){const ms=focoMs(),mm=Math.max(1,Math.min(480,Math.round(ms/60000)));const rsm=resumoSessao();logEstudo({titulo:S.foco.rot,disciplina:S.foco.disc,area:S.foco.area||'',min:mm,metodo:S.foco.livre?'Sessão livre':'Foco',ini:S.foco.ini,fim:Date.now(),resultado:rsm});S.focoArm=false;const ref=S.foco.ref||'';if(ref.startsWith('map:')&&S.mapa[ref.slice(4)]&&S.mapa[ref.slice(4)].status==='Não iniciado')S.mapa[ref.slice(4)].status='Em estudo';S.foco=null;save();toast(ms>480*60000?'Registrado o máximo de 8 h. Se estudou menos, ajuste no Diário.':'Registrado: '+mm+' min'+(rsm?' · '+rsm:'')+(mm>blocoRef().min?'. Além do mínimo, boa.':'. Boa.'));render()}
+  else if(a==='foco-fim'&&S.foco){const ms=focoMs(),mm=Math.max(1,Math.min(480,Math.round(ms/60000)));const rsm=resumoSessao();logEstudo({titulo:S.foco.rot,disciplina:S.foco.disc,area:S.foco.area||'',min:mm,metodo:S.foco.livre?'Sessão livre':'Foco',ini:S.foco.ini,fim:Date.now(),resultado:rsm});S.focoArm=false;const ref=S.foco.ref||'';if(ref.startsWith('map:')&&S.mapa[ref.slice(4)]&&S.mapa[ref.slice(4)].status==='Não iniciado')S.mapa[ref.slice(4)].status='Em estudo';S.foco=null;save();toast(ms>480*60000?'Registrado o máximo de 8 h. Se estudou menos, ajuste no Diário.':'Registrado: '+mm+' min'+(rsm?' · '+rsm:'')+(mm>blocoRef().min?'. Além do mínimo, boa.':'. Boa.'));render();MV.celebrar(CORES_TRILHA,true)}
   else if(a==='foco-cancela'){if(!S.focoArm){S.focoArm=true;render();setTimeout(()=>{if(S.focoArm){S.focoArm=false;if(rota()==='hoje')render()}},4000);return}S.foco=null;S.focoArm=false;save();toast('Sessão descartada.');render()}
   else if(a==='lac-ok'){const l=S.lac[+v];if(l){l.status='Resolvida';l.resolvida=hoje();save();toast('Lacuna resolvida.');render()}}
   else if(a==='treinar-ass'){const l=LIST.filter(x=>x.assunto===v);iniciar('treino',ordena(l).slice(0,10))}
@@ -1292,9 +1298,9 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='trAss'){const l=LIST.filter(x=>x.assunto===v),u=ultima(),pri=l.filter(x=>!u[x.id]||!u[x.id].ok||u[x.id].c!=='confiante');iniciar('treino',ordena(pri.length?pri:l))}
   else if(a==='perf'){S.perf=+v;save();render()}
   else if(a==='reabrir')reabrir(v);
-  else if(a==='pick'){const id=ses.ids[ses.i],r=ses.resp[id]=ses.resp[id]||{};if(ses.tipo==='simulado'&&r.alt===v){delete r.alt;delete r.conf}else r.alt=v;saveSes();render()}
+  else if(a==='pick'){const id=ses.ids[ses.i],r=ses.resp[id]=ses.resp[id]||{};if(ses.tipo==='simulado'&&r.alt===v){delete r.alt;delete r.conf}else r.alt=v;saveSes();render();if(r.alt===v){MV.depois('.alt:has(>[data-act=pick][data-v="'+v+'"])','mv-pop');MV.vibrar(10)}}
   else if(a==='risc'){const id=ses.ids[ses.i],l=S.risc[id]||[];S.risc[id]=l.includes(v)?l.filter(z=>z!==v):[...l,v];save();render()}
-  else if(a==='conf'){const id=ses.ids[ses.i],x=porId(id),r=ses.resp[id];if(!r||!r.alt)return;marcaTempo();r.conf=v;registrar(x,r.alt,v,'treino',Math.round(r.t/1000));saveSes();render()}
+  else if(a==='conf'){const id=ses.ids[ses.i],x=porId(id),r=ses.resp[id];if(!r||!r.alt)return;marcaTempo();r.conf=v;registrar(x,r.alt,v,'treino',Math.round(r.t/1000));saveSes();render();if(r.alt===x.gabarito){MV.depois('.alt:has(>[data-act=pick][data-v="'+r.alt+'"])','mv-pop');MV.vibrar(15)}else MV.vibrar([30,40,30])}
   else if(a==='sconf'){const id=ses.ids[ses.i],r=ses.resp[id];if(!r||!r.alt)return;r.conf=r.conf===v?undefined:v;saveSes();render()}
   else if(a==='flag'){const id=ses.ids[ses.i];if(ses.flag[id])delete ses.flag[id];else ses.flag[id]=1;saveSes();render()}
   else if(a==='next'||a==='prev'||a==='ir'){marcaTempo();const n=a==='next'?ses.i+1:a==='prev'?ses.i-1:+v;ses.i=Math.max(0,Math.min(ses.ids.length-1,n));ses.qIni=Date.now();ses.rpt=false;saveSes();render();scrollTo(0,0)}
@@ -1346,6 +1352,7 @@ document.addEventListener('click',ev=>{
 $('#app').addEventListener('change',async ev=>{
   const t=ev.target,f=S.filtro,c=S.cfg;
   if(t.id==='ft-in'&&t.files&&t.files[0]){try{const d=await comprime(t.files[0]);const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await idb.put('foto:'+id,d);const m=mexe(S.trSel);(m.fotos??=[]).push({id,ts:Date.now()});marcaFeito(S.trSel,'foto');save();toast('Página guardada.');render()}catch(e){toast('Não consegui ler essa foto.')}return}
+  if(t.id==='vibOn'){MV.ligarVibracao(t.checked);if(t.checked)MV.vibrar(20);return}
   if(t.id==='ea-c'){S.eaCont=t.value;save();render();return}
   if(/^pl-\d$/.test(t.id)){(S.plano??={})[+t.id.slice(3)]=t.value;if(!t.value)delete S.plano[+t.id.slice(3)];save();render();return}
   if(t.id==='f-di'){f.disc=t.value;f.assunto='';save();render()}
@@ -1373,6 +1380,9 @@ addEventListener('keydown',ev=>{
   else if(k==='arrowright')click('next');else if(k==='arrowleft')click('prev');else if(k==='f')click('flag');
 });
 addEventListener('hashchange',render);
+/* animações (shared/movimento.js): só visual, nada aqui mexe em dados */
+var MV=window.AtlasMovimento||{pop(){},classe(){},celebrar(){},sequencia(){},contarMarcados(){},depois(){},vibrar(){},parado:()=>true,iniciar(){},vibracaoAtiva:()=>true,ligarVibracao(){}};
+var CORES_TRILHA=['#8FA9E0','#E9DFC4','#7CC49A','#C9D6F2'];
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pl-det'))S.planoOpen=e.target.open},true);
 addEventListener('pagehide',()=>{marcaTempo();flush()});
 document.addEventListener('visibilitychange',()=>{
@@ -1401,6 +1411,7 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id)
   if(db)await copiaDoDia();
   if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
   render();
+  MV.iniciar({onda:'button.pri,.chip,.pick,#nav a,.btn,#fat button,.pess',avisos:['toast']});
   if(SY.tok())setTimeout(()=>sincronizar(false),800);
 })();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tS){clearTimeout(tS);tS=null;idb.put('estado',S)}});

@@ -484,7 +484,9 @@ function vPix(c){const t=c.tarefa,e=aula.pix||(aula.pix={passo:0,valor:''});cons
 
 function responde(ok,v){const c=aula.cards[aula.pos],aj=(aula.aj||0)>0;aula.resp={ok,v,aj};aula.tot++;if(ok)aula.ok++;if(aj)aula.h=(aula.h||0)+1;aula.mostrar=false;
   registra(c.k,ok,c,aj);if(!ok&&!c.rev&&c.t!=='pratica'&&(aula.nrep=(aula.nrep||0)+1)<=4){const cp=Object.assign({},c,{rev:true});if(cp.ops)cp.ops=emb(cp.ops);if(cp.pecas)cp.pecas=emb(cp.pecas);aula.cards.splice(Math.min(aula.pos+3,aula.cards.length),0,cp)}
-  if(F.voz)falar(ok?'Correto.':'A resposta correta é '+String(fmtCert(c)).toLowerCase());salvaF();desenha()}
+  if(F.voz)falar(ok?'Correto.':'A resposta correta é '+String(fmtCert(c)).toLowerCase());salvaF();desenha();
+  /* animação (shared/movimento.js): a resposta aparece com um pulo; vibra diferente no acerto e no erro */
+  if(window.AtlasMovimento){AtlasMovimento.depois('#fat .fb',ok?'mv-pop':'mv-entra');AtlasMovimento.vibrar(ok?15:[30,40,30])}}
 function pedeAjuda(){const c=aula.cards[aula.pos],ds=dicasDe(c),u=aula.aj||0;if(u>=ds.length)return;const d=ds[u];aula.aj=u+1;
   if(d==='elim'){const errs=c.ops.filter(o=>o!==c.cert&&!(aula.fora||[]).includes(o));(aula.fora??=[]).push(errs[Math.floor(Math.random()*errs.length)])}
   if(d==='ver'){aula.mostrar=true;const p=aula.pos;setTimeout(()=>{if(aula&&aula.pos===p){aula.mostrar=false;desenha()}},3500)}
@@ -496,6 +498,7 @@ function terminaAula(completa){tempoAtivo();const min=Math.round(aula.ativo/6000
   if(completa){const k=aula.m+':'+aula.id,r=F.lic[k]||(F.lic[k]={n:0});r.n++;r.ult=hojeS();r.ok=aula.ok;r.tot=aula.tot}
   salvaJa();agendaF();const res={completa,min,ok:aula.ok,tot:aula.tot,m:aula.m,tit:aula.tit};aula=null;tela=completa?'fim':'casa';arg=res;desenha();scrollTo(0,0)}
 function vFim(){const r=arg||{},mh=minHoje();if(F.voz)setTimeout(()=>falar('Lição concluída.'),300);
+  if(!r._festa&&window.AtlasMovimento){r._festa=1;setTimeout(()=>AtlasMovimento.celebrar(['#8FA9E0','#E9B14C','#7CC49A','#C85A3A'],true),150)}
   return `${mast()}<p class="rot" style="margin-top:0">Lição concluída</p><h1>${esc(r.tit||'')}</h1>
   <div class="placar"><div><b>${r.tot?r.ok+'/'+r.tot:'—'}</b><span>acertos</span></div><div><b>${Math.max(1,mh)}</b><span>min hoje</span></div><div><b>${feitas(r.m)}/${totalLic(r.m)}</b><span>lições</span></div></div>
   ${mh<META?'<button class="bt pri" data-f="hoje">Continuar estudando</button>':'<p>Meta de hoje cumprida.</p>'}

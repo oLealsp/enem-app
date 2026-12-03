@@ -16,6 +16,11 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 - Área da Fátima: tema claro do ATLAS (fundo #F4F0E8, cartões #FFFDF8, pílula escura, acento azul-coruja #14295F, erro #B23A2B), letra grande e botões altos mantidos. Bloco "Gravura clara" no fim do primeiro `<style>` de `fonte/fatima.html`.
 - Fontes de `../../shared/fontes.css` (funcionam offline; o `sw.js` guarda).
 
+## Animações
+- `shared/movimento.css/js` (desde 03/12/2026, só visual; carregados no `app.src.html`): onda e vibração leve ao tocar, alternativa marcada dá um pulo, vibração diferente para acerto e erro ao conferir, celebração discreta no fim da sessão de questões e do foco, celebração completa ao finalizar um conteúdo, brilho e 3 vibrações quando o foco cumpre o mínimo, relógio do simulado pulsa nos últimos 10 s, minutos de hoje contam até o valor novo, cartões entram em sequência ao trocar de tela.
+- Área da Fátima: a resposta aparece com um pulo e a lição concluída tem celebração discreta.
+- Dados › Toque: "Vibração ao tocar" (`atlas:vibrar`, vale para todos os apps). Com "reduzir movimento" no celular, nada anima.
+
 ## Arquivos principais
 - `index.html`: o app inteiro, **gerado**. Não edite à mão.
 - `fonte/app.src.html`: código-fonte do app (HTML, CSS e JS num arquivo só). A lógica e a interface estão misturadas aqui.
@@ -47,6 +52,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
 - `teste_fatima_sync.py` cobre o envio automático da Fátima com GitHub simulado (envio, recebimento no painel, celular novo). A lógica da junção tem testes `node --test` em `testes/fatima.test.js`.
 - `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
+- `teste_movimento.py` cobre as animações e o "reduzir movimento" (o servidor dele começa na raiz do repositório, para achar `../../shared/`). Nos outros testes, o servidor começa em `apps/enem/` e os arquivos de `shared/` aparecem como 404 no console, sem falhar.
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
