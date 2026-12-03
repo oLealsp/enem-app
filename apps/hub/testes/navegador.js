@@ -78,6 +78,28 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
   ok((await pg.textContent("#view")).includes("Comprar pão"), "tarefa criada continua depois de recarregar");
 
+  // 2b. correções da análise de usabilidade (dez/2026)
+  await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
+  ok(/1 tarefa(?!s)/.test(await pg.textContent("#view")) || !(await pg.textContent("#view")).includes("1 tarefas"), "Início não escreve '1 tarefas'");
+  await pg.click("#fab"); await pg.waitForTimeout(150); await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
+  ok(!(await pg.isHidden("#sheet")) && (await pg.textContent("#toast")).includes("Escreva"), "captura vazia avisa e não fecha");
+  await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
+  await pg.fill("#capT", "Capturada agora"); await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(200);
+  ok((await pg.textContent("#view")).includes("Capturada agora"), "captura feita na tela Tarefas mostra a caixa de entrada");
+  const abas = await pg.$$eval("[data-a=ttab]", bs => bs.map(b => b.getBoundingClientRect().right));
+  ok(Math.max(...abas) <= 390, "abas de tarefas cabem na tela (até Feito)");
+  const tt = await pg.evaluate(() => { const t = document.getElementById("toast").getBoundingClientRect(), b = document.querySelector(".bar").getBoundingClientRect(); return t.top > b.bottom; });
+  ok(tt, "aviso não cobre o topo");
+  const h = await pg.evaluate(() => document.querySelector(".bar").getBoundingClientRect().height);
+  ok(h < 70, "topo compacto, sem texto espremido (" + Math.round(h) + " px)");
+  await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
+  await pg.click("[data-a=refoco]"); await pg.waitForTimeout(150);
+  for (const k of [1, 2, 3]) { await pg.click("#panel [data-a=q-step]"); await pg.waitForTimeout(100); }
+  ok(await pg.isDisabled("#qNext"), "Refoco: Próximo travado sem missão");
+  await pg.fill("#qAct", "Lavar a louça"); await pg.waitForTimeout(100);
+  ok(!(await pg.isDisabled("#qNext")), "Refoco: escrever a missão libera o Próximo");
+  await pg.evaluate(() => { document.querySelector("[data-a=close]") ? document.querySelector("[data-a=close]").click() : 0; });
+
   // 3. ajustes
   await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ajustes");
   ok((await pg.textContent("#panel")).includes("Exportar JSON"), "Ajustes tem exportar e importar");

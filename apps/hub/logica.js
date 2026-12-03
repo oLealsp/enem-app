@@ -216,7 +216,16 @@
     return o;
   }
 
+  /* ---------- textos ---------- */
+  /* "1 tarefa", "2 tarefas": escolhe singular ou plural pelo número. */
+  const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+
+  /* Agenda aberta de um dia para o outro: se o dia selecionado era o "hoje" de antes, passa para o novo hoje.
+     Se a pessoa escolheu outro dia de propósito, ele fica. */
+  const seguirHoje = (sel, hojeVisto, hojeAgora) => (sel === hojeVisto && hojeVisto !== hojeAgora ? hojeAgora : sel);
+
   const L = {
+    plural, seguirHoje,
     pad, iso, parseD, addD, hoje, daysIn, hm2m, m2hm, weekKey, uid,
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
     okDate, okHM, okHex, okLink, linkInterno, linkTrilha,

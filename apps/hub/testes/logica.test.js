@@ -169,3 +169,15 @@ test("clean: projetos marcados como p:true no artefato viram k:proj; emblemas no
   assert.equal(o.apps[1].k, "app");
   assert.equal(o.apps[1].i, "coin");
 });
+
+test("plural: 1 tarefa, 0 e 2 tarefas", () => {
+  assert.equal(L.plural(1, "tarefa", "tarefas"), "1 tarefa");
+  assert.equal(L.plural(0, "tarefa", "tarefas"), "0 tarefas");
+  assert.equal(L.plural(2, "tarefa", "tarefas"), "2 tarefas");
+});
+
+test("agenda aberta depois da meia-noite segue para o novo hoje, mas respeita o dia escolhido", () => {
+  assert.equal(L.seguirHoje("2026-12-02", "2026-12-02", "2026-12-03"), "2026-12-03");
+  assert.equal(L.seguirHoje("2026-12-10", "2026-12-02", "2026-12-03"), "2026-12-10");
+  assert.equal(L.seguirHoje("2026-12-02", "2026-12-02", "2026-12-02"), "2026-12-02");
+});
