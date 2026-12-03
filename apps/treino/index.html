@@ -1392,7 +1392,7 @@ if(S.cron&&slot(S.cron.day)){SW.day=S.cron.day;SW.base=S.cron.base;SW.t0=S.cron.
 try{window.AtlasSeguranca&&AtlasSeguranca.copiaDoDia(KEY,S);window.AtlasSeguranca&&AtlasSeguranca.persistir()}catch(e){}
 render();
 if(SW.run)updateDock();
-MV.iniciar({onda:'.btn,.rb,.chk,.tabs button',avisos:['toast']});
+MV.iniciar({onda:'button,a.btn',avisos:['toast']});
 initDB();
 window.__trilha={get S(){return S},slots:function(){return SLOTS},EX:EX,ANIM:ANIM,buildSession:buildSession,provaCats:provaCats,totals:totals,Fig:Fig,comboPoses:comboPoses};
 })();
