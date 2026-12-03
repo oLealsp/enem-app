@@ -92,6 +92,43 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const cps = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino:copias")));
   ok(rs.start === "2026-11-02" && cps.some(c => c.rotulo === "antes de restaurar"), "restaurar cópia funciona e guarda o estado anterior");
 
+  // animações (aprovadas em 03/12/2026): só visual, os dados continuam iguais
+  await pg.click("#tabs [data-tab=treino]"); await pg.waitForTimeout(300);
+  for (let i = 0; i < 12 && !(await pg.$("[data-chk]:not(.on)")); i++) { const nx = await pg.$("[data-nav='1']"); if (!nx) break; await nx.click(); await pg.waitForTimeout(200); }
+  const chk = await pg.$("[data-chk]:not(.on)");
+  if (chk) {
+    const k = await chk.getAttribute("data-chk"); await chk.click(); await pg.waitForTimeout(60);
+    ok(await pg.evaluate(k => document.querySelector(`[data-chk="${k}"]`).classList.contains("mv-pop"), k), "série marcada dá um pulo");
+    ok(await pg.evaluate(() => document.querySelector("#rb").classList.contains("mv-anelp")), "descanso começa e o botão vira um anel de progresso");
+    const p0 = await pg.evaluate(() => +getComputedStyle(document.querySelector("#rb")).getPropertyValue("--mv-p")); await pg.waitForTimeout(1300);
+    const p1 = await pg.evaluate(() => +getComputedStyle(document.querySelector("#rb")).getPropertyValue("--mv-p"));
+    ok(p0 > p1 && p1 > 0, "o anel esvazia com o tempo (" + p0.toFixed(0) + " → " + p1.toFixed(0) + ")");
+    await pg.evaluate(() => { const S = window.__trilha.S; });
+    const salvo = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino")));
+    ok(Object.values(salvo.sessions).some(x => x.done && x.done[k]), "a série marcada fica salva");
+    await pg.click("#rb"); await pg.waitForTimeout(100);
+    ok(!(await pg.evaluate(() => document.querySelector("#rb").classList.contains("mv-anelp"))), "parar o descanso tira o anel");
+  } else ok(false, "achei uma série para marcar");
+  await pg.click("[data-status=completa]"); await pg.waitForTimeout(80);
+  ok(await pg.evaluate(() => document.querySelectorAll(".mv-confete").length > 10), "treino completo solta confete");
+  await pg.waitForTimeout(1500);
+  ok(await pg.evaluate(() => !document.querySelector(".mv-confete")), "o confete some sozinho");
+  await pg.click("#tabs [data-tab=dados]"); await pg.waitForTimeout(250);
+  ok(await pg.isChecked("#vibOn"), "Vibração ao tocar começa ligada");
+  await pg.uncheck("#vibOn"); ok(await pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "desligar a vibração fica guardado");
+  await pg.check("#vibOn");
+  {
+    const qc = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }); await qc.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    const q = await qc.newPage(); q.on("pageerror", e => R.erros.push(String(e)));
+    await q.goto(URL); await q.waitForTimeout(400); await q.click("#tabs [data-tab=treino]"); await q.waitForTimeout(300);
+    await q.click("[data-status=completa]"); await q.waitForTimeout(80);
+    ok(await q.evaluate(() => !document.querySelector(".mv-confete")), "reduzir movimento: sem confete");
+    await q.waitForTimeout(900);
+    const est = JSON.parse(await q.evaluate(() => localStorage.getItem("atlas:treino")));
+    ok(Object.values(est.sessions).some(x => x.status === "completa"), "reduzir movimento: o treino conclui igual");
+    await qc.close();
+  }
+
   // offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(URL).catch(() => { }); await p2.waitForTimeout(600);

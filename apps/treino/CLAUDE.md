@@ -11,6 +11,10 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/treino/`. Abre pelo ATLAS; o **�
 ## Visual
 - Gravura do ATLAS (desde 03/12/2026), tema escuro: `shared/gravura.css` com `data-app="treino"` (acento #E8804A, do emblema da luva). O bloco "Gravura do ATLAS" no fim do CSS liga as variáveis do app às `--g-*`, deixa os botões em pílula e põe as abas numa barra embaixo com ícones.
 
+## Animações
+- `shared/movimento.css/js` (desde 03/12/2026, só visual): onda e vibração leve ao tocar, série/guia/round marcado dá um pulo com anel, descanso vira um anel que esvazia e o número pulsa nos últimos 3 s (no fim brilha e vibra 3 vezes), mesmo pulso no runner, confete no treino completo, no fim de um bloco e na prova, XP da Trilha conta até o valor novo, cartões entram em sequência ao trocar de aba.
+- Aba Dados › Toque: "Vibração ao tocar" (`atlas:vibrar`, vale para todos os apps). Com "reduzir movimento" no celular, nada anima.
+
 ## Arquivos
 - `index.html`: interface (HTML, CSS e JS num arquivo só, sem build). As figuras e a biblioteca estão aqui.
 - `logica.js`: datas, calendário das 12 semanas (`montarSlots`), níveis e categorias da prova (`lvl`, `provaCats`), sequência, validação (`limpar`, aceita o JSON do artefato antigo) e junção da sincronização (`mesclar`). Vale no navegador (`window.TreinoLogica`) e no Node.
@@ -26,4 +30,4 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/treino/`. Abre pelo ATLAS; o **�
 
 ## Testes
 - Lógica: `node --test` na raiz (roda `testes/logica.test.js`).
-- Navegador: `node apps/treino/testes/navegador.js` (abas, anotar e recarregar, exportar, importar o formato antigo, sincronização entre dois aparelhos, offline).
+- Navegador: `node apps/treino/testes/navegador.js` (abas, anotar e recarregar, exportar, importar o formato antigo, sincronização entre dois aparelhos, animações e reduzir movimento, offline).

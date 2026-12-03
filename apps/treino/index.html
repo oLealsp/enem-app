@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
 <link rel="stylesheet" href="../../shared/gravura.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
 <style>
 :root{
   --bg:#0d0d0f;--surface:#161619;--surface-2:#1e1e22;--line:#2b2b31;--fg:#ecebe7;--muted:#8e8d95;
@@ -348,6 +349,7 @@ h1,h2,h3{font-variation-settings:"SOFT" 100}
 
 <script src="../../shared/sync.js"></script>
 <script src="../../shared/seguranca.js"></script>
+<script src="../../shared/movimento.js"></script>
 <script src="logica.js"></script>
 <script>
 (function(){
@@ -929,7 +931,10 @@ function checkBadges(){
 var AC;
 function beep(f,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v||.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.setTargetAtTime(0,AC.currentTime+d*.7,.03);o.stop(AC.currentTime+d+.1)}catch(e){}}
 function bell(){[0,260,520].forEach(function(t){setTimeout(function(){beep(1320,.35,.1);beep(1760,.25,.04)},t)})}
-function vib(p){try{navigator.vibrate&&navigator.vibrate(p||200)}catch(e){}}
+function vib(p){if(window.AtlasMovimento){AtlasMovimento.vibrar(p||200);return}try{navigator.vibrate&&navigator.vibrate(p||200)}catch(e){}}
+/* animações (shared/movimento.js): só visual */
+var MV=window.AtlasMovimento||{pop:function(){},classe:function(){},celebrar:function(){},sequencia:function(){},contarMarcados:function(){},parado:function(){return true},iniciar:function(){}};
+var CORES_TREINO=['#E8804A','#E9DFC4','#7CC49A','#F2B38C'];
 var TT;function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(TT);TT=setTimeout(function(){t.hidden=true},2600)}
 
 /* ============ cronômetro e descanso ============ */
@@ -948,13 +953,14 @@ function restStart(sec){R.end=Date.now()+sec*1000;R.run=true;clearInterval(R.t);
 function restStop(){R.run=false;clearInterval(R.t);updateDock()}
 function restTick(){var rem=Math.ceil((R.end-Date.now())/1000);
   if(R.run&&rem<=3&&rem>0&&rem!==R.last){beep(660,.07)}R.last=rem;
-  if(R.run&&Date.now()>=R.end){R.run=false;clearInterval(R.t);beep(880,.25);setTimeout(function(){beep(880,.25)},350);vib()}
+  if(R.run&&Date.now()>=R.end){R.run=false;clearInterval(R.t);beep(880,.25);setTimeout(function(){beep(880,.25)},350);vib([90,80,90,80,90]);MV.classe($('#rt'),'mv-brilho',800)}
   updateDock()}
 function updateDock(){
   var run=SW.run;$('#swt').textContent=fmt(swElapsed());$('#swt').className='t'+(run?' go':'');
   $('#swl').textContent='Treino · Dia '+(run?SW.day:S.sel);$('#swb').innerHTML=run?IC.pause:IC.play;
   var rem=R.run?Math.ceil((R.end-Date.now())/1000):S.rest;
-  $('#rt').textContent=fmt(rem);$('#rt').className='t'+(R.run?' go':'');$('#rl').textContent=S.rest+' s';$('#rb').innerHTML=R.run?IC.stop:IC.play;
+  $('#rt').textContent=fmt(rem);$('#rt').className='t'+(R.run?' go':'')+(R.run&&rem<=3&&rem>0?' mv-pulso':'');$('#rl').textContent=S.rest+' s';$('#rb').innerHTML=R.run?IC.stop:IC.play;
+  var rb=$('#rb');rb.classList.toggle('mv-anelp',R.run);rb.style.setProperty('--mv-p',R.run?Math.max(0,Math.min(100,(R.end-Date.now())/(S.rest*1000)*100)):0);
 }
 
 /* ============ runner (circuitos, guias, rounds, testes) ============ */
@@ -1015,7 +1021,7 @@ function rNext(auto){
   if(auto)vib();
   RUN.i++;RUN.combo='';
   var n=RUN.steps[RUN.i];
-  if(!n){clearInterval(RUN.t);var b=RUN.b,f=RUN.fig;RUN.run=false;RUN.fin=true;if(f)f.idle();beep(1200,.5);rPaint();refreshProgress();checkBadges();return}
+  if(!n){clearInterval(RUN.t);var b=RUN.b,f=RUN.fig;RUN.run=false;RUN.fin=true;if(f)f.idle();beep(1200,.5);rPaint();refreshProgress();checkBadges();var be=$('#run-'+RUN.bk+' .big');MV.classe(be,'mv-pop mv-brilho',800);MV.celebrar(CORES_TREINO);return}
   if(n.k==='work'&&RUN.b.k==='boxe'){bell();RUN.lastCall=Date.now()-n.th.e*1000+2500}
   RUN.rem=n.len;RUN.acc=0;RUN.lastSec=-1;
   if(RUN.run){if(n.k==='up')RUN.t0=Date.now();else RUN.end=Date.now()+n.len*1000}
@@ -1045,7 +1051,7 @@ function rPaintIdle(bk){
 function rPaint(){
   if(!RUN)return;var el=$('#run-'+RUN.bk);if(!el||RUN.slot!==S.sel)return;
   var s=RUN.steps[RUN.i],b=RUN.b;
-  if(RUN.fin){el.className='iv';el.querySelector('.ph').textContent='Concluído';el.querySelector('.big').textContent='✓';
+  if(RUN.fin){el.className='iv';el.querySelector('.ph').textContent='Concluído';el.querySelector('.big').textContent='✓';el.querySelector('.big').classList.remove('mv-pulso');
     el.querySelector('.exn').textContent=b.k==='boxe'?'Rounds completos. Bom trabalho.':'Bloco completo.';el.querySelector('.sub').textContent='';
     var cc=el.querySelector('.combo');if(cc)cc.innerHTML='';
     el.querySelector('.btns').innerHTML='<button class="btn" data-act="rreset" data-bk="'+RUN.bk+'">Refazer</button>';return}
@@ -1062,6 +1068,7 @@ function rPaint(){
   if(b.k==='guia'&&s.item!=null)sub=(s.item+1)+' de '+b.items.length;
   if(b.k==='boxe'&&s.k==='rest')exn='Próximo: '+(b.th[(s.r+1)%b.th.length].n);
   el.className='iv '+s.k;el.querySelector('.ph').textContent=ph;el.querySelector('.big').textContent=big;
+  el.querySelector('.big').classList.toggle('mv-pulso',RUN.run&&s.k!=='up'&&s.k!=='prep'&&RUN.rem<=3&&RUN.rem>0);
   el.querySelector('.exn').textContent=exn;el.querySelector('.sub').textContent=sub;
   var ce=el.querySelector('.combo');
   if(ce){var html='';if(s.k==='work'&&RUN.combo)html=esc(RUN.combo.replace(/-/g,' – '))+'<small>'+esc(comboName(RUN.combo))+'</small>';else if(s.k==='rest')html='<small>respira, solta os ombros</small>';if(ce.innerHTML!==html)ce.innerHTML=html}
@@ -1090,7 +1097,7 @@ function render(){
   afterRender();
 }
 function afterRender(){
-  mountFigs($('#view'));
+  mountFigs($('#view'));MV.contarMarcados($('#view'));
   if(S.tab==='treino'&&SES){
     SES.blocks.forEach(function(b,bi){var el=$('#run-b'+bi);if(el){el._b=b;if(b.k==='boxe'){var svg=el.querySelector('svg.fig');if(svg&&svg._fig){svg._fig.start()}}}});
     $$('[id^="run-pt-"]').forEach(function(el){el._b=el._b||null});
@@ -1110,7 +1117,7 @@ function vTrilha(){
   var lv=Math.floor(T.xp/600)+1,lp=(T.xp%600)/600*100;
   h+='<section class="card hero"><div class="hero-row"><div><div class="eyebrow">Sua categoria</div><div class="cls">'+(cc?CATS[cc.c]:'Sem pesagem')+'</div>'+
     (cc?'':'<div class="small muted">A prova de nível define sua categoria.</div>')+'</div>'+
-    '<div style="text-align:right"><div class="eyebrow">Nível '+lv+'</div><div class="cls tabular" style="font-size:24px">'+T.xp+' <span class="small muted">XP</span></div></div></div>'+
+    '<div style="text-align:right"><div class="eyebrow">Nível '+lv+'</div><div class="cls tabular" style="font-size:24px"><span data-contar="xp" data-valor="'+T.xp+'">'+T.xp+'</span> <span class="small muted">XP</span></div></div></div>'+
     '<div><div class="meter">'+CATS.map(function(c,i){return '<span style="background:'+(cc&&i<=cc.c?CATC[i]:'var(--line)')+'"></span>'}).join('')+'</div>'+
     '<div class="meter-l">'+CATS.map(function(c){return '<span>'+c+'</span>'}).join('')+'</div></div>'+
     '<div class="stats"><div class="stat"><b>'+T.c+'<small style="font-size:14px;color:var(--muted)"> / '+SLOTS.length+'</small></b><span>treinos</span></div>'+
@@ -1268,6 +1275,7 @@ function vDados(){
     '</tbody></table></div>':'<p class="small muted" style="margin:0">Nenhum treino registrado ainda.</p>')+'</section>';
   var tk=SY.token();
   h+='<section class="card"><h3 style="margin-bottom:8px">Sincronizar celular e notebook</h3>'+(tk?'<p class="small muted" style="margin:0 0 10px">Ligada'+(SY.origemToken()==='trilha'?' com a chave colada na Trilha':'')+'. O treino fica guardado no repositório privado <b>'+esc(SY.repo())+'</b>, junto com o ATLAS.</p><div class="btns" style="justify-content:flex-start"><button class="btn" data-act="sy-agora">Sincronizar agora</button>'+(SY.origemToken()==='atlas'?'<button class="btn" data-act="sy-sair">Desligar neste aparelho</button>':'')+'</div>':'<p class="small muted" style="margin:0 0 10px">Cole a chave do GitHub (a mesma do ATLAS e da Trilha). Ela fica só neste aparelho.</p><input class="dados-in" id="sytk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><div class="btns" style="justify-content:flex-start"><button class="btn" data-act="sy-ligar">Ligar</button></div>')+'</section>';
+  h+='<section class="card"><h3 style="margin-bottom:8px">Toque</h3><label class="small" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="vibOn"'+(window.AtlasMovimento&&!AtlasMovimento.vibracaoAtiva()?'':' checked')+'> Vibração ao tocar (Android)</label><p class="small muted" style="margin:6px 0 0">As animações seguem o celular: com "reduzir movimento" ligado, ficam paradas.</p></section>';
   h+='<section class="card"><h3 style="margin-bottom:8px">Seus dados</h3><p class="small muted" style="margin:0 0 10px">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia. A importação também aceita o JSON exportado pelo app antigo.</p><div class="btns" style="justify-content:flex-start"><button class="btn" data-act="exp-arq">Exportar JSON</button><button class="btn" data-act="imp-arq">Importar</button><button class="btn" data-act="csv">Gerar CSV</button></div><input type="file" id="impf" accept=".json,application/json,text/plain" hidden><textarea class="export" id="exp" readonly hidden></textarea><label class="small muted" for="impTxt" style="display:block;margin:12px 0 4px">Veio do app antigo? Lá, em Dados, toque em Gerar JSON, copie e cole aqui:</label><textarea class="dados-in" id="impTxt" rows="3" placeholder="{&quot;inicio&quot;: ...}"></textarea><div class="btns" style="justify-content:flex-start"><button class="btn" data-act="imp-txt">Importar texto colado</button></div></section>';
   var cps=(window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[]);
   h+='<section class="card"><h3 style="margin-bottom:8px">Cópias automáticas</h3><p class="small muted" style="margin:0 0 10px">Uma por dia, dos últimos 3 dias, guardada neste aparelho. Se algo der errado, volte para uma delas. O estado atual também vira cópia antes de restaurar.</p>'+
@@ -1309,7 +1317,7 @@ function exportCSV(){
 }
 
 /* ============ eventos ============ */
-function go(tab){S.tab=tab;saveLocal();window.scrollTo(0,0);render()}
+function go(tab){S.tab=tab;saveLocal();window.scrollTo(0,0);render();MV.sequencia($('#view'))}
 function selectDay(n){if(SW.run&&SW.day!==n)swToggle();S.sel=n;saveLocal();go('treino')}
 document.addEventListener('click',function(e){
   var b=e.target.closest('button,a');if(!b)return;
@@ -1322,13 +1330,13 @@ document.addEventListener('click',function(e){
   if(b.hasAttribute('data-lf')){LIBF=b.getAttribute('data-lf');render();return}
   var d=D(S.sel);
   if(b.hasAttribute('data-chk')){var k=b.getAttribute('data-chk');d.done[k]=!d.done[k];b.classList.toggle('on',!!d.done[k]);
-    if(d.done[k]){restStart(S.rest);swAuto();var inp=b.parentNode.querySelector('input');if(inp&&!inp.value){var m=(b.closest('.ex').querySelector('.nm span').textContent.match(/×\s*(\d+)/)||[])[1];if(m){inp.value=m;d.sets[k]=m}}}
+    if(d.done[k]){MV.pop(b);restStart(S.rest);swAuto();var inp=b.parentNode.querySelector('input');if(inp&&!inp.value){var m=(b.closest('.ex').querySelector('.nm span').textContent.match(/×\s*(\d+)/)||[])[1];if(m){inp.value=m;d.sets[k]=m}}}
     touch(S.sel);refreshProgress();checkBadges();return}
-  if(b.hasAttribute('data-gchk')){var g=b.getAttribute('data-gchk');d.chk[g]=!d.chk[g];b.closest('.gi').classList.toggle('on',!!d.chk[g]);touch(S.sel);refreshProgress();return}
-  if(b.classList.contains('rd')){var rk=b.getAttribute('data-bk')+'#'+b.getAttribute('data-r');d.rounds[rk]=!d.rounds[rk];b.classList.toggle('on',!!d.rounds[rk]);touch(S.sel);refreshProgress();return}
+  if(b.hasAttribute('data-gchk')){var g=b.getAttribute('data-gchk');d.chk[g]=!d.chk[g];b.closest('.gi').classList.toggle('on',!!d.chk[g]);if(d.chk[g])MV.pop(b);touch(S.sel);refreshProgress();return}
+  if(b.classList.contains('rd')){var rk=b.getAttribute('data-bk')+'#'+b.getAttribute('data-r');d.rounds[rk]=!d.rounds[rk];b.classList.toggle('on',!!d.rounds[rk]);if(d.rounds[rk])MV.pop(b);touch(S.sel);refreshProgress();return}
   if(b.hasAttribute('data-status')){d.status=d.status===b.getAttribute('data-status')?'':b.getAttribute('data-status');
     $$('.seg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-status')===d.status)});
-    if(d.status==='completa'){if(SW.run&&SW.day===S.sel)swToggle();toast('Treino concluído. +'+xpOf(S.sel)+' XP')}touch(S.sel);checkBadges();return}
+    if(d.status==='completa'){if(SW.run&&SW.day===S.sel)swToggle();toast('Treino concluído. +'+xpOf(S.sel)+' XP');MV.celebrar(CORES_TREINO)}touch(S.sel);checkBadges();return}
   if(b.hasAttribute('data-rest')){S.rest=Math.min(300,Math.max(15,S.rest+(+b.getAttribute('data-rest'))));touch(0);updateDock();return}
   if(b.hasAttribute('data-pvo')){var t=b.getAttribute('data-pvo');d.prova[t]=b.getAttribute('data-v');$$('[data-pvo="'+t+'"]').forEach(function(x){x.classList.toggle('on',x===b)});touch(S.sel);paintCats();return}
   if(a==='sw')swToggle();
@@ -1339,7 +1347,7 @@ document.addEventListener('click',function(e){
   else if(a==='rupstop'){if(RUN){var tt=RUN.b.test,sec=Math.floor(RUN.run?(Date.now()-RUN.t0)/1000:RUN.acc);rStop();d.prova[tt]=String(sec);var ii=$('[data-pv="'+tt+'"]');if(ii)ii.value=sec;touch(S.sel);paintCats();beep(880,.3);restStart(150);toast('Anotado: '+sec+' s')}}
   else if(a==='pvsave'){var tid=b.getAttribute('data-t'),iv=$('[data-pv="'+tid+'"]');if(iv&&iv.value!==''){d.prova[tid]=iv.value;touch(S.sel);paintCats();if(tid!=='cansaco')restStart(150);toast('Anotado')}}
   else if(a==='provaok'){var c=provaCats(d.prova||{});if(c.geral==null){toast('Faça pelo menos 4 testes antes de concluir.');return}
-    d.status='completa';touch(S.sel);var s=slot(S.sel);if(SW.run&&SW.day===S.sel)swToggle();checkBadges();toast('Categoria: '+CATS[c.geral]+(s.week>=4?' · próxima fase liberada':''));render()}
+    d.status='completa';touch(S.sel);var s=slot(S.sel);if(SW.run&&SW.day===S.sel)swToggle();checkBadges();toast('Categoria: '+CATS[c.geral]+(s.week>=4?' · próxima fase liberada':''));render();MV.celebrar(CORES_TREINO)}
   else if(a==='unlock'){S.unlocked[b.getAttribute('data-p')]=true;touch(0);render()}
   else if(a==='close')closeSheet();
   else if(a==='rest-copia'){var cp=AtlasSeguranca.copias(KEY)[+b.getAttribute('data-i')];if(!cp)return;if(!confirm('Voltar os dados para a cópia de '+AtlasSeguranca.nome(cp)+'? O estado atual fica guardado como cópia.'))return;
@@ -1372,6 +1380,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='start'&&t.value){rStop();S.start=t.value;buildSlots();if(!slot(S.sel))S.sel=1;touch(0);render()}
   if(t.id==='chartex'){CHARTEX=t.value;render()}
+  if(t.id==='vibOn'&&window.AtlasMovimento){AtlasMovimento.ligarVibracao(t.checked);if(t.checked)AtlasMovimento.vibrar(20)}
   if(t.id==='impf'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){importarTexto(String(fr.result))};fr.readAsText(t.files[0])}
 });
 document.addEventListener('visibilitychange',function(){if(document.hidden){flush();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(SY.token()&&!SYB)sincronizar()});
@@ -1383,6 +1392,7 @@ if(S.cron&&slot(S.cron.day)){SW.day=S.cron.day;SW.base=S.cron.base;SW.t0=S.cron.
 try{window.AtlasSeguranca&&AtlasSeguranca.copiaDoDia(KEY,S);window.AtlasSeguranca&&AtlasSeguranca.persistir()}catch(e){}
 render();
 if(SW.run)updateDock();
+MV.iniciar({onda:'.btn,.rb,.chk,.tabs button',avisos:['toast']});
 initDB();
 window.__trilha={get S(){return S},slots:function(){return SLOTS},EX:EX,ANIM:ANIM,buildSession:buildSession,provaCats:provaCats,totals:totals,Fig:Fig,comboPoses:comboPoses};
 })();
