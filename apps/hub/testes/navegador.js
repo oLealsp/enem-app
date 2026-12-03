@@ -97,6 +97,11 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   ok(tt, "aviso não cobre o topo");
   const h = await pg.evaluate(() => document.querySelector(".bar").getBoundingClientRect().height);
   ok(h < 70, "topo compacto, sem texto espremido (" + Math.round(h) + " px)");
+  await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("atlas:hub")); const d = new Date(); d.setDate(d.getDate() + 3); const p = n => String(n).padStart(2, "0");
+    s.events.push({ id: "ev1", t: "Revisão da semana com um título comprido", d: d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), h: "20:00", e: "", cat: "", r: "none", days: [], until: "", skip: [], note: "", place: "" }); localStorage.setItem("atlas:hub", JSON.stringify(s)); });
+  await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(200);
+  const sobre = await pg.evaluate(() => { const b = document.querySelector(".nextL b"), t = document.querySelector(".nextL span:last-child"); if (!b || !t) return null; return b.getBoundingClientRect().right <= t.getBoundingClientRect().left + 1; });
+  ok(sobre === true, "Próximo compromisso: data e título não se sobrepõem");
   await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
   await pg.click("[data-a=refoco]"); await pg.waitForTimeout(150);
   for (const k of [1, 2, 3]) { await pg.click("#panel [data-a=q-step]"); await pg.waitForTimeout(100); }
