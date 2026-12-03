@@ -527,7 +527,7 @@ const FIG={
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='03/12 · animações'
+const VERSAO='03/12 · animações no toque'
 /* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
 /* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
 function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)}
@@ -1592,7 +1592,7 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id)
   if(db)await copiaDoDia();
   if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
   render();
-  MV.iniciar({onda:'button.pri,.chip,.pick,#nav a,.btn,#fat button,.pess',avisos:['toast']});
+  MV.iniciar({onda:'button,#nav a',avisos:['toast']});
   if(SY.tok())setTimeout(()=>sincronizar(false),800);
 })();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tS){clearTimeout(tS);tS=null;idb.put('estado',S)}});

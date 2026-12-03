@@ -85,6 +85,19 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   const bx = await pg.$("form[data-f=quick] button"); const r = await bx.boundingBox();
   await pg.mouse.move(r.x + 10, r.y + 10); await pg.mouse.down(); const onda = await pg.evaluate(() => !!document.querySelector(".mv-onda")); await pg.mouse.up();
   ok(onda, "toque num botão solta a onda");
+  {
+    // bug de 03/12/2026: a tela é redesenhada no toque e a onda sumia junto com o botão, antes de aparecer
+    const aba = await pg.$("[data-a=ttab][data-k=hoje]"); const ra = await aba.boundingBox();
+    await pg.mouse.move(ra.x + 8, ra.y + 8); await pg.mouse.down();
+    const aperta = await pg.evaluate(() => !!document.querySelector(".mv-aperta"));
+    await pg.mouse.up(); await pg.waitForTimeout(120);
+    const viva = await pg.evaluate(() => { const o = document.querySelector(".mv-onda-caixa .mv-onda"); return !!o && document.body.contains(o) && getComputedStyle(o).opacity > 0; });
+    ok(aperta, "ao tocar, o botão afunda (classe, funciona também no iPhone)");
+    ok(viva, "a onda continua visível depois que a tela é redesenhada pelo toque");
+    await pg.waitForTimeout(700);
+    ok(await pg.evaluate(() => !document.querySelector(".mv-onda-caixa,.mv-aperta")), "a onda e o afundar somem sozinhos");
+    await pg.click("[data-a=ttab][data-k=inbox]"); await pg.waitForTimeout(150);
+  }
   const linha = await pg.$(".it:has-text(\"Tarefa animada\") [data-a=t-done]"); await linha.click(); await pg.waitForTimeout(60);
   ok(await pg.evaluate(() => !!document.querySelector(".mv-sai")), "concluir tarefa: a linha é riscada e sai deslizando");
   await pg.waitForTimeout(450);

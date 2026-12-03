@@ -574,7 +574,7 @@ $("copSec").addEventListener("click",e=>{const b=e.target.closest("[data-copia]"
 try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
 tudo();rota();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
 $("vibOn").checked=MV.vibracaoAtiva();$("vibOn").addEventListener("change",e=>{MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20)});
-MV.iniciar({onda:".btn,.g-nav a,.ghost",avisos:["aviso"]});
+MV.iniciar({onda:"button,.g-nav a",avisos:["aviso"]});
 new ResizeObserver(()=>{if(C)drawProj(C)}).observe($("svgProj"));
 new ResizeObserver(()=>{if(RX)drawSaldo(RX.dias)}).observe($("svgSaldo"));
 if(SY.token())sincronizar();

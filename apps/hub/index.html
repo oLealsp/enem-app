@@ -1133,7 +1133,7 @@ route();
 
 /* ---------- sincronização e modo offline ---------- */
 try{AtlasSeguranca.copiaDoDia(KEY,S); AtlasSeguranca.persistir()}catch(e){}
-if(window.AtlasMovimento){AtlasMovimento.iniciar({onda:".btn,#fab,.sosb,.app",avisos:["toast"]}); document.addEventListener("change",e=>{if(e.target.id==="vibOn") AtlasMovimento.ligarVibracao(e.target.checked)})}
+if(window.AtlasMovimento){AtlasMovimento.iniciar({onda:"button,.app,nav a,a.btn",avisos:["toast"]}); document.addEventListener("change",e=>{if(e.target.id==="vibOn") AtlasMovimento.ligarVibracao(e.target.checked)})}
 if(SY.token()) sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible") return; if(diaVisto!==today()&&$("sheet").hidden) render(); if(SY.token()) sincronizar()});
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
