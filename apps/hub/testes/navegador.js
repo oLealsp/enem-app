@@ -79,6 +79,11 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   ok((await pg.textContent("#view")).includes("Comprar pão"), "tarefa criada continua depois de recarregar");
 
   // 2b. correções da análise de usabilidade (dez/2026)
+  for (const v of ["inicio", "agenda", "rotina"]) {
+    await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(200);
+    const peq = await pg.evaluate(() => [...document.querySelectorAll("#view *")].filter(e => e.offsetParent && !e.closest("svg") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.trim().slice(0, 20)));
+    ok(!peq.length, "#" + v + " sem letra menor que 12 px " + JSON.stringify(peq.slice(0, 5)));
+  }
   await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
   ok(/1 tarefa(?!s)/.test(await pg.textContent("#view")) || !(await pg.textContent("#view")).includes("1 tarefas"), "Início não escreve '1 tarefas'");
   await pg.click("#fab"); await pg.waitForTimeout(150); await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
