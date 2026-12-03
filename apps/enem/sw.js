@@ -1,4 +1,4 @@
-const V='enem-app-v22',ARQ=['./','index.html','fatima-logica.js','../../shared/sync.js','../../shared/movimento.js','../../shared/movimento.css','manifest.webmanifest','icon.svg','../../shared/fontes.css','../../shared/fontes/fraunces.woff2','../../shared/fontes/fraunces-italico.woff2','../../shared/fontes/figtree.woff2','../../shared/fontes/figtree-italico.woff2'];
+const V='enem-app-v23',ARQ=['./','index.html','fatima-logica.js','../../shared/sync.js','../../shared/movimento.js','../../shared/movimento.css','manifest.webmanifest','icon.svg','../../shared/fontes.css','../../shared/fontes/fraunces.woff2','../../shared/fontes/fraunces-italico.woff2','../../shared/fontes/figtree.woff2','../../shared/fontes/figtree-italico.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('enem-')&&x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{

@@ -5,6 +5,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 ## O que faz
 - **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
 - **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**`, `*itálico*` e `[[fig:nome]]` (figura SVG de `fonte/dados/figuras.json`, gerado por `figuras.py`, que também põe o marcador no texto; 12 figuras em Matemática e Natureza).
+- **Canais de referência** (pedido do dono, 03/12/2026): Física → **Universo Narrado**, Biologia → **Biologia com Samuel Cunha**. No passo da videoaula, um botão abre o canal já pesquisando o tema (constante `CANAL` no `app.src.html`). Vídeos do canal conferidos um a um entram como primeira aula por `fonte/dados/canais.py` (rodar antes do build; não duplica); as aulas antigas ficam como "Outra aula". Só inclua vídeo com título e canal confirmados.
 - **Questões**: banco de questões com filtros em cascata, simulados, revisão espaçada, favoritas, notas e caderno de erros (ponte com o caderno físico: código e foto da página).
 - **Progresso**: desempenho por área, nota estimada pela TRI e aba da Fátima.
 - **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
@@ -53,6 +54,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_fatima_sync.py` cobre o envio automático da Fátima com GitHub simulado (envio, recebimento no painel, celular novo). A lógica da junção tem testes `node --test` em `testes/fatima.test.js`.
 - `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
 - `teste_movimento.py` cobre as animações e o "reduzir movimento" (o servidor dele começa na raiz do repositório, para achar `../../shared/`). Nos outros testes, o servidor começa em `apps/enem/` e os arquivos de `shared/` aparecem como 404 no console, sem falhar.
+- `teste_canais.py` cobre os canais de referência de Física e Biologia (e que Química não muda).
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
