@@ -13,5 +13,6 @@ Repositório pessoal de apps. O dono usa quase só o celular e testa tudo no nav
 ## Apps
 - hub: app principal (ATLAS). Abre os outros apps. Veja apps/hub/CLAUDE.md
 - enem: veja apps/enem/CLAUDE.md
-- financeiro, treino, ingles: serão migrados dos artefatos do claude.ai.
+- treino: veja apps/treino/CLAUDE.md (migrado do artefato do claude.ai)
+- financeiro, ingles: serão migrados dos artefatos do claude.ai.
 - Projetos (Valdória, Barbearia, Bar, Garagem, Curso de IA) não entram no repositório: são só links no hub.
