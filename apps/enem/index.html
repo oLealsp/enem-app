@@ -429,6 +429,26 @@ body>header{position:relative}
 /* painel da Fátima dentro do Progresso do Everton */
 .fp-dias{display:flex;gap:4px;align-items:flex-end;height:80px;margin:12px 0 6px}
 .fp-dias div{flex:1;background:var(--acc,#9B3D35);min-height:2px}.fp-dias div.zero{background:var(--line,#2E3033)}
+/* ===== Gravura clara do ATLAS na área da Fátima (03/12/2026): mesmas cores do tema claro do ATLAS,
+   botões em pílula, cantos arredondados, azul da coruja como acento. Letra grande e botões altos continuam. ===== */
+body.modo-fatima{background:#F4F0E8}
+#fat{--ink:#1E1C19;--mut:#6A6358;--line:#DCD4C5;--card:#FFFDF8;--soft:#EDE7DB;--acc:#14295F;--okc:#1F6B40;--okbg:#E3EFE6;--nobg:#F6E1DC;--pill:#1E1C19;--pill-ink:#FFFDF8}
+#fat .mast b,#fat h1,#fat h2,#fat .mat .num,#fat .placar b{font-variation-settings:"SOFT" 100}
+#fat .bt{border-radius:99px;border-color:var(--line)}
+#fat .bt.pri{background:var(--pill);border-color:var(--pill);color:var(--pill-ink)}
+#fat .cartao{border-radius:24px;padding:22px 20px}
+#fat .sil,#fat .tecl button{border-radius:16px;background:var(--card)}
+#fat .tecl button.okb{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+#fat .nota{border-radius:14px;background:var(--card)}
+#fat .msg{background:var(--card);border-radius:4px 18px 18px 18px}
+#fat .banco{border-radius:18px;background:var(--card)}
+#fat .dica{background:var(--soft);border-left-color:var(--acc);border-radius:0 14px 14px 0}
+#fat .ouvir{background:var(--card)}
+#fat{--bad:#B23A2B}
+#fat .no{border-color:var(--bad)!important;color:var(--bad)!important}
+#fat .fb.ruim{border-left-color:var(--bad)}
+#fat .texto{background:var(--card);border-radius:0 16px 16px 0}
+#fat .placar{border-radius:20px;overflow:hidden}
 </style>
 </head>
 <body>

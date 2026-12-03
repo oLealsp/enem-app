@@ -29,7 +29,7 @@ A estética do ATLAS (veja `apps/hub/CLAUDE.md`, "Visual (Gravura)"):
 | ATLAS (`apps/hub`) | É a referência | nada |
 | Financeiro | Já nasceu Gravura (acento dourado) | nada; poderia passar a usar `gravura.css` em vez das cores próprias |
 | Trilha (`apps/enem`) | Gravura desde 03/12 (camada `v6` no CSS, acento azul, barra embaixo) | nada no app do dono |
-| Área da Fátima (`apps/enem/fonte/fatima.html`) | Tema claro próprio (escolhido para ela), só as fontes mudaram | decidir se fica claro (acessibilidade para ela) ou passa ao tema claro do ATLAS (`data-theme=light`) |
+| Área da Fátima (`apps/enem/fonte/fatima.html`) | Tema claro do ATLAS desde 03/12 (ordem do dono), letra grande mantida | nada |
 | Treino | Escuro mais frio (`#0d0d0f`), acento vermelho `#c93a30`, abas em cima; Fraunces + Figtree | trocar as variáveis (`--bg`, `--surface`, `--accent`…) pelas `--g-*` com `data-app="treino"`, abas para uma barra embaixo, botões em pílula |
 | Inglês | Tema de papel claro/escuro do artefato ("carvão, grafite, branco envelhecido, vermelho queimado"), abas em cima; Fraunces + Figtree | trocar as variáveis (`--bg`, `--card`, `--ink`, `--red`…) pelas `--g-*` com `data-app="ingles"`, abas embaixo, botões em pílula |
 
