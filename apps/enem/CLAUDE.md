@@ -4,7 +4,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## O que faz
 - **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
-- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), cada um com status, texto-base, videoaula e roteiro "O que você precisa saber".
+- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**` e `*itálico*`.
 - **Questões**: banco de questões com filtros em cascata, simulados, revisão espaçada, favoritas, notas e caderno de erros (ponte com o caderno físico: código e foto da página).
 - **Progresso**: desempenho por área, nota estimada pela TRI e aba da Fátima.
 - **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
@@ -34,6 +34,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
 - Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
 - As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
+- `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 

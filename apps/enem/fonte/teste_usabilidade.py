@@ -35,6 +35,14 @@ try:
     ok('pri' not in cls,'"Confiante" não parece marcado antes de escolher a alternativa')
     pg.click('[data-act=pick][data-v=A]');pg.wait_for_timeout(100)
     ok('pri' in (pg.get_attribute('[data-act=conf][data-v=confiante]','class') or ''),'depois de escolher, "Confiante" fica destacado')
+    # conteúdos que não tinham texto: agora têm texto-base e videoaula, com itálico renderizado
+    pg.goto(URL+'#trilha');pg.wait_for_timeout(300);pg.click('[data-act=tr-area][data-v=LC]');pg.wait_for_timeout(150);pg.click('[data-act=tr-disc][data-v="Inglês"]');pg.wait_for_timeout(150)
+    pg.click('[data-act=cont][data-v="Falsos cognatos"]');pg.wait_for_timeout(400);t=pg.text_content('#app')
+    ok('ainda não escrito' not in t and 'pretend' in t and '*' not in t,'Falsos cognatos tem texto-base, sem asteriscos soltos')
+    ok(pg.query_selector('#app i') is not None and pg.query_selector('iframe[src*="youtube"]') is not None,'itálico renderizado e videoaula embutida')
+    pg.goto(URL+'#trilha');pg.wait_for_timeout(300);pg.click('[data-act=tr-area][data-v=CN]');pg.wait_for_timeout(150);pg.click('[data-act=tr-disc][data-v="Física"]');pg.wait_for_timeout(150)
+    pg.click('[data-act=cont][data-v^="Termodin"]');pg.wait_for_timeout(400);t=pg.text_content('#app')
+    ok('ainda não escrito' not in t and 'Carnot' in t,'Termodinâmica tem texto-base')
     d=json.load(open('packs/enem-2024.json'))
     q=[x for x in d['questoes'] if x['id']=='enem2024-166'][0]
     ok('d(Q) e d(R)' in q['textoBase'],'Q166 de 2024 sem quebra de linha no meio da frase')
