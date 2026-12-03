@@ -9,7 +9,7 @@ def ok(c,m):
 try:
   with sync_playwright() as p:
     b=p.chromium.launch()
-    ctx=b.new_context(viewport={'width':390,'height':844},service_workers='block')
+    ctx=b.new_context(viewport={'width':390,'height':844},service_workers='block',accept_downloads=True)
     ctx.add_init_script("try{localStorage.setItem('quem','adm');localStorage.setItem('atlas:hub',JSON.stringify({nome:'Pessoa do Atlas'}))}catch(e){}")
     pg=ctx.new_page();pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort());pg.route('**/youtube*/**',lambda r:r.abort())
     pg.goto(URL+'#hoje');pg.wait_for_timeout(600)
@@ -19,7 +19,16 @@ try:
     pg.goto(URL+'#trilha');pg.wait_for_timeout(300)
     ok(pg.query_selector('#sem-provas') is not None,'sem provas baixadas, a Trilha avisa e leva para baixar')
     ok('1 questões' not in pg.text_content('#app'),'sem "1 questões"')
+    # visual Gravura: barra de navegação embaixo, fontes do repositório, letra mínima de 12 px
+    nb=pg.evaluate("(()=>{const r=document.getElementById('nav').getBoundingClientRect();return [Math.round(r.bottom),innerHeight,getComputedStyle(document.getElementById('nav')).position]})()")
+    ok(nb[2]=='fixed' and abs(nb[0]-nb[1])<=1,'barra de navegação fixa embaixo: '+str(nb))
+    ok('fonts.googleapis' not in pg.content(),'sem fontes do Google')
+    peq=pg.evaluate("[...document.querySelectorAll('header *,nav *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<12).map(e=>e.textContent.trim())")
+    ok(not peq,'cabeçalho e barra sem letra menor que 12 px: '+str(peq))
     pg.goto(URL+'#dados');pg.wait_for_timeout(300);t=pg.text_content('#app')
+    with pg.expect_download() as dl: pg.click('[data-act=baixabk]')
+    bk=json.load(open(dl.value.path()))
+    ok(bk.get('tipo')=='progresso-enem' and dl.value.suggested_filename.startswith('trilha-enem-'),'backup baixa um arquivo: '+dl.value.suggested_filename)
     ok('Notion' not in t and 'Painel ENEM' not in t and 'claude.ai' not in pg.inner_html('#app'),'aba Dados sem Notion e sem link para artefato do Claude')
     # baixa 2024 e confere a conferência com o INEP
     pg.goto(URL+'#inicio');pg.wait_for_timeout(400);pg.click('[data-act=ofi-baixa][data-v="2024"]')
@@ -29,6 +38,7 @@ try:
     ok(pg.query_selector('#sem-provas') is None,'aviso some depois de baixar')
     pg.click('[data-act=area][data-v=MT]');pg.wait_for_timeout(100);pg.click('[data-act=treino]');pg.wait_for_timeout(600)
     tags=pg.eval_on_selector_all('.q .tag','e=>e.map(x=>x.textContent)')
+    ok(not pg.is_visible('#nav'),'barra de navegação some durante as questões')
     ok('não conferida' not in tags,'questão de 2024 (conferida com o INEP) não aparece como "não conferida": '+', '.join(tags))
     ok(tags.count('Matemática')==1,'sem chip "Matemática" repetido')
     cls=pg.get_attribute('[data-act=conf][data-v=confiante]','class') or ''

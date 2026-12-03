@@ -10,6 +10,11 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 - **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
 - Tela de entrada escolhe a pessoa: o dono (`adm`) ou a Fátima (`fatima`), que tem uma área própria em tema claro.
 
+## Visual
+- Gravura do ATLAS (desde 03/12/2026): carvão quente, Fraunces nos títulos, Figtree no texto, botões em pílula, cartões arredondados, azul da coruja (#8FA9E0) como acento. É a última camada do CSS (`v6`) no `app.src.html`; as camadas antigas ficaram por baixo.
+- Abas numa barra fixa embaixo, com ícones; a barra some durante a resolução de questões (`body.sessao`).
+- Fontes de `../../shared/fontes.css` (funcionam offline; o `sw.js` guarda).
+
 ## Arquivos principais
 - `index.html`: o app inteiro, **gerado**. Não edite à mão.
 - `fonte/app.src.html`: código-fonte do app (HTML, CSS e JS num arquivo só). A lógica e a interface estão misturadas aqui.
@@ -26,7 +31,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
 - **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
 - **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
-- **Backup**: a aba Dados gera um JSON (`tipo: progresso-enem`) e restaura a partir dele.
+- **Backup**: a aba Dados baixa um arquivo `trilha-enem-AAAA-MM-DD.json` (`tipo: progresso-enem`) ou gera o texto para copiar, e restaura a partir de arquivo ou texto colado.
 
 ## Testes
 Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport de celular).
@@ -43,5 +48,5 @@ Ainda não resolvidas. Não mude sem combinar antes.
 - Os testes são Python/Playwright, não `node --test`, e a lógica não está separada da interface.
 - Existe etapa de build (`build.py`), embora o `index.html` gerado fique no repositório e abra direto no navegador.
 - O diário, as lacunas e o progresso exportados do Notion saíram do app em 01/12/2026, mas continuam no histórico do git.
-- O progresso fica no IndexedDB, não no localStorage. O backup existe, mas por texto JSON na tela, não por arquivo.
+- O progresso fica no IndexedDB, não no localStorage.
 - As chaves genéricas de localStorage (`quem`, `sync-*`) podem colidir com outros apps no mesmo domínio do GitHub Pages.
