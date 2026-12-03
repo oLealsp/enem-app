@@ -16,4 +16,5 @@ Repositório pessoal de apps. O dono usa quase só o celular e testa tudo no nav
 - treino: veja apps/treino/CLAUDE.md (migrado do artefato do claude.ai)
 - ingles: veja apps/ingles/CLAUDE.md (migrado do artefato do claude.ai)
 - financeiro: veja apps/financeiro/CLAUDE.md (substitui o artefato do claude.ai)
+- Estética: Gravura do ATLAS. Kit e guia para os outros apps em shared/gravura.css e shared/GRAVURA.md (preparado; só aplicar com a ordem do dono).
 - Projetos (Valdória, Barbearia, Bar, Garagem, Curso de IA) não entram no repositório: são só links no hub.
