@@ -340,6 +340,8 @@ a.btn{border-radius:99px}
 .figt line.m{stroke:var(--mut)}
 .pl-det summary{min-height:44px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:0 16px;margin-top:4px}
 .pl-det summary::after{content:"▾";color:var(--mut)}.pl-det[open] summary::after{content:"▴"}
+#nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;min-height:44px;padding:0 18px;border-radius:99px;background:var(--pill);color:var(--pill-ink);border:0;font:600 14px var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 .figt figcaption{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.45}
 @media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--line);border-radius:22px;padding:6px}}
 </style>
@@ -1114,6 +1116,7 @@ function vDados(){
    <div class="row"><button class="pri" data-act="baixabk">Baixar arquivo</button><button data-act="backup">Gerar texto</button><button data-act="copiabk">Copiar texto</button></div><textarea id="bk" readonly placeholder="O texto do backup aparece aqui"></textarea>
    <label for="rs">Restaurar: cole um backup ou escolha o arquivo</label><textarea id="rs" placeholder='{"tipo":"progresso-enem", …}'></textarea>
    <div class="row" style="margin-top:8px"><input type="file" id="rsf" accept=".json,application/json,text/plain" aria-label="Arquivo de backup"><button data-act="restaurar">${restArm?'Toque de novo para substituir':'Restaurar'}</button></div></div>
+  <div class="card"><h3>Cópias automáticas</h3><p class="mut">Uma por dia, dos últimos 3 dias, guardada neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.</p>${COPIAS.length?COPIAS.map((c,i)=>`<div class="row" style="justify-content:space-between;align-items:center;margin:6px 0"><span>${esc(nomeCopia(c))}</span><button data-act="rest-copia" data-v="${i}">Restaurar</button></div>`).join(''):'<p class="mut">A primeira cópia aparece amanhã.</p>'}</div>
   <div class="card"><h3>Pacotes de questões</h3><p class="mut">Cada pacote é um arquivo .json com as questões de uma prova ou área. Importar de novo um pacote substitui as questões, mas mantém seu progresso.</p>
    <table><tbody><tr><td>${esc(EXEMPLO.nome)}</td><td class="n">${EXEMPLO.questoes.length}</td><td></td></tr>${PACKS.map((p,i)=>`<tr><td>${esc(p.nome||p.pacoteId)} <span class="mut">v${esc(p.versao)} · ${nimg(p)} com imagem</span></td><td class="n">${p.questoes.length}</td><td><button data-act="rmpack" data-v="${i}">Remover</button></td></tr>`).join('')}</tbody></table>
    <label for="pk">Importar pacote(s)</label><input id="pk" type="file" accept=".json,application/json" multiple><div class="mut" id="pkmsg" style="margin-top:8px">${impMsg}</div>
@@ -1123,6 +1126,14 @@ function vDados(){
   <div class="card"><h3>Zerar progresso</h3><p class="mut">Apaga respostas, revisões, simulados, favoritas e anotações. Os pacotes ficam.</p><button data-act="zerar">${zerarArm?'Toque de novo para apagar tudo':'Zerar progresso'}</button></div>`;
 }
 
+/* ===== segurança dos dados: cópia automática por dia (últimos 3 dias) e cópia antes de restaurar ou zerar ===== */
+let COPIAS=[];
+const temDados=()=>!!((S.tent&&S.tent.length)||Object.keys(S.mapa||{}).length||(S.estudo||[]).length);
+async function copiaDoDia(){try{const l=(await idb.get('copias'))||[];COPIAS=l;if(l.some(c=>c.dia===hoje()&&!c.rot)||!temDados())return;
+  const d=l.filter(c=>!c.rot),x=l.filter(c=>c.rot);COPIAS=[{dia:hoje(),rot:'',dados:JSON.parse(JSON.stringify(S))}].concat(d).slice(0,3).concat(x.slice(0,2));await idb.put('copias',COPIAS)}catch(e){}}
+async function copiaAntes(rot){try{if(!temDados())return;const l=(await idb.get('copias'))||[],d=l.filter(c=>!c.rot),x=l.filter(c=>c.rot);
+  COPIAS=d.concat([{dia:hoje(),rot,dados:JSON.parse(JSON.stringify(S))}].concat(x).slice(0,2));await idb.put('copias',COPIAS)}catch(e){}}
+const nomeCopia=c=>c.dia.split('-').reverse().slice(0,2).join('/')+(c.rot?', '+c.rot:'');
 /* backup do progresso (texto JSON; o mesmo formato do arquivo baixado) */
 function textoBackup(){S.ultimoBackup=hoje();save();return JSON.stringify({tipo:'progresso-enem',v:2,gerado:new Date().toISOString(),tent:S.tent,rev:S.rev,fav:S.fav,nota:S.nota,risc:S.risc,sims:S.sims,rep:S.rep,pref:S.pref,perfil:S.perfil,bloco:S.bloco,estudo:S.estudo,mapa:S.mapa,lac:S.lac})}
 /* ================= render e rotas ================= */
@@ -1317,12 +1328,15 @@ $('#app').addEventListener('click',async ev=>{
     let o;try{o=JSON.parse($('#rs').value)}catch(e){o=null}
     if(!o||o.tipo!=='progresso-enem'||!Array.isArray(o.tent)||o.tent.some(t=>!t||typeof t.q!=='string')){toast('Esse texto não é um backup válido.');return}
     if(!restArm){restArm=true;b.textContent='Toque de novo para substituir';return}
-    restArm=false;Object.assign(S,{tent:o.tent,rev:o.rev||{},fav:o.fav||{},nota:o.nota||{},risc:o.risc||{},sims:Array.isArray(o.sims)?o.sims:[],rep:Array.isArray(o.rep)?o.rep:[]});if(Array.isArray(o.estudo)){S.estudo=o.estudo;S.mapa=o.mapa||{};S.lac=Array.isArray(o.lac)?o.lac:[];S.perfil=o.perfil||S.perfil;S.seedOk=true}if(o.pref)S.pref=Object.assign(S.pref,o.pref);UC=null;save();toast(`Restaurado: ${o.tent.length} respostas.`);render();
+    restArm=false;await copiaAntes('antes de restaurar');Object.assign(S,{tent:o.tent,rev:o.rev||{},fav:o.fav||{},nota:o.nota||{},risc:o.risc||{},sims:Array.isArray(o.sims)?o.sims:[],rep:Array.isArray(o.rep)?o.rep:[]});if(Array.isArray(o.estudo)){S.estudo=o.estudo;S.mapa=o.mapa||{};S.lac=Array.isArray(o.lac)?o.lac:[];S.perfil=o.perfil||S.perfil;S.seedOk=true}if(o.pref)S.pref=Object.assign(S.pref,o.pref);UC=null;save();toast(`Restaurado: ${o.tent.length} respostas.`);render();
   }
+  else if(a==='rest-copia'){const cp=COPIAS[+v];if(!cp)return;if(!confirm('Voltar o progresso para a cópia de '+nomeCopia(cp)+'? O estado atual fica guardado como cópia.'))return;
+    await copiaAntes('antes de restaurar');const keep={packIds:S.packIds};S=Object.assign(novo(),cp.dados,keep);S.filtro=Object.assign(novo().filtro,cp.dados.filtro||{});S.pref=Object.assign(novo().pref,cp.dados.pref||{});S.cfg=Object.assign(novo().cfg,cp.dados.cfg||{});
+    UC=null;reindex();sanFiltro();save();render();toast('Progresso restaurado.')}
   else if(a==='rmpack'){const p=PACKS[+v];if(p){idb.del('pack:'+p.pacoteId);S.packIds=S.packIds.filter(z=>z!==p.pacoteId);PACKS.splice(+v,1);reindex();sanFiltro();if(ses&&ses.ids.some(id=>!IDX.has(id)))endSes();save();render()}}
   else if(a==='copiaRep'){const t=S.rep.map(r=>{const x=porId(r.q);return `- ${x?x.fonte||x.id:r.q} · ${r.tipo}${r.txt?': '+r.txt:''}`}).join('\n');if(!await copiar('Correções a fazer nos pacotes:\n'+t,'Fila copiada.'))toast('Não consegui copiar.')}
   else if(a==='limpaRep'){S.rep=[];save();render()}
-  else if(a==='zerar'){if(!zerarArm){zerarArm=true;render()}else{zerarArm=false;Object.assign(S,{tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[]});UC=null;endSes();save();toast('Progresso apagado.');render()}}
+  else if(a==='zerar'){if(!zerarArm){zerarArm=true;render()}else{zerarArm=false;await copiaAntes('antes de zerar');Object.assign(S,{tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[]});UC=null;endSes();save();toast('Progresso apagado.');render()}}
 });
 document.addEventListener('click',ev=>{
   const l=document.querySelector('.lb');if(!l)return;
@@ -1384,14 +1398,19 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id)
     ses=await idb.get('ses');
   }
   aplicarSeed();migraMapa();reindex();sanFiltro();
+  if(db)await copiaDoDia();
   if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
   render();
   if(SY.tok())setTimeout(()=>sincronizar(false),800);
 })();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tS){clearTimeout(tS);tS=null;idb.put('estado',S)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SY.tok()&&SY.t){clearTimeout(SY.t);SY.t=null;sincronizar(false)}else if(!document.hidden&&SY.tok()){const u=SY.ult?Date.now()-new Date(SY.ult).getTime():1e12;if(u>60000)sincronizar(false)}});
 addEventListener('online',()=>{if(SY.tok())sincronizar(false)});
+/* versão nova do app: nunca recarrega sozinha (poderia interromper uma lição ou sessão). Mostra um aviso; ao tocar, salva e atualiza. */
+window.avisoVersao=()=>{if(document.getElementById('nova-versao'))return;const b=document.createElement('button');b.id='nova-versao';b.type='button';b.textContent='Versão nova pronta · Atualizar';
+  b.onclick=()=>{try{flush()}catch(e){}setTimeout(()=>location.reload(),300)};document.body.appendChild(b)};
 }
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)location.reload()})}}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)avisoVersao()})}}catch(e){}
 </script>
 </body>
 </html>

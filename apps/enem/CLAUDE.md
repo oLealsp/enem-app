@@ -33,6 +33,8 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
 - **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
 - **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
+- **Cópias automáticas**: IndexedDB `copias` (uma por dia, últimos 3 dias, mais cópias "antes de restaurar/zerar"); aba Dados › Cópias automáticas.
+- **Versão nova**: o app não recarrega sozinho; mostra "Versão nova pronta · Atualizar" e só recarrega ao tocar, depois de salvar.
 - **Backup**: a aba Dados baixa um arquivo `trilha-enem-AAAA-MM-DD.json` (`tipo: progresso-enem`) ou gera o texto para copiar, e restaura a partir de arquivo ou texto colado.
 
 ## Testes
@@ -41,6 +43,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
 - Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
 - As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
+- `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
