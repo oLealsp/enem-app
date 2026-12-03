@@ -81,7 +81,7 @@
       u: num(d.u) ? d.u : 0
     };
   }
-  const padrao = () => ({ v: 1, start: "", sessions: {}, rest: 60, unlocked: {}, badges: {}, pu: 0, tab: "trilha", atualizado: 0 });
+  const padrao = () => ({ v: 1, start: "", sessions: {}, rest: 60, unlocked: {}, badges: {}, pu: 0, tab: "trilha", atualizado: 0, cron: null });
   /* Valida um estado (do aparelho, de um arquivo importado ou da sincronização).
      Aceita também a exportação do artefato antigo: {inicio, sessoes}. */
   function limpar(src) {
@@ -96,6 +96,9 @@
     o.pu = num(src.pu) ? src.pu : 0;
     o.tab = ["trilha", "treino", "lib", "dados"].includes(src.tab) ? src.tab : "trilha";
     o.sel = Number.isInteger(src.sel) ? src.sel : undefined;
+    /* cronômetro em andamento (treino aberto): sobrevive a fechar o app; é deste aparelho */
+    const c = src.cron;
+    o.cron = c && Number.isInteger(c.day) && c.day >= 1 && c.day <= 60 && num(c.t0) && num(c.base) ? { day: c.day, t0: c.t0, base: Math.max(0, Math.round(c.base)) } : null;
     o.atualizado = num(src.atualizado) ? src.atualizado : 0;
     return o;
   }
@@ -109,6 +112,7 @@
       o.sessions[n] = JSON.parse(JSON.stringify(!x ? y : !y ? x : ((y.u || 0) > (x.u || 0) ? y : x)));
     });
     o.badges = Object.assign({}, velho.badges, novo.badges);
+    o.cron = a.cron || null;   // o cronômetro é do aparelho onde está correndo (a = este aparelho)
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
   }

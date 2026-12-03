@@ -71,6 +71,24 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok(e2.start === "2026-12-01" && e2.sessions[2] && e2.sessions[2].status === "completa", "notebook recebe os treinos do celular");
   ok((await o.pg.textContent("#sync")).includes("sincronizado"), "status mostra sincronizado");
 
+  // segurança: cronômetro sobrevive a fechar o app; cópia automática e restauração
+  await pg.click("#tabs [data-tab=treino]"); await pg.waitForTimeout(200);
+  await pg.click("[data-act=sw]"); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { window.__trilha.S.cron.t0 -= 120000; localStorage.setItem("atlas:treino", JSON.stringify(window.__trilha.S)); });
+  await pg.reload(); await pg.waitForTimeout(600);
+  const swt = await pg.textContent("#swt");
+  ok(/^0[2-9]:|^1\d:/.test(swt), "cronômetro continua depois de fechar e abrir o app: " + swt);
+  await pg.click("[data-act=sw]"); await pg.waitForTimeout(200);
+  const ses = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino")));
+  ok(!ses.cron && Object.values(ses.sessions).some(x => x.secs >= 120), "pausar grava o tempo no treino");
+  await pg.evaluate(() => { const l = JSON.parse(localStorage.getItem("atlas:treino:copias")); l[0].dados.start = "2026-11-02"; localStorage.setItem("atlas:treino:copias", JSON.stringify(l)); });
+  await pg.click("#tabs [data-tab=dados]"); await pg.waitForTimeout(200);
+  pg.once("dialog", d => d.accept());
+  await pg.click("[data-act=rest-copia]"); await pg.waitForTimeout(300);
+  const rs = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino")));
+  const cps = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino:copias")));
+  ok(rs.start === "2026-11-02" && cps.some(c => c.rotulo === "antes de restaurar"), "restaurar cópia funciona e guarda o estado anterior");
+
   // offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(URL).catch(() => { }); await p2.waitForTimeout(600);

@@ -15,6 +15,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/treino/`. Abre pelo ATLAS; o **�
 - Fontes e sincronização vêm de `../../shared/`.
 
 ## Onde ficam os dados
+- **Cronômetro em andamento** (`cron`): gravado ao iniciar; se o app fechar, continua de onde estava ao abrir. Cópias automáticas em `atlas:treino:copias` (aba Dados › Cópias automáticas).
 - **localStorage** `atlas:treino`: todo o estado. `atlas:treino:sync`: última sincronização.
 - **Sincronização**: arquivo `atlas/treino.json` no repositório privado `oLealsp/enem-dados`, com a mesma chave do ATLAS (`atlas:sync-token`, ou a da Trilha). Cada treino vence pelo horário da última mudança; conquistas se somam.
 - **Exportar/Importar** na aba Dados: `atlas-treino-AAAA-MM-DD.json` (`{tipo:"atlas-treino", dados}`). A importação aceita o JSON do artefato antigo (`{inicio, sessoes}`).
