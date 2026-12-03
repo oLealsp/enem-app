@@ -6,8 +6,10 @@
 /* 1. resposta ao toque: o botão afunda um pouco */
 :is(button,.btn,a.btn,.g-btn,.app,.chip,.tab,[role=button],.mat,.pess,.tr-row,.sosb,.catb):not(:disabled){transition:scale .18s var(--mv-mola),filter .18s,background-color .2s,border-color .2s,color .2s}
 :is(button,.btn,a.btn,.g-btn,.app,.chip,.tab,[role=button],.mat,.pess,.tr-row,.sosb,.catb):not(:disabled):active{scale:.96;filter:brightness(.93)}
-.mv-onda{position:absolute;border-radius:50%;scale:0;background:currentColor;opacity:.22;pointer-events:none;animation:mv-onda .55s var(--mv-suave) forwards;z-index:0}
-@keyframes mv-onda{to{scale:4;opacity:0}}
+.mv-aperta:not(:disabled){scale:.96;filter:brightness(.93)}
+.mv-onda-caixa{position:fixed;overflow:hidden;pointer-events:none;z-index:9998}
+.mv-onda{position:absolute;border-radius:50%;scale:0;background:currentColor;opacity:.28;pointer-events:none;animation:mv-onda .6s var(--mv-suave) forwards}
+@keyframes mv-onda{to{scale:1;opacity:0}}
 
 /* 2. marcar (hábito, série, alternativa, tarefa): pulo + anel que se espalha */
 .mv-pop{animation:mv-pop .4s var(--mv-mola)}
@@ -54,5 +56,6 @@
 /* reduzir movimento: tudo parado (só as cores mudam) */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .mv-onda,.mv-confete,.mv-ganho{display:none!important}
+  .mv-onda,.mv-onda-caixa,.mv-confete,.mv-ganho{display:none!important}
+  .mv-aperta{scale:1!important}
 }

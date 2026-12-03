@@ -74,23 +74,30 @@
         if (antes !== undefined && antes !== v) M.contar(el, antes, v);
       });
     },
-    /* onda no toque e vibração leve; seletor = onde a onda aparece */
+    /* onda no toque e vibração leve; seletor = onde a onda aparece.
+       A onda é desenhada numa camada por cima da tela (não dentro do botão): os apps redesenham a tela no toque,
+       e uma onda dentro do botão sumiria junto com ele antes de aparecer. O "afundar" usa a classe mv-aperta,
+       porque o :active do CSS não liga sozinho no Safari do iPhone. */
     iniciar(opcoes) {
       if (!temDoc || M._iniciado) return; M._iniciado = true;
       const sel = (opcoes && opcoes.onda) || ".btn,.g-btn,button.pri,.bt";
+      document.addEventListener("touchstart", () => { }, { passive: true });   // liga o :active no iPhone
+      let apertado = null;
+      const solta = () => { const el = apertado; apertado = null; if (el) setTimeout(() => el.classList.remove("mv-aperta"), 90); };
       document.addEventListener("pointerdown", e => {
         const b = e.target.closest && e.target.closest(sel); if (!b || b.disabled) return;
         M.vibrar(8);
         if (parado()) return;
-        const cs = getComputedStyle(b), r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
-        const pos = b.style.position, ov = b.style.overflow;
-        if (cs.position === "static") b.style.position = "relative";
-        b.style.overflow = "hidden";
+        apertado = b; b.classList.add("mv-aperta");
+        const cs = getComputedStyle(b), r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2;
+        const cx = document.createElement("span"); cx.className = "mv-onda-caixa";
+        cx.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius}`;
         const o = document.createElement("span"); o.className = "mv-onda";
-        o.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
-        b.appendChild(o);
-        setTimeout(() => { o.remove(); if (!b.querySelector(".mv-onda")) { b.style.position = pos; b.style.overflow = ov; } }, 600);
+        o.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px;background:${cs.color}`;
+        cx.appendChild(o); document.body.appendChild(cx);
+        setTimeout(() => cx.remove(), 650);
       }, { passive: true });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(t => document.addEventListener(t, solta, { passive: true }));
       const avisos = (opcoes && opcoes.avisos) || [];
       avisos.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("mv-aviso"); });
     }
