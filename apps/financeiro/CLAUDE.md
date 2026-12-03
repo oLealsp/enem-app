@@ -13,6 +13,10 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 ## Visual
 - Gravura do ATLAS: `shared/gravura.css` com `data-app="financeiro"` (acento dourado #D9B45A, cor profunda da moeda #5A4410 no cartão principal).
 
+## Animações
+- `shared/movimento.css/js` (desde 03/12/2026, só visual): onda e vibração leve ao tocar, conta paga e item conferido dão um pulo, celebração discreta quando todas as contas do mês ficam pagas, saldo de hoje e pior caso contam até o valor novo ao voltar ao Início, cartões entram em sequência ao trocar de aba, aviso sobe de baixo.
+- Dados › Toque: "Vibração ao tocar" (`atlas:vibrar`, vale para todos os apps). Com "reduzir movimento" no celular, nada anima.
+
 ## Arquivos
 - `index.html`: interface, sem build.
 - `logica.js`: dinheiro em centavos (`parseValor`, `fmt`), meses (`horizonte`), previsão (`calcular`), extrato (`lerExtratoCSV`, `juntarExtrato`, `resumoExtrato`, `saldoDiario`), validação (`limpar`) e junção (`mesclar`). Vale no navegador (`window.FinLogica`) e no Node.
@@ -26,4 +30,4 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 
 ## Testes
 - Lógica: `node --test` na raiz.
-- Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, exportar/importar, sincronização, offline). Só dados fictícios.
+- Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, animações e reduzir movimento, exportar/importar, sincronização, offline). Só dados fictícios.

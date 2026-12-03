@@ -100,6 +100,32 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok((await est(o.pg)).saldo === -20000 && (await o.pg.textContent("#hSaldo")).includes("200,00"), "notebook recebe os dados do celular");
   ok((await o.pg.textContent("#status")).includes("Sincronizado"), "status mostra Sincronizado");
 
+  // animações (aprovadas em 03/12/2026): só visual, os dados continuam iguais
+  await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
+  ok(await pg.evaluate(() => document.querySelector("#t-mes").classList.contains("mv-seq")), "trocar de aba: cartões entram em sequência");
+  await pg.uncheck("#mes .chk input"); await pg.check("#mes .chk input"); await pg.waitForTimeout(40);
+  ok(await pg.evaluate(() => document.querySelector("#mes .chk").classList.contains("mv-pop")), "conta marcada como paga dá um pulo");
+  await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+  await pg.fill("#f-saldo", "-100,00"); await pg.waitForTimeout(500);
+  await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(150);
+  const meio = await pg.textContent("#hSaldo"); await pg.waitForTimeout(800); const fimS = await pg.textContent("#hSaldo");
+  ok(!meio.includes("100,00") && fimS.includes("100,00"), "saldo conta até o valor novo ao voltar ao Início (" + meio.trim() + " → " + fimS.trim() + ")");
+  ok((await est(pg)).saldo === -10000, "o valor salvo é o novo, sem esperar a animação");
+  await pg.click("#nav [data-t=dados]"); await pg.waitForTimeout(200);
+  ok(await pg.isChecked("#vibOn"), "Vibração ao tocar começa ligada");
+  await pg.uncheck("#vibOn"); ok(await pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "desligar a vibração fica guardado");
+  await pg.check("#vibOn");
+  {
+    const qc = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }); await qc.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    const q = await qc.newPage(); q.on("pageerror", e => R.erros.push(String(e)));
+    await q.goto(URL + "#planejar"); await q.waitForTimeout(400);
+    await q.fill("#f-saldo", "50,00"); await q.waitForTimeout(400); await q.click("#nav [data-t=inicio]"); await q.waitForTimeout(60);
+    ok((await q.textContent("#hSaldo")).includes("50,00"), "reduzir movimento: o saldo aparece na hora, sem contar");
+    await qc.close();
+  }
+  await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+  await pg.fill("#f-saldo", "-200,00"); await pg.waitForTimeout(500); await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(900);
+
   // offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(URL).catch(() => { }); await p2.waitForTimeout(600);

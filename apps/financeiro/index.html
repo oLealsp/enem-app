@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
 <link rel="stylesheet" href="../../shared/gravura.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
 <style>
 /* VOICE: mesa de gráficos de jornal, direta, sobre o próprio dinheiro.
    IDEA: um extrato lido por um analista: saldo de hoje, padrão do mês, previsão.
@@ -264,6 +265,7 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
       <div class="sec" id="sySec"></div>
       <div class="sec"><h3>Cópia</h3><p class="hint">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p>
         <div class="btns"><button class="btn" type="button" id="expBtn">Exportar JSON</button><button class="btn" type="button" data-imp="json">Importar JSON</button></div></div>
+      <div class="sec"><h3>Toque</h3><label class="chk"><input type="checkbox" id="vibOn"><span class="t">Vibração ao tocar (Android)<small>As animações seguem o celular: com "reduzir movimento" ligado, ficam paradas.</small></span></label></div>
       <div class="sec" id="copSec"></div>
       <div class="sec"><button class="ghost" type="button" id="zerar">Apagar tudo e começar do zero</button></div>
     </section>
@@ -281,6 +283,7 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
 
 <script src="../../shared/sync.js"></script>
 <script src="../../shared/seguranca.js"></script>
+<script src="../../shared/movimento.js"></script>
 <script src="logica.js"></script>
 <script>
 (function(){
@@ -292,6 +295,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const setText=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
 const hojeYM=()=>F.isoHoje().slice(0,7);
 const ddmm=k=>k.slice(8,10)+"/"+k.slice(5,7);
+/* animações (shared/movimento.js): só visual, nada aqui mexe em dados */
+const MV=window.AtlasMovimento||{pop(){},classe(){},celebrar(){},sequencia(){},vibrar(){},parado:()=>true,suave:k=>1,iniciar(){},vibracaoAtiva:()=>true,ligarVibracao(){}};
+const CORES_FIN=["#D9B45A","#E9DFC4","#7CC49A","#F0D58C"];
+/* saldo e pior caso contam até o valor novo quando você volta ao Início */
+const VISTO={};
+function contarInicio(){if(!C)return;[["hSaldo",S.saldo],["saldoPior",C.pior]].forEach(([id,v])=>{const el=$(id),a=VISTO[id];VISTO[id]=v;cancelAnimationFrame(el._raf);if(a===undefined||a===v||MV.parado())return;
+  const t0=performance.now(),passo=t=>{const k=Math.min(1,(t-t0)/650);el.textContent=F.fmt(a+(v-a)*MV.suave(k));if(k<1)el._raf=requestAnimationFrame(passo)};el._raf=requestAnimationFrame(passo)})}
 function aviso(t){const a=$("aviso");a.textContent=t;a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,3500)}
 
 /* ---------- campos ---------- */
@@ -381,7 +391,8 @@ function buildMes(){
     const l=document.createElement("label");l.className="chk";
     const i=document.createElement("input");i.type="checkbox";i.checked=!!d.pago[c.id];
     const t=document.createElement("span");t.className="t";t.textContent=c.n+" paga";const sm=document.createElement("small");sm.textContent=c.s;t.appendChild(sm);
-    i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed()});
+    i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed();
+      if(i.checked){MV.pop(l);MV.vibrar(12);const ck=checks();if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}});
     l.append(i,t);el.appendChild(l)});
   el.insertAdjacentHTML("beforeend",'<div class="prog" aria-hidden="true"><i id="mBar"></i></div><div class="sum"><span>Pagos: <b id="mPag"></b></span><span>Recebido: <b id="mRec" class="num"></b></span><span id="mDif"></span></div>');
 }
@@ -395,7 +406,7 @@ function buildConf(){
     const i=document.createElement("input");i.type="checkbox";i.checked=c.ok;
     const t=document.createElement("span");t.className="t";t.textContent=c.t;
     const x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";x.setAttribute("aria-label","Remover");
-    i.addEventListener("change",()=>{c.ok=i.checked;changed()});
+    i.addEventListener("change",()=>{c.ok=i.checked;changed();if(i.checked){MV.pop(l);MV.vibrar(12)}});
     x.addEventListener("click",e=>{e.preventDefault();S.conf.splice(S.conf.indexOf(c),1);buildConf();changed()});
     l.append(i,t,x);box.appendChild(l)});
 }
@@ -473,6 +484,7 @@ function paint(){
   setText($("lblFim"),F.nomeMes(fim)+", pior caso");setText($("tagPrev"),"até "+F.nomeMes(fim).toLowerCase());
   const pill=$("pill");pill.className="pill "+c.estado;setText(pill,!c.meta?(c.pior>=0?"Termina no azul, mesmo no pior caso":c.melhor>=0?"Só fica no azul no melhor caso":"Termina no vermelho"):(c.estado==="good"?"Fecha na meta, mesmo no pior caso":c.estado==="warn"?"Só fecha a meta no melhor caso":"Não fecha na meta"));
   const sp=$("saldoPior");sp.className="big2 "+c.estado;setText(sp,F.fmt(c.pior));setText($("saldoMelhor"),F.fmt(c.melhor));
+  if(!$("t-inicio").hidden){cancelAnimationFrame($("hSaldo")._raf);cancelAnimationFrame(sp._raf);VISTO.hSaldo=S.saldo;VISTO.saldoPior=c.pior}
   const nb=$("need");nb.className="num "+(c.falta>0?"bad":"good");setText(nb,F.fmt(c.falta));
   setText($("needSub"),c.falta>0?"Cerca de "+F.fmt(Math.ceil(c.falta/c.N))+" por mês até "+F.nomeMes(fim).toLowerCase()+(c.meta-c.melhor>0?"; no melhor caso, "+F.fmt(c.meta-c.melhor)+" no total.":"; no melhor caso não falta nada."):(c.meta?"Sobra "+F.fmt(c.pior-c.meta)+" acima da meta no pior caso.":"Defina uma meta em Simular para ver quanto falta."));
   const sb=$("sobra");setText(sb,c.lo===c.hi?F.fmt(c.sobraPior):F.fmt(c.sobraPior)+" a "+F.fmt(c.sobraMelhor));sb.className="n "+(c.sobraMelhor<0?"bad":c.sobraPior<0?"warn":"good");
@@ -548,7 +560,8 @@ const TELAS=["inicio","mes","planejar","extrato","dados"];
 function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"inicio";
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  requestAnimationFrame(()=>{if(t==="inicio"&&C)drawProj(C);if(t==="extrato"&&RX)drawSaldo(RX.dias)})}
+  requestAnimationFrame(()=>{if(t==="inicio"&&C)drawProj(C);if(t==="extrato"&&RX)drawSaldo(RX.dias)});
+  if(rota.ult&&rota.ult!==t)MV.sequencia($("t-"+t));rota.ult=t;if(t==="inicio")contarInicio()}
 addEventListener("hashchange",()=>{rota();scrollTo(0,0)});
 document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.ir}));
 /* ---------- cópias automáticas (segurança dos dados) ---------- */
@@ -560,6 +573,8 @@ $("copSec").addEventListener("click",e=>{const b=e.target.closest("[data-copia]"
   AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar");S=F.limpar(cp.dados);S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados restaurados.")});
 try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
 tudo();rota();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
+$("vibOn").checked=MV.vibracaoAtiva();$("vibOn").addEventListener("change",e=>{MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20)});
+MV.iniciar({onda:".btn,.g-nav a,.ghost",avisos:["aviso"]});
 new ResizeObserver(()=>{if(C)drawProj(C)}).observe($("svgProj"));
 new ResizeObserver(()=>{if(RX)drawSaldo(RX.dias)}).observe($("svgSaldo"));
 if(SY.token())sincronizar();
