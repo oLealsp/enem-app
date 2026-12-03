@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="pt-BR" data-app="financeiro"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Financeiro · ATLAS</title>
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
+<link rel="stylesheet" href="../../shared/gravura.css">
 <style>
 /* VOICE: mesa de gráficos de jornal, direta, sobre o próprio dinheiro.
    IDEA: um extrato lido por um analista: saldo de hoje, padrão do mês, previsão.
@@ -123,124 +124,163 @@ pre.ex{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:
   .rowin{grid-template-columns:minmax(0,1fr) 132px}.strip{grid-template-columns:minmax(0,1fr)}.strip div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}}
 @media (max-width:340px){.fields{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== v2 (03/12/2026): no padrão dos outros apps: abas embaixo, cartão principal na cor da moeda, uma tela por assunto ===== */
+:root{--bg:var(--g-bg);--surface:var(--g-card);--surface2:var(--g-soft);--ink:var(--g-ink);--muted:var(--g-muted);--line:var(--g-line);--accent:var(--g-acc)}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px}
+.top{display:block}
+.topo2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tela{display:flex;flex-direction:column;gap:14px}
+.card{border-radius:var(--g-r-card)}
+.hero2{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:22px 20px 20px;color:var(--g-iv);
+  background:radial-gradient(120% 90% at 90% 0%,#7A5C18 0,#5A4410 55%,#3D2E0A 100%);display:flex;flex-direction:column;gap:6px}
+.hero2 .lbl{color:rgba(233,223,196,.8)}
+.hero2 .big{color:var(--g-iv)!important;font-size:clamp(38px,11vw,50px)}
+.hero2 .line{color:rgba(233,223,196,.85)}
+.hero2 .meter{background:rgba(233,223,196,.18)}.hero2 .meter i{background:#F2B8AE}
+.hero-emb{position:absolute;right:-18px;top:-18px;width:130px;height:130px;color:var(--g-iv);opacity:.14;z-index:-1}
+.hero-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn.ghostiv{background:transparent;border-color:rgba(233,223,196,.35);color:var(--g-iv)}
+.btn{border-radius:99px}
+.btn.pri{background:var(--g-pill);border-color:var(--g-pill);color:var(--g-pill-ink)}
+.big2{font-family:var(--fd);font-variation-settings:"SOFT" 100;font-size:clamp(30px,8vw,38px);font-weight:650;line-height:1.05;white-space:nowrap}
+.fim .card-head{align-items:center}
+.falta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.falta b{font-size:20px}
+details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:44px;display:flex;align-items:center}
+.strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs button{border-radius:99px}
+.g-nav a{text-decoration:none}
+@media (max-width:480px){.strip{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <main class="wrap">
   <header class="top">
-    <div>
-      <a class="voltar" href="../hub/">← ATLAS</a>
-      <h1>Financeiro</h1>
-      <p class="sub" id="sub">Saldo, previsão até a meta e para onde vai o dinheiro.</p>
-    </div>
-    <span class="status" id="status">Salvo neste aparelho</span>
+    <a class="voltar" href="../hub/">← ATLAS</a>
+    <div class="topo2"><h1>Financeiro</h1><span class="status" id="status">Salvo neste aparelho</span></div>
   </header>
 
-  <section class="card" id="vazio" hidden>
-    <h2>Comece em 3 passos</h2>
-    <p>1. Em <b>Simular</b>, digite o saldo de hoje, a renda do mês, os gastos fixos e a meta.<br>2. Se quiser, importe o extrato do banco em CSV (em <b>Seus dados</b>, no fim).<br>3. A previsão aparece na hora. Tudo fica só neste aparelho.</p>
-    <div class="btns"><button class="btn pri" type="button" id="irSim">Começar</button><button class="btn" type="button" data-imp="json">Importar arquivo</button></div>
-  </section>
+  <!-- ===== Início ===== -->
+  <div class="tela" id="t-inicio">
+    <section class="card" id="vazio" hidden>
+      <h2>Comece em 3 passos</h2>
+      <p>1. Em <b>Planejar</b>, digite o saldo de hoje, a renda do mês, os gastos fixos e a meta.<br>2. Se quiser, importe o extrato do banco em CSV (aba <b>Extrato</b>).<br>3. A previsão aparece na hora. Tudo fica só neste aparelho.</p>
+      <div class="btns"><button class="btn pri" type="button" id="irSim">Começar</button><button class="btn" type="button" data-imp="json">Importar arquivo</button></div>
+    </section>
 
-  <section class="hero" aria-live="polite">
-    <div>
+    <section class="hero2" aria-live="polite">
+      <svg class="hero-emb" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="29" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M50 30v40M41 38h13a6 6 0 0 1 0 12h-8a6 6 0 0 0 0 12h13" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
       <p class="lbl">Saldo hoje</p>
       <p id="hSaldo" class="big"></p>
       <p class="line" id="hLim"></p>
       <div class="meter" aria-hidden="true" id="hMeterW"><i id="hMeter"></i></div>
-    </div>
-    <div>
-      <span id="pill" class="pill"></span>
-      <p class="lbl" id="lblFim"></p>
-      <p id="saldoPior" class="big"></p>
+      <div class="hero-acoes"><button class="btn pri" type="button" data-ir="mes">Contas do mês</button><button class="btn ghostiv" type="button" data-ir="planejar">Ajustar valores</button></div>
+    </section>
+
+    <section class="card fim">
+      <div class="card-head"><p class="lbl" id="lblFim"></p><span id="pill" class="pill"></span></div>
+      <p id="saldoPior" class="big2"></p>
       <p class="line">Melhor caso: <b id="saldoMelhor" class="num"></b></p>
-    </div>
-    <div class="need">
-      <p class="lbl">Falta ganhar ou cortar até a meta</p>
-      <p id="need" class="big"></p>
+      <div class="falta"><span class="lbl">Falta ganhar ou cortar</span><b id="need" class="num"></b></div>
       <p id="needSub" class="line"></p>
-    </div>
-  </section>
+    </section>
 
-  <div class="grid">
-    <div class="col">
-      <section class="card" aria-labelledby="h-ch">
-        <div class="card-head"><h2 id="h-ch">Previsão</h2><span class="tag" id="tagPrev"></span></div>
-        <div class="fig sm" id="figProj"><svg id="svgProj" role="img"></svg></div>
-        <p class="warnbox" id="limWarn" hidden></p>
-        <p class="hint" id="projHint"></p>
-      </section>
-
-      <section class="card" aria-labelledby="h-sim" id="cSim">
-        <div class="card-head"><h2 id="h-sim">Simular</h2><span class="hint">Tudo muda na hora e fica salvo</span></div>
-        <div class="fields">
-          <div class="field"><label for="f-saldo">Saldo hoje</label><div class="inp"><span>R$</span><input id="f-saldo" inputmode="decimal" autocomplete="off"></div></div>
-          <div class="field"><label for="f-extra">Extra a receber</label><div class="inp"><span>R$</span><input id="f-extra" inputmode="decimal" autocomplete="off"></div></div>
-          <div class="field"><label for="f-dia">Dia a dia por mês</label><div class="inp"><span>R$</span><input id="f-dia" inputmode="decimal" autocomplete="off"></div></div>
-          <div class="field"><label for="f-limite">Limite do cheque especial</label><div class="inp"><span>R$</span><input id="f-limite" inputmode="decimal" autocomplete="off"></div></div>
-          <div class="field"><label for="f-juros">Juros do limite ao mês</label><div class="inp"><input id="f-juros" inputmode="decimal" autocomplete="off"><span>%</span></div></div>
-          <div class="field"><label for="f-meta">Saldo que quero ter</label><div class="inp"><span>R$</span><input id="f-meta" inputmode="decimal" autocomplete="off"></div></div>
-          <div class="field"><label for="f-metames">No fim de</label><div class="inp"><input id="f-metames" type="month"></div></div>
-        </div>
-        <p class="hint">Dia a dia: transporte, recargas, lanches, compras pequenas, saques.</p>
-        <div class="sec"><div class="card-head"><h3>Renda do mês</h3><span class="hint" id="rendaTot"></span></div><div id="lRenda"></div><button class="ghost" type="button" data-add="renda">+ Adicionar renda</button></div>
-        <div class="sec"><div class="card-head"><h3>Gastos fixos</h3><span class="hint" id="fixTot"></span></div><div id="lFixos"></div><button class="ghost" type="button" data-add="fixos">+ Adicionar gasto fixo</button><p class="hint">O botão liga e desliga o gasto na previsão.</p></div>
-        <div class="sec"><div class="card-head"><h3>Gastos que variam</h3><span class="hint" id="faixaTot"></span></div><div id="lFaixas"></div><button class="ghost" type="button" data-add="faixas">+ Adicionar gasto que varia</button><p class="hint">Mínimo e máximo por mês (uma fatura, por exemplo). O máximo entra no pior caso.</p></div>
-        <div class="sec"><div class="card-head"><h3>Pendências</h3><span class="hint" id="pendTotH"></span></div><div id="lPend"></div><button class="ghost" type="button" data-add="pend">+ Adicionar pendência</button><p class="hint">Toque em Devo/Pago para marcar. O que você deve sai do saldo logo no início da previsão.</p></div>
-        <div class="undo" id="undo" hidden><span id="undoTxt"></span><button class="ghost" id="undoBtn" type="button">Desfazer</button></div>
-        <div class="strip">
-          <div><p class="k">Sobra por mês</p><p class="n" id="sobra"></p></div>
-          <div><p class="k">Saídas por mês</p><p class="n" id="saidas"></p></div>
-          <div><p class="k">Pendências que devo</p><p class="n" id="pendTot"></p></div>
-        </div>
-      </section>
-    </div>
-
-    <div class="col">
-      <section class="card" aria-labelledby="h-mes">
-        <div class="card-head"><h2 id="h-mes">Acompanhamento do mês</h2><span class="hint">Previsto x realizado</span></div>
-        <div class="tabs" id="tabs" role="tablist" aria-label="Mês"></div>
-        <div id="mes" style="display:flex;flex-direction:column;gap:10px"></div>
-      </section>
-
-      <section class="card" aria-labelledby="h-conf">
-        <div class="card-head"><h2 id="h-conf">Para confirmar</h2><span class="hint" id="confTxt"></span></div>
-        <div id="conf" style="display:flex;flex-direction:column;gap:8px"></div>
-        <div class="prog" aria-hidden="true"><i id="confBar"></i></div>
-        <form class="addrow" id="confForm"><input class="txt" id="confIn" maxlength="200" placeholder="Algo para conferir no banco" aria-label="Novo item para confirmar"><button class="btn" type="submit">Anotar</button></form>
-      </section>
-    </div>
+    <section class="card" aria-labelledby="h-ch">
+      <div class="card-head"><h2 id="h-ch">Previsão</h2><span class="tag" id="tagPrev"></span></div>
+      <div class="fig sm" id="figProj"><svg id="svgProj" role="img"></svg></div>
+      <p class="warnbox" id="limWarn" hidden></p>
+      <details class="como"><summary>Como a previsão é feita</summary><p class="hint" id="projHint"></p></details>
+    </section>
   </div>
 
-  <section class="card" aria-labelledby="h-ext" id="cExt">
-    <div class="card-head"><h2 id="h-ext">O que o extrato mostra</h2><span class="tag" id="extTag"></span></div>
-    <div id="extVazio"><p class="hint">Importe o extrato do banco em CSV (em <b>Seus dados</b>, abaixo) para ver o saldo dia a dia, para onde foi o dinheiro e o resultado de cada mês.</p></div>
-    <div id="extCheio" hidden style="display:flex;flex-direction:column;gap:14px">
-      <div class="fig" id="figSaldo"><svg id="svgSaldo" role="img"></svg></div>
-      <p class="hint" id="saldoHint"></p>
-      <div class="kpis" id="kpis"></div>
-      <div class="xgrid">
-        <div><div class="card-head" style="margin-bottom:6px"><h3>Para onde foi o dinheiro</h3><span class="hint" id="catTot"></span></div><div id="cats"></div>
-          <p class="hint" style="margin-top:8px">Toque numa linha para ver os lançamentos. Valores líquidos: o que voltou já está descontado.</p></div>
-        <div><h3 style="margin-bottom:6px">Mês a mês</h3><table><thead id="mesHead"></thead><tbody id="mesTab"></tbody></table></div>
-      </div>
-    </div>
-  </section>
+  <!-- ===== Mês ===== -->
+  <div class="tela" id="t-mes" hidden>
+    <section class="card" aria-labelledby="h-mes">
+      <div class="card-head"><h2 id="h-mes">Contas do mês</h2><span class="hint">Previsto x realizado</span></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Mês"></div>
+      <div id="mes" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+    <section class="card" aria-labelledby="h-conf">
+      <div class="card-head"><h2 id="h-conf">Para confirmar</h2><span class="hint" id="confTxt"></span></div>
+      <div id="conf" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="prog" aria-hidden="true"><i id="confBar"></i></div>
+      <form class="addrow" id="confForm"><input class="txt" id="confIn" maxlength="200" placeholder="Algo para conferir no banco" aria-label="Novo item para confirmar"><button class="btn" type="submit">Anotar</button></form>
+    </section>
+  </div>
 
-  <section class="card" aria-labelledby="h-dados">
-    <h2 id="h-dados">Seus dados</h2>
-    <div class="sec" id="sySec"></div>
-    <div class="sec"><h3>Cópia</h3><p class="hint">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p>
-      <div class="btns"><button class="btn" type="button" id="expBtn">Exportar JSON</button><button class="btn" type="button" data-imp="json">Importar JSON</button></div></div>
-    <div class="sec"><h3>Extrato do banco</h3><p class="hint">Arquivo CSV com uma linha por lançamento: data, descrição, valor (saída negativa) e, se quiser, categoria. Importar de novo não repete lançamentos.</p>
+  <!-- ===== Planejar ===== -->
+  <div class="tela" id="t-planejar" hidden>
+    <div class="strip">
+      <div><p class="k">Sobra por mês</p><p class="n" id="sobra"></p></div>
+      <div><p class="k">Saídas por mês</p><p class="n" id="saidas"></p></div>
+      <div><p class="k">Pendências que devo</p><p class="n" id="pendTot"></p></div>
+    </div>
+    <section class="card" aria-labelledby="h-sim" id="cSim">
+      <div class="card-head"><h2 id="h-sim">Hoje e a meta</h2><span class="hint">Muda na hora e fica salvo</span></div>
+      <div class="fields">
+        <div class="field"><label for="f-saldo">Saldo hoje</label><div class="inp"><span>R$</span><input id="f-saldo" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="field"><label for="f-extra">Extra a receber</label><div class="inp"><span>R$</span><input id="f-extra" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="field"><label for="f-meta">Saldo que quero ter</label><div class="inp"><span>R$</span><input id="f-meta" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="field"><label for="f-metames">No fim de</label><div class="inp"><input id="f-metames" type="month"></div></div>
+        <div class="field"><label for="f-dia">Dia a dia por mês</label><div class="inp"><span>R$</span><input id="f-dia" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="field"><label for="f-limite">Limite do cheque especial</label><div class="inp"><span>R$</span><input id="f-limite" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="field"><label for="f-juros">Juros do limite ao mês</label><div class="inp"><input id="f-juros" inputmode="decimal" autocomplete="off"><span>%</span></div></div>
+      </div>
+      <p class="hint">Dia a dia: transporte, recargas, lanches, compras pequenas, saques.</p>
+    </section>
+    <section class="card"><div class="card-head"><h2>Renda do mês</h2><span class="hint" id="rendaTot"></span></div><div id="lRenda"></div><button class="ghost" type="button" data-add="renda">+ Adicionar renda</button></section>
+    <section class="card"><div class="card-head"><h2>Gastos fixos</h2><span class="hint" id="fixTot"></span></div><div id="lFixos"></div><button class="ghost" type="button" data-add="fixos">+ Adicionar gasto fixo</button><p class="hint">O botão liga e desliga o gasto na previsão.</p></section>
+    <section class="card"><div class="card-head"><h2>Gastos que variam</h2><span class="hint" id="faixaTot"></span></div><div id="lFaixas"></div><button class="ghost" type="button" data-add="faixas">+ Adicionar gasto que varia</button><p class="hint">Mínimo e máximo por mês (uma fatura, por exemplo). O máximo entra no pior caso.</p></section>
+    <section class="card"><div class="card-head"><h2>Pendências</h2><span class="hint" id="pendTotH"></span></div><div id="lPend"></div><button class="ghost" type="button" data-add="pend">+ Adicionar pendência</button><p class="hint">Toque em Devo/Pago para marcar. O que você deve sai do saldo logo no início da previsão.</p></section>
+    <div class="undo" id="undo" hidden><span id="undoTxt"></span><button class="ghost" id="undoBtn" type="button">Desfazer</button></div>
+  </div>
+
+  <!-- ===== Extrato ===== -->
+  <div class="tela" id="t-extrato" hidden>
+    <section class="card" aria-labelledby="h-ext" id="cExt">
+      <div class="card-head"><h2 id="h-ext">O que o extrato mostra</h2><span class="tag" id="extTag"></span></div>
+      <div id="extVazio"><p class="hint">Importe o extrato do banco em CSV para ver o saldo dia a dia, para onde foi o dinheiro e o resultado de cada mês.</p></div>
+      <div id="extCheio" hidden style="display:flex;flex-direction:column;gap:14px">
+        <div class="fig" id="figSaldo"><svg id="svgSaldo" role="img"></svg></div>
+        <p class="hint" id="saldoHint"></p>
+        <div class="kpis" id="kpis"></div>
+        <div class="xgrid">
+          <div><div class="card-head" style="margin-bottom:6px"><h3>Para onde foi o dinheiro</h3><span class="hint" id="catTot"></span></div><div id="cats"></div>
+            <p class="hint" style="margin-top:8px">Toque numa linha para ver os lançamentos. Valores líquidos: o que voltou já está descontado.</p></div>
+          <div><h3 style="margin-bottom:6px">Mês a mês</h3><table><thead id="mesHead"></thead><tbody id="mesTab"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+    <section class="card"><h2>Importar extrato</h2><p class="hint">Arquivo CSV com uma linha por lançamento: data, descrição, valor (saída negativa) e, se quiser, categoria. Importar de novo não repete lançamentos.</p>
       <pre class="ex">06/12/2026;Salário;1.200,00;salario
 07/12/2026;Mercado;-85,40;comida</pre>
-      <div class="btns"><button class="btn" type="button" data-imp="csv">Importar extrato (CSV)</button><button class="btn" type="button" id="extLimpar">Apagar extrato</button></div></div>
-    <div class="sec"><button class="ghost" type="button" id="zerar">Apagar tudo e começar do zero</button></div>
-    <input type="file" id="impf" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden>
-  </section>
+      <div class="btns"><button class="btn pri" type="button" data-imp="csv">Importar extrato (CSV)</button><button class="btn" type="button" id="extLimpar">Apagar extrato</button></div></section>
+  </div>
+
+  <!-- ===== Dados ===== -->
+  <div class="tela" id="t-dados" hidden>
+    <section class="card" aria-labelledby="h-dados">
+      <h2 id="h-dados">Seus dados</h2>
+      <div class="sec" id="sySec"></div>
+      <div class="sec"><h3>Cópia</h3><p class="hint">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p>
+        <div class="btns"><button class="btn" type="button" id="expBtn">Exportar JSON</button><button class="btn" type="button" data-imp="json">Importar JSON</button></div></div>
+      <div class="sec" id="copSec"></div>
+      <div class="sec"><button class="ghost" type="button" id="zerar">Apagar tudo e começar do zero</button></div>
+    </section>
+  </div>
+  <input type="file" id="impf" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden>
 </main>
+<nav class="g-nav" id="nav" aria-label="Seções">
+  <a href="#inicio" data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+  <a href="#mes" data-t="mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/></svg>Mês</a>
+  <a href="#planejar" data-t="planejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Planejar</a>
+  <a href="#extrato" data-t="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Extrato</a>
+  <a href="#dados" data-t="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Dados</a>
+</nav>
 <div id="aviso" role="status" hidden></div>
 
 <script src="../../shared/sync.js"></script>
+<script src="../../shared/seguranca.js"></script>
 <script src="logica.js"></script>
 <script>
 (function(){
@@ -264,7 +304,7 @@ CAMPOS.forEach(k=>{const el=$("f-"+k);
 $("f-juros").addEventListener("input",()=>{const n=parseFloat($("f-juros").value.replace(",","."));S.juros=isFinite(n)?Math.max(0,Math.min(30,n)):0;changed(true)});
 $("f-juros").addEventListener("blur",()=>{$("f-juros").value=String(S.juros).replace(".",",")});
 $("f-metames").addEventListener("change",()=>{S.meta.mes=F.okMes($("f-metames").value)?$("f-metames").value:"";builtTab=null;changed()});
-$("irSim").addEventListener("click",()=>{$("cSim").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("f-saldo").focus(),400)});
+$("irSim").addEventListener("click",()=>{location.hash="planejar";setTimeout(()=>$("f-saldo").focus(),300)});
 
 /* ---------- listas editáveis ---------- */
 const LISTAS={
@@ -416,7 +456,7 @@ function renderExtrato(){
   const ms=r.meses.slice(-3),cell=v=>'<td class="num '+(v<0?"bad":"good")+'">'+F.fmt(v)+'</td>';
   $("mesHead").innerHTML="<tr><th></th>"+ms.map(m=>"<th>"+F.curtoMes(m.ym)+"</th>").join("")+"</tr>";
   $("mesTab").innerHTML='<tr><td>Entrou</td>'+ms.map(m=>'<td class="num">'+F.fmt(m.ent)+'</td>').join("")+'</tr><tr><td>Saiu</td>'+ms.map(m=>'<td class="num">'+F.fmt(m.sai)+'</td>').join("")+'</tr><tr><td><b>Resultado</b></td>'+ms.map(m=>cell(m.ent-m.sai)).join("")+'</tr>';
-  setText($("saldoHint"),"Saldo no fim de cada dia, terminando no saldo de hoje que está em Simular. Verde: positivo. Vermelho: cheque especial."+(S.limite>0?" A linha tracejada é o limite.":""));
+  setText($("saldoHint"),"Saldo no fim de cada dia, terminando no saldo de hoje que está em Planejar. Verde: positivo. Vermelho: cheque especial."+(S.limite>0?" A linha tracejada é o limite.":""));
   drawSaldo(r.dias);
 }
 
@@ -432,8 +472,8 @@ function paint(){
   const fim=c.meses[c.N-1];
   setText($("lblFim"),F.nomeMes(fim)+", pior caso");setText($("tagPrev"),"até "+F.nomeMes(fim).toLowerCase());
   const pill=$("pill");pill.className="pill "+c.estado;setText(pill,!c.meta?(c.pior>=0?"Termina no azul, mesmo no pior caso":c.melhor>=0?"Só fica no azul no melhor caso":"Termina no vermelho"):(c.estado==="good"?"Fecha na meta, mesmo no pior caso":c.estado==="warn"?"Só fecha a meta no melhor caso":"Não fecha na meta"));
-  const sp=$("saldoPior");sp.className="big "+c.estado;setText(sp,F.fmt(c.pior));setText($("saldoMelhor"),F.fmt(c.melhor));
-  const nb=$("need");nb.className="big "+(c.falta>0?"bad":"good");setText(nb,F.fmt(c.falta));
+  const sp=$("saldoPior");sp.className="big2 "+c.estado;setText(sp,F.fmt(c.pior));setText($("saldoMelhor"),F.fmt(c.melhor));
+  const nb=$("need");nb.className="num "+(c.falta>0?"bad":"good");setText(nb,F.fmt(c.falta));
   setText($("needSub"),c.falta>0?"Cerca de "+F.fmt(Math.ceil(c.falta/c.N))+" por mês até "+F.nomeMes(fim).toLowerCase()+(c.meta-c.melhor>0?"; no melhor caso, "+F.fmt(c.meta-c.melhor)+" no total.":"; no melhor caso não falta nada."):(c.meta?"Sobra "+F.fmt(c.pior-c.meta)+" acima da meta no pior caso.":"Defina uma meta em Simular para ver quanto falta."));
   const sb=$("sobra");setText(sb,c.lo===c.hi?F.fmt(c.sobraPior):F.fmt(c.sobraPior)+" a "+F.fmt(c.sobraMelhor));sb.className="n "+(c.sobraMelhor<0?"bad":c.sobraPior<0?"warn":"good");
   const sai=c.fix+S.dia;setText($("saidas"),c.lo===c.hi?F.fmt(sai+c.hi):F.fmt(sai+c.lo)+" a "+F.fmt(sai+c.hi));
@@ -462,7 +502,7 @@ function changed(typing){
   paint();if(!typing&&RX)renderExtrato();
   clearTimeout(syT);if(SY.token()){status("Salvando…");syT=setTimeout(()=>sincronizar(),typing?4000:2500)}else status("Salvo neste aparelho");
 }
-function tudo(){buildList("renda");buildList("fixos");buildList("faixas");buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
+function tudo(){renderCopias();buildList("renda");buildList("fixos");buildList("faixas");buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
 async function sincronizar(manual){
   if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Seus dados.");return}
   if(syB)return;syB=true;status("Sincronizando…");
@@ -497,12 +537,29 @@ function importar(txt){
   }
   let j;try{j=JSON.parse(txt)}catch(e){aviso("Esse arquivo não é um JSON válido.");return}
   const n=F.limpar(j);if(!n.renda.length&&!n.fixos.length&&!n.extrato.length&&!n.saldo&&!n.pend.length){aviso("Não achei dados do financeiro nesse arquivo.");return}
+  try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
   S=n;S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados importados.");
 }
-$("extLimpar").addEventListener("click",()=>{if(!confirm("Apagar o extrato importado? Os outros dados ficam."))return;S.extrato=[];changed();renderExtrato()});
-$("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho?"))return;S=F.padrao();S.atualizado=Date.now();guardar();tudo();changed()});
+$("extLimpar").addEventListener("click",()=>{if(!confirm("Apagar o extrato importado? Os outros dados ficam."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar o extrato")}catch(e){}S.extrato=[];changed();renderExtrato()});
+$("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho? Eles ficam guardados como cópia."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=F.padrao();S.atualizado=Date.now();guardar();tudo();changed()});
 
-tudo();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
+/* ---------- abas ---------- */
+const TELAS=["inicio","mes","planejar","extrato","dados"];
+function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"inicio";
+  TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
+  document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  requestAnimationFrame(()=>{if(t==="inicio"&&C)drawProj(C);if(t==="extrato"&&RX)drawSaldo(RX.dias)})}
+addEventListener("hashchange",()=>{rota();scrollTo(0,0)});
+document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.ir}));
+/* ---------- cópias automáticas (segurança dos dados) ---------- */
+function renderCopias(){const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
+  $("copSec").innerHTML='<h3>Cópias automáticas</h3><p class="hint">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.</p>'+
+    (cps.length?cps.map((c,i)=>'<div class="btns" style="justify-content:space-between;align-items:center"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn" type="button" data-copia="'+i+'">Restaurar</button></div>').join(""):'<p class="hint">A primeira cópia aparece amanhã.</p>')}
+$("copSec").addEventListener("click",e=>{const b=e.target.closest("[data-copia]");if(!b)return;const cp=AtlasSeguranca.copias(KEY)[+b.dataset.copia];if(!cp)return;
+  if(!confirm("Voltar os dados para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia."))return;
+  AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar");S=F.limpar(cp.dados);S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados restaurados.")});
+try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
+tudo();rota();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
 new ResizeObserver(()=>{if(C)drawProj(C)}).observe($("svgProj"));
 new ResizeObserver(()=>{if(RX)drawSaldo(RX.dias)}).observe($("svgSaldo"));
 if(SY.token())sincronizar();

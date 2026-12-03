@@ -33,10 +33,17 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.click("[data-add=faixas]"); await pg.keyboard.type("Cartão"); const fx = await pg.$$("#lFaixas .inp input"); await fx[0].fill("400"); await fx[1].fill("600");
   await pg.click("[data-add=pend]"); await pg.keyboard.type("Empréstimo"); await pg.fill("#lPend .inp input", "100");
   await pg.click("h1"); await pg.waitForTimeout(400);
+  ok(await pg.isVisible("#t-planejar") && await pg.isHidden("#t-inicio"), "Começar leva para a aba Planejar");
   ok(await pg.isHidden("#vazio"), "com dados, some o aviso de começar");
   ok((await pg.textContent("#sobra")).includes("R$ 300,00") && (await pg.textContent("#sobra")).includes("R$ 500,00"), "sobra por mês no pior e no melhor caso: " + await pg.textContent("#sobra"));
   ok((await pg.textContent("#hLim")).includes("Limite usado R$ 200,00"), "uso do limite");
-  ok((await pg.$$("#svgProj path")).length >= 2, "gráfico da previsão desenhado");
+  await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+  ok((await pg.$$("#svgProj path")).length >= 2, "gráfico da previsão desenhado no Início");
+  const hero = await pg.evaluate(() => { const h = document.querySelector(".hero2"); return [getComputedStyle(h).backgroundImage.includes("gradient"), getComputedStyle(document.querySelector("#hSaldo")).color]; });
+  ok(hero[0] && hero[1] === "rgb(233, 223, 196)", "cartão principal na cor da moeda, saldo em marfim");
+  const nb = await pg.evaluate(() => { const n = document.getElementById("nav"), r = n.getBoundingClientRect(); return [getComputedStyle(n).position, Math.round(r.bottom), innerHeight, n.querySelectorAll("a").length]; });
+  ok(nb[0] === "fixed" && Math.abs(nb[1] - nb[2]) <= 1 && nb[3] === 5, "barra com 5 abas embaixo");
+  await pg.click("[data-ir=planejar]"); await pg.waitForTimeout(200);
   ok((await pg.textContent("#lblFim")).includes("pior caso"), "rótulo do mês da meta");
   await R.semRolagem(pg, "simular preenchido");
   // pendência paga sai da conta; desfazer remoção
@@ -46,18 +53,21 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.click("#lFixos .x"); await pg.waitForTimeout(150); await pg.click("#undoBtn"); await pg.waitForTimeout(150);
   ok((await est(pg)).fixos.length === 1, "desfazer volta o gasto removido");
   // acompanhamento do mês
+  await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(200);
   await pg.check("#mes .chk input"); await pg.fill("#mes .rowin input", "1.900,00"); await pg.waitForTimeout(400);
   ok((await pg.textContent("#mDif")).includes("Abaixo do previsto em R$ 100,00"), "previsto x realizado do mês");
   // para confirmar
   await pg.fill("#confIn", "Cobrança desconhecida de R$ 12"); await pg.click("#confForm button"); await pg.waitForTimeout(150);
   ok((await pg.textContent("#conf")).includes("Cobrança desconhecida"), "anota item para confirmar");
   await pg.reload(); await pg.waitForTimeout(400);
+  ok(await pg.isVisible("#t-mes"), "recarregar mantém a aba aberta");
   const e1 = await est(pg);
   ok(e1.saldo === -20000 && e1.renda[0].v === 200000 && e1.faixas[0].max === 60000 && e1.conf.length === 1, "tudo continua depois de recarregar");
 
   // extrato CSV
   const csv = path.join(os.tmpdir(), "extrato-teste.csv");
   fs.writeFileSync(csv, "data;descrição;valor;categoria\n01/11/2026;Juros limite;-15,00;juros\n06/11/2026;Salário;2.000,00;salario\n07/11/2026;Mercado;-150,00;comida\n09/11/2026;Aluguel;-800,00;moradia\n");
+  await pg.click("#nav [data-t=extrato]"); await pg.waitForTimeout(200);
   await pg.click("[data-imp=csv]"); await pg.setInputFiles("#impf", csv); await pg.waitForTimeout(500);
   ok(await pg.isVisible("#extCheio"), "extrato importado aparece");
   ok((await pg.textContent("#cats")).includes("Moradia") && (await pg.textContent("#kpis")).includes("R$ 15,00"), "categorias e juros calculados do extrato");
@@ -67,12 +77,16 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await R.semRolagem(pg, "com extrato");
 
   // exportar / importar
+  await pg.click("#nav [data-t=dados]"); await pg.waitForTimeout(200);
   const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#expBtn")]);
   const expf = await dl.path(); const exp = JSON.parse(fs.readFileSync(expf, "utf8"));
   ok(exp.tipo === "atlas-financeiro" && exp.dados.extrato.length === 4, "exportar baixa um arquivo JSON: " + dl.suggestedFilename());
   await pg.click("#zerar"); await pg.waitForTimeout(300);
   ok((await est(pg)).renda.length === 0, "apagar tudo zera");
-  await pg.click("[data-imp=json]"); await pg.setInputFiles("#impf", expf); await pg.waitForTimeout(400);
+  const cps = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:financeiro:copias")));
+  ok(cps.some(c => c.rotulo === "antes de apagar" && c.dados.renda.length === 1), "antes de apagar, os dados viram cópia");
+  ok((await pg.textContent("#copSec")).includes("antes de apagar"), "a cópia aparece em Dados para restaurar");
+  await pg.click("#t-dados [data-imp=json]"); await pg.setInputFiles("#impf", expf); await pg.waitForTimeout(400);
   ok((await est(pg)).renda.length === 1 && (await est(pg)).extrato.length === 4, "importar o arquivo exportado devolve tudo");
 
   // sincronização

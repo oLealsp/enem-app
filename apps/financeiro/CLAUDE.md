@@ -3,13 +3,15 @@ Saldo de hoje, previsão até a meta e para onde vai o dinheiro. Substitui o art
 Endereço no GitHub Pages: `<pages>/atlas/apps/financeiro/`. Abre pelo ATLAS; o **← ATLAS** no topo volta para `../hub/`.
 
 ## O que faz
-- **Topo**: saldo de hoje e uso do cheque especial; saldo no fim do mês da meta (pior e melhor caso); quanto falta para a meta.
-- **Previsão**: gráfico mês a mês até o mês da meta (ou 3 meses), com juros do limite sobre o negativo e aviso quando passa do limite.
-- **Simular**: saldo, extra, dia a dia, limite, juros, meta (valor e mês); listas de renda, gastos fixos (liga e desliga), gastos que variam (mínimo e máximo) e pendências (Devo/Pago), com desfazer.
-- **Acompanhamento do mês**: do mês atual até a meta, previsto x realizado da renda e contas pagas.
-- **Para confirmar**: lista livre do que conferir no banco.
-- **Extrato**: importado em CSV (data;descrição;valor;categoria). Saldo dia a dia (termina no saldo de hoje), entradas, dias no vermelho, juros e tarifas, gastos por categoria e mês a mês.
-- **Seus dados**: sincronização, exportar/importar JSON, importar extrato, apagar.
+Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026):
+- **Início**: cartão principal na cor da moeda com o saldo de hoje e o uso do cheque especial (atalhos para Contas do mês e Ajustar valores); cartão do fim do período (pior e melhor caso, quanto falta); previsão mês a mês até o mês da meta (ou 3 meses), com juros do limite e aviso quando passa do limite.
+- **Mês**: contas do mês (previsto x realizado da renda e contas pagas) e "Para confirmar" (o que conferir no banco).
+- **Planejar**: sobra, saídas e pendências no topo; saldo, extra, meta (valor e mês), dia a dia, limite e juros; listas de renda, gastos fixos (liga e desliga), gastos que variam (mínimo e máximo) e pendências (Devo/Pago), com desfazer.
+- **Extrato**: importado em CSV (data;descrição;valor;categoria). Saldo dia a dia, entradas, dias no vermelho, juros e tarifas, gastos por categoria e mês a mês.
+- **Dados**: sincronização, exportar/importar JSON, cópias automáticas com restauração, apagar.
+
+## Visual
+- Gravura do ATLAS: `shared/gravura.css` com `data-app="financeiro"` (acento dourado #D9B45A, cor profunda da moeda #5A4410 no cartão principal).
 
 ## Arquivos
 - `index.html`: interface, sem build.
@@ -17,11 +19,11 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/financeiro/`. Abre pelo ATLAS; o 
 - `sw.js`: modo offline (cache `atlas-financeiro-vN`).
 
 ## Onde ficam os dados
-- **localStorage** `atlas:financeiro`. `atlas:financeiro:sync`: última sincronização.
+- **localStorage** `atlas:financeiro`. Cópias automáticas em `atlas:financeiro:copias` (uma por dia, e antes de importar, restaurar ou apagar). `atlas:financeiro:sync`: última sincronização.
 - **Sincronização**: `atlas/financeiro.json` no repositório privado `oLealsp/enem-dados`, com a chave do ATLAS. Na junção, valores e listas do aparelho mais recente; contas pagas de cada mês e extratos se somam.
 - **Exportar/Importar**: `atlas-financeiro-AAAA-MM-DD.json` (`{tipo:"atlas-financeiro", dados}`).
 - O código começa vazio. Os dados que estavam no artefato viraram um arquivo de importação entregue ao dono fora do repositório.
 
 ## Testes
 - Lógica: `node --test` na raiz.
-- Navegador: `node apps/financeiro/testes/navegador.js` (preencher, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, exportar/importar, sincronização, offline). Só dados fictícios.
+- Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, exportar/importar, sincronização, offline). Só dados fictícios.
