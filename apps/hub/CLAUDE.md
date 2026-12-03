@@ -30,6 +30,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - `manifest.webmanifest`: instalável, com escopo da raiz do repositório (um ícone só para todos os apps). `icone.svg`, `icone-192.png`, `icone-512.png`: a gravura do Atlas (marfim sobre verde #123B22), vetorizada da imagem do dono. O 512 tem margem para o recorte do Android.
 
 ## Onde ficam os dados
+- Cópias automáticas em `atlas:hub:copias` (Ajustes › Cópias automáticas); cópia antes de importar.
 - **localStorage** `atlas:hub`: todo o estado (tarefas, agenda, metas, hábitos, ajustes). `atlas:hub:sync`: versão da última sincronização.
 - **Sincronização**: arquivo `atlas/hub.json` no repositório privado `oLealsp/enem-dados`. Usa a chave colada no ATLAS (`atlas:sync-token`) ou, se não houver, a que já foi colada na Trilha (`sync-token`, mesmo domínio). Ao abrir, ao voltar para o app e 4 s depois de cada mudança.
   Se os dois aparelhos mudaram, junta pelo id: o mais novo vence em conflito, os registros dos hábitos se somam dia a dia e o que foi apagado (`apagados`) não volta.

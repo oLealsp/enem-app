@@ -359,6 +359,7 @@ nav .gap{display:block}
 
 <script src="logica.js"></script>
 <script src="../../shared/sync.js"></script>
+<script src="../../shared/seguranca.js"></script>
 <script>
 {
 /* ---------- utilidades ---------- */
@@ -801,6 +802,8 @@ function sheetAjustes(){
   if(tk) h+='<p class="sm muted">'+(orig==="trilha"?"Usando a chave do GitHub que você colou na Trilha. ":"Ligada. ")+'O hub fica guardado no repositório privado <b>'+esc(SY.repo())+'</b>.</p><div class="grid2"><button class="btn" type="button" data-a="sy-agora">Sincronizar agora</button>'+(orig==="atlas"?'<button class="btn" type="button" data-a="sy-sair">Desligar</button>':'')+'</div>';
   else h+='<p class="sm muted">Cole a chave do GitHub (a mesma da Trilha serve). Ela fica só neste aparelho.</p><form data-f="sy" class="quick"><input class="in" name="tk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><button class="btn pri" type="submit">Ligar</button></form>';
   h+='<h3 class="ajh">Seus dados</h3><p class="sm muted">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p><div class="grid2"><button class="btn" type="button" data-a="exportar">Exportar JSON</button><button class="btn" type="button" data-a="importar">Importar JSON</button></div><input type="file" id="impF" accept="application/json,.json" hidden>';
+  const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
+  h+='<h3 class="ajh">Cópias automáticas</h3><p class="sm muted">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.</p>'+(cps.length?'<div class="list">'+cps.map((c,i)=>'<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn sm" type="button" data-a="rest-copia" data-i="'+i+'">Restaurar</button></div>').join("")+'</div>':'<p class="sm muted">A primeira cópia aparece amanhã.</p>');
   h+='<button class="btn" type="button" data-a="close">Fechar</button>';
   openSheet(h,false);
 }
@@ -814,7 +817,8 @@ function importar(txt){
   let j; try{j=JSON.parse(txt)}catch(e){j=null}
   const src=j&&typeof j==="object"?(j.dados||(!j.v&&j.s)||j):null;
   if(!src||(src.v!==2&&src.v!==3)){toast("Arquivo inválido. Use um JSON exportado pelo ATLAS.",null); return false}
-  if(!confirm("Substituir os dados deste aparelho pelos do arquivo?")) return false;
+  if(!confirm("Substituir os dados deste aparelho pelos do arquivo? O que está aqui fica guardado como cópia.")) return false;
+  try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
   S=L.clean(j); closeSheet(); toast("Dados importados",null); commit(); return true;
 }
 
@@ -983,6 +987,8 @@ function onClick(e){
     case "sy-sair": SY.definirToken(""); closeSheet(); sync("Salvo neste aparelho"); toast("Sincronização desligada neste aparelho",null); break;
     case "exportar": exportar(); break;
     case "importar": {const f=$("impF"); if(f){f.value=""; f.click()}} break;
+    case "rest-copia": {const cp=AtlasSeguranca.copias(KEY)[+b.dataset.i]; if(!cp) break; if(!confirm("Voltar os dados para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia.")) break;
+      AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar"); S=L.clean(cp.dados); closeSheet(); toast("Dados restaurados",null); commit()} break;
     case "go": if(b.dataset.tab) taskTab=b.dataset.tab; habDetail=null; go(b.dataset.v); break;
     case "t-done": if(T){T.done=!T.done; T.doneAt=T.done?today():""; if(T.done){T.foco=false; toast("Feito. Boa!",null)} commit()} break;
     case "t-foco": if(T){const was=T.foco; S.tasks.forEach(x=>x.foco=false); T.foco=!was; commit()} break;
@@ -1121,6 +1127,7 @@ route();
   sp.addEventListener("click",hide); setTimeout(hide,1900)})();
 
 /* ---------- sincronização e modo offline ---------- */
+try{AtlasSeguranca.copiaDoDia(KEY,S); AtlasSeguranca.persistir()}catch(e){}
 if(SY.token()) sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible") return; if(diaVisto!==today()&&$("sheet").hidden) render(); if(SY.token()) sincronizar()});
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
