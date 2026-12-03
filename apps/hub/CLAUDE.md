@@ -12,6 +12,10 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - **Ajustes** (botão de engrenagem): nome, itens da revisão, o que evitar no Refoco, impulso para segurar no Reset, sincronização, exportar e importar.
 - Botão + captura rápido; ditado por voz pelo próprio Chrome.
 
+## Apps
+- **Meus apps** abrem dentro do ATLAS: Trilha (`../enem/`), Financeiro (`../financeiro/`), Treino (`../treino/`) e Inglês (`../ingles/`). Aparelho novo já vem com os quatro.
+- Links antigos salvos para os artefatos do claude.ai (Financeiro, Treino, Inglês) viram os apps daqui sozinhos (`linkApp` em `logica.js`, pelo nome ou pelo emblema). Projetos continuam abrindo fora.
+
 ## Visual (Gravura)
 - Carvão quente (#1A1917), títulos em Fraunces, texto em Figtree, botões em pílula, escuro como padrão.
 - Abertura com a gravura e o lema "O sonho é impossível até se tornar inevitável." (uma vez por sessão). O lema também fica no topo do Início.
@@ -21,7 +25,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 ## Arquivos
 - `index.html`: interface (HTML, CSS e JS). Veio do artefato "Hub da vida" do claude.ai.
 - `logica.js`: datas, agenda (repetições, próximo compromisso), hábitos (estabilidade, sequências, totais), validação dos dados (`clean`) e decisão e junção da sincronização (`decidirSync`, `mesclar`). Sem interface; vale no navegador (`window.HubLogica`) e no Node.
-- `../../shared/sync.js`: leitura e gravação do arquivo no repositório privado (usado aqui e, no futuro, pelos outros apps).
+- `../../shared/sync.js`: leitura e gravação do arquivo no repositório privado (usado aqui e pelos outros apps). `../../shared/fontes.css`: Fraunces e Figtree servidas do repositório.
 - `sw.js`: modo offline (rede primeiro, cópia em cache `atlas-hub-vN`; só apaga caches `atlas-hub-`).
 - `manifest.webmanifest`: instalável, com escopo da raiz do repositório (um ícone só para todos os apps). `icone.svg`, `icone-192.png`, `icone-512.png`: a gravura do Atlas (marfim sobre verde #123B22), vetorizada da imagem do dono. O 512 tem margem para o recorte do Android.
 

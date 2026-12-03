@@ -143,6 +143,14 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await semRolagem(pg, "Trilha com o botão ← ATLAS");
   await pg.click(".voltar-atlas"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(300);
   ok((await pg.textContent("#view")).includes("Tarefa importada"), "← ATLAS volta ao hub com os dados");
+  for (const [app, nome] of [["financeiro", "Financeiro"], ["treino", "Treino"], ["ingles", "Inglês"]]) {
+    await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("atlas:hub")); if (!s.apps.some(a => a.u === "../financeiro/")) { s.apps.push({ id: "fin", n: "Financeiro", u: "https://claude.ai/artifact/AAA", i: "coin", c: "#5A4410", k: "app" }, { id: "treino", n: "Treino", u: "https://claude.ai/artifact/BBB", i: "glove", c: "#5E2210", k: "app" }, { id: "x1", n: "Trilha Inglês", u: "https://claude.ai/artifact/CCC", i: "scroll", c: "#0C4A4C", k: "app" }); localStorage.setItem("atlas:hub", JSON.stringify(s)); } });
+    await pg.goto(BASE + "apps/hub/"); await pg.waitForTimeout(400);
+    const tile = await pg.$(`a.app[href='../${app}/']`);
+    ok(tile && !(await tile.getAttribute("target")), nome + ": link antigo do artefato virou o app daqui e abre dentro do ATLAS");
+    if (tile) { await tile.click(); await pg.waitForURL(`**/apps/${app}/**`); await pg.waitForTimeout(300); await pg.click("a.voltar"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(200); }
+    ok(pg.url().includes("/apps/hub/"), nome + ": ← ATLAS volta ao hub");
+  }
 
   // 7. modo offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
