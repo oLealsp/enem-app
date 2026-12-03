@@ -12,6 +12,9 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/ingles/`. Abre pelo ATLAS; o **�
 ## IA sem dependência
 Os 4 recursos que usavam a IA do Claude (dúvida da lição, dúvida da unidade, texto novo, orientação) agora **montam o pedido e copiam** para colar no Gemini ou em outra IA. A resposta pode ser colada de volta: dúvidas ficam guardadas na unidade, e o texto novo (JSON) entra na lista de leitura (`lerTextoGerado` valida).
 
+## Visual
+- Gravura do ATLAS (desde 03/12/2026), tema escuro: `shared/gravura.css` com `data-app="ingles"` (acento #4FC9C4, do emblema da pergaminho). O bloco "Gravura do ATLAS" no fim do CSS liga as variáveis do app às `--g-*`, deixa os botões em pílula e põe as abas numa barra embaixo com ícones.
+
 ## Arquivos
 - `index.html`: interface e conteúdo (unidades, questões, textos), sem build.
 - `logica.js`: datas, nível, revisão espaçada (`registrarResposta`), leitura do texto colado (`lerTextoGerado`), validação (`limpar`, aceita o backup do artefato antigo) e junção da sincronização (`mesclar`). Vale no navegador (`window.InglesLogica`) e no Node.
