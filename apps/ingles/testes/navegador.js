@@ -54,6 +54,9 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.setInputFiles("#impf", antigo); await pg.waitForTimeout(300);
   const e1 = await est(pg);
   ok(e1.placement && e1.placement.ok === 12 && e1.units.u1.st === "done" && e1.days["2026-11-30"].app === 600, "importa o backup do app antigo");
+  await pg.click("#tabs [data-tab=progresso]"); await pg.waitForTimeout(200);
+  await pg.fill("#impTxt", fs.readFileSync(antigo, "utf8").replace('"ok":12', '"ok":13')); await pg.click("[data-act=imp-txt]"); await pg.waitForTimeout(300);
+  ok((await est(pg)).placement.ok === 13, "importa o backup colado do app antigo");
 
   // sincronização
   await pg.click("#tabs [data-tab=progresso]"); await pg.waitForTimeout(200);
@@ -65,7 +68,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await o.ctx.addInitScript(tk => localStorage.setItem("atlas:sync-token", tk), TK);
   await o.pg.goto(URL); await o.pg.waitForTimeout(900);
   const e2 = await est(o.pg);
-  ok(e2 && e2.placement && e2.placement.ok === 12, "notebook recebe o progresso do celular");
+  ok(e2 && e2.placement && e2.placement.ok === 13, "notebook recebe o progresso do celular");
   ok((await o.pg.textContent("#sync")).includes("Sincronizado"), "status mostra Sincronizado");
 
   // offline

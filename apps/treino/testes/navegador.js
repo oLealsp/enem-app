@@ -49,6 +49,10 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok(imp.start === "2026-12-01" && imp.sessions[1].status === "completa" && imp.sessions[2], "importa a exportação do app antigo");
   await pg.click("#tabs [data-tab=trilha]"); await pg.waitForTimeout(250);
   ok((await pg.textContent("#view")).includes("Médio"), "categoria calculada a partir da prova importada");
+  await pg.click("#tabs [data-tab=dados]"); await pg.waitForTimeout(200);
+  await pg.fill("#impTxt", JSON.stringify({ inicio: "2026-11-30", sessoes: { 1: { status: "parcial", u: 3 } } })); await pg.click("[data-act=imp-txt]"); await pg.waitForTimeout(300);
+  ok(JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino"))).start === "2026-11-30", "importa o JSON colado do app antigo");
+  await pg.setInputFiles("#impf", antigo); await pg.waitForTimeout(300);
 
   // sincronização com o GitHub simulado
   await pg.click("#tabs [data-tab=dados]"); await pg.waitForTimeout(200);
