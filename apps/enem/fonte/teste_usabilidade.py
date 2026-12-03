@@ -1,0 +1,47 @@
+# Correções da análise de usabilidade (dez/2026). Rodar de apps/enem/: python3 fonte/teste_usabilidade.py
+import os,subprocess,time,json
+from playwright.sync_api import sync_playwright
+srv=subprocess.Popen(['python3','-m','http.server','8766'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+URL='http://localhost:8766/index.html';f=[];err=[]
+def ok(c,m):
+    print(('OK   ' if c else 'FALHA ')+m)
+    if not c:f.append(m)
+try:
+  with sync_playwright() as p:
+    b=p.chromium.launch()
+    ctx=b.new_context(viewport={'width':390,'height':844},service_workers='block')
+    ctx.add_init_script("try{localStorage.setItem('quem','adm');localStorage.setItem('atlas:hub',JSON.stringify({nome:'Pessoa do Atlas'}))}catch(e){}")
+    pg=ctx.new_page();pg.on('pageerror',lambda e:err.append(str(e)));pg.route('**/fonts.g*/**',lambda r:r.abort());pg.route('**/youtube*/**',lambda r:r.abort())
+    pg.goto(URL+'#hoje');pg.wait_for_timeout(600)
+    t=pg.text_content('#app')
+    ok('Onde você parou' not in t and 'Comece por aqui' in t,'aparelho novo: "Comece por aqui", não "Onde você parou"')
+    ok('Olá, Pessoa do Atlas.' in t,'sem nome na Trilha, usa o nome do ATLAS')
+    pg.goto(URL+'#trilha');pg.wait_for_timeout(300)
+    ok(pg.query_selector('#sem-provas') is not None,'sem provas baixadas, a Trilha avisa e leva para baixar')
+    ok('1 questões' not in pg.text_content('#app'),'sem "1 questões"')
+    pg.goto(URL+'#dados');pg.wait_for_timeout(300);t=pg.text_content('#app')
+    ok('Notion' not in t and 'Painel ENEM' not in t and 'claude.ai' not in pg.inner_html('#app'),'aba Dados sem Notion e sem link para artefato do Claude')
+    # baixa 2024 e confere a conferência com o INEP
+    pg.goto(URL+'#inicio');pg.wait_for_timeout(400);pg.click('[data-act=ofi-baixa][data-v="2024"]')
+    for i in range(40):
+        pg.wait_for_timeout(500)
+        if pg.query_selector('[data-act=ofi-dia]'):break
+    ok(pg.query_selector('#sem-provas') is None,'aviso some depois de baixar')
+    pg.click('[data-act=area][data-v=MT]');pg.wait_for_timeout(100);pg.click('[data-act=treino]');pg.wait_for_timeout(600)
+    tags=pg.eval_on_selector_all('.q .tag','e=>e.map(x=>x.textContent)')
+    ok('não conferida' not in tags,'questão de 2024 (conferida com o INEP) não aparece como "não conferida": '+', '.join(tags))
+    ok(tags.count('Matemática')==1,'sem chip "Matemática" repetido')
+    cls=pg.get_attribute('[data-act=conf][data-v=confiante]','class') or ''
+    ok('pri' not in cls,'"Confiante" não parece marcado antes de escolher a alternativa')
+    pg.click('[data-act=pick][data-v=A]');pg.wait_for_timeout(100)
+    ok('pri' in (pg.get_attribute('[data-act=conf][data-v=confiante]','class') or ''),'depois de escolher, "Confiante" fica destacado')
+    d=json.load(open('packs/enem-2024.json'))
+    q=[x for x in d['questoes'] if x['id']=='enem2024-166'][0]
+    ok('d(Q) e d(R)' in q['textoBase'],'Q166 de 2024 sem quebra de linha no meio da frase')
+    inc=json.load(open('fonte/dados/incompletas.json'))
+    ok('enem2024-180' in inc and 'enem2024-159' in inc,'Q159 e Q180 de 2024 (imagens cortadas) saem dos treinos')
+    ix=json.load(open('packs/index.json'));v={o['ano']:o['versao'] for o in ix}
+    ok(v[2024]==d['versao'] and v[2024]>=4,'versão nova do pacote 2024 no índice (quem já baixou recebe a correção)')
+    b.close()
+finally:srv.terminate()
+print('ERROS',[e for e in err],'FALHAS',len(f))

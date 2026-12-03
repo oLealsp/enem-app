@@ -396,7 +396,13 @@ const SABER={"Números inteiros, racionais, irracionais": ["Classificar um núme
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='01/12 · Humanas e roteiros';
+const VERSAO='03/12 · correções de usabilidade';
+/* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
+/* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
+function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)}
+/* Nome digitado no ATLAS (mesmo endereço), para a saudação quando a Trilha não tem perfil */
+function nomeAtlas(){try{const h=JSON.parse(localStorage.getItem('atlas:hub')||'null');return h&&typeof h.nome==='string'?h.nome.trim().slice(0,30):''}catch(e){return ''}}
+const conferida=x=>{const s=String(x&&x.conferencia&&x.conferencia.status||'').toLowerCase();return /conferid[ao]/.test(s)&&!/não|nao|pendente/.test(s)};
 const AREAS={LC:'Linguagens',CH:'Humanas',CN:'Natureza',MT:'Matemática'};
 const ASS={};for(const a in TAX)for(const d in TAX[a])for(const s of TAX[a][d])ASS[s]={area:a,disc:d};
 const LAD=[1,3,7,14,30];
@@ -457,7 +463,31 @@ q('ex-lc-04','LC','Inglês','Compreensão de textos (língua estrangeira)','Noti
 /* ================= estado e armazenamento (IndexedDB; plano B em memória) ================= */
 function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,motivo:{},plano:{},
   filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:'',dif:'',ord:'sorteio'},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
-const INC={"enem2012-136": "texto cortado (parece faltar a figura)", "enem2012-177": "texto cortado (parece faltar a figura)", "enem2012-180": "texto cortado (parece faltar a figura)", "enem2014-154": "alternativas só com numeração (I–V), sem a figura", "enem2014-174": "alternativas só com numeração (I–V), sem a figura", "enem2015-151": "alternativas só com numeração (I–V), sem a figura", "enem2015-166": "alternativas só com numeração (I–V), sem a figura", "enem2016-177": "alternativas só com numeração (I–V), sem a figura", "enem2019-140": "texto cortado (parece faltar a figura)", "enem2019-165": "texto cortado (parece faltar a figura)", "enem2020-138": "texto cortado (parece faltar a figura)", "enem2020-178": "alternativas só com numeração (I–V), sem a figura", "enem2021-160": "alternativas só com numeração (I–V), sem a figura", "enem2021-166": "alternativas só com numeração (I–V), sem a figura", "enem2022-147": "texto cortado (parece faltar a figura)", "enem2022-167": "texto cortado (parece faltar a figura)", "enem2022-169": "alternativas só com numeração (I–V), sem a figura", "enem2022-172": "alternativas só com numeração (I–V), sem a figura", "enem2022-178": "texto cortado (parece faltar a figura)", "enem2023-153": "alternativas só com numeração (I–V), sem a figura", "enem2011-136": "texto cortado (falta a tabela ou figura)"};
+const INC={
+ "enem2012-136": "texto cortado (parece faltar a figura)",
+ "enem2012-177": "texto cortado (parece faltar a figura)",
+ "enem2012-180": "texto cortado (parece faltar a figura)",
+ "enem2014-154": "alternativas só com numeração (I–V), sem a figura",
+ "enem2014-174": "alternativas só com numeração (I–V), sem a figura",
+ "enem2015-151": "alternativas só com numeração (I–V), sem a figura",
+ "enem2015-166": "alternativas só com numeração (I–V), sem a figura",
+ "enem2016-177": "alternativas só com numeração (I–V), sem a figura",
+ "enem2019-140": "texto cortado (parece faltar a figura)",
+ "enem2019-165": "texto cortado (parece faltar a figura)",
+ "enem2020-138": "texto cortado (parece faltar a figura)",
+ "enem2020-178": "alternativas só com numeração (I–V), sem a figura",
+ "enem2021-160": "alternativas só com numeração (I–V), sem a figura",
+ "enem2021-166": "alternativas só com numeração (I–V), sem a figura",
+ "enem2022-147": "texto cortado (parece faltar a figura)",
+ "enem2022-167": "texto cortado (parece faltar a figura)",
+ "enem2022-169": "alternativas só com numeração (I–V), sem a figura",
+ "enem2022-172": "alternativas só com numeração (I–V), sem a figura",
+ "enem2022-178": "texto cortado (parece faltar a figura)",
+ "enem2023-153": "alternativas só com numeração (I–V), sem a figura",
+ "enem2011-136": "texto cortado (falta a tabela ou figura)",
+ "enem2024-159": "alternativas em imagem cortadas à esquerda (parte da unidade some)",
+ "enem2024-180": "alternativas em imagem cortadas à esquerda (parte da expressão some)"
+};
 let S=novo(),ses=null,PACKS=[],IDX=new Map(),LIST=[],UC=null,db=null,modo='memória (some ao fechar)',persist=null,pedido=false;
 const idb={
   open:()=>new Promise(res=>{try{const r=indexedDB.open('enem-questoes',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}),
@@ -729,7 +759,7 @@ function vOficiais(){
   const linha=y=>{const o=OFI&&OFI.find(z=>z.ano===y),tem=temPack(y);
     return `<tr><td><b>${y}</b><div class="mut">${o?o.questoes+' questões':''}</div></td><td style="text-align:right">${tem?`<div class="row" style="justify-content:flex-end"><button data-act="ofi-dia" data-v="${y}-1">Dia 1</button><button data-act="ofi-dia" data-v="${y}-2">Dia 2</button></div>`:baixando===String(y)?'<span class="mut">baixando…</span>':`<button data-act="ofi-baixa" data-v="${y}">Baixar${o?' · '+o.mb+' MB':''}</button>`}</td></tr>`};
   return `<div class="card"><h3>Provas oficiais do ENEM</h3>
-   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev: gabaritos ainda não conferidos com o INEP. Assuntos classificados automaticamente: podem ter erros.</p>
+   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev. Questões marcadas "não conferida" ainda não tiveram o gabarito conferido com o INEP. Assuntos classificados automaticamente: podem ter erros.</p>
    <div class="row" style="margin-bottom:6px"><span class="mut">Língua estrangeira:</span><button class="chip ${lin==='ingles'?'on':''}" data-act="lingua" data-v="ingles">Inglês</button><button class="chip ${lin==='espanhol'?'on':''}" data-act="lingua" data-v="espanhol">Espanhol</button></div>
    ${ofiErr?`<p class="mut">${esc(ofiErr)}</p>`:''}
    ${anos.length?`<table><tbody>${[...new Set(anos)].sort((a,b)=>b-a).map(linha).join('')}</tbody></table>`:(!OFI&&!ofiErr?'<p class="mut">Carregando lista…</p>':'')}</div>`;
@@ -781,9 +811,10 @@ function vTrilha(){
   const totA=LIST.filter(x=>x.area===A).length||1;
   const inc=n=>n/totA>=0.08?'Cai muito':n/totA>=0.03?'Cai bastante':'';
   const row=(c,n)=>{const st=stOf(c),e=etapas(c),ne=[e.texto,e.video,e.resumo,e.q].filter(Boolean).length,g=qa[c],f=FIN.includes(st),em=!f&&(st!=='Não iniciado'||ne);
-    const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?`Em estudo · etapa ${Math.min(ne+1,4)} de 4`:(e.nq?e.nq+' questões no banco':e.nt?'Questões de assuntos ligados':'Sem questões no banco');
+    const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?`Em estudo · etapa ${Math.min(ne+1,4)} de 4`:(e.nq?e.nq+(e.nq===1?' questão no banco':' questões no banco'):e.nt?'Questões de assuntos ligados':'Sem questões no banco');
     return `<button class="tr-row ${f?'fin':''} ${c===prox?'prox':''}" data-act="cont" data-v="${esc(c)}"><span class="tr-num">${f?'✓':n}</span><span class="tr-txt"><span class="tr-nome">${esc(c)}</span><span class="tr-sub">${inc(e.nq)?`<b class="tr-inc">${inc(e.nq)}</b> · `:''}${esc(sub)}</span>${em?`<span class="tr-et">${[0,1,2,3].map(k=>`<i class="${k<ne?'on':''}"></i>`).join('')}</span>`:''}</span><span class="tr-chev">›</span></button>`};
   return `<div class="card tr-top"><h2>Trilha</h2><p class="mut" style="margin:4px 0 0">${fin} de ${todos.length} conteúdos finalizados · ${ini} iniciados · ${dur(min7)} de estudo em 7 dias</p></div>
+  ${PACKS.length?'':`<div class="card" id="sem-provas"><p style="margin:0 0 10px">As questões dos conteúdos vêm das provas oficiais do ENEM. Baixe pelo menos uma prova para ter questões aqui (as que aparecem agora são só exemplos).</p><a class="btn" href="#inicio">Baixar provas</a></div>`}
   <div class="tabs" role="tablist">${ars.map(([k,n])=>`<button role="tab" class="tab ${k===A?'on':''}" data-act="tr-area" data-v="${k}">${n}</button>`).join('')}</div>
   ${discs.length>1?`<div class="tabs sub" role="tablist">${discs.map(d=>`<button role="tab" class="tab ${d===D?'on':''}" data-act="tr-disc" data-v="${esc(d)}">${esc(nomeD(d))}</button>`).join('')}</div>`:''}
   <div class="card tr-lista"><div class="tr-head"><h3>${esc(nomeD(D))}</h3><span class="mut">${nf}/${l.length}</span></div><div class="bar"><i style="width:${Math.round(100*nf/l.length)}%"></i></div>
@@ -900,7 +931,7 @@ function proximo(){
 }
 function vHoje(){
   const bl=blocoRef(),p=proximo(),qh=qHoje(),mh=minHoje(),ok=qh>=10||mh>=bl.min,livre=S.bloco==='livre';
-  const saud=S.perfil?'Olá, '+esc(S.perfil)+'.':'Olá.';
+  const nm=S.perfil||nomeAtlas();const saud=nm?'Olá, '+esc(nm)+'.':'Olá.';
   let foco='';
   if(S.foco){
     const f=focoTxt(),pz=!!S.foco.pausa;
@@ -914,7 +945,7 @@ function vHoje(){
     const crono=livre?(S.livreMeta?S.livreMeta+' min':'livre, sem limite'):bl.min+' min, e pode passar';
     foco=`<div class="card go"><h3>Estudar agora</h3>${pl?`<p class="mut" style="margin:0 0 8px">Hoje é dia de <b>${esc((EA.find(x=>x[0]===pl)||['',''])[1])}</b>, pelo seu plano da semana.</p>`:''}
      <div class="row">${EA.map(([k,n])=>`<button class="chip ${A===k?'on':''}" data-act="ea-area" data-v="${k}">${n}</button>`).join('')}</div>
-     ${A!=='OU'&&c?`<p class="mut" style="margin:14px 0 2px">${FIN.includes(stOf(c))?'Tudo finalizado nesta área. Sugestão para revisar':'Onde você parou'}</p><h2 style="font-size:22px;margin:0 0 4px">${esc(c)}</h2><p class="mut" style="margin:0">${esc(inf.disc&&inf.disc!=='Geral'?inf.disc:AREA_NOME[A]||'')} · próxima etapa: ${prx}</p>
+     ${A!=='OU'&&c?`<p class="mut" style="margin:14px 0 2px">${FIN.includes(stOf(c))?'Tudo finalizado nesta área. Sugestão para revisar':comecou(c)?'Onde você parou':'Comece por aqui'}</p><h2 style="font-size:22px;margin:0 0 4px">${esc(c)}</h2><p class="mut" style="margin:0">${esc(inf.disc&&inf.disc!=='Geral'?inf.disc:AREA_NOME[A]||'')} · próxima etapa: ${prx}</p>
       <label for="ea-c">Trocar conteúdo</label><select id="ea-c">${Object.entries(t[A]||{}).map(([d,l])=>`<optgroup label="${esc(d==='Geral'?'Leitura':d)}">${l.map(x=>`<option value="${esc(x)}" ${x===c?'selected':''}>${FIN.includes(stOf(x))?'✓ ':''}${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select>`
      :`<label for="fo-t">O que vai estudar</label><input id="fo-t" type="search" maxlength="80" placeholder="Ex.: aula do cursinho, livro, simulado em papel">`}
      ${livre?`<label for="fo-m">Tempo em minutos (vazio = sem limite)</label><input id="fo-m" type="number" min="1" max="600" inputmode="numeric" value="${S.livreMeta||''}" placeholder="sem limite">`:''}
@@ -1018,7 +1049,7 @@ function vQuestao(){
     <div class="row" style="margin-top:12px"><button data-act="claude">Copiar para o Claude</button><button data-act="rpt">Reportar problema</button>${x._inc?'':'<button data-act="semfig">Falta figura</button>'}</div>
     ${ses.rpt?`<div class="card" style="margin-top:10px"><label for="rt">O que está errado?</label><select id="rt">${RPT.map(t=>`<option>${esc(t)}</option>`).join('')}</select><label for="rx">Detalhe (opcional)</label><textarea id="rx" style="min-height:60px"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="rptsave">Salvar na fila de correções</button><button data-act="rpt">Cancelar</button></div></div>`:''}<div id="cpfb"></div>`;
   }else if(!sim){
-    acao=`<p class="mut" style="margin:14px 0 0">${r.alt?'Com que certeza você marcou '+r.alt+'? Isso confirma a resposta.':'Escolha uma alternativa.'}</p><div class="conf">${Object.entries(CONF).map(([k,v])=>`<button class="${k==='confiante'?'pri':''}" data-act="conf" data-v="${k}" ${r.alt?'':'disabled'}>${v}</button>`).join('')}</div>`;
+    acao=`<p class="mut" style="margin:14px 0 0">${r.alt?'Com que certeza você marcou '+r.alt+'? Isso confirma a resposta.':'Escolha uma alternativa.'}</p><div class="conf">${Object.entries(CONF).map(([k,v])=>`<button class="${k==='confiante'&&r.alt?'pri':''}" data-act="conf" data-v="${k}" ${r.alt?'':'disabled'}>${v}</button>`).join('')}</div>`;
   }else{
     acao=`<p class="mut" style="margin:14px 0 4px">Sua certeza (opcional):</p><div class="conf">${Object.entries(CONF).map(([k,v])=>`<button class="chip ${r.conf===k?'on':''}" data-act="sconf" data-v="${k}" ${r.alt?'':'disabled'}>${v}</button>`).join('')}</div>`;
   }
@@ -1035,7 +1066,7 @@ function vQuestao(){
     ${nr?`<div class="row" style="margin-top:10px"><button data-act="encerrar">Encerrar e ver resultado (${nr})</button></div>`:''}`;
   }
   return `<div class="qbar"><span class="n">${ses.i+1}<span class="mut"> / ${ses.ids.length}</span></span>${sim&&!rev?`<span class="timer ${restante<5*60000?'low':''}" id="tm">${mmss(restante)}</span>`:''}<span class="row"><button data-act="fav" aria-label="${S.fav[id]?'Desfavoritar':'Favoritar'}">${S.fav[id]?'★':'☆'}</button><button data-act="sair">${rev?'Fechar':'Sair'}</button></span></div>
-  <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${nivel(x)&&!(sim&&!rev)?`<span class="tag dif d${DIF.findIndex(d=>d[0]===difDe(x))+1}" title="Dificuldade calculada pelo INEP">${difNome(difDe(x))} · nível ${nivel(x)}</span>`:''}${x.disciplina?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!(x.conferencia&&x.conferencia.status==='conferida')?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
+  <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${nivel(x)&&!(sim&&!rev)?`<span class="tag dif d${DIF.findIndex(d=>d[0]===difDe(x))+1}" title="Dificuldade calculada pelo INEP">${difNome(difDe(x))} · nível ${nivel(x)}</span>`:''}${x.disciplina&&x.disciplina!==(AREAS[x.area]||x.area)?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!conferida(x)?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
   <div class="base">${baseH}${imgs}</div><div class="enun">${enunH}</div><div class="alts">${alts}</div>${acao}</div>${nav}
   <div class="row" style="margin-top:16px"><span class="mut">Letra:</span><button class="chip ${S.pref.ff!=='sans'?'on':''}" data-act="ff" data-v="serif">Serifa</button><button class="chip ${S.pref.ff==='sans'?'on':''}" data-act="ff" data-v="sans">Sem serifa</button><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>`;
 }
@@ -1123,18 +1154,17 @@ function vDesempenho(){
   <div class="card"><h3>Fila de revisão</h3>${pend?`<div class="row" style="margin-bottom:8px"><button class="pri" data-act="revisar">Revisar as ${pend} de hoje</button></div>`:''}
    <table><thead><tr><th>Questão</th><th class="n">Volta em</th></tr></thead><tbody>${fila.slice(0,30).map(([id,r])=>{const x=porId(id);return `<tr><td>${esc(x.assunto||nomeDisc(x.disciplina))}${r.lac?' <span class="tag">estudar teoria</span>':''}</td><td class="n">${r.p<=hoje()?'<b>hoje</b>':br(r.p)}</td></tr>`}).join('')}</tbody></table>
    <p class="mut">Errou: volta em 1 dia. Acertou com dúvida ou chute: 3 dias. Acertou com certeza: 7, depois 14 e 30 dias.</p></div>
-  <div class="card"><h3>Resumo para o Notion</h3><p class="mut">Copie e cole no chat do Claude. Ele registra no Diário e em Dúvidas e Lacunas.</p>${rs?'<button class="pri" data-act="copiaResumo">Copiar resumo dos últimos 7 dias</button>':'<p class="mut">Sem respostas nos últimos 7 dias.</p>'}</div>`;
+  <div class="card"><h3>Resumo da semana</h3><p class="mut">Copie e guarde onde quiser: no caderno, numa conversa ou para mostrar a alguém.</p>${rs?'<button class="pri" data-act="copiaResumo">Copiar resumo dos últimos 7 dias</button>':'<p class="mut">Sem respostas nos últimos 7 dias.</p>'}</div>`;
 }
 
 let impMsg='',zerarArm=false,restArm=false;
 function vDados(){
   const nimg=p=>p.questoes.filter(x=>(x.imagens||[]).length).length;
-  return `<div class="card"><h2>Dados</h2><p class="mut">Tudo fica neste aparelho, neste navegador. Nada é enviado automaticamente para o Notion nem para a internet.</p>
+  return `<div class="card"><h2>Dados</h2><p class="mut">Tudo fica neste aparelho, neste navegador. Só vai para a internet se você ligar a sincronização abaixo.</p>
    <table><tbody><tr><td>Versão do app</td><td>${VERSAO}</td></tr><tr><td>Onde está salvo</td><td>${esc(modo)}</td></tr><tr><td>Proteção contra limpeza</td><td id="d-pers">${persist===true?'ativa':persist===false?'não concedida pelo navegador':'verificando…'}</td></tr><tr><td>Espaço usado</td><td id="d-est">…</td></tr><tr><td>Último backup</td><td>${S.ultimoBackup?br(S.ultimoBackup):'nunca'}</td></tr></tbody></table></div>
   <div class="card"><h3>Sincronizar celular e notebook</h3>${SY.tok()?`<p style="margin:0 0 8px">Ligada. O progresso é guardado no repositório privado <b>${esc(SY.repo())}</b> e juntado entre os aparelhos, sem apagar nada.</p><p class="mut" id="sy-st" style="margin:0 0 10px"></p><div class="row"><button class="pri" data-act="sy-agora">Sincronizar agora</button><button data-act="sy-sair">${SY.de?'Toque de novo para desligar':'Desligar neste aparelho'}</button></div>`:`<p class="mut" style="margin:0 0 8px">Cole a chave do GitHub (fine-grained token com acesso só ao repositório ${esc(SY.repo())}, permissão Contents: Read and write). Faça isso uma vez em cada aparelho.</p><label for="sy-tk">Chave do GitHub</label><input id="sy-tk" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row" style="margin-top:10px"><button class="pri" data-act="sy-ligar">Ligar sincronização</button></div><p class="mut" id="sy-st" style="margin:8px 0 0"></p>`}</div>
   <div class="card"><h3>Perfil</h3><label for="perfil">Seu nome (aparece na tela Hoje)</label><input id="perfil" type="search" value="${esc(S.perfil)}" maxlength="30"></div>
-  <div class="card"><h3>Painel ENEM 2027</h3><p class="mut">O Painel é a sua central de estudos. Depois de um treino ou simulado, use <b>Copiar resumo para o Claude</b> (nas telas de Resultado e Desempenho) e cole na conversa para registrar no Diário e em Dúvidas e Lacunas.</p><p><a style="display:inline-block;background:var(--blue);color:var(--bg);padding:12px 16px;border-radius:12px;text-decoration:none;font-weight:700" href="https://claude.ai/artifact/JfgPQKxv9FtedHNG9Yv3KC" target="_blank" rel="noopener">Abrir o Painel ENEM 2027</a></p></div>
-  <div class="card"><h3>Backup do progresso</h3><p class="mut">Gera um texto com respostas, revisões, simulados, favoritas, anotações e fila de correções. Copie e guarde no Google Drive.</p>
+    <div class="card"><h3>Backup do progresso</h3><p class="mut">Gera um texto com respostas, revisões, simulados, favoritas, anotações e fila de correções. Copie e guarde no Google Drive.</p>
    <div class="row"><button class="pri" data-act="backup">Gerar backup</button><button data-act="copiabk">Copiar</button></div><textarea id="bk" readonly placeholder="O backup aparece aqui"></textarea>
    <label for="rs">Restaurar: cole um backup ou escolha o arquivo</label><textarea id="rs" placeholder='{"tipo":"progresso-enem", …}'></textarea>
    <div class="row" style="margin-top:8px"><input type="file" id="rsf" accept=".json,application/json,text/plain" aria-label="Arquivo de backup"><button data-act="restaurar">${restArm?'Toque de novo para substituir':'Restaurar'}</button></div></div>
@@ -1200,7 +1230,7 @@ function validar(p){
     if(x.exigeImagem&&!(Array.isArray(x.imagens)&&x.imagens.length))erros.push(n+'marcada com "exigeImagem", mas sem imagem (questão incompleta).');
     if(x.tri!==undefined&&!(x.tri&&[x.tri.a,x.tri.b,x.tri.c].every(v=>typeof v==='number'&&isFinite(v))))erros.push(n+'"tri" precisa de a, b e c numéricos oficiais (ou remova o campo).');
     if(x.habilidade&&!/^H([1-9]|[12]\d|30)$/.test(x.habilidade))habInv++;
-    if(!(x.conferencia&&x.conferencia.status==='conferida'))semConf++;
+    if(!conferida(x))semConf++;
     if(!x.assunto)semAss++;else if(!ASS[x.assunto])foraMapa.add(x.assunto);
     if(!x.explicacao)semExp++;
   });
