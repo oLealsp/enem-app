@@ -113,6 +113,8 @@ body.modo-fatima{background:#F4F0E8}
   <button class="pess" data-g="fatima"><span><b>Fátima</b><span>Leitura · Matemática · Celular</span></span><i>›</i></button>
 </div>
 <div id="fat"></div>
+<script src="../../shared/sync.js"></script>
+<script src="fatima-logica.js"></script>
 <script>
 {
 /* ---------- quem está usando ---------- */
@@ -121,7 +123,7 @@ const corpo=document.body;
 function modo(m){corpo.classList.remove('modo-gate','modo-fatima');if(m==='gate')corpo.classList.add('modo-gate');if(m==='fatima')corpo.classList.add('modo-fatima');scrollTo(0,0)}
 document.getElementById('gate').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;
   if(b.dataset.g==='adm'){LS.set('quem','adm');modo('adm');dispatchEvent(new HashChangeEvent('hashchange'))}
-  else{LS.set('quem','fatima');modo('fatima');F_ini().then(()=>ir('casa'))}});
+  else{LS.set('quem','fatima');modo('fatima');F_ini().then(()=>{ir('casa');sincF()})}});
 {const h=document.querySelector('body>header');if(h){const b=document.createElement('button');b.className='troca-hd';b.textContent='Trocar';b.onclick=()=>modo('gate');h.appendChild(b)}}
 const quem=LS.get('quem');
 if(quem==='fatima')modo('fatima');else if(quem!=='adm')modo('gate');
@@ -163,7 +165,24 @@ const fidb={open:()=>new Promise(r=>{try{const q=indexedDB.open('enem-questoes',
 const salvaF=()=>{clearTimeout(tF);tF=setTimeout(()=>fidb.put('fatima',F),200)};
 const salvaJa=()=>{clearTimeout(tF);return fidb.put('fatima',F)};
 let iniP=null;
-function F_ini(){return iniP||(iniP=(async()=>{fdb=await fidb.open();const s=await fidb.get('fatima');F=Object.assign(novoF(),s||{});if((s&&s.v||2)<2){F.lic={};F.itens={};F.v=2}})())}
+function F_ini(){return iniP||(iniP=(async()=>{fdb=await fidb.open();const s=await fidb.get('fatima');F=Object.assign(novoF(),s||{});if((s&&s.v||2)<2){F.lic={};F.itens={};F.v=2}
+  try{const l=(await fidb.get('copias-fatima'))||[];if(window.FatimaLogica&&!FatimaLogica.vazio(FatimaLogica.limparF(F))&&!l.some(c=>c.dia===hojeS())){l.unshift({dia:hojeS(),dados:JSON.parse(JSON.stringify(F))});await fidb.put('copias-fatima',l.slice(0,3))}}catch(e){}})())}
+/* ---------- envio automático do progresso dela (atlas/fatima.json, com a chave colada pelo Everton) ---------- */
+const FS={busy:false,t:null,ult:LS.get('fatima-sync-ult')||'',erro:'',puxou:0,recebido:''};
+const temChave=()=>!!(window.AtlasSync&&window.FatimaLogica&&AtlasSync.token());
+async function sincF(){if(!temChave()||!F||FS.busy)return;FS.busy=true;FS.erro='';
+  try{for(let t=0;t<2;t++){const rem=await AtlasSync.ler(FatimaLogica.ARQUIVO);
+      if(rem&&rem.dados&&rem.dados.estado){const voz=F.voz,letra=F.letra;F=Object.assign(novoF(),FatimaLogica.mesclarF(F,rem.dados.estado));F.voz=voz;F.letra=letra;await salvaJa()}
+      if(FatimaLogica.vazio(F))break;
+      try{await AtlasSync.gravar(FatimaLogica.ARQUIVO,FatimaLogica.pacote(F,resumoDados()),rem?rem.sha:null,'fatima '+new Date().toISOString());FS.ult=new Date().toISOString();LS.set('fatima-sync-ult',FS.ult);break}
+      catch(e){if(!e.conflito||t)throw e}}}
+  catch(e){FS.erro=e&&e.message||'sem internet'}
+  finally{FS.busy=false;const el=document.getElementById('fs-st');if(el)el.textContent=statusF()}}
+const agendaF=()=>{clearTimeout(FS.t);if(temChave())FS.t=setTimeout(sincF,1500)};
+const statusF=()=>!temChave()?'':FS.ult?'Progresso enviado ao Everton às '+new Date(FS.ult).toTimeString().slice(0,5)+(FS.ult.slice(0,10)===new Date().toISOString().slice(0,10)?'':' de '+FS.ult.slice(8,10)+'/'+FS.ult.slice(5,7))+'.':'Envio automático ligado.';
+/* no painel do Everton: busca o progresso dela sozinho (no máximo uma vez por minuto) */
+async function puxarF(){if(!temChave()||Date.now()-FS.puxou<60000)return;FS.puxou=Date.now();
+  try{const rem=await AtlasSync.ler(FatimaLogica.ARQUIVO);if(rem&&rem.dados&&rem.dados.resumo){LS.set('fatima-rel',JSON.stringify(rem.dados.resumo));FS.recebido=rem.dados.em||'';fonteP='importado';dispatchEvent(new HashChangeEvent('hashchange'))}}catch(e){}}
 addEventListener('pagehide',()=>{if(F&&corpo.classList.contains('modo-fatima'))fidb.put('fatima',F)});
 
 /* ================= CONTEÚDO ================= */
@@ -384,6 +403,7 @@ function vCasa(){
   <p class="rot">Matérias</p>
   ${Object.entries(MATERIAS).map(([k,m])=>{const f=feitas(k),t=totalLic(k);return `<button class="mat" data-f="materia" data-m="${k}"><span class="num">${m.num}</span><span style="flex:1"><b>${m.nome}</b><span class="sub">Etapa ${etapaDe(k,proxLic(k)).n} de ${etapaDe(k,proxLic(k)).tot} · ${f} de ${t} lições</span><span class="barra"><i style="width:${Math.round(100*f/t)}%"></i></span></span><span class="chev">›</span></button>`}).join('')}
   <div class="rodape">
+   ${temChave()?`<p class="sub" id="fs-st" style="text-align:center">${statusF()}</p>`:''}
    <button class="bt sec peq" data-f="enviar">Enviar meu progresso ao Everton (WhatsApp)</button>
    <button class="bt sec peq" data-f="ajustes">Ajustes de leitura</button>
    <button class="sair" data-f="trocar">Trocar de pessoa</button>
@@ -393,7 +413,8 @@ function vMateria(){const m=MATERIAS[arg];return `<div class="topo"><button clas
   ${m.lic.map((u,i)=>{const r=F.lic[arg+':'+u.id],e=u.et?etapaDe(arg,u):null;return `${e?`<p class="rot" style="margin-top:22px">Etapa ${e.n} de ${e.tot} · ${esc(e.nome)}</p>`:''}<button class="mat" data-f="licao" data-m="${arg}" data-i="${i}" style="min-height:72px"><span class="num">${i+1}</span><span style="flex:1"><b>${esc(u.tit)}</b><span class="sub">${r&&r.n?`Concluída${r.tot?` · ${r.ok} de ${r.tot} acertos`:''}`:'Não iniciada'}</span></span><span class="chev">›</span></button>`}).join('')}`}
 function vAjustes(){return `<div class="topo"><button class="sair" data-f="casa">‹ Início</button></div><h1>Ajustes de leitura</h1>
   <div class="cartao"><p>Tamanho da letra</p><div class="linha"><button class="bt" data-f="letra" data-v="-2">Menor</button><button class="bt" data-f="letra" data-v="2">Maior</button></div></div>
-  <div class="cartao"><p>Leitura em voz alta automática: <b>${F.voz?'ligada':'desligada'}</b></p><button class="bt" data-f="voz">${F.voz?'Desligar':'Ligar'}</button>${temVoz()?btOuvir('Esta é a voz do aplicativo.','Testar a voz'):'<p class="sub">Este aparelho não oferece voz.</p>'}</div>`}
+  <div class="cartao"><p>Leitura em voz alta automática: <b>${F.voz?'ligada':'desligada'}</b></p><button class="bt" data-f="voz">${F.voz?'Desligar':'Ligar'}</button>${temVoz()?btOuvir('Esta é a voz do aplicativo.','Testar a voz'):'<p class="sub">Este aparelho não oferece voz.</p>'}</div>
+  <div class="cartao"><p><b>Envio automático para o Everton</b></p>${temChave()?`<p class="sub">Ligado. Cada lição vai sozinha para o Everton quando houver internet.</p><p class="sub" id="fs-st">${statusF()}</p>${AtlasSync.origemToken()==='atlas'?'<button class="bt sec peq" data-f="fs-sair">Desligar</button>':''}`:`<p class="sub">O Everton cola aqui a chave dele uma vez. Depois, o progresso vai sozinho.</p><input class="campo" id="fs-tk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do Everton" style="width:100%;font:inherit;font-size:.8em;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)"><button class="bt pri peq" data-f="fs-ligar">Ligar</button><p class="sub" id="fs-msg"></p>`}</div>`}
 
 /* ---------- ajuda em etapas (andaime: apoio que vai sendo retirado) ---------- */
 const normDig=(v,c)=>{let x=String(v).replace(/\s+/g,' ').trim();if(!c.acento)x=x.normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!c.caixa)x=x.toUpperCase();return x};
@@ -473,7 +494,7 @@ function seguir(){tempoAtivo();if(aula.pos>=aula.cards.length-1){terminaAula(tru
 function terminaAula(completa){tempoAtivo();const min=Math.round(aula.ativo/60000*10)/10;
   if(aula.tot||min>=.2)F.sess.push({d:hojeS(),ini:aula.ini,min,mat:aula.m,lic:aula.id,ok:aula.ok,tot:aula.tot,h:aula.h||0,completa});
   if(completa){const k=aula.m+':'+aula.id,r=F.lic[k]||(F.lic[k]={n:0});r.n++;r.ult=hojeS();r.ok=aula.ok;r.tot=aula.tot}
-  salvaJa();const res={completa,min,ok:aula.ok,tot:aula.tot,m:aula.m,tit:aula.tit};aula=null;tela=completa?'fim':'casa';arg=res;desenha();scrollTo(0,0)}
+  salvaJa();agendaF();const res={completa,min,ok:aula.ok,tot:aula.tot,m:aula.m,tit:aula.tit};aula=null;tela=completa?'fim':'casa';arg=res;desenha();scrollTo(0,0)}
 function vFim(){const r=arg||{},mh=minHoje();if(F.voz)setTimeout(()=>falar('Lição concluída.'),300);
   return `${mast()}<p class="rot" style="margin-top:0">Lição concluída</p><h1>${esc(r.tit||'')}</h1>
   <div class="placar"><div><b>${r.tot?r.ok+'/'+r.tot:'—'}</b><span>acertos</span></div><div><b>${Math.max(1,mh)}</b><span>min hoje</span></div><div><b>${feitas(r.m)}/${totalLic(r.m)}</b><span>lições</span></div></div>
@@ -497,6 +518,7 @@ const nomeItem=k=>{const p=k.split(':');if(p[0]==='mat')return 'Matemática: '+(
   const t={mont:'montar',graf:'escrita de',dit:'ditado de',frase:'frase',atn:'atenção:',err:'achar erro:',fat:'frase atenta'}[p[1]];return 'Leitura: '+(t?t+' '+(p[2]||'').toLowerCase():(LER.find(x=>x.id===p[1])||{tit:p[1]}).tit)};
 window.fatPainel=function(){
   if(!F){F_ini().then(()=>dispatchEvent(new HashChangeEvent('hashchange')));return '<div class="card"><p>Carregando…</p></div>'}
+  puxarF();
   const {d,fonte,ambos}=dadosPainel(),s=d.s||[],h=hojeS(),br=x=>x?x.split('-').reverse().slice(0,2).join('/'):'—';
   const ult=s.length?s[s.length-1][0]:null,dias14=[...Array(14)].map((_,i)=>somaDias(h,i-13)),porDia=Object.fromEntries(dias14.map(x=>[x,0]));
   for(const x of s)if(x[0] in porDia)porDia[x[0]]+=Math.max(x[2],x[4]?.5:0);
@@ -519,7 +541,7 @@ window.fatPainel=function(){
     const velho=fonte==='importado'&&d.em&&d.em<somaDias(h,-7);
     return (velho?`<div class="card warn"><p style="margin:0"><b>O último relatório tem mais de uma semana.</b> Peça para ela tocar em "Enviar meu progresso ao Everton".</p></div>`:'')+(tips.length?`<div class="card"><h3>Como ajudar esta semana</h3><ol style="margin:0;padding-left:1.2em">${tips.slice(0,5).map(t=>`<li style="margin:0 0 8px">${esc(t)}</li>`).join('')}</ol></div>`:'')+(fortes.length?`<div class="card"><h3>Pontos fortes</h3><p style="margin:0">${fortes.slice(0,8).map(esc).join(' · ')}</p><p class="mut" style="font-size:.85em;margin:8px 0 0">Lições com 90% ou mais de acerto. Vale elogiar.</p></div>`:'')})()}
   <div class="card"><h3>Pontos de atenção</h3>${(d.d||[]).length?`<table><tbody>${d.d.map(([k,ok,er])=>`<tr><td>${esc(nomeItem(k))}</td><td>${er} erro${er>1?'s':''} · ${ok} acerto${ok!==1?'s':''}</td></tr>`).join('')}</tbody></table><p class="mut" style="font-size:.85em">Estes itens voltam sozinhos na revisão dela. Se algum persistir, vale sentar 5 minutos com ela nesse ponto.</p>`:'<p class="mut">Nenhum erro registrado ainda.</p>'}</div>
-  <div class="card"><h3>Receber relatório</h3><p class="mut" style="font-size:.9em">Quando ela estuda no celular dela, os dados ficam lá. Peça para ela tocar em "Enviar meu progresso ao Everton". Copie a mensagem inteira recebida no WhatsApp e cole aqui.</p><textarea id="fp-rel" rows="4" style="width:100%" placeholder="Cole aqui a mensagem"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-fp="importar">Atualizar</button>${ambos?`<button data-fp="fonte">${fonte==='local'?'Ver relatório recebido':'Ver dados deste aparelho'}</button>`:''}</div></div>`};
+  <div class="card"><h3>Receber relatório</h3><p class="mut" style="font-size:.9em">${temChave()?(FS.recebido?'Recebido automaticamente: progresso enviado por ela em '+FS.recebido.slice(8,10)+'/'+FS.recebido.slice(5,7)+' às '+new Date(FS.recebido).toTimeString().slice(0,5)+'. ':'')+'Com a sua chave colada nos Ajustes de leitura do celular dela, o progresso chega sozinho. Sem internet, ela ainda pode mandar pelo WhatsApp e você cola aqui.':'Quando ela estuda no celular dela, os dados ficam lá. Peça para ela tocar em "Enviar meu progresso ao Everton". Copie a mensagem inteira recebida no WhatsApp e cole aqui.'}</p><textarea id="fp-rel" rows="4" style="width:100%" placeholder="Cole aqui a mensagem"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-fp="importar">Atualizar</button>${ambos?`<button data-fp="fonte">${fonte==='local'?'Ver relatório recebido':'Ver dados deste aparelho'}</button>`:''}</div></div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;
   if(b.dataset.fp==='importar'){const d=lerCodigo((document.getElementById('fp-rel')||{}).value||'');if(!d){toast2('Não encontrei o código. Cole a mensagem inteira, incluindo a parte "FATIMA1:".');return}LS.set('fatima-rel',JSON.stringify(d));fonteP='importado';toast2('Relatório da Fátima atualizado.')}
   else if(b.dataset.fp==='fonte'){fonteP=fonteP==='importado'?'local':'importado'}
@@ -529,6 +551,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!
 raiz.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled)return;const f=b.dataset.f,v=b.dataset.v;
   if(f==='falar'){falar(b.dataset.t);return}
   if(f==='casa'){aula=null;ir('casa')}
+  else if(f==='fs-ligar'){const t=(document.getElementById('fs-tk')||{}).value||'';if(!AtlasSync.tokenValido(t)){const m=document.getElementById('fs-msg');if(m)m.textContent='Isso não parece a chave. Ela começa com github_pat_.';return}AtlasSync.definirToken(t);desenha();sincF()}
+  else if(f==='fs-sair'){AtlasSync.definirToken('');desenha()}
   else if(f==='trocar'){modo('gate')}
   else if(f==='ajustes'){ir('ajustes')}
   else if(f==='letra'){F.letra=Math.max(18,Math.min(30,(F.letra||21)+(+v)));salvaF();desenha()}
@@ -556,6 +580,7 @@ raiz.addEventListener('input',e=>{if(e.target.id==='f-esc'&&aula)aula.txt=e.targ
 function toast2(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast2.t);toast2.t=setTimeout(()=>t.hidden=true,3500);if(F&&F.voz&&corpo.classList.contains('modo-fatima'))falar(m)}
 
 window.__f={F:()=>F,ir,lerCodigo,textoRelatorio,ext,extR,MATERIAS,aula:()=>aula};
-F_ini().then(()=>{if(corpo.classList.contains('modo-fatima'))ir('casa')});
+F_ini().then(()=>{if(corpo.classList.contains('modo-fatima')){ir('casa');sincF()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&F&&corpo.classList.contains('modo-fatima'))sincF()});
 }
 </script>

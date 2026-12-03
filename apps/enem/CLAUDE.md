@@ -26,12 +26,14 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 - `fonte/converter*.py`, `classificar*.py`, `casar_tri*.py`, `enriquecer.py`, `novos_anos.py`: scripts que geram os pacotes de provas.
 - `fonte/dados/explicacoes.json` + `fonte/explicar.py`: explicações escritas à mão (e correções de assunto) aplicadas aos pacotes; sobem a versão do pacote. Começaram pelas 11 questões erradas até 03/12/2026.
 - `packs/`: provas oficiais em JSON (`enem-AAAA.json`, cerca de 115 MB) e `index.json`. O app baixa via `fetch('packs/…')`.
+- `fatima-logica.js`: validação e junção do progresso da Fátima (`limparF`, `mesclarF`, `pacote`). Carregado pelo `fatima.html`.
 - `sw.js`: service worker. Cache `enem-app-vN` (só apaga caches com prefixo `enem-`); a página vem sempre da rede primeiro e os packs não passam pelo cache. Suba o número da versão quando mudar os arquivos fixos.
 - `manifest.webmanifest`, `icon.svg`: PWA.
 
 ## Onde ficam os dados
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
 - **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
+- **Progresso da Fátima**: IndexedDB `fatima` no aparelho dela (+ `copias-fatima`, uma por dia). Com a chave do Everton colada em Ajustes de leitura (fica em `atlas:sync-token`), cada lição vai sozinha para `atlas/fatima.json` (estado completo + resumo); a junção (`fatima-logica.js`, `mesclarF`) une sessões e nunca apaga nada, e um celular novo recupera tudo. A aba Progresso › Fátima do Everton busca esse arquivo sozinha. O envio pelo WhatsApp continua como alternativa.
 - **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
 - **Cópias automáticas**: IndexedDB `copias` (uma por dia, últimos 3 dias, mais cópias "antes de restaurar/zerar"); aba Dados › Cópias automáticas.
 - **Versão nova**: o app não recarrega sozinho; mostra "Versão nova pronta · Atualizar" e só recarrega ao tocar, depois de salvar.
@@ -43,6 +45,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
 - Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
 - As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
+- `teste_fatima_sync.py` cobre o envio automático da Fátima com GitHub simulado (envio, recebimento no painel, celular novo). A lógica da junção tem testes `node --test` em `testes/fatima.test.js`.
 - `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
