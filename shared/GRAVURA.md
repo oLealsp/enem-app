@@ -1,5 +1,5 @@
 # Gravura: guia para propagar a estética do ATLAS
-Preparado em 03/12/2026. **Ainda não aplicado** em Treino, Inglês nem na área da Fátima: espera a ordem do dono.
+Preparado em 03/12/2026. Aplicado em todos os apps em 03/12/2026, por ordem do dono (todos no tema escuro; a área da Fátima no tema claro do ATLAS).
 
 ## O que é
 A estética do ATLAS (veja `apps/hub/CLAUDE.md`, "Visual (Gravura)"):
@@ -20,8 +20,8 @@ A estética do ATLAS (veja `apps/hub/CLAUDE.md`, "Visual (Gravura)"):
 | ATLAS | #123B22 (verde) | #7CC49A |
 | Trilha | #14295F (coruja) | #8FA9E0 |
 | Financeiro | #5A4410 (moeda) | #D9B45A |
-| Treino | #5E2210 (luva) | #E8804A |
-| Inglês | #0C4A4C (pergaminho) | #4FC9C4 |
+| Treino | Gravura desde 03/12 (`gravura.css`, acento laranja da luva, abas embaixo) | nada |
+| Inglês | Gravura desde 03/12, tema escuro (`gravura.css`, acento verde-água do pergaminho, abas embaixo) | nada |
 
 ## Onde cada app está hoje
 | App | Estado | O que falta para ficar Gravura |
@@ -30,11 +30,8 @@ A estética do ATLAS (veja `apps/hub/CLAUDE.md`, "Visual (Gravura)"):
 | Financeiro | Já nasceu Gravura (acento dourado) | nada; poderia passar a usar `gravura.css` em vez das cores próprias |
 | Trilha (`apps/enem`) | Gravura desde 03/12 (camada `v6` no CSS, acento azul, barra embaixo) | nada no app do dono |
 | Área da Fátima (`apps/enem/fonte/fatima.html`) | Tema claro do ATLAS desde 03/12 (ordem do dono), letra grande mantida | nada |
-| Treino | Escuro mais frio (`#0d0d0f`), acento vermelho `#c93a30`, abas em cima; Fraunces + Figtree | trocar as variáveis (`--bg`, `--surface`, `--accent`…) pelas `--g-*` com `data-app="treino"`, abas para uma barra embaixo, botões em pílula |
-| Inglês | Tema de papel claro/escuro do artefato ("carvão, grafite, branco envelhecido, vermelho queimado"), abas em cima; Fraunces + Figtree | trocar as variáveis (`--bg`, `--card`, `--ink`, `--red`…) pelas `--g-*` com `data-app="ingles"`, abas embaixo, botões em pílula |
-
-## Pergunta para o dono antes de propagar
-A "estética planejada" é a **Gravura do ATLAS** (acima), ou a paleta escrita no Inglês ("carvão, grafite, branco envelhecido, vermelho queimado", com Cormorant e Source Serif), que era a das trilhas antes da Gravura? O kit pressupõe a Gravura; se for a outra, é só trocar os valores em `gravura.css`.
+| Treino | Gravura desde 03/12 (`gravura.css`, acento laranja da luva, abas embaixo) | nada |
+| Inglês | Gravura desde 03/12, tema escuro (`gravura.css`, acento verde-água do pergaminho, abas embaixo) | nada |
 
 ## Como propagar, app por app (quando houver a ordem)
 1. No `<head>`: `fontes.css` e `gravura.css`; no `<html>`: `data-app="<nome>"`.
