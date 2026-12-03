@@ -1,6 +1,17 @@
 # Meus apps
 Repositório pessoal de apps. O dono usa quase só o celular e testa tudo no navegador do celular.
 
+## Prioridade nº 1: nenhuma informação do dono pode se perder
+Vale para toda atualização, edição, migração ou refatoração, antes de qualquer outra regra.
+- Nunca mude o nome de uma chave de localStorage ou IndexedDB sem migrar os dados antigos para a nova, no próprio app, e testar a migração.
+- A validação de cada app (`limpar`/`clean`) precisa aceitar todos os formatos que já existiram e nunca descartar um campo válido. Campo novo entra também em `shared/testes/dados-preservados.test.js`.
+- Ações que substituem tudo (importar, restaurar, zerar) guardam antes o estado atual como cópia (`shared/seguranca.js`: `copiaAntes`). Todo app guarda uma cópia por dia ao abrir (`copiaDoDia`) e mostra as cópias para restaurar.
+- O que está em andamento (cronômetro de treino, foco, sessão de questões, lição) fica salvo enquanto acontece e volta se o app fechar.
+- Os apps nunca recarregam sozinhos com versão nova (isso interrompe o que está em andamento): mostram um aviso e atualizam quando o dono tocar, depois de salvar.
+- A sincronização junta, nunca sobrescreve às cegas; o que foi apagado de propósito continua apagado.
+- Service worker só mexe no cache dele; nunca apaga localStorage, IndexedDB nem caches de outros apps.
+- Antes de concluir uma mudança que toca dados: rodar `node --test` e o teste de navegador do app.
+
 ## Regras
 - Cada app fica em apps/<nome>/ e tem o próprio CLAUDE.md. Altere só o app citado na tarefa. Para mudar shared/, avise antes.
 - Tecnologia: HTML, CSS e JavaScript puros, sem etapa de build e sem frameworks pesados. Tem que funcionar aberto direto no navegador e no GitHub Pages.
@@ -13,5 +24,8 @@ Repositório pessoal de apps. O dono usa quase só o celular e testa tudo no nav
 ## Apps
 - hub: app principal (ATLAS). Abre os outros apps. Veja apps/hub/CLAUDE.md
 - enem: veja apps/enem/CLAUDE.md
-- financeiro, treino, ingles: serão migrados dos artefatos do claude.ai.
+- treino: veja apps/treino/CLAUDE.md (migrado do artefato do claude.ai)
+- ingles: veja apps/ingles/CLAUDE.md (migrado do artefato do claude.ai)
+- financeiro: veja apps/financeiro/CLAUDE.md (substitui o artefato do claude.ai)
+- Estética: Gravura do ATLAS em todos os apps (tema escuro; área da Fátima no claro). Kit e guia em shared/gravura.css e shared/GRAVURA.md.
 - Projetos (Valdória, Barbearia, Bar, Garagem, Curso de IA) não entram no repositório: são só links no hub.

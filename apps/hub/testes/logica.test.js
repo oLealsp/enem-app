@@ -169,3 +169,31 @@ test("clean: projetos marcados como p:true no artefato viram k:proj; emblemas no
   assert.equal(o.apps[1].k, "app");
   assert.equal(o.apps[1].i, "coin");
 });
+
+test("plural: 1 tarefa, 0 e 2 tarefas", () => {
+  assert.equal(L.plural(1, "tarefa", "tarefas"), "1 tarefa");
+  assert.equal(L.plural(0, "tarefa", "tarefas"), "0 tarefas");
+  assert.equal(L.plural(2, "tarefa", "tarefas"), "2 tarefas");
+});
+
+test("agenda aberta depois da meia-noite segue para o novo hoje, mas respeita o dia escolhido", () => {
+  assert.equal(L.seguirHoje("2026-12-02", "2026-12-02", "2026-12-03"), "2026-12-03");
+  assert.equal(L.seguirHoje("2026-12-10", "2026-12-02", "2026-12-03"), "2026-12-10");
+  assert.equal(L.seguirHoje("2026-12-02", "2026-12-02", "2026-12-02"), "2026-12-02");
+});
+
+test("links dos artefatos de Financeiro, Treino e Inglês viram os apps do repositório; Projetos ficam", () => {
+  const o = L.clean({ v: 3, apps: [
+    { id: "fin", n: "Financeiro", u: "https://claude.ai/artifact/AAA", i: "coin", c: "#5A4410", k: "app" },
+    { id: "treino", n: "Treino", u: "https://claude.ai/artifact/BBB", i: "glove", c: "#5E2210", k: "app" },
+    { id: "x1", n: "Trilha Inglês", u: "https://claude.ai/artifact/CCC", i: "scroll", c: "#0C4A4C", k: "app" },
+    { id: "p", n: "Valdória", u: "https://claude.ai/artifact/DDD", i: "shield", c: "#334155", k: "proj" },
+    { id: "s", n: "Site", u: "https://exemplo.com/", i: "link", c: "#334155", k: "app" }
+  ] });
+  assert.deepEqual(o.apps.map(a => a.u), ["../financeiro/", "../treino/", "../ingles/", "https://claude.ai/artifact/DDD", "https://exemplo.com/"]);
+  assert.ok(o.apps.slice(0, 3).every(a => L.linkInterno(a.u)), "abrem dentro do ATLAS");
+});
+
+test("aparelho novo já vem com os quatro apps", () => {
+  assert.deepEqual(L.padrao().apps.map(a => a.u), ["../enem/", "../financeiro/", "../treino/", "../ingles/"]);
+});

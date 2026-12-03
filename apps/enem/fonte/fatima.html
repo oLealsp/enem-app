@@ -6,27 +6,27 @@ body.modo-gate>header,body.modo-gate>#app,body.modo-fatima>header,body.modo-fati
 body.modo-fatima #fat{display:block}
 body.modo-fatima{background:#ECE8DF;color-scheme:light}
 /* escolha de pessoa — mesma tipografia do cabeçalho do app */
-#gate{position:fixed;inset:0;z-index:50;background:#101112;color:#E8E5DD;flex-direction:column;justify-content:center;padding:28px max(6vw,24px);font-family:"Source Serif 4",Georgia,serif}
-#gate .mast{font:700 clamp(40px,11vw,64px)/.95 "Cormorant Garamond",Georgia,serif;margin:0}
-#gate .tag{display:block;border:0;padding:0;background:none;margin:12px 0 44px;font:600 11px "Source Serif 4",Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#9C978D}
-#gate .rot{font:600 11px "Source Serif 4",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;border-left:3px solid #9B3D35;padding-left:10px;margin:0 0 10px}
+#gate{position:fixed;inset:0;z-index:50;background:#1A1917;color:#EDE6D6;flex-direction:column;justify-content:center;padding:28px max(6vw,24px);font-family:"Figtree",system-ui,sans-serif}
+#gate .mast{font:700 clamp(40px,11vw,64px)/.95 "Fraunces",Georgia,serif;margin:0}
+#gate .tag{display:block;border:0;padding:0;background:none;margin:12px 0 44px;font:600 12px "Figtree",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#9C978D}
+#gate .rot{font:600 12px "Figtree",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;border-left:3px solid #8FA9E0;padding-left:10px;margin:0 0 10px}
 #gate .pess{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:92px;background:none;border:0;border-bottom:1px solid #2E3033;color:#E8E5DD;text-align:left;padding:14px 2px;cursor:pointer}
-#gate .pess b{display:block;font:700 34px/1 "Cormorant Garamond",Georgia,serif}
-#gate .pess span span{display:block;margin-top:6px;font:400 14px "Source Serif 4",Georgia,serif;color:#9C978D}
+#gate .pess b{display:block;font:700 34px/1 "Fraunces",Georgia,serif}
+#gate .pess span span{display:block;margin-top:6px;font:400 14px "Figtree",system-ui,sans-serif;color:#9C978D}
 #gate .pess i{font-style:normal;font-size:28px;color:#9C978D}
 .troca-hd{position:absolute;top:14px;right:max(4vw,16px);background:none;border:1px solid var(--line,#2E3033);color:var(--mut,#9C978D);font:600 10.5px var(--serif,Georgia);letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;min-height:0;border-radius:2px;cursor:pointer}
 body>header{position:relative}
 
 /* área da Fátima */
 #fat{--fb:21px;--ink:#1C1E20;--mut:#5C5850;--line:#D6CFC1;--card:#FAF8F3;--acc:#9B3D35;--okc:#2F5D3E;--okbg:#E5EDE4;--nobg:#F3E3DF;
-  color:var(--ink);font:400 var(--fb)/1.55 "Source Serif 4",Georgia,serif;max-width:620px;margin:0 auto;padding:0 18px 56px;min-height:100vh}
+  color:var(--ink);font:400 var(--fb)/1.55 "Figtree",system-ui,sans-serif;max-width:620px;margin:0 auto;padding:0 18px 56px;min-height:100vh}
 #fat *{box-sizing:border-box}
 #fat .mast{padding:22px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
-#fat .mast small{display:block;font:600 10.5px "Source Serif 4",Georgia,serif;letter-spacing:.36em;text-transform:uppercase;color:var(--mut)}
-#fat .mast b{display:block;font:700 1.9em/1 "Cormorant Garamond",Georgia,serif;margin-top:6px}
-#fat h1{font:700 1.75em/1.1 "Cormorant Garamond",Georgia,serif;margin:.2em 0 .25em}
-#fat h2{font:700 1.3em/1.15 "Cormorant Garamond",Georgia,serif;margin:.2em 0 .5em}
-#fat .rot{font:600 11.5px "Source Serif 4",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;border-left:3px solid var(--acc);padding-left:10px;margin:26px 0 8px;color:var(--ink)}
+#fat .mast small{display:block;font:600 12px "Figtree",system-ui,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:var(--mut)}
+#fat .mast b{display:block;font:700 1.9em/1 "Fraunces",Georgia,serif;margin-top:6px}
+#fat h1{font:700 1.75em/1.1 "Fraunces",Georgia,serif;margin:.2em 0 .25em}
+#fat h2{font:700 1.3em/1.15 "Fraunces",Georgia,serif;margin:.2em 0 .5em}
+#fat .rot{font:600 12.5px "Figtree",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;border-left:3px solid var(--acc);padding-left:10px;margin:26px 0 8px;color:var(--ink)}
 #fat p{margin:.45em 0}
 #fat .sub{color:var(--mut);font-size:.8em}
 #fat button{font:inherit;color:inherit;cursor:pointer}
@@ -37,7 +37,7 @@ body>header{position:relative}
 #fat .bt:disabled{opacity:.55;cursor:default}#fat .bt.ok:disabled,#fat .bt.no:disabled{opacity:1}
 #fat .cartao{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 18px;margin:12px 0}
 #fat .mat{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 2px;min-height:86px}
-#fat .mat .num{flex:none;width:2.1em;font:700 1.35em "Cormorant Garamond",Georgia,serif;color:var(--acc)}
+#fat .mat .num{flex:none;width:2.1em;font:700 1.35em "Fraunces",Georgia,serif;color:var(--acc)}
 #fat .mat b{display:block;font-weight:600}
 #fat .mat .sub{display:block}
 #fat .mat .chev{flex:none;color:var(--mut);font-size:1.2em}
@@ -45,38 +45,38 @@ body>header{position:relative}
 #fat .barra i{display:block;height:100%;background:var(--acc)}
 #fat .topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:14px}
 #fat .sair{background:none;border:0;font-size:.75em;color:var(--mut);text-decoration:underline;text-underline-offset:3px;min-height:48px;padding:0 2px}
-#fat .grande{font:700 2.1em/1.15 "Source Serif 4",Georgia,serif;letter-spacing:.04em;text-align:center;margin:.3em 0;word-break:break-word}
+#fat .grande{font:700 2.1em/1.15 "Figtree",system-ui,sans-serif;letter-spacing:.04em;text-align:center;margin:.3em 0;word-break:break-word}
 #fat .sils{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
-#fat .sil{min-width:3.4em;min-height:60px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--ink);background:var(--card);font:600 1.05em "Source Serif 4",Georgia,serif;letter-spacing:.04em}
+#fat .sil{min-width:3.4em;min-height:60px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--ink);background:var(--card);font:600 1.05em "Figtree",system-ui,sans-serif;letter-spacing:.04em}
 #fat .sil.usada{opacity:.25}
-#fat .montagem{min-height:72px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font:600 1.3em "Source Serif 4",Georgia,serif;letter-spacing:.05em;margin:12px 0;padding:8px;text-align:center}
+#fat .montagem{min-height:72px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font:600 1.3em "Figtree",system-ui,sans-serif;letter-spacing:.05em;margin:12px 0;padding:8px;text-align:center}
 #fat .ouvir{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-size:.75em;font-weight:600}
 #fat .ouvir::before{content:"";width:0;height:0;border-left:9px solid var(--acc);border-top:6px solid transparent;border-bottom:6px solid transparent}
 #fat .ok{background:var(--okbg)!important;border-color:var(--okc)!important;color:var(--okc)!important}
 #fat .no{background:var(--nobg)!important;border-color:var(--acc)!important;color:var(--acc)!important}
 #fat .fb{border-left:3px solid var(--okc);background:var(--okbg);padding:12px 14px;margin:14px 0 0;font-size:.9em}
 #fat .fb.ruim{border-left-color:var(--acc);background:var(--nobg)}
-#fat .frase{font:600 1.15em/1.5 "Source Serif 4",Georgia,serif;text-align:center;margin:.4em 0}
-#fat .texto{font:400 1em/1.65 "Source Serif 4",Georgia,serif;background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);padding:14px 16px;white-space:pre-line;margin:8px 0}
+#fat .frase{font:600 1.15em/1.5 "Figtree",system-ui,sans-serif;text-align:center;margin:.4em 0}
+#fat .texto{font:400 1em/1.65 "Figtree",system-ui,sans-serif;background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);padding:14px 16px;white-space:pre-line;margin:8px 0}
 #fat .aviso{font-size:.72em;color:var(--mut);font-style:italic}
 #fat ol.passos{padding-left:0;list-style:none;counter-reset:p;margin:8px 0}
 #fat ol.passos li{counter-increment:p;position:relative;padding:12px 0 12px 48px;border-bottom:1px solid var(--line);min-height:52px}
-#fat ol.passos li::before{content:counter(p);position:absolute;left:0;top:10px;width:34px;font:700 1.3em "Cormorant Garamond",Georgia,serif;color:var(--acc);text-align:center}
+#fat ol.passos li::before{content:counter(p);position:absolute;left:0;top:10px;width:34px;font:700 1.3em "Fraunces",Georgia,serif;color:var(--acc);text-align:center}
 #fat .notas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 #fat .nota{padding:10px 14px;border:1.5px solid var(--ink);background:#fff;font-weight:600;border-radius:3px}
 #fat .tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-#fat .tecl button{min-height:60px;border-radius:4px;border:1px solid var(--line);background:#fff;font:600 1.15em "Source Serif 4",Georgia,serif}
+#fat .tecl button{min-height:60px;border-radius:4px;border:1px solid var(--line);background:#fff;font:600 1.15em "Figtree",system-ui,sans-serif}
 #fat .tecl button.okb{background:var(--ink);color:#F3F0E8;border-color:var(--ink)}
-#fat .visor{font:600 1.5em "Source Serif 4",Georgia,serif;text-align:center;border-bottom:2px solid var(--ink);padding:10px;min-height:64px}
+#fat .visor{font:600 1.5em "Figtree",system-ui,sans-serif;text-align:center;border-bottom:2px solid var(--ink);padding:10px;min-height:64px}
 #fat .msg{background:#fff;border:1px solid var(--line);border-radius:2px 14px 14px 14px;padding:12px 14px;margin:10px 0}
 #fat .msg small{display:block;color:var(--mut);font-size:.7em;margin-bottom:4px}
 #fat .banco{border:1.5px dashed var(--mut);border-radius:6px;padding:14px;background:#fff;margin-top:10px}
-#fat .banco .faixa{font:600 11px "Source Serif 4",Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:10px}
-#fat input.esc{width:100%;min-height:64px;font:600 1.3em "Source Serif 4",Georgia,serif;text-transform:uppercase;text-align:center;border:0;border-bottom:2px solid var(--ink);background:#fff;padding:8px;color:var(--ink)}
+#fat .banco .faixa{font:600 12px "Figtree",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:10px}
+#fat input.esc{width:100%;min-height:64px;font:600 1.3em "Figtree",system-ui,sans-serif;text-transform:uppercase;text-align:center;border:0;border-bottom:2px solid var(--ink);background:#fff;padding:8px;color:var(--ink)}
 #fat .rodape{margin-top:30px;border-top:1px solid var(--line);padding-top:8px}
 #fat .linha{display:flex;gap:10px}#fat .linha>*{flex:1}
 #fat .placar{display:flex;border:1px solid var(--line);margin:12px 0;background:var(--card)}#fat .placar div{flex:1;padding:12px 6px;text-align:center;border-right:1px solid var(--line)}#fat .placar div:last-child{border:0}
-#fat .placar b{display:block;font:700 1.6em/1 "Cormorant Garamond",Georgia,serif}#fat .placar span{display:block;margin-top:6px;font-size:10.5px;line-height:1.3;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+#fat .placar b{display:block;font:700 1.6em/1 "Fraunces",Georgia,serif}#fat .placar span{display:block;margin-top:6px;font-size:12px;line-height:1.3;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
 #fat .dica{border-left:3px solid var(--mut);background:#F4F0E7;padding:10px 14px;margin:12px 0 0;font-size:.88em}
 #fat .dica p{margin:.3em 0}
 #fat .bt.fora{text-decoration:line-through;opacity:.35}
@@ -85,6 +85,26 @@ body>header{position:relative}
 /* painel da Fátima dentro do Progresso do Everton */
 .fp-dias{display:flex;gap:4px;align-items:flex-end;height:80px;margin:12px 0 6px}
 .fp-dias div{flex:1;background:var(--acc,#9B3D35);min-height:2px}.fp-dias div.zero{background:var(--line,#2E3033)}
+/* ===== Gravura clara do ATLAS na área da Fátima (03/12/2026): mesmas cores do tema claro do ATLAS,
+   botões em pílula, cantos arredondados, azul da coruja como acento. Letra grande e botões altos continuam. ===== */
+body.modo-fatima{background:#F4F0E8}
+#fat{--ink:#1E1C19;--mut:#6A6358;--line:#DCD4C5;--card:#FFFDF8;--soft:#EDE7DB;--acc:#14295F;--okc:#1F6B40;--okbg:#E3EFE6;--nobg:#F6E1DC;--pill:#1E1C19;--pill-ink:#FFFDF8}
+#fat .mast b,#fat h1,#fat h2,#fat .mat .num,#fat .placar b{font-variation-settings:"SOFT" 100}
+#fat .bt{border-radius:99px;border-color:var(--line)}
+#fat .bt.pri{background:var(--pill);border-color:var(--pill);color:var(--pill-ink)}
+#fat .cartao{border-radius:24px;padding:22px 20px}
+#fat .sil,#fat .tecl button{border-radius:16px;background:var(--card)}
+#fat .tecl button.okb{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+#fat .nota{border-radius:14px;background:var(--card)}
+#fat .msg{background:var(--card);border-radius:4px 18px 18px 18px}
+#fat .banco{border-radius:18px;background:var(--card)}
+#fat .dica{background:var(--soft);border-left-color:var(--acc);border-radius:0 14px 14px 0}
+#fat .ouvir{background:var(--card)}
+#fat{--bad:#B23A2B}
+#fat .no{border-color:var(--bad)!important;color:var(--bad)!important}
+#fat .fb.ruim{border-left-color:var(--bad)}
+#fat .texto{background:var(--card);border-radius:0 16px 16px 0}
+#fat .placar{border-radius:20px;overflow:hidden}
 </style>
 <div id="gate" role="dialog" aria-label="Quem vai estudar">
   <p class="mast">Trilha do<br>Conhecimento</p><small class="tag">Estude · Evolua · Conquiste</small>
@@ -93,6 +113,8 @@ body>header{position:relative}
   <button class="pess" data-g="fatima"><span><b>Fátima</b><span>Leitura · Matemática · Celular</span></span><i>›</i></button>
 </div>
 <div id="fat"></div>
+<script src="../../shared/sync.js"></script>
+<script src="fatima-logica.js"></script>
 <script>
 {
 /* ---------- quem está usando ---------- */
@@ -101,7 +123,7 @@ const corpo=document.body;
 function modo(m){corpo.classList.remove('modo-gate','modo-fatima');if(m==='gate')corpo.classList.add('modo-gate');if(m==='fatima')corpo.classList.add('modo-fatima');scrollTo(0,0)}
 document.getElementById('gate').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;
   if(b.dataset.g==='adm'){LS.set('quem','adm');modo('adm');dispatchEvent(new HashChangeEvent('hashchange'))}
-  else{LS.set('quem','fatima');modo('fatima');F_ini().then(()=>ir('casa'))}});
+  else{LS.set('quem','fatima');modo('fatima');F_ini().then(()=>{ir('casa');sincF()})}});
 {const h=document.querySelector('body>header');if(h){const b=document.createElement('button');b.className='troca-hd';b.textContent='Trocar';b.onclick=()=>modo('gate');h.appendChild(b)}}
 const quem=LS.get('quem');
 if(quem==='fatima')modo('fatima');else if(quem!=='adm')modo('gate');
@@ -143,7 +165,24 @@ const fidb={open:()=>new Promise(r=>{try{const q=indexedDB.open('enem-questoes',
 const salvaF=()=>{clearTimeout(tF);tF=setTimeout(()=>fidb.put('fatima',F),200)};
 const salvaJa=()=>{clearTimeout(tF);return fidb.put('fatima',F)};
 let iniP=null;
-function F_ini(){return iniP||(iniP=(async()=>{fdb=await fidb.open();const s=await fidb.get('fatima');F=Object.assign(novoF(),s||{});if((s&&s.v||2)<2){F.lic={};F.itens={};F.v=2}})())}
+function F_ini(){return iniP||(iniP=(async()=>{fdb=await fidb.open();const s=await fidb.get('fatima');F=Object.assign(novoF(),s||{});if((s&&s.v||2)<2){F.lic={};F.itens={};F.v=2}
+  try{const l=(await fidb.get('copias-fatima'))||[];if(window.FatimaLogica&&!FatimaLogica.vazio(FatimaLogica.limparF(F))&&!l.some(c=>c.dia===hojeS())){l.unshift({dia:hojeS(),dados:JSON.parse(JSON.stringify(F))});await fidb.put('copias-fatima',l.slice(0,3))}}catch(e){}})())}
+/* ---------- envio automático do progresso dela (atlas/fatima.json, com a chave colada pelo Everton) ---------- */
+const FS={busy:false,t:null,ult:LS.get('fatima-sync-ult')||'',erro:'',puxou:0,recebido:''};
+const temChave=()=>!!(window.AtlasSync&&window.FatimaLogica&&AtlasSync.token());
+async function sincF(){if(!temChave()||!F||FS.busy)return;FS.busy=true;FS.erro='';
+  try{for(let t=0;t<2;t++){const rem=await AtlasSync.ler(FatimaLogica.ARQUIVO);
+      if(rem&&rem.dados&&rem.dados.estado){const voz=F.voz,letra=F.letra;F=Object.assign(novoF(),FatimaLogica.mesclarF(F,rem.dados.estado));F.voz=voz;F.letra=letra;await salvaJa()}
+      if(FatimaLogica.vazio(F))break;
+      try{await AtlasSync.gravar(FatimaLogica.ARQUIVO,FatimaLogica.pacote(F,resumoDados()),rem?rem.sha:null,'fatima '+new Date().toISOString());FS.ult=new Date().toISOString();LS.set('fatima-sync-ult',FS.ult);break}
+      catch(e){if(!e.conflito||t)throw e}}}
+  catch(e){FS.erro=e&&e.message||'sem internet'}
+  finally{FS.busy=false;const el=document.getElementById('fs-st');if(el)el.textContent=statusF()}}
+const agendaF=()=>{clearTimeout(FS.t);if(temChave())FS.t=setTimeout(sincF,1500)};
+const statusF=()=>!temChave()?'':FS.ult?'Progresso enviado ao Everton às '+new Date(FS.ult).toTimeString().slice(0,5)+(FS.ult.slice(0,10)===new Date().toISOString().slice(0,10)?'':' de '+FS.ult.slice(8,10)+'/'+FS.ult.slice(5,7))+'.':'Envio automático ligado.';
+/* no painel do Everton: busca o progresso dela sozinho (no máximo uma vez por minuto) */
+async function puxarF(){if(!temChave()||Date.now()-FS.puxou<60000)return;FS.puxou=Date.now();
+  try{const rem=await AtlasSync.ler(FatimaLogica.ARQUIVO);if(rem&&rem.dados&&rem.dados.resumo){LS.set('fatima-rel',JSON.stringify(rem.dados.resumo));FS.recebido=rem.dados.em||'';fonteP='importado';dispatchEvent(new HashChangeEvent('hashchange'))}}catch(e){}}
 addEventListener('pagehide',()=>{if(F&&corpo.classList.contains('modo-fatima'))fidb.put('fatima',F)});
 
 /* ================= CONTEÚDO ================= */
@@ -364,6 +403,7 @@ function vCasa(){
   <p class="rot">Matérias</p>
   ${Object.entries(MATERIAS).map(([k,m])=>{const f=feitas(k),t=totalLic(k);return `<button class="mat" data-f="materia" data-m="${k}"><span class="num">${m.num}</span><span style="flex:1"><b>${m.nome}</b><span class="sub">Etapa ${etapaDe(k,proxLic(k)).n} de ${etapaDe(k,proxLic(k)).tot} · ${f} de ${t} lições</span><span class="barra"><i style="width:${Math.round(100*f/t)}%"></i></span></span><span class="chev">›</span></button>`}).join('')}
   <div class="rodape">
+   ${temChave()?`<p class="sub" id="fs-st" style="text-align:center">${statusF()}</p>`:''}
    <button class="bt sec peq" data-f="enviar">Enviar meu progresso ao Everton (WhatsApp)</button>
    <button class="bt sec peq" data-f="ajustes">Ajustes de leitura</button>
    <button class="sair" data-f="trocar">Trocar de pessoa</button>
@@ -373,7 +413,8 @@ function vMateria(){const m=MATERIAS[arg];return `<div class="topo"><button clas
   ${m.lic.map((u,i)=>{const r=F.lic[arg+':'+u.id],e=u.et?etapaDe(arg,u):null;return `${e?`<p class="rot" style="margin-top:22px">Etapa ${e.n} de ${e.tot} · ${esc(e.nome)}</p>`:''}<button class="mat" data-f="licao" data-m="${arg}" data-i="${i}" style="min-height:72px"><span class="num">${i+1}</span><span style="flex:1"><b>${esc(u.tit)}</b><span class="sub">${r&&r.n?`Concluída${r.tot?` · ${r.ok} de ${r.tot} acertos`:''}`:'Não iniciada'}</span></span><span class="chev">›</span></button>`}).join('')}`}
 function vAjustes(){return `<div class="topo"><button class="sair" data-f="casa">‹ Início</button></div><h1>Ajustes de leitura</h1>
   <div class="cartao"><p>Tamanho da letra</p><div class="linha"><button class="bt" data-f="letra" data-v="-2">Menor</button><button class="bt" data-f="letra" data-v="2">Maior</button></div></div>
-  <div class="cartao"><p>Leitura em voz alta automática: <b>${F.voz?'ligada':'desligada'}</b></p><button class="bt" data-f="voz">${F.voz?'Desligar':'Ligar'}</button>${temVoz()?btOuvir('Esta é a voz do aplicativo.','Testar a voz'):'<p class="sub">Este aparelho não oferece voz.</p>'}</div>`}
+  <div class="cartao"><p>Leitura em voz alta automática: <b>${F.voz?'ligada':'desligada'}</b></p><button class="bt" data-f="voz">${F.voz?'Desligar':'Ligar'}</button>${temVoz()?btOuvir('Esta é a voz do aplicativo.','Testar a voz'):'<p class="sub">Este aparelho não oferece voz.</p>'}</div>
+  <div class="cartao"><p><b>Envio automático para o Everton</b></p>${temChave()?`<p class="sub">Ligado. Cada lição vai sozinha para o Everton quando houver internet.</p><p class="sub" id="fs-st">${statusF()}</p>${AtlasSync.origemToken()==='atlas'?'<button class="bt sec peq" data-f="fs-sair">Desligar</button>':''}`:`<p class="sub">O Everton cola aqui a chave dele uma vez. Depois, o progresso vai sozinho.</p><input class="campo" id="fs-tk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do Everton" style="width:100%;font:inherit;font-size:.8em;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)"><button class="bt pri peq" data-f="fs-ligar">Ligar</button><p class="sub" id="fs-msg"></p>`}</div>`}
 
 /* ---------- ajuda em etapas (andaime: apoio que vai sendo retirado) ---------- */
 const normDig=(v,c)=>{let x=String(v).replace(/\s+/g,' ').trim();if(!c.acento)x=x.normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!c.caixa)x=x.toUpperCase();return x};
@@ -443,7 +484,9 @@ function vPix(c){const t=c.tarefa,e=aula.pix||(aula.pix={passo:0,valor:''});cons
 
 function responde(ok,v){const c=aula.cards[aula.pos],aj=(aula.aj||0)>0;aula.resp={ok,v,aj};aula.tot++;if(ok)aula.ok++;if(aj)aula.h=(aula.h||0)+1;aula.mostrar=false;
   registra(c.k,ok,c,aj);if(!ok&&!c.rev&&c.t!=='pratica'&&(aula.nrep=(aula.nrep||0)+1)<=4){const cp=Object.assign({},c,{rev:true});if(cp.ops)cp.ops=emb(cp.ops);if(cp.pecas)cp.pecas=emb(cp.pecas);aula.cards.splice(Math.min(aula.pos+3,aula.cards.length),0,cp)}
-  if(F.voz)falar(ok?'Correto.':'A resposta correta é '+String(fmtCert(c)).toLowerCase());salvaF();desenha()}
+  if(F.voz)falar(ok?'Correto.':'A resposta correta é '+String(fmtCert(c)).toLowerCase());salvaF();desenha();
+  /* animação (shared/movimento.js): a resposta aparece com um pulo; vibra diferente no acerto e no erro */
+  if(window.AtlasMovimento){AtlasMovimento.depois('#fat .fb',ok?'mv-pop':'mv-entra');AtlasMovimento.vibrar(ok?15:[30,40,30])}}
 function pedeAjuda(){const c=aula.cards[aula.pos],ds=dicasDe(c),u=aula.aj||0;if(u>=ds.length)return;const d=ds[u];aula.aj=u+1;
   if(d==='elim'){const errs=c.ops.filter(o=>o!==c.cert&&!(aula.fora||[]).includes(o));(aula.fora??=[]).push(errs[Math.floor(Math.random()*errs.length)])}
   if(d==='ver'){aula.mostrar=true;const p=aula.pos;setTimeout(()=>{if(aula&&aula.pos===p){aula.mostrar=false;desenha()}},3500)}
@@ -453,8 +496,9 @@ function seguir(){tempoAtivo();if(aula.pos>=aula.cards.length-1){terminaAula(tru
 function terminaAula(completa){tempoAtivo();const min=Math.round(aula.ativo/60000*10)/10;
   if(aula.tot||min>=.2)F.sess.push({d:hojeS(),ini:aula.ini,min,mat:aula.m,lic:aula.id,ok:aula.ok,tot:aula.tot,h:aula.h||0,completa});
   if(completa){const k=aula.m+':'+aula.id,r=F.lic[k]||(F.lic[k]={n:0});r.n++;r.ult=hojeS();r.ok=aula.ok;r.tot=aula.tot}
-  salvaJa();const res={completa,min,ok:aula.ok,tot:aula.tot,m:aula.m,tit:aula.tit};aula=null;tela=completa?'fim':'casa';arg=res;desenha();scrollTo(0,0)}
+  salvaJa();agendaF();const res={completa,min,ok:aula.ok,tot:aula.tot,m:aula.m,tit:aula.tit};aula=null;tela=completa?'fim':'casa';arg=res;desenha();scrollTo(0,0)}
 function vFim(){const r=arg||{},mh=minHoje();if(F.voz)setTimeout(()=>falar('Lição concluída.'),300);
+  if(!r._festa&&window.AtlasMovimento){r._festa=1;setTimeout(()=>AtlasMovimento.celebrar(['#8FA9E0','#E9B14C','#7CC49A','#C85A3A'],true),150)}
   return `${mast()}<p class="rot" style="margin-top:0">Lição concluída</p><h1>${esc(r.tit||'')}</h1>
   <div class="placar"><div><b>${r.tot?r.ok+'/'+r.tot:'—'}</b><span>acertos</span></div><div><b>${Math.max(1,mh)}</b><span>min hoje</span></div><div><b>${feitas(r.m)}/${totalLic(r.m)}</b><span>lições</span></div></div>
   ${mh<META?'<button class="bt pri" data-f="hoje">Continuar estudando</button>':'<p>Meta de hoje cumprida.</p>'}
@@ -477,6 +521,7 @@ const nomeItem=k=>{const p=k.split(':');if(p[0]==='mat')return 'Matemática: '+(
   const t={mont:'montar',graf:'escrita de',dit:'ditado de',frase:'frase',atn:'atenção:',err:'achar erro:',fat:'frase atenta'}[p[1]];return 'Leitura: '+(t?t+' '+(p[2]||'').toLowerCase():(LER.find(x=>x.id===p[1])||{tit:p[1]}).tit)};
 window.fatPainel=function(){
   if(!F){F_ini().then(()=>dispatchEvent(new HashChangeEvent('hashchange')));return '<div class="card"><p>Carregando…</p></div>'}
+  puxarF();
   const {d,fonte,ambos}=dadosPainel(),s=d.s||[],h=hojeS(),br=x=>x?x.split('-').reverse().slice(0,2).join('/'):'—';
   const ult=s.length?s[s.length-1][0]:null,dias14=[...Array(14)].map((_,i)=>somaDias(h,i-13)),porDia=Object.fromEntries(dias14.map(x=>[x,0]));
   for(const x of s)if(x[0] in porDia)porDia[x[0]]+=Math.max(x[2],x[4]?.5:0);
@@ -499,7 +544,7 @@ window.fatPainel=function(){
     const velho=fonte==='importado'&&d.em&&d.em<somaDias(h,-7);
     return (velho?`<div class="card warn"><p style="margin:0"><b>O último relatório tem mais de uma semana.</b> Peça para ela tocar em "Enviar meu progresso ao Everton".</p></div>`:'')+(tips.length?`<div class="card"><h3>Como ajudar esta semana</h3><ol style="margin:0;padding-left:1.2em">${tips.slice(0,5).map(t=>`<li style="margin:0 0 8px">${esc(t)}</li>`).join('')}</ol></div>`:'')+(fortes.length?`<div class="card"><h3>Pontos fortes</h3><p style="margin:0">${fortes.slice(0,8).map(esc).join(' · ')}</p><p class="mut" style="font-size:.85em;margin:8px 0 0">Lições com 90% ou mais de acerto. Vale elogiar.</p></div>`:'')})()}
   <div class="card"><h3>Pontos de atenção</h3>${(d.d||[]).length?`<table><tbody>${d.d.map(([k,ok,er])=>`<tr><td>${esc(nomeItem(k))}</td><td>${er} erro${er>1?'s':''} · ${ok} acerto${ok!==1?'s':''}</td></tr>`).join('')}</tbody></table><p class="mut" style="font-size:.85em">Estes itens voltam sozinhos na revisão dela. Se algum persistir, vale sentar 5 minutos com ela nesse ponto.</p>`:'<p class="mut">Nenhum erro registrado ainda.</p>'}</div>
-  <div class="card"><h3>Receber relatório</h3><p class="mut" style="font-size:.9em">Quando ela estuda no celular dela, os dados ficam lá. Peça para ela tocar em "Enviar meu progresso ao Everton". Copie a mensagem inteira recebida no WhatsApp e cole aqui.</p><textarea id="fp-rel" rows="4" style="width:100%" placeholder="Cole aqui a mensagem"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-fp="importar">Atualizar</button>${ambos?`<button data-fp="fonte">${fonte==='local'?'Ver relatório recebido':'Ver dados deste aparelho'}</button>`:''}</div></div>`};
+  <div class="card"><h3>Receber relatório</h3><p class="mut" style="font-size:.9em">${temChave()?(FS.recebido?'Recebido automaticamente: progresso enviado por ela em '+FS.recebido.slice(8,10)+'/'+FS.recebido.slice(5,7)+' às '+new Date(FS.recebido).toTimeString().slice(0,5)+'. ':'')+'Com a sua chave colada nos Ajustes de leitura do celular dela, o progresso chega sozinho. Sem internet, ela ainda pode mandar pelo WhatsApp e você cola aqui.':'Quando ela estuda no celular dela, os dados ficam lá. Peça para ela tocar em "Enviar meu progresso ao Everton". Copie a mensagem inteira recebida no WhatsApp e cole aqui.'}</p><textarea id="fp-rel" rows="4" style="width:100%" placeholder="Cole aqui a mensagem"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-fp="importar">Atualizar</button>${ambos?`<button data-fp="fonte">${fonte==='local'?'Ver relatório recebido':'Ver dados deste aparelho'}</button>`:''}</div></div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;
   if(b.dataset.fp==='importar'){const d=lerCodigo((document.getElementById('fp-rel')||{}).value||'');if(!d){toast2('Não encontrei o código. Cole a mensagem inteira, incluindo a parte "FATIMA1:".');return}LS.set('fatima-rel',JSON.stringify(d));fonteP='importado';toast2('Relatório da Fátima atualizado.')}
   else if(b.dataset.fp==='fonte'){fonteP=fonteP==='importado'?'local':'importado'}
@@ -509,6 +554,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!
 raiz.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled)return;const f=b.dataset.f,v=b.dataset.v;
   if(f==='falar'){falar(b.dataset.t);return}
   if(f==='casa'){aula=null;ir('casa')}
+  else if(f==='fs-ligar'){const t=(document.getElementById('fs-tk')||{}).value||'';if(!AtlasSync.tokenValido(t)){const m=document.getElementById('fs-msg');if(m)m.textContent='Isso não parece a chave. Ela começa com github_pat_.';return}AtlasSync.definirToken(t);desenha();sincF()}
+  else if(f==='fs-sair'){AtlasSync.definirToken('');desenha()}
   else if(f==='trocar'){modo('gate')}
   else if(f==='ajustes'){ir('ajustes')}
   else if(f==='letra'){F.letra=Math.max(18,Math.min(30,(F.letra||21)+(+v)));salvaF();desenha()}
@@ -536,6 +583,7 @@ raiz.addEventListener('input',e=>{if(e.target.id==='f-esc'&&aula)aula.txt=e.targ
 function toast2(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast2.t);toast2.t=setTimeout(()=>t.hidden=true,3500);if(F&&F.voz&&corpo.classList.contains('modo-fatima'))falar(m)}
 
 window.__f={F:()=>F,ir,lerCodigo,textoRelatorio,ext,extR,MATERIAS,aula:()=>aula};
-F_ini().then(()=>{if(corpo.classList.contains('modo-fatima'))ir('casa')});
+F_ini().then(()=>{if(corpo.classList.contains('modo-fatima')){ir('casa');sincF()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&F&&corpo.classList.contains('modo-fatima'))sincF()});
 }
 </script>

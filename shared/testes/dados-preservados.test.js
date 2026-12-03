@@ -1,0 +1,59 @@
+// Prioridade do repositório: nenhuma informação se perde. Cada app valida o estado ao abrir, importar e sincronizar
+// (limpar/clean). Estes testes passam um estado completo e realista por essa validação e exigem que nada suma.
+// Ao acrescentar um campo novo num app, acrescente-o aqui também.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const ida = (L, fn, x) => L[fn](JSON.parse(JSON.stringify(L[fn](x))));
+
+test("Treino: treinos, séries, provas, notas, conquistas e cronômetro em andamento sobrevivem", () => {
+  const T = require("../../apps/treino/logica.js");
+  const x = { v: 1, start: "2026-12-01", rest: 75, pu: 5, atualizado: 9, tab: "treino", sel: 3, unlocked: { 2: true }, badges: { primeiro: "2026-12-01" },
+    cron: { day: 3, t0: 1796300000000, base: 120 },
+    sessions: { 1: { sets: { "flexao#0": "12", "flexao#1": 10 }, done: { "flexao#0": true }, chk: { "b0#1": true }, rounds: { "b2#0": true }, prova: { flexoes: "15", alcance: "pés" },
+      status: "completa", secs: 1800, rpe: "7", energy: "8", quality: "9", notes: "Joelho bem", u: 4 } } };
+  const o = T.limpar(x);
+  assert.deepEqual(ida(T, "limpar", x), o, "validar de novo não muda nada");
+  assert.deepEqual(o.sessions[1], x.sessions[1]);
+  assert.deepEqual(o.cron, x.cron, "cronômetro em andamento");
+  for (const k of ["start", "rest", "pu", "atualizado", "tab", "sel", "unlocked", "badges"]) assert.deepEqual(o[k], x[k], k);
+});
+
+test("Inglês: unidades, questões, revisões, textos, dias, calibração e prova de nível sobrevivem", () => {
+  const I = require("../../apps/ingles/logica.js");
+  const x = { v: 2, updated: 7, atualizado: 7, placement: { ok: 12, n: 20, d: "2026-12-01" }, units: { u1: { st: "done", best: 7 } }, ust: { u1: { log: { pre: "2026-12-01" }, pre: true, notes: "dúvida", qa: [["p", "r"]] } },
+    qs: { "u1-0": { ok: 2, n: 3, last: "2026-12-02", lc: "c", fr: 1 } }, review: [{ q: "u1-0", box: 1, due: "2026-12-05" }], texts: { t1: { score: 3, n: 4 } },
+    gen: [{ id: "g1", th: "eco", lv: "B1", t: "T", p: ["a"], g: [["a", "b"]], q: [["?", ["a", "b"], 0, "e", "d"]], ai: true }], evals: [{ d: "2026-11-29", ok: 7, n: 10, pts: 6.5 }],
+    days: { "2026-12-01": { app: 600, duo: 10, gem: 5, done: true, kind: "gram" } }, cal: { c: { ok: 5, n: 6 }, d: { ok: 1, n: 2 }, g: { ok: 0, n: 1 } } };
+  const o = I.limpar(x);
+  assert.deepEqual(ida(I, "limpar", x), o);
+  for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+});
+
+test("Financeiro: valores, listas, meses, confirmações e extrato sobrevivem", () => {
+  const F = require("../../apps/financeiro/logica.js");
+  const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
+    renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [{ id: "f1", n: "Fatura", min: 90000, max: 100000, nota: "" }],
+    fixos: [{ id: "x1", n: "TIM", v: 8650, on: false, nota: "dia 15" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
+    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true } } },
+    extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12" };
+  const o = F.limpar(x);
+  assert.deepEqual(ida(F, "limpar", x), o);
+  for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+});
+
+test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem", () => {
+  const L = require("../../apps/hub/logica.js");
+  const base = L.padrao();
+  const x = Object.assign(base, { nome: "Pessoa", atualizado: 9,
+    tasks: [{ id: "t1", t: "Tarefa", l: "hoje", a: "Casa", done: false, doneAt: "", foco: true }],
+    events: [L.newEvent({ id: "e1", t: "Evento", d: "2026-12-06", h: "20:00", r: "weekly", days: [6] })],
+    goals: [{ id: "g1", t: "Meta", why: "porque", hz: "sonho", a: "Estudo", steps: [{ id: "s1", t: "passo", done: true }] }],
+    habits: [L.newHabit({ id: "h1", n: "Ler", type: "num", unit: "folhas", target: 10, created: "2026-11-01", log: { "2026-12-01": 12 }, notes: { "2026-12-01": "bom" } })] });
+  const o = L.clean(x);
+  assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
+  assert.equal(o.nome, "Pessoa");
+  assert.deepEqual(o.tasks, x.tasks);
+  assert.equal(o.events[0].t, "Evento"); assert.equal(o.events[0].r, "weekly");
+  assert.deepEqual(o.goals[0].steps, x.goals[0].steps);
+  assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
+});

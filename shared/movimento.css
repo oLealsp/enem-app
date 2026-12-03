@@ -1,0 +1,58 @@
+/* Movimento: animações e efeitos dos apps do ATLAS (aprovados pelo dono em 03/12/2026; demo da proposta).
+   Só visual: nada aqui mexe em dados. Nenhum efeito passa de 0,6 s. Com "reduzir movimento" no celular, tudo fica parado.
+   Usa a propriedade `scale` (e não `transform`), para não brigar com transformações que os apps já usam. */
+:root{--mv-mola:cubic-bezier(.34,1.56,.64,1);--mv-suave:cubic-bezier(.2,.8,.2,1);--mv-cor:var(--g-acc,#7CC49A)}
+
+/* 1. resposta ao toque: o botão afunda um pouco */
+:is(button,.btn,a.btn,.g-btn,.app,.chip,.tab,[role=button],.mat,.pess,.tr-row,.sosb,.catb):not(:disabled){transition:scale .18s var(--mv-mola),filter .18s,background-color .2s,border-color .2s,color .2s}
+:is(button,.btn,a.btn,.g-btn,.app,.chip,.tab,[role=button],.mat,.pess,.tr-row,.sosb,.catb):not(:disabled):active{scale:.96;filter:brightness(.93)}
+.mv-onda{position:absolute;border-radius:50%;scale:0;background:currentColor;opacity:.22;pointer-events:none;animation:mv-onda .55s var(--mv-suave) forwards;z-index:0}
+@keyframes mv-onda{to{scale:4;opacity:0}}
+
+/* 2. marcar (hábito, série, alternativa, tarefa): pulo + anel que se espalha */
+.mv-pop{animation:mv-pop .4s var(--mv-mola)}
+@keyframes mv-pop{0%{scale:.82}60%{scale:1.14}100%{scale:1}}
+.mv-anel{position:relative}
+.mv-anel::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--mv-cor);pointer-events:none;animation:mv-anel .6s ease-out forwards}
+@keyframes mv-anel{from{scale:1;opacity:.9}to{scale:1.6;opacity:0}}
+
+/* 3. sair (tarefa concluída): risca e some deslizando */
+.mv-sai{position:relative;overflow:hidden;animation:mv-sai .34s var(--mv-suave) forwards}
+.mv-sai::after{content:"";position:absolute;left:48px;right:56px;top:50%;height:2px;background:currentColor;opacity:.5;transform-origin:left;animation:mv-risca .2s var(--mv-suave) forwards}
+@keyframes mv-risca{from{scale:0 1}to{scale:1 1}}
+@keyframes mv-sai{0%,45%{opacity:1;translate:0}100%{opacity:0;translate:28px}}
+
+/* 4. timer: pulso nos últimos segundos e brilho no fim; anel de progresso (--mv-p de 0 a 100) */
+.mv-pulso{animation:mv-pulso .9s ease-in-out infinite}
+@keyframes mv-pulso{50%{scale:1.1}}
+.mv-brilho{animation:mv-brilho .8s ease-out}
+@keyframes mv-brilho{0%{filter:none}40%{filter:drop-shadow(0 0 14px var(--mv-cor))}100%{filter:none}}
+.mv-anelp{background:radial-gradient(closest-side,var(--mv-fundo,var(--g-soft,#2C2A27)) 80%,transparent 82%),conic-gradient(var(--mv-cor) calc(var(--mv-p,0)*1%),rgba(127,127,127,.22) 0) !important}
+
+/* 5. confete */
+.mv-confete{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:9999;animation:mv-cai 1.3s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes mv-cai{to{translate:var(--dx) var(--dy);rotate:var(--r);opacity:0}}
+
+/* 6. troca de aba: ícone da aba ativa sobe; conteúdo entra deslizando */
+:is(nav a,.tabs button,#tabs button,.g-nav a) svg{transition:translate .3s var(--mv-mola),scale .3s var(--mv-mola)}
+:is(nav a[aria-current=page],nav a.on,.tabs button.on,#tabs button[aria-current=true],.g-nav a[aria-current=page]) svg{translate:0 -2px;scale:1.12}
+.mv-entra{animation:mv-entra .28s var(--mv-suave)}
+@keyframes mv-entra{from{opacity:0;translate:0 10px}}
+
+/* 7. número que contou: o ganho sobe e some */
+.mv-ganho{position:absolute;pointer-events:none;font-weight:700;color:var(--g-good,#7CC49A);animation:mv-ganho .9s var(--mv-suave) forwards;white-space:nowrap}
+@keyframes mv-ganho{0%{opacity:0;translate:0 6px}30%{opacity:1}100%{opacity:0;translate:0 -18px}}
+
+/* 8. cartões entrando em sequência ao abrir uma tela */
+.mv-seq>*{animation:mv-entra .36s var(--mv-suave) both}
+.mv-seq>*:nth-child(2){animation-delay:.05s}.mv-seq>*:nth-child(3){animation-delay:.1s}.mv-seq>*:nth-child(4){animation-delay:.15s}.mv-seq>*:nth-child(n+5){animation-delay:.2s}
+
+/* avisos flutuantes sobem de baixo */
+.mv-aviso:not([hidden]){animation:mv-aviso .32s var(--mv-mola)}
+@keyframes mv-aviso{from{translate:0 120%;opacity:0}}
+
+/* reduzir movimento: tudo parado (só as cores mudam) */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .mv-onda,.mv-confete,.mv-ganho{display:none!important}
+}

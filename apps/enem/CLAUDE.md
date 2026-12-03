@@ -4,29 +4,45 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## O que faz
 - **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
-- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), cada um com status, texto-base, videoaula e roteiro "O que você precisa saber".
+- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**`, `*itálico*` e `[[fig:nome]]` (figura SVG de `fonte/dados/figuras.json`, gerado por `figuras.py`, que também põe o marcador no texto; 12 figuras em Matemática e Natureza).
 - **Questões**: banco de questões com filtros em cascata, simulados, revisão espaçada, favoritas, notas e caderno de erros (ponte com o caderno físico: código e foto da página).
 - **Progresso**: desempenho por área, nota estimada pela TRI e aba da Fátima.
 - **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
 - Tela de entrada escolhe a pessoa: o dono (`adm`) ou a Fátima (`fatima`), que tem uma área própria em tema claro.
 
+## Visual
+- Gravura do ATLAS (desde 03/12/2026): carvão quente, Fraunces nos títulos, Figtree no texto, botões em pílula, cartões arredondados, azul da coruja (#8FA9E0) como acento. É a última camada do CSS (`v6`) no `app.src.html`; as camadas antigas ficaram por baixo.
+- Abas numa barra fixa embaixo, com ícones; a barra some durante a resolução de questões (`body.sessao`).
+- Área da Fátima: tema claro do ATLAS (fundo #F4F0E8, cartões #FFFDF8, pílula escura, acento azul-coruja #14295F, erro #B23A2B), letra grande e botões altos mantidos. Bloco "Gravura clara" no fim do primeiro `<style>` de `fonte/fatima.html`.
+- Fontes de `../../shared/fontes.css` (funcionam offline; o `sw.js` guarda).
+
+## Animações
+- `shared/movimento.css/js` (desde 03/12/2026, só visual; carregados no `app.src.html`): onda e vibração leve ao tocar, alternativa marcada dá um pulo, vibração diferente para acerto e erro ao conferir, celebração discreta no fim da sessão de questões e do foco, celebração completa ao finalizar um conteúdo, brilho e 3 vibrações quando o foco cumpre o mínimo, relógio do simulado pulsa nos últimos 10 s, minutos de hoje contam até o valor novo, cartões entram em sequência ao trocar de tela.
+- Área da Fátima: a resposta aparece com um pulo e a lição concluída tem celebração discreta.
+- Dados › Toque: "Vibração ao tocar" (`atlas:vibrar`, vale para todos os apps). Com "reduzir movimento" no celular, nada anima.
+
 ## Arquivos principais
 - `index.html`: o app inteiro, **gerado**. Não edite à mão.
 - `fonte/app.src.html`: código-fonte do app (HTML, CSS e JS num arquivo só). A lógica e a interface estão misturadas aqui.
 - `fonte/fatima.html`: tela de escolha de pessoa e área da Fátima, embutida no index pelo build.
-- `fonte/build.py`: monta o app. Troca os marcadores `/*TAX*/`, `/*SEED*/`, `/*TERMO*/`, `/*CONT*/`, `/*SABER*/` e `/*INC*/` pelos JSON de `fonte/dados/` e embute o fatima.html.
+- `fonte/build.py`: monta o app. Troca os marcadores `/*TAX*/`, `/*SEED*/`, `/*TERMO*/`, `/*CONT*/`, `/*SABER*/`, `/*INC*/` e `/*FIG*/` pelos JSON de `fonte/dados/` e embute o fatima.html.
   Fluxo: `cd fonte && python3 build.py && cp index.html ../index.html` (o `fonte/index.html` não vai para o repositório).
 - `fonte/dados/`: trilha (`trilha-ordem.json`), taxonomia, TRI, textos e vídeos por conteúdo (`conteudos-*.json`, `saber.json`), questões incompletas, além dos scripts que geram esses JSON (`fonte_*.py`, `gera_ch.py`). Nada pessoal: o app publicado começa vazio.
 - `fonte/converter*.py`, `classificar*.py`, `casar_tri*.py`, `enriquecer.py`, `novos_anos.py`: scripts que geram os pacotes de provas.
+- `fonte/dados/explicacoes.json` + `fonte/explicar.py`: explicações escritas à mão (e correções de assunto) aplicadas aos pacotes; sobem a versão do pacote. Começaram pelas 11 questões erradas até 03/12/2026.
 - `packs/`: provas oficiais em JSON (`enem-AAAA.json`, cerca de 115 MB) e `index.json`. O app baixa via `fetch('packs/…')`.
+- `fatima-logica.js`: validação e junção do progresso da Fátima (`limparF`, `mesclarF`, `pacote`). Carregado pelo `fatima.html`.
 - `sw.js`: service worker. Cache `enem-app-vN` (só apaga caches com prefixo `enem-`); a página vem sempre da rede primeiro e os packs não passam pelo cache. Suba o número da versão quando mudar os arquivos fixos.
 - `manifest.webmanifest`, `icon.svg`: PWA.
 
 ## Onde ficam os dados
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
 - **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
+- **Progresso da Fátima**: IndexedDB `fatima` no aparelho dela (+ `copias-fatima`, uma por dia). Com a chave do Everton colada em Ajustes de leitura (fica em `atlas:sync-token`), cada lição vai sozinha para `atlas/fatima.json` (estado completo + resumo); a junção (`fatima-logica.js`, `mesclarF`) une sessões e nunca apaga nada, e um celular novo recupera tudo. A aba Progresso › Fátima do Everton busca esse arquivo sozinha. O envio pelo WhatsApp continua como alternativa.
 - **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
-- **Backup**: a aba Dados gera um JSON (`tipo: progresso-enem`) e restaura a partir dele.
+- **Cópias automáticas**: IndexedDB `copias` (uma por dia, últimos 3 dias, mais cópias "antes de restaurar/zerar"); aba Dados › Cópias automáticas.
+- **Versão nova**: o app não recarrega sozinho; mostra "Versão nova pronta · Atualizar" e só recarrega ao tocar, depois de salvar.
+- **Backup**: a aba Dados baixa um arquivo `trilha-enem-AAAA-MM-DD.json` (`tipo: progresso-enem`) ou gera o texto para copiar, e restaura a partir de arquivo ou texto colado.
 
 ## Testes
 Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport de celular).
@@ -34,6 +50,10 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
 - Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
 - As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
+- `teste_fatima_sync.py` cobre o envio automático da Fátima com GitHub simulado (envio, recebimento no painel, celular novo). A lógica da junção tem testes `node --test` em `testes/fatima.test.js`.
+- `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
+- `teste_movimento.py` cobre as animações e o "reduzir movimento" (o servidor dele começa na raiz do repositório, para achar `../../shared/`). Nos outros testes, o servidor começa em `apps/enem/` e os arquivos de `shared/` aparecem como 404 no console, sem falhar.
+- `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 
@@ -42,5 +62,5 @@ Ainda não resolvidas. Não mude sem combinar antes.
 - Os testes são Python/Playwright, não `node --test`, e a lógica não está separada da interface.
 - Existe etapa de build (`build.py`), embora o `index.html` gerado fique no repositório e abra direto no navegador.
 - O diário, as lacunas e o progresso exportados do Notion saíram do app em 01/12/2026, mas continuam no histórico do git.
-- O progresso fica no IndexedDB, não no localStorage. O backup existe, mas por texto JSON na tela, não por arquivo.
+- O progresso fica no IndexedDB, não no localStorage.
 - As chaves genéricas de localStorage (`quem`, `sync-*`) podem colidir com outros apps no mesmo domínio do GitHub Pages.

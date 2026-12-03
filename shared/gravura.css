@@ -1,0 +1,66 @@
+/* Gravura: a estética do ATLAS, empacotada para os outros apps (preparado em 03/12/2026, ainda não aplicado em nenhum app).
+   Fonte da verdade: o bloco "Atlas · Gravura" em apps/hub/index.html. Guia: shared/GRAVURA.md. Prévia: shared/gravura-demo.html.
+
+   Como usar (quando for a hora):
+     <link rel="stylesheet" href="../../shared/fontes.css">
+     <link rel="stylesheet" href="../../shared/gravura.css">
+     <html data-app="treino">   (escolhe o acento do app pelo emblema do ATLAS)
+   Este arquivo NÃO muda nada sozinho: só define variáveis --g-* e classes com prefixo g-.
+   A página só muda onde usar essas classes ou ligar as variáveis do app às --g-*. */
+
+:root{
+  /* superfícies e texto (escuro, padrão) */
+  --g-bg:#1A1917; --g-card:#23211F; --g-soft:#2C2A27; --g-line:#36332F;
+  --g-ink:#EDE6D6; --g-muted:#A39D92; --g-iv:#E9DFC4;
+  /* ação principal: pílula marfim com texto carvão */
+  --g-pill:#D9D3C7; --g-pill-ink:#1A1917;
+  /* estados */
+  --g-good:#7CC49A; --g-bad:#E8806F; --g-warn:#E9B14C;
+  /* cor profunda e acento (padrão: verde do ATLAS; cada app troca pelo do seu emblema) */
+  --g-deep:#123B22; --g-acc:#7CC49A;
+  /* tipografia e forma */
+  --g-fd:"Fraunces",Georgia,serif; --g-fb:"Figtree",system-ui,sans-serif;
+  --g-r-card:24px; --g-r-in:12px; --g-r-pill:99px;
+  --g-min-font:12px; --g-touch:44px;
+}
+/* acento de cada app, tirado do emblema dele no ATLAS (a cor profunda é a do fundo do emblema;
+   o acento é a mesma cor clareada para ter contraste sobre o carvão) */
+[data-app=trilha]{--g-deep:#14295F;--g-acc:#8FA9E0}
+[data-app=financeiro]{--g-deep:#5A4410;--g-acc:#D9B45A}
+[data-app=treino]{--g-deep:#5E2210;--g-acc:#E8804A}
+[data-app=ingles]{--g-deep:#0C4A4C;--g-acc:#4FC9C4}
+
+/* tema claro (o ATLAS tem; opcional nos outros) */
+:root[data-theme=light]{--g-bg:#F4F0E8;--g-card:#FFFDF8;--g-soft:#EDE7DB;--g-line:#DCD4C5;--g-ink:#1E1C19;--g-muted:#6A6358;
+  --g-pill:#1E1C19;--g-pill-ink:#FFFDF8;--g-good:#1F6B40;--g-bad:#B23A2B}
+
+/* ---------- peças ---------- */
+.g-body{margin:0;background:var(--g-bg);color:var(--g-ink);font:15.5px/1.5 var(--g-fb);-webkit-font-smoothing:antialiased}
+.g-titulo,.g-body h1,.g-body h2,.g-body h3{font-family:var(--g-fd);font-variation-settings:"SOFT" 100;letter-spacing:-.01em;margin:0}
+.g-voltar{display:inline-flex;align-items:center;min-height:var(--g-touch);color:var(--g-muted);text-decoration:none;font:600 14px var(--g-fb);letter-spacing:.04em}
+.g-card{background:var(--g-card);border:1px solid var(--g-line);border-radius:var(--g-r-card);padding:18px}
+.g-hero{background:var(--g-deep);color:var(--g-iv);border-radius:28px;padding:22px 20px}
+.g-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--g-touch);padding:0 18px;border-radius:var(--g-r-pill);
+  border:1.5px solid var(--g-line);background:var(--g-card);color:var(--g-ink);font:600 15px var(--g-fb);cursor:pointer;text-decoration:none}
+.g-btn.pri{background:var(--g-pill);border-color:var(--g-pill);color:var(--g-pill-ink)}
+.g-btn.ghost{background:none;border-color:transparent;color:var(--g-acc)}
+.g-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:var(--g-r-pill);border:1.5px solid var(--g-line);background:none;color:var(--g-ink);font:600 14px var(--g-fb)}
+.g-chip[aria-pressed=true],.g-chip.on{background:var(--g-pill);border-color:var(--g-pill);color:var(--g-pill-ink)}
+.g-tag{display:inline-block;font:600 12px var(--g-fb);padding:2px 9px;border-radius:var(--g-r-pill);background:var(--g-soft);color:var(--g-muted)}
+.g-in{width:100%;box-sizing:border-box;min-height:var(--g-touch);padding:10px 12px;border-radius:var(--g-r-in);border:1.5px solid var(--g-line);background:var(--g-bg);color:var(--g-ink);font:16px var(--g-fb)}
+.g-in:focus{outline:none;border-color:var(--g-acc)}
+.g-kicker{font:600 12.5px var(--g-fb);color:var(--g-muted);letter-spacing:.04em}
+.g-acento{color:var(--g-acc)}
+/* barra de navegação embaixo, com ícone e rótulo (5 itens) */
+.g-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--g-bg);border-top:1px solid var(--g-line)}
+.g-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:14px;
+  color:var(--g-muted);text-decoration:none;font:600 12px var(--g-fb)}
+.g-nav a svg{width:22px;height:22px}
+.g-nav a[aria-current=page],.g-nav a.on{color:var(--g-ink);font-weight:700}
+.g-com-nav{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+/* aviso flutuante, acima da barra */
+.g-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:50;
+  background:var(--g-iv);color:#1A1917;border-radius:12px;padding:10px 16px;font:15px var(--g-fb);max-width:calc(100vw - 32px)}
+@media (min-width:900px){.g-nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--g-line);border-radius:22px}}
+@media (prefers-reduced-motion:reduce){.g-body *{transition:none!important}}

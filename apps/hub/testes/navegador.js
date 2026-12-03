@@ -7,7 +7,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), os = r
 const RAIZ = path.resolve(__dirname, "../../.."), PORTA = 8795, BASE = "http://localhost:" + PORTA + "/atlas/";
 const falhas = [], erros = [];
 const ok = (c, m) => { console.log((c ? "OK    " : "FALHA ") + m); if (!c) falhas.push(m); };
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css", ".woff2": "font/woff2" };
 
 // servidor simples que imita o GitHub Pages em /atlas/
 const srv = http.createServer((q, r) => {
@@ -78,6 +78,68 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
   ok((await pg.textContent("#view")).includes("Comprar pão"), "tarefa criada continua depois de recarregar");
 
+  // 2a. animações (aprovadas em 03/12/2026): só visual, nada muda nos dados
+  await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
+  await pg.click("[data-a=ttab][data-k=inbox]"); await pg.waitForTimeout(150);
+  await pg.fill("form[data-f=quick] input", "Tarefa animada"); await pg.click("form[data-f=quick] button"); await pg.waitForTimeout(150);
+  const bx = await pg.$("form[data-f=quick] button"); const r = await bx.boundingBox();
+  await pg.mouse.move(r.x + 10, r.y + 10); await pg.mouse.down(); const onda = await pg.evaluate(() => !!document.querySelector(".mv-onda")); await pg.mouse.up();
+  ok(onda, "toque num botão solta a onda");
+  const linha = await pg.$(".it:has-text(\"Tarefa animada\") [data-a=t-done]"); await linha.click(); await pg.waitForTimeout(60);
+  ok(await pg.evaluate(() => !!document.querySelector(".mv-sai")), "concluir tarefa: a linha é riscada e sai deslizando");
+  await pg.waitForTimeout(450);
+  const feita = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:hub"))).tasks.find(t => t.t === "Tarefa animada");
+  ok(feita && feita.done, "depois da animação a tarefa fica como feita (dado salvo)");
+  await pg.evaluate(() => { localStorage.setItem("atlas:vibrar", "1"); location.hash = "inicio"; }); await pg.waitForTimeout(150);
+  await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(200); await pg.uncheck("#vibOn"); await pg.waitForTimeout(100);
+  ok(await pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "ajuste desliga a vibração ao tocar");
+  await pg.evaluate(() => { const x = document.querySelector("[data-a=close]"); if (x) x.click(); });
+  {
+    const quieto = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }); await quieto.route("**/fonts.g*/**", r => r.abort());
+    const q = await quieto.newPage(); q.on("pageerror", e => erros.push(String(e)));
+    await q.goto(BASE + "apps/hub/#tarefas"); await q.waitForTimeout(500);
+    await q.click("[data-a=ttab][data-k=inbox]"); await q.waitForTimeout(150);
+    await q.fill("form[data-f=quick] input", "Sem animação"); await q.click("form[data-f=quick] button"); await q.waitForTimeout(150);
+    await q.click(".it:has-text(\"Sem animação\") [data-a=t-done]"); await q.waitForTimeout(80);
+    const t = JSON.parse(await q.evaluate(() => localStorage.getItem("atlas:hub"))).tasks.find(t => t.t === "Sem animação");
+    ok(t && t.done && !(await q.evaluate(() => !!document.querySelector(".mv-sai"))), "reduzir movimento: conclui na hora, sem animação");
+    const dur = await q.evaluate(() => { const d = document.createElement("div"); d.className = "mv-pop"; document.body.appendChild(d); return parseFloat(getComputedStyle(d).animationDuration); });
+    ok(dur < 0.01, "reduzir movimento: animações ficam paradas (" + dur + "s)");
+    await quieto.close();
+  }
+
+  // 2b. correções da análise de usabilidade (dez/2026)
+  for (const v of ["inicio", "agenda", "rotina"]) {
+    await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(200);
+    const peq = await pg.evaluate(() => [...document.querySelectorAll("#view *")].filter(e => e.offsetParent && !e.closest("svg") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.trim().slice(0, 20)));
+    ok(!peq.length, "#" + v + " sem letra menor que 12 px " + JSON.stringify(peq.slice(0, 5)));
+  }
+  await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
+  ok(/1 tarefa(?!s)/.test(await pg.textContent("#view")) || !(await pg.textContent("#view")).includes("1 tarefas"), "Início não escreve '1 tarefas'");
+  await pg.click("#fab"); await pg.waitForTimeout(150); await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
+  ok(!(await pg.isHidden("#sheet")) && (await pg.textContent("#toast")).includes("Escreva"), "captura vazia avisa e não fecha");
+  await pg.evaluate(() => location.hash = "tarefas"); await pg.waitForTimeout(150);
+  await pg.fill("#capT", "Capturada agora"); await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(200);
+  ok((await pg.textContent("#view")).includes("Capturada agora"), "captura feita na tela Tarefas mostra a caixa de entrada");
+  const abas = await pg.$$eval("[data-a=ttab]", bs => bs.map(b => b.getBoundingClientRect().right));
+  ok(Math.max(...abas) <= 390, "abas de tarefas cabem na tela (até Feito)");
+  const tt = await pg.evaluate(() => { const t = document.getElementById("toast").getBoundingClientRect(), b = document.querySelector(".bar").getBoundingClientRect(); return t.top > b.bottom; });
+  ok(tt, "aviso não cobre o topo");
+  const h = await pg.evaluate(() => document.querySelector(".bar").getBoundingClientRect().height);
+  ok(h < 70, "topo compacto, sem texto espremido (" + Math.round(h) + " px)");
+  await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("atlas:hub")); const d = new Date(); d.setDate(d.getDate() + 3); const p = n => String(n).padStart(2, "0");
+    s.events.push({ id: "ev1", t: "Revisão da semana com um título comprido", d: d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), h: "20:00", e: "", cat: "", r: "none", days: [], until: "", skip: [], note: "", place: "" }); localStorage.setItem("atlas:hub", JSON.stringify(s)); });
+  await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(200);
+  const sobre = await pg.evaluate(() => { const b = document.querySelector(".nextL b"), t = document.querySelector(".nextL span:last-child"); if (!b || !t) return null; return b.getBoundingClientRect().right <= t.getBoundingClientRect().left + 1; });
+  ok(sobre === true, "Próximo compromisso: data e título não se sobrepõem");
+  await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
+  await pg.click("[data-a=refoco]"); await pg.waitForTimeout(150);
+  for (const k of [1, 2, 3]) { await pg.click("#panel [data-a=q-step]"); await pg.waitForTimeout(100); }
+  ok(await pg.isDisabled("#qNext"), "Refoco: Próximo travado sem missão");
+  await pg.fill("#qAct", "Lavar a louça"); await pg.waitForTimeout(100);
+  ok(!(await pg.isDisabled("#qNext")), "Refoco: escrever a missão libera o Próximo");
+  await pg.evaluate(() => { document.querySelector("[data-a=close]") ? document.querySelector("[data-a=close]").click() : 0; });
+
   // 3. ajustes
   await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ajustes");
   ok((await pg.textContent("#panel")).includes("Exportar JSON"), "Ajustes tem exportar e importar");
@@ -121,11 +183,21 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await semRolagem(pg, "Trilha com o botão ← ATLAS");
   await pg.click(".voltar-atlas"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(300);
   ok((await pg.textContent("#view")).includes("Tarefa importada"), "← ATLAS volta ao hub com os dados");
+  for (const [app, nome] of [["financeiro", "Financeiro"], ["treino", "Treino"], ["ingles", "Inglês"]]) {
+    await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("atlas:hub")); if (!s.apps.some(a => a.u === "../financeiro/")) { s.apps.push({ id: "fin", n: "Financeiro", u: "https://claude.ai/artifact/AAA", i: "coin", c: "#5A4410", k: "app" }, { id: "treino", n: "Treino", u: "https://claude.ai/artifact/BBB", i: "glove", c: "#5E2210", k: "app" }, { id: "x1", n: "Trilha Inglês", u: "https://claude.ai/artifact/CCC", i: "scroll", c: "#0C4A4C", k: "app" }); localStorage.setItem("atlas:hub", JSON.stringify(s)); } });
+    await pg.goto(BASE + "apps/hub/"); await pg.waitForTimeout(400);
+    const tile = await pg.$(`a.app[href='../${app}/']`);
+    ok(tile && !(await tile.getAttribute("target")), nome + ": link antigo do artefato virou o app daqui e abre dentro do ATLAS");
+    if (tile) { await tile.click(); await pg.waitForURL(`**/apps/${app}/**`); await pg.waitForTimeout(300); await pg.click("a.voltar"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(200); }
+    ok(pg.url().includes("/apps/hub/"), nome + ": ← ATLAS volta ao hub");
+  }
 
   // 7. modo offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(BASE + "apps/hub/").catch(() => { }); await p2.waitForTimeout(600);
   ok(((await p2.textContent("#view").catch(() => "")) || "").includes("Tarefa importada"), "abre sem internet");
+  const fts = await p2.evaluate(async () => { await Promise.all(["16px Fraunces", "16px Figtree"].map(f => document.fonts.load(f).catch(() => []))); return [...document.fonts].filter(f => f.status === "loaded").map(f => f.family); });
+  ok(fts.includes("Fraunces") && fts.includes("Figtree"), "fontes do visual carregam sem internet: " + fts.join(", "));
   await ctx.setOffline(false); await ctx.close();
 
   // 8. sincronização entre dois aparelhos usando a chave da Trilha

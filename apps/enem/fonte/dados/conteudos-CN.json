@@ -13,7 +13,7 @@
   ]
  },
  "Eletricidade e eletromagnetismo": {
-  "texto": "## Ideia central\nEletrodinâmica é o assunto de Física que mais cai no ENEM. Quase sempre aparece em situações de casa: chuveiro, lâmpadas, tomadas, conta de luz.\n## As grandezas\n- Corrente (i): quantidade de carga que passa por segundo, em ampère (A).\n- Tensão (U): a \"força\" que empurra a corrente, em volt (V). Tomadas: 127 V ou 220 V.\n- Resistência (R): dificuldade à passagem da corrente, em ohm (Ω).\n- 1ª Lei de Ohm: **U = R · i**.\n- Potência: **P = U · i** (também P = R · i² = U²/R), em watt (W).\n- Energia: **E = P · t**. Em kWh: potência em kW × horas de uso.\n## Associação de resistores\n- Em série: a corrente é a mesma; as resistências somam. Se uma lâmpada queima, todas apagam.\n- Em paralelo: a tensão é a mesma; é assim a instalação de casa. Cada aparelho funciona independente.\n## Chuveiro: o clássico\nA chave \"inverno\" deixa a resistência **menor**: com a mesma tensão, P = U²/R aumenta e a água esquenta mais.\n## Exemplo resolvido\n> Um chuveiro de 5 400 W fica ligado 20 min por dia, durante 30 dias. Energia: 5,4 kW × (1/3 h) × 30 = 54 kWh. A R$ 0,80 o kWh, custa R$ 43,20 no mês.\n## Eletromagnetismo\nCorrente elétrica cria campo magnético (eletroímã). Ímã em movimento perto de uma bobina gera corrente: é a **indução**, princípio dos geradores de usinas e dos transformadores.\n## Como cai no ENEM\nConsumo e conta de luz, escolha de disjuntor e fio, lâmpadas em série ou paralelo, choque elétrico, geradores de usinas.\n## Erros comuns\n- Esquecer de converter W para kW e minutos para horas no kWh.\n- Achar que resistência maior aquece mais no chuveiro (com tensão fixa, é o contrário).\n- Confundir série com paralelo.",
+  "texto": "## Ideia central\nEletrodinâmica é o assunto de Física que mais cai no ENEM. Quase sempre aparece em situações de casa: chuveiro, lâmpadas, tomadas, conta de luz.\n[[fig:circuito]]\n## As grandezas\n- Corrente (i): quantidade de carga que passa por segundo, em ampère (A).\n- Tensão (U): a \"força\" que empurra a corrente, em volt (V). Tomadas: 127 V ou 220 V.\n- Resistência (R): dificuldade à passagem da corrente, em ohm (Ω).\n- 1ª Lei de Ohm: **U = R · i**.\n- Potência: **P = U · i** (também P = R · i² = U²/R), em watt (W).\n- Energia: **E = P · t**. Em kWh: potência em kW × horas de uso.\n## Associação de resistores\n- Em série: a corrente é a mesma; as resistências somam. Se uma lâmpada queima, todas apagam.\n- Em paralelo: a tensão é a mesma; é assim a instalação de casa. Cada aparelho funciona independente.\n## Chuveiro: o clássico\nA chave \"inverno\" deixa a resistência **menor**: com a mesma tensão, P = U²/R aumenta e a água esquenta mais.\n## Exemplo resolvido\n> Um chuveiro de 5 400 W fica ligado 20 min por dia, durante 30 dias. Energia: 5,4 kW × (1/3 h) × 30 = 54 kWh. A R$ 0,80 o kWh, custa R$ 43,20 no mês.\n## Eletromagnetismo\nCorrente elétrica cria campo magnético (eletroímã). Ímã em movimento perto de uma bobina gera corrente: é a **indução**, princípio dos geradores de usinas e dos transformadores.\n## Como cai no ENEM\nConsumo e conta de luz, escolha de disjuntor e fio, lâmpadas em série ou paralelo, choque elétrico, geradores de usinas.\n## Erros comuns\n- Esquecer de converter W para kW e minutos para horas no kWh.\n- Achar que resistência maior aquece mais no chuveiro (com tensão fixa, é o contrário).\n- Confundir série com paralelo.",
   "videos": [
    [
     "y_rpp8FT2fE",
@@ -39,7 +39,7 @@
   ]
  },
  "Citologia (células, organelas, DNA/RNA)": {
-  "texto": "## Ideia central\nA célula é a menor unidade da vida. O ENEM cobra a **função das organelas**, a diferença entre tipos de célula e como o DNA comanda a produção de proteínas.\n## Tipos de célula\n- Procarionte: sem núcleo organizado (bactérias).\n- Eucarionte: com núcleo (animais, plantas, fungos, protozoários).\n- Célula vegetal tem a mais: parede celular, cloroplastos e vacúolo grande.\n## Organelas e funções\n- Membrana plasmática: controla o que entra e sai (permeabilidade seletiva).\n- Mitocôndria: respiração celular, produz energia (ATP).\n- Cloroplasto: fotossíntese.\n- Ribossomo: produz proteínas.\n- Retículo endoplasmático rugoso: proteínas; liso: lipídios e desintoxicação.\n- Complexo golgiense: empacota e secreta.\n- Lisossomo: digestão dentro da célula.\n## DNA, RNA e proteínas\nO DNA (no núcleo) guarda a informação. Ele é transcrito em RNA mensageiro, que vai ao ribossomo e é traduzido em proteína. Cada trinca de bases (códon) corresponde a um aminoácido. Mutação é uma alteração nessa sequência.\n## Transporte pela membrana\nOsmose: a água vai do meio menos concentrado para o mais concentrado. Por isso a salada temperada com sal murcha, e a carne salgada se conserva (bactérias perdem água).\n## Exemplo resolvido\n> Um remédio bloqueia os ribossomos de bactérias. Efeito: elas param de produzir proteínas e morrem. É o mecanismo de vários antibióticos.\n## Como cai no ENEM\nAntibióticos, conservação de alimentos, fotossíntese e respiração, mutações, clonagem e biotecnologia.\n## Erros comuns\n- Achar que planta não tem mitocôndria (tem, e faz respiração).\n- Confundir osmose (água) com difusão (soluto).\n- Achar que bactéria tem núcleo.",
+  "texto": "## Ideia central\nA célula é a menor unidade da vida. O ENEM cobra a **função das organelas**, a diferença entre tipos de célula e como o DNA comanda a produção de proteínas.\n[[fig:celula]]\n## Tipos de célula\n- Procarionte: sem núcleo organizado (bactérias).\n- Eucarionte: com núcleo (animais, plantas, fungos, protozoários).\n- Célula vegetal tem a mais: parede celular, cloroplastos e vacúolo grande.\n## Organelas e funções\n- Membrana plasmática: controla o que entra e sai (permeabilidade seletiva).\n- Mitocôndria: respiração celular, produz energia (ATP).\n- Cloroplasto: fotossíntese.\n- Ribossomo: produz proteínas.\n- Retículo endoplasmático rugoso: proteínas; liso: lipídios e desintoxicação.\n- Complexo golgiense: empacota e secreta.\n- Lisossomo: digestão dentro da célula.\n## DNA, RNA e proteínas\nO DNA (no núcleo) guarda a informação. Ele é transcrito em RNA mensageiro, que vai ao ribossomo e é traduzido em proteína. Cada trinca de bases (códon) corresponde a um aminoácido. Mutação é uma alteração nessa sequência.\n## Transporte pela membrana\nOsmose: a água vai do meio menos concentrado para o mais concentrado. Por isso a salada temperada com sal murcha, e a carne salgada se conserva (bactérias perdem água).\n## Exemplo resolvido\n> Um remédio bloqueia os ribossomos de bactérias. Efeito: elas param de produzir proteínas e morrem. É o mecanismo de vários antibióticos.\n## Como cai no ENEM\nAntibióticos, conservação de alimentos, fotossíntese e respiração, mutações, clonagem e biotecnologia.\n## Erros comuns\n- Achar que planta não tem mitocôndria (tem, e faz respiração).\n- Confundir osmose (água) com difusão (soluto).\n- Achar que bactéria tem núcleo.",
   "videos": [
    [
     "wvq6CVOmkm0",
@@ -78,7 +78,7 @@
   ]
  },
  "Ondas e acústica": {
-  "texto": "## Ideia central\nOnda transporta **energia** sem transportar matéria. Som, luz, micro-ondas, sinal de celular e raio X são ondas.\n## Tipos\n- Mecânicas: precisam de um meio (som, ondas no mar). Não se propagam no vácuo.\n- Eletromagnéticas: propagam-se até no vácuo, à velocidade da luz (rádio, micro-ondas, luz, raios X).\n## A equação fundamental\n**v = λ · f**: velocidade = comprimento de onda × frequência. A frequência é definida pela fonte e não muda quando a onda passa de um meio para outro.\n## Som\n- Altura: frequência. Som agudo tem frequência alta; grave, baixa.\n- Intensidade: volume, medido em decibéis (dB).\n- Timbre: o que diferencia um violão de um piano na mesma nota.\n- Ultrassom: acima de 20 000 Hz (exames, morcegos). Infrassom: abaixo de 20 Hz.\n## Fenômenos\n- Reflexão (eco), refração (mudança de meio), difração (contornar obstáculos: você ouve alguém atrás do muro), interferência e ressonância (a taça que quebra com a voz).\n- Efeito Doppler: a sirene parece mais aguda quando se aproxima e mais grave quando se afasta.\n## Exemplo resolvido\n> Uma rádio FM transmite em 100 MHz. Com v = 3 × 10⁸ m/s: λ = 3 × 10⁸ ÷ 10⁸ = 3 m.\n## Como cai no ENEM\nExames de imagem, radares, instrumentos musicais, poluição sonora, celular e Wi-Fi, ressonância de pontes.\n## Erros comuns\n- Achar que o som se propaga no vácuo.\n- Confundir altura (frequência) com volume (intensidade).\n- Achar que a frequência muda na refração.",
+  "texto": "## Ideia central\nOnda transporta **energia** sem transportar matéria. Som, luz, micro-ondas, sinal de celular e raio X são ondas.\n[[fig:onda]]\n## Tipos\n- Mecânicas: precisam de um meio (som, ondas no mar). Não se propagam no vácuo.\n- Eletromagnéticas: propagam-se até no vácuo, à velocidade da luz (rádio, micro-ondas, luz, raios X).\n## A equação fundamental\n**v = λ · f**: velocidade = comprimento de onda × frequência. A frequência é definida pela fonte e não muda quando a onda passa de um meio para outro.\n## Som\n- Altura: frequência. Som agudo tem frequência alta; grave, baixa.\n- Intensidade: volume, medido em decibéis (dB).\n- Timbre: o que diferencia um violão de um piano na mesma nota.\n- Ultrassom: acima de 20 000 Hz (exames, morcegos). Infrassom: abaixo de 20 Hz.\n## Fenômenos\n- Reflexão (eco), refração (mudança de meio), difração (contornar obstáculos: você ouve alguém atrás do muro), interferência e ressonância (a taça que quebra com a voz).\n- Efeito Doppler: a sirene parece mais aguda quando se aproxima e mais grave quando se afasta.\n## Exemplo resolvido\n> Uma rádio FM transmite em 100 MHz. Com v = 3 × 10⁸ m/s: λ = 3 × 10⁸ ÷ 10⁸ = 3 m.\n## Como cai no ENEM\nExames de imagem, radares, instrumentos musicais, poluição sonora, celular e Wi-Fi, ressonância de pontes.\n## Erros comuns\n- Achar que o som se propaga no vácuo.\n- Confundir altura (frequência) com volume (intensidade).\n- Achar que a frequência muda na refração.",
   "videos": [
    [
     "4m3N61WW2_I",
@@ -104,7 +104,7 @@
   ]
  },
  "Ecologia (cadeias, ciclos, impactos)": {
-  "texto": "## Ideia central\nEcologia é o assunto que mais cai em Biologia no ENEM. Estuda as relações entre os seres vivos e o ambiente, e o que acontece quando o ser humano interfere.\n## Cadeias e teias alimentares\nProdutores (plantas, algas) → consumidores primários (herbívoros) → secundários → ... Decompositores (fungos e bactérias) reciclam a matéria. A **energia diminui** a cada nível: só cerca de 10% passa adiante. Por isso as cadeias são curtas.\n## Ciclos biogeoquímicos\n- Carbono: fotossíntese retira CO₂ do ar; respiração, decomposição e queima de combustíveis devolvem.\n- Nitrogênio: bactérias fixam o N₂ do ar (muitas vivem nas raízes de leguminosas, como o feijão). Por isso se faz rotação de culturas.\n- Água: evaporação, transpiração das plantas, condensação, chuva.\n## Impactos que mais caem\n- Efeito estufa e aquecimento global (CO₂, metano).\n- Eutrofização: excesso de nutrientes (esgoto, fertilizante) → algas → falta de O₂ → morte de peixes.\n- Bioacumulação: substâncias como mercúrio e alguns pesticidas se acumulam e ficam mais concentradas no topo da cadeia.\n- Desmatamento, queimadas, espécies invasoras, perda de biodiversidade.\n## Exemplo resolvido\n> Um lago recebe esgoto. Primeiro, as algas se multiplicam (água verde). Quando morrem, as bactérias que as decompõem consomem o oxigênio, e os peixes morrem. É a eutrofização.\n## Como cai no ENEM\nBiomas brasileiros, controle biológico de pragas, rotação de culturas, tratamento de esgoto, mudanças climáticas, gráficos de populações.\n## Erros comuns\n- Achar que a energia é reciclada (a matéria é reciclada; a energia flui e se perde).\n- Confundir efeito estufa (natural e necessário) com seu agravamento.\n- Achar que o problema da eutrofização é a falta de nutrientes (é o excesso).",
+  "texto": "## Ideia central\nEcologia é o assunto que mais cai em Biologia no ENEM. Estuda as relações entre os seres vivos e o ambiente, e o que acontece quando o ser humano interfere.\n[[fig:cadeia]]\n## Cadeias e teias alimentares\nProdutores (plantas, algas) → consumidores primários (herbívoros) → secundários → ... Decompositores (fungos e bactérias) reciclam a matéria. A **energia diminui** a cada nível: só cerca de 10% passa adiante. Por isso as cadeias são curtas.\n## Ciclos biogeoquímicos\n- Carbono: fotossíntese retira CO₂ do ar; respiração, decomposição e queima de combustíveis devolvem.\n- Nitrogênio: bactérias fixam o N₂ do ar (muitas vivem nas raízes de leguminosas, como o feijão). Por isso se faz rotação de culturas.\n- Água: evaporação, transpiração das plantas, condensação, chuva.\n## Impactos que mais caem\n- Efeito estufa e aquecimento global (CO₂, metano).\n- Eutrofização: excesso de nutrientes (esgoto, fertilizante) → algas → falta de O₂ → morte de peixes.\n- Bioacumulação: substâncias como mercúrio e alguns pesticidas se acumulam e ficam mais concentradas no topo da cadeia.\n- Desmatamento, queimadas, espécies invasoras, perda de biodiversidade.\n## Exemplo resolvido\n> Um lago recebe esgoto. Primeiro, as algas se multiplicam (água verde). Quando morrem, as bactérias que as decompõem consomem o oxigênio, e os peixes morrem. É a eutrofização.\n## Como cai no ENEM\nBiomas brasileiros, controle biológico de pragas, rotação de culturas, tratamento de esgoto, mudanças climáticas, gráficos de populações.\n## Erros comuns\n- Achar que a energia é reciclada (a matéria é reciclada; a energia flui e se perde).\n- Confundir efeito estufa (natural e necessário) com seu agravamento.\n- Achar que o problema da eutrofização é a falta de nutrientes (é o excesso).",
   "videos": [
    [
     "nFhVEuo-_c0",
@@ -152,6 +152,292 @@
    [
     "fYzY_ru1Tz0",
     "Calorimetria: curva de aquecimento da água"
+   ]
+  ]
+ },
+ "A Ciência da Biologia": {
+  "texto": "## Ideia central\nBiologia é a ciência que estuda a **vida**: como os seres vivos são, funcionam, se reproduzem, se relacionam e evoluem. Para começar, é preciso saber o que separa um ser vivo de algo não vivo.\n## Características dos seres vivos\n- **Célula**: todo ser vivo é formado por uma ou mais células.\n- **Metabolismo**: transformam matéria e energia (nutrição, respiração).\n- **Reprodução**: geram descendentes, de forma sexuada ou assexuada.\n- **Hereditariedade**: passam características pelo DNA.\n- **Resposta a estímulos**: reagem ao ambiente (a planta cresce em direção à luz).\n- **Homeostase**: mantêm o meio interno estável (temperatura, água, sais).\n- **Evolução**: as populações mudam ao longo das gerações.\nOs **vírus** são o caso polêmico: não têm célula nem metabolismo próprio e só se reproduzem dentro de uma célula hospedeira.\n## Níveis de organização\nÁtomo → molécula → organela → **célula** → tecido → órgão → sistema → **organismo** → população → comunidade → ecossistema → biosfera.\nCada nível tem propriedades novas que não existem no anterior.\n## Áreas da Biologia\n- Citologia (células), Histologia (tecidos), Fisiologia (funcionamento do corpo).\n- Genética (hereditariedade), Evolução, Ecologia (relações com o ambiente).\n- Botânica (plantas), Zoologia (animais), Microbiologia (micro-organismos).\n## Exemplo resolvido\n> Um cristal de sal cresce em água saturada. É vida? Não: não tem célula, metabolismo nem reprodução com hereditariedade. Crescer sozinho não basta para ser vivo.\n## Como cai no ENEM\nQuestões pedem critérios para considerar algo vivo (vírus, príons, vida em outros planetas) ou o nível de organização afetado por um problema.\n## Erros comuns\n- Achar que só movimento já indica vida.\n- Esquecer que população é uma espécie só, e comunidade reúne várias.",
+  "videos": [
+   [
+    "e4ZaW2gpSHE",
+    "Introdução à Biologia: seres vivos e divisões (Prof. Emerson Inácio)"
+   ],
+   [
+    "-IK-hgC8oSo",
+    "Organização dos seres vivos (Mundo Biologia)"
+   ]
+  ]
+ },
+ "Método Científico e Origem da Vida": {
+  "texto": "## Ideia central\nO **método científico** é a forma de testar ideias com experimentos controlados. Foi com ele que a ciência derrubou a ideia de que a vida surge do nada e passou a investigar como a primeira vida apareceu na Terra.\n## Etapas do método\n1. Observação de um fenômeno.\n2. Pergunta.\n3. **Hipótese**: uma explicação que pode ser testada.\n4. **Experimento**, com grupo experimental e **grupo controle**.\n5. Análise dos resultados e conclusão (a hipótese é aceita ou rejeitada).\nO **grupo controle** é idêntico ao experimental, menos na variável testada. Sem ele, não dá para saber se o efeito veio daquela variável.\n## Abiogênese x biogênese\n- **Abiogênese** (geração espontânea): a vida surgiria da matéria não viva (larvas da carne podre).\n- **Biogênese**: todo ser vivo vem de outro ser vivo.\n- **Redi** (séc. XVII): carne em frascos abertos e fechados com gaze. Só a carne exposta às moscas teve larvas.\n- **Needham** ferveu caldos e viu micróbios aparecerem; **Spallanzani** ferveu por mais tempo e fechou os frascos: nada cresceu.\n- **Pasteur** (1860): frascos com **pescoço de cisne**. O ar entrava, mas os micróbios ficavam presos na curva. O caldo só estragou quando o pescoço foi quebrado. Fim da abiogênese.\n## Origem da primeira vida\n- Hipótese de **Oparin e Haldane**: na Terra primitiva, gases (metano, amônia, hidrogênio, vapor d'água) e energia (raios, radiação) formaram moléculas orgânicas, que se acumularam nos mares (\"sopa primordial\").\n- **Miller e Urey** (1953) simularam essa atmosfera com descargas elétricas e obtiveram **aminoácidos**. Isso mostrou que moléculas orgânicas podem se formar sem seres vivos.\n## Exemplo resolvido\n> Para testar se um fertilizante faz a planta crescer, um grupo recebe fertilizante e outro não, com mesma luz, água e solo. O grupo sem fertilizante é o controle.\n## Como cai no ENEM\nAnalisar experimentos, achar a variável testada e o grupo controle, interpretar Redi, Pasteur e Miller.\n## Erros comuns\n- Achar que Miller criou vida: criou moléculas.\n- Esquecer de manter iguais as outras condições do experimento.",
+  "videos": [
+   [
+    "Io18M4kepRs",
+    "Origem da vida: biogênese x abiogênese e evolução molecular"
+   ],
+   [
+    "mgydZnbIBEc",
+    "Origem da vida: Redi, Needham, Spallanzani e Pasteur (Prof. Jonatas Fontinele)"
+   ]
+  ]
+ },
+ "Água e sais minerais": {
+  "texto": "## Ideia central\nÁgua e sais minerais são as **substâncias inorgânicas** da célula. A água é o componente mais abundante dos seres vivos (cerca de 70% do corpo humano), e os sais, mesmo em pequena quantidade, são indispensáveis.\n## Propriedades da água importantes para a vida\n- **Solvente universal**: dissolve muitas substâncias polares, permitindo as reações químicas e o transporte (sangue, seiva).\n- **Alto calor específico**: esquenta e esfria devagar, estabilizando a temperatura dos organismos e do planeta.\n- **Alto calor de vaporização**: o suor, ao evaporar, retira muito calor da pele.\n- **Coesão e adesão**: ajudam a água a subir nos vasos das plantas.\n- Participa de reações (hidrólise, fotossíntese) e lubrifica articulações.\nA quantidade de água varia: é maior em tecidos ativos e em jovens; menor em ossos e idosos.\n## Sais minerais e funções\n- **Cálcio**: ossos, dentes, contração muscular e coagulação.\n- **Ferro**: hemoglobina (transporte de oxigênio). Falta causa **anemia ferropriva**.\n- **Iodo**: hormônios da tireoide. Falta causa **bócio** (por isso o sal de cozinha é iodado no Brasil).\n- **Sódio e potássio**: impulso nervoso e equilíbrio de água.\n- **Fósforo**: ossos, ATP, DNA.\n- **Flúor**: protege o esmalte dos dentes.\n- **Magnésio**: faz parte da clorofila.\n## Exemplo resolvido\n> Uma população com dieta pobre em carnes e verduras escuras apresenta cansaço e palidez. A causa provável é falta de ferro, que reduz a hemoglobina e o transporte de oxigênio: anemia.\n## Como cai no ENEM\nRelacionar carências minerais a doenças, explicar a iodação do sal, o soro caseiro na desidratação ou a regulação térmica pela água.\n## Erros comuns\n- Confundir calor específico (aquecer) com calor de vaporização (evaporar).\n- Achar que sais são necessários em grandes quantidades.",
+  "videos": [
+   [
+    "WT_cR4rZeGQ",
+    "Revisão ENEM: água e sais minerais"
+   ],
+   [
+    "qZAnxUqPNFA",
+    "Bioquímica: água e sais minerais"
+   ]
+  ]
+ },
+ "Reinos dos seres vivos": {
+  "texto": "## Ideia central\nClassificar os seres vivos organiza a enorme diversidade da vida em grupos com parentesco evolutivo. A classificação mais cobrada no ensino médio é a dos **cinco reinos** (Whittaker). A ciência atual também usa três **domínios**: Bacteria, Archaea e Eukarya.\n## Os cinco reinos\n- **Monera**: bactérias e cianobactérias. Procariontes (sem núcleo definido), unicelulares.\n- **Protista**: protozoários (ameba, plasmódio) e algas unicelulares. Eucariontes, maioria unicelular.\n- **Fungi**: cogumelos, bolores, leveduras. Eucariontes, heterótrofos por absorção, parede de quitina. São decompositores.\n- **Plantae**: plantas. Eucariontes, pluricelulares, autótrofas (fotossíntese), parede de celulose.\n- **Animalia**: animais. Eucariontes, pluricelulares, heterótrofos por ingestão.\n## Critérios de classificação\nTipo de célula (procarionte ou eucarionte), número de células, nutrição (autótrofo ou heterótrofo) e organização do corpo.\n## Vírus\nNão entram em nenhum reino: não têm célula e só se reproduzem dentro de outras células.\n## Grupos de plantas\n- **Briófitas** (musgos): sem vasos condutores, pequenas, dependem de água para reproduzir.\n- **Pteridófitas** (samambaias): com vasos, sem sementes.\n- **Gimnospermas** (pinheiros, araucária): com sementes nuas, sem fruto.\n- **Angiospermas**: com flores, frutos e sementes protegidas. A maioria das plantas.\n## Grandes grupos de animais\nPoríferos (esponjas), cnidários (águas-vivas), platelmintos e nematelmintos (vermes), moluscos, anelídeos, artrópodes (insetos, aranhas, crustáceos), equinodermos (estrela-do-mar) e cordados (peixes, anfíbios, répteis, aves, mamíferos).\n## Exemplo resolvido\n> Um organismo eucarionte, pluricelular, heterótrofo, que se alimenta por absorção e tem parede de quitina. É um fungo, não uma planta.\n## Como cai no ENEM\nClassificar um organismo por características, ou relacionar grupos a papéis ecológicos (fungos e bactérias decompositores).\n## Erros comuns\n- Colocar fungos junto com as plantas.\n- Achar que vírus são bactérias.",
+  "videos": [
+   [
+    "TZzuR_qC1Ng",
+    "Sistema dos 5 reinos (Biologia com o Tubarão)"
+   ],
+   [
+    "GF-qXB-IIKQ",
+    "Cinco reinos e três domínios (Biologia com Samuel Cunha)"
+   ]
+  ]
+ },
+ "Imunologia": {
+  "texto": "## Ideia central\nO sistema imunológico defende o corpo contra **antígenos**: vírus, bactérias, toxinas e qualquer substância reconhecida como estranha. Entender a diferença entre **vacina e soro** é o tema que mais cai.\n## Imunidade inata e adquirida\n- **Inata**: já nasce com a pessoa, age rápido e da mesma forma contra qualquer invasor. Pele, mucosas, febre, inflamação, células que \"comem\" invasores (fagócitos).\n- **Adquirida**: específica para cada antígeno, mais lenta na primeira vez. Os **linfócitos** produzem **anticorpos** e guardam **células de memória**.\n## Anticorpos e memória\n- Anticorpos são proteínas que se ligam a um antígeno específico e ajudam a neutralizá-lo.\n- No primeiro contato, a resposta demora dias. No segundo, as células de memória respondem **mais rápido e mais forte**. É por isso que muitas doenças só pegamos uma vez.\n## Vacina x soro\n- **Vacina**: contém antígenos enfraquecidos, inativados ou partes deles (ou instruções para produzi-los, como as vacinas de RNA). O corpo produz os próprios anticorpos e memória. **Imunização ativa**, preventiva e duradoura, mas demora para fazer efeito.\n- **Soro**: contém **anticorpos prontos** (produzidos em outro animal, como cavalos). **Imunização passiva**, ação imediata, mas temporária e sem memória. Usado em picadas de cobra, tétano já instalado, raiva.\n## Imunidade coletiva\nQuando grande parte da população está vacinada, o agente circula menos e protege quem não pode se vacinar (bebês, imunossuprimidos). Queda na cobertura vacinal faz doenças voltarem, como o sarampo.\n## Exemplo resolvido\n> Uma pessoa picada por uma jararaca deve receber soro ou vacina? Soro: ela precisa de anticorpos prontos imediatamente. A vacina levaria semanas para gerar resposta.\n## Como cai no ENEM\nEscolher entre soro e vacina numa situação, interpretar gráficos de resposta imune (primária e secundária) e discutir campanhas de vacinação.\n## Erros comuns\n- Dizer que a vacina tem anticorpos (tem antígenos).\n- Achar que o soro dá proteção duradoura.",
+  "videos": [
+   [
+    "ycY8UGhpRqs",
+    "Vacina e soro: principais diferenças (Biologia com o Tubarão)"
+   ],
+   [
+    "DhYJu96eO14",
+    "Vacina e soro no Enem (Brasil Escola)"
+   ]
+  ]
+ },
+ "Parasitologia": {
+  "texto": "## Ideia central\nParasitologia estuda as doenças causadas por organismos que vivem às custas de outro. No Brasil, várias estão ligadas à **falta de saneamento** e ao controle de **vetores**. A prevenção sempre depende de como a doença é transmitida.\n## Agentes e doenças que mais caem\n- **Vírus**: dengue, zika, chikungunya e febre amarela (transmitidas pelo mosquito *Aedes aegypti*), gripe, sarampo, HIV.\n- **Bactérias**: tuberculose, cólera, leptospirose (urina de rato em enchentes), tétano.\n- **Protozoários**: malária, doença de Chagas, leishmaniose, amebíase, giardíase.\n- **Vermes**: esquistossomose, ascaridíase (lombriga), teníase, ancilostomose (amarelão).\n## Ciclos importantes\n- **Dengue**: vírus transmitido pela picada da fêmea do *Aedes aegypti*, que se reproduz em água parada. Prevenção: eliminar criadouros.\n- **Malária**: protozoário *Plasmodium*, transmitido pelo mosquito *Anopheles* (mosquito-prego), comum na Amazônia. Prevenção: mosquiteiros, repelentes, controle do mosquito.\n- **Doença de Chagas**: protozoário *Trypanosoma cruzi*, transmitido pelas fezes do **barbeiro**, que vive em frestas de casas de pau a pique, ou por alimentos contaminados (caldo de cana, açaí). Prevenção: melhorar moradias, higiene dos alimentos.\n- **Esquistossomose**: verme *Schistosoma mansoni*. Ovos saem nas fezes, larvas se desenvolvem no **caramujo** e penetram a pele de quem entra em água contaminada. Prevenção: saneamento básico e evitar banho em lagoas suspeitas.\n## Prevenção por tipo de transmissão\n- Por vetor: controlar o inseto.\n- Por água e alimentos: saneamento, água tratada, higiene.\n- Pela pele em água: saneamento e evitar contato.\n## Exemplo resolvido\n> Numa cidade, os casos de esquistossomose caem após a construção de rede de esgoto. Motivo: os ovos deixam de chegar às lagoas e os caramujos não se infectam.\n## Como cai no ENEM\nAssociar doença, agente e transmissão; propor a medida de prevenção mais eficaz.\n## Erros comuns\n- Achar que antibiótico trata dengue (é vírus).\n- Confundir o vetor (transmite) com o agente (causa).",
+  "videos": [
+   [
+    "nc2Z5e85x7o",
+    "As doenças que mais caem no ENEM (Prof. Paulo Jubilut)"
+   ],
+   [
+    "oyPxXKnwiq8",
+    "Revisão ENEM: viroses, bacterioses, parasitoses e vacinas (Descomplica)"
+   ]
+  ]
+ },
+ "Biotecnologia e bioética": {
+  "texto": "## Ideia central\nBiotecnologia é o uso de seres vivos ou de suas moléculas para produzir algo útil: remédios, alimentos, diagnósticos. A **engenharia genética** permite cortar e colar DNA entre espécies. A **bioética** discute os limites dessas técnicas.\n## Técnicas principais\n- **DNA recombinante e transgênicos**: um gene de uma espécie é inserido em outra. Exemplo clássico: bactérias com o gene humano da **insulina**, que passaram a produzir o hormônio para diabéticos. Plantas transgênicas resistentes a pragas ou a herbicidas.\n- **Clonagem**: produzir um indivíduo geneticamente idêntico a outro. A ovelha **Dolly** (1996) foi clonada transferindo o núcleo de uma célula adulta para um óvulo sem núcleo. Na natureza, gêmeos idênticos e plantas por estaquia também são clones.\n- **Células-tronco**: células capazes de se transformar em outros tipos de célula. As **embrionárias** viram qualquer tecido; as **adultas** (medula óssea, cordão umbilical) têm capacidade mais limitada. Prometem tratar lesões e doenças degenerativas.\n- **PCR**: multiplica um trecho de DNA milhões de vezes, usado em testes (inclusive de covid).\n- **DNA fingerprint**: compara regiões do DNA que variam entre pessoas. Usado em **teste de paternidade** (o filho tem metade do DNA de cada pai) e em perícia criminal.\n## Questões éticas\n- Transgênicos: benefícios (produtividade, menos agrotóxico) x riscos (impacto ambiental, dependência de sementes de grandes empresas). No Brasil, devem ser rotulados.\n- Células-tronco embrionárias: uso de embriões gera debate moral.\n- Clonagem humana reprodutiva: proibida em muitos países.\n- Privacidade genética: quem pode ter acesso ao seu DNA?\n## Exemplo resolvido\n> Num teste de paternidade, as bandas de DNA da criança que não vêm da mãe precisam aparecer no suposto pai. Se várias não aparecem, ele não é o pai biológico.\n## Como cai no ENEM\nExplicar como uma técnica funciona, interpretar um teste de DNA ou avaliar riscos e benefícios de uma biotecnologia.\n## Erros comuns\n- Achar que clone tem a mesma idade ou memória do original.\n- Confundir transgênico com qualquer alimento modificado por cruzamento.",
+  "videos": [
+   [
+    "Jr-OP0kEwG0",
+    "Biotecnologia no ENEM: revisão completa"
+   ],
+   [
+    "3eN_rcUZpsg",
+    "Biotecnologia para o ENEM: clonagem, transgênicos e DNA"
+   ]
+  ]
+ },
+ "Conceitos básicos em Ecologia e dinâmica de populações": {
+  "texto": "## Ideia central\nEcologia estuda as relações dos seres vivos entre si e com o ambiente. Para entender qualquer questão ambiental, é preciso dominar alguns conceitos e saber como as populações crescem e interagem.\n## Conceitos básicos\n- **População**: indivíduos da mesma espécie, num mesmo lugar e tempo.\n- **Comunidade**: todas as populações de um lugar.\n- **Ecossistema**: comunidade + ambiente físico (água, solo, clima).\n- **Habitat**: o \"endereço\" da espécie, onde ela vive.\n- **Nicho ecológico**: a \"profissão\": o que come, quando age, como se relaciona.\n## Crescimento populacional\n- **Potencial biótico**: crescimento sem limites, curva em J (exponencial).\n- **Resistência do meio**: falta de alimento, espaço, predadores e doenças limitam o crescimento.\n- **Capacidade de suporte**: o tamanho máximo que o ambiente sustenta. A curva real tem forma de S e se estabiliza.\n- Taxas: natalidade e imigração aumentam a população; mortalidade e emigração diminuem.\n[[fig:populacao]]\n## Relações ecológicas\nHarmônicas (ninguém é prejudicado):\n- **Mutualismo**: ambos ganham e dependem um do outro (líquen = alga + fungo).\n- **Comensalismo**: um ganha, o outro não se importa (rêmora e tubarão).\n- Sociedade e colônia (abelhas, corais).\nDesarmônicas (alguém é prejudicado):\n- **Predação**: um mata e come o outro.\n- **Parasitismo**: um vive às custas do outro, geralmente sem matá-lo logo.\n- **Competição**: disputa pelo mesmo recurso (dentro da espécie ou entre espécies).\n- Amensalismo: um libera substâncias que prejudicam o outro.\n## Exemplo resolvido\n> Em um gráfico, a população de lebres sobe e, logo depois, a de linces sobe; quando as lebres caem, os linces caem também. É uma relação predador-presa: os ciclos se alternam com atraso.\n## Como cai no ENEM\nInterpretar curvas de crescimento, explicar o efeito de introduzir uma espécie exótica ou identificar a relação ecológica num texto.\n## Erros comuns\n- Confundir habitat com nicho.\n- Achar que a curva em J acontece para sempre na natureza.",
+  "videos": [
+   [
+    "AY7rrPmcH90",
+    "As 5 relações ecológicas que mais caem no ENEM (Prof. Paulo Jubilut)"
+   ],
+   [
+    "D7TCvCyAbEg",
+    "Dinâmica populacional (Biologia do zero)"
+   ]
+  ]
+ },
+ "Conceito básico da física": {
+  "texto": "## Ideia central\nFísica estuda os fenômenos naturais e os descreve com **grandezas** que podem ser medidas. Antes de qualquer fórmula, é preciso saber que tipo de grandeza se mede e em que unidade.\n## Grandezas escalares e vetoriais\n- **Escalar**: fica completa com número e unidade. Massa (5 kg), tempo (10 s), temperatura (30 °C), energia.\n- **Vetorial**: precisa também de **direção e sentido**. Velocidade, aceleração, força, deslocamento.\n\"Andei 3 km\" não diz onde você foi parar; \"andei 3 km para o norte\" diz.\n## Sistema Internacional (SI)\n- Comprimento: metro (m). Massa: quilograma (kg). Tempo: segundo (s).\n- Temperatura: kelvin (K). Corrente elétrica: ampère (A).\n- Derivadas: velocidade (m/s), força (newton, N), energia (joule, J), potência (watt, W).\n## Prefixos\nquilo (k) = 10³, mega (M) = 10⁶, giga (G) = 10⁹; centi (c) = 10⁻², mili (m) = 10⁻³, micro (μ) = 10⁻⁶, nano (n) = 10⁻⁹.\n## Conversões que mais caem\n- **km/h para m/s**: divide por 3,6. **m/s para km/h**: multiplica por 3,6. (72 km/h = 20 m/s.)\n- 1 h = 60 min = 3 600 s.\n- 1 m = 100 cm; 1 km = 1 000 m.\n- 1 m³ = 1 000 L; 1 L = 1 000 mL = 1 000 cm³.\n## Notação científica\nNúmero entre 1 e 10 vezes potência de 10: 300 000 000 m/s = 3 × 10⁸ m/s.\n## Exemplo resolvido\n> Um carro a 108 km/h. Em m/s: 108 ÷ 3,6 = 30 m/s. Em 2 s ele percorre 60 m, o que ajuda a entender a distância de frenagem.\n## Como cai no ENEM\nQuase toda questão de física exige converter unidades antes de calcular. Também aparecem rótulos (kWh, mAh) e escalas de medida.\n## Erros comuns\n- Misturar km/h com metros e segundos na mesma conta.\n- Tratar força como escalar e somar sem considerar a direção.",
+  "videos": [
+   [
+    "gZcebRl0AR8",
+    "Grandezas vetoriais x escalares (Prof. Boaro)"
+   ],
+   [
+    "yxb9hX_6JFg",
+    "Grandezas físicas: conversão de unidades"
+   ]
+  ]
+ },
+ "Análise Dimensional": {
+  "texto": "## Ideia central\nAnálise dimensional verifica se uma fórmula faz sentido olhando só as **unidades**. Se do lado esquerdo há metros, do direito também precisa haver metros. É um jeito rápido de conferir contas e eliminar alternativas.\n## Grandezas fundamentais e dimensões\n- Comprimento: [L] (metro).\n- Massa: [M] (quilograma).\n- Tempo: [T] (segundo).\nTodas as outras são combinações:\n- Velocidade = distância/tempo → [L][T]⁻¹ (m/s).\n- Aceleração → [L][T]⁻² (m/s²).\n- Força = massa × aceleração → [M][L][T]⁻² (N = kg·m/s²).\n- Energia = força × distância → [M][L]²[T]⁻² (J = kg·m²/s²).\n- Potência = energia/tempo → [M][L]²[T]⁻³ (W = J/s).\n## Regras\n1. Só se soma ou subtrai grandezas de **mesma dimensão** (não dá para somar metros com segundos).\n2. Os dois lados de uma igualdade têm a mesma dimensão.\n3. Números puros (2, π, ½) não têm dimensão.\n## Ordem de grandeza\nÉ a potência de 10 mais próxima do valor. Serve para estimativas: a população do Brasil (cerca de 2 × 10⁸) tem ordem de grandeza 10⁸. Regra prática: se o número em notação científica for maior que cerca de 3,16, arredonde a potência para cima.\n## Exemplo resolvido\n> A fórmula da energia cinética é E = m·v²/2. Confira: [M]·([L][T]⁻¹)² = [M][L]²[T]⁻², que é a dimensão de energia. Se alguém escrevesse E = m·v/2, daria [M][L][T]⁻¹, que é quantidade de movimento, não energia. A fórmula estaria errada.\n## Como cai no ENEM\nDescobrir a unidade de uma constante, conferir qual fórmula é coerente ou fazer estimativas de ordem de grandeza (gotas num oceano, batimentos numa vida).\n## Erros comuns\n- Esquecer que kWh é unidade de energia, não de potência.\n- Achar que análise dimensional confere os números (ela confere só as unidades).",
+  "videos": [
+   [
+    "z0kCk9DKmGs",
+    "Análise dimensional, ordem de grandeza e SI (Prof. Boaro)"
+   ],
+   [
+    "3gH4BNBKyHk",
+    "Análise dimensional e previsão de fórmulas (Prof. Boaro)"
+   ]
+  ]
+ },
+ "Energia, trabalho e potência": {
+  "texto": "## Ideia central\nEnergia é a capacidade de realizar trabalho. Ela não se cria nem se destrói: **se transforma**. É um dos temas que mais caem no ENEM, quase sempre ligado ao dia a dia (usinas, carros, conta de luz).\n## Formas de energia mecânica\n- **Cinética** (movimento): Ec = m·v²/2.\n- **Potencial gravitacional** (altura): Ep = m·g·h.\n- **Potencial elástica** (mola): Ee = k·x²/2.\nUnidade no SI: joule (J).\n## Conservação da energia mecânica\nSem atrito, a energia mecânica total (Ec + Ep) se mantém. Uma bola que cai troca altura por velocidade: m·g·h = m·v²/2, então v = √(2·g·h). Com atrito, parte vira calor e som.\n## Trabalho\nTrabalho é a energia transferida por uma força ao longo de um deslocamento: τ = F·d·cos θ. O trabalho total é igual à variação da energia cinética.\n## Potência e rendimento\n- **Potência** = energia/tempo (P = E/t). Unidade: watt (W) = J/s.\n- **Rendimento** = energia útil/energia total. Nenhuma máquina tem 100%: parte se perde como calor.\n## Energia elétrica e conta de luz\nE = P·t. Em kWh: potência em quilowatts vezes horas de uso.\nUm chuveiro de 5 000 W (5 kW) ligado 20 min por dia (1/3 h): 5 × 1/3 ≈ 1,67 kWh por dia, cerca de 50 kWh por mês.\n## Exemplo resolvido\n> Uma pedra de 2 kg cai de 5 m (g = 10 m/s²), sem atrito. Ep = 2 × 10 × 5 = 100 J. Ao chegar ao chão, essa energia virou cinética: 100 = 2·v²/2, então v = 10 m/s.\n## Como cai no ENEM\nTransformações de energia em usinas (hidrelétrica: potencial → cinética → elétrica), cálculo de consumo em kWh, rendimento de motores e lâmpadas.\n## Erros comuns\n- Confundir potência (W) com energia (J ou kWh).\n- Esquecer de converter minutos em horas no cálculo do kWh.",
+  "videos": [
+   [
+    "s6fdKd4oPX4",
+    "Potência e energia mecânica para o ENEM (Prof. Boaro)"
+   ],
+   [
+    "MhaGUBcAy-Y",
+    "Trabalho e energia mecânica: teoria e exercícios (Prof. Boaro)"
+   ]
+  ]
+ },
+ "Termometria": {
+  "texto": "## Ideia central\nTermometria estuda como medir a **temperatura**. Antes de tudo, é preciso separar dois conceitos que o senso comum mistura: **calor** e **temperatura**.\n## Calor x temperatura\n- **Temperatura**: mede o grau de agitação das partículas de um corpo. É uma propriedade do corpo.\n- **Calor**: energia térmica **em trânsito**, que passa espontaneamente do corpo mais quente para o mais frio.\nUm corpo não \"tem\" calor; ele tem temperatura e troca calor. \"Está calor\" é linguagem do dia a dia, não da física.\n## Equilíbrio térmico\nDois corpos em contato trocam calor até ficarem com a **mesma temperatura**. É por isso que o termômetro funciona: ele entra em equilíbrio com o corpo e mostra a temperatura dele.\n## Escalas termométricas\n- **Celsius (°C)**: gelo fundente = 0 °C; água fervendo = 100 °C (ao nível do mar).\n- **Fahrenheit (°F)**: gelo = 32 °F; água fervendo = 212 °F. Usada nos EUA.\n- **Kelvin (K)**: escala absoluta do SI. 0 K é o **zero absoluto**, a menor temperatura possível. Gelo = 273 K; água fervendo = 373 K. Não usa grau nem valores negativos.\n## Conversões\n- C/5 = (F − 32)/9 = (K − 273)/5.\n- Kelvin: K = C + 273.\n- Variações: uma variação de 1 °C = 1 K = 1,8 °F.\n## Exemplo resolvido\n> Um turista vê 86 °F num termômetro. C/5 = (86 − 32)/9 → C/5 = 6 → C = 30 °C. Um dia quente.\n## Como cai no ENEM\nConversão entre escalas (febre em °F, temperatura de um forno), interpretação de equilíbrio térmico e a diferença entre calor e temperatura em situações do cotidiano.\n## Erros comuns\n- Dizer que um cobertor \"dá calor\": ele isola e reduz a perda do calor do corpo.\n- Converter variações como se fossem temperaturas (somar 273 a uma variação).",
+  "videos": [
+   [
+    "QUvmXOY2WvI",
+    "Termologia: conceitos fundamentais (Prof. Boaro)"
+   ],
+   [
+    "oGgzaSG5wjI",
+    "Escalas termométricas e dilatação térmica (Prof. Boaro)"
+   ]
+  ]
+ },
+ "Dilatometria": {
+  "texto": "## Ideia central\nQuase todos os materiais **aumentam de tamanho quando esquentam** e diminuem quando esfriam. Com mais temperatura, as partículas vibram mais e se afastam. Isso explica juntas em pontes, trilhos e calçadas.\n## Fórmulas\n- **Linear** (uma dimensão: fios, trilhos, barras): ΔL = L₀·α·ΔT.\n- **Superficial** (área: chapas): ΔA = A₀·β·ΔT, com β = 2α.\n- **Volumétrica** (volume: líquidos, sólidos): ΔV = V₀·γ·ΔT, com γ = 3α.\nα é o coeficiente de dilatação linear, típico de cada material (unidade: °C⁻¹).\n## Aplicações\n- **Juntas de dilatação** em pontes, viadutos e trilhos: espaços que deixam o material crescer sem trincar ou entortar.\n- **Lâmina bimetálica**: dois metais com α diferentes, colados. Ao esquentar, entorta para o lado do que dilata menos. É usada em termostatos e ferros de passar.\n- Tampa de vidro emperrada: água quente na tampa metálica faz o metal dilatar mais que o vidro e soltar.\n- Fios de alta tensão ficam mais \"barrigudos\" no verão.\n## Dilatação dos líquidos\nO líquido dilata mais que o recipiente. Por isso o tanque de combustível cheio pode transbordar num dia quente (dilatação aparente).\n## Comportamento anômalo da água\nEntre **0 °C e 4 °C**, a água **diminui** de volume ao esquentar. Sua densidade é máxima a 4 °C. Consequências:\n- O gelo é menos denso que a água e **boia**.\n- Lagos congelam só na superfície; embaixo a água fica a cerca de 4 °C e a vida aquática sobrevive.\n- Garrafas cheias de água estouram no congelador.\n## Exemplo resolvido\n> Um trilho de aço de 10 m (α = 1,2 × 10⁻⁵ °C⁻¹) aquece de 10 °C para 40 °C. ΔL = 10 × 1,2 × 10⁻⁵ × 30 = 0,0036 m = 3,6 mm. Sem folga, o trilho entortaria.\n## Como cai no ENEM\nExplicar juntas de dilatação, lâminas bimetálicas, o gelo boiando e calcular a dilatação de um material.\n## Erros comuns\n- Esquecer que β = 2α e γ = 3α.\n- Achar que a água se comporta como os outros líquidos perto de 0 °C.",
+  "videos": [
+   [
+    "ffpogGrWyFY",
+    "Dilatação térmica para o ENEM (Prof. Boaro)"
+   ],
+   [
+    "9ETlFtspCTI",
+    "Experiência: a esfera que cresce no fogo (Prof. Boaro)"
+   ]
+  ]
+ },
+ "Termodinâmica": {
+  "texto": "## Ideia central\nTermodinâmica estuda as trocas entre **calor e trabalho**, principalmente em gases. Explica motores de carro, usinas térmicas e geladeiras, e por que nenhuma máquina aproveita toda a energia que recebe.\n## 1ª lei da termodinâmica\nÉ a conservação da energia: **Q = τ + ΔU**.\n- Q: calor trocado (positivo se o gás recebe).\n- τ: trabalho (positivo se o gás se expande e empurra algo).\n- ΔU: variação da energia interna (ligada à temperatura do gás).\nSe o gás recebe 100 J de calor e realiza 60 J de trabalho, sua energia interna aumenta 40 J (ele esquenta).\n## Transformações especiais\n- Isotérmica (temperatura constante): ΔU = 0, então Q = τ.\n- Isobárica (pressão constante): τ = p·ΔV.\n- Isovolumétrica (volume constante): τ = 0, então Q = ΔU.\n- Adiabática (sem troca de calor): Q = 0. Compressão rápida esquenta o gás (bomba de bicicleta).\n## Máquinas térmicas\nRecebem calor de uma **fonte quente** (Q₁), transformam parte em **trabalho** (τ) e rejeitam o resto para uma **fonte fria** (Q₂): τ = Q₁ − Q₂.\n**Rendimento**: η = τ/Q₁ = 1 − Q₂/Q₁. O máximo teórico é o do ciclo de **Carnot**: η = 1 − T_fria/T_quente (temperaturas em kelvin).\n[[fig:maquina]]\n## 2ª lei da termodinâmica\n- O calor passa **espontaneamente** do quente para o frio, nunca o contrário.\n- Nenhuma máquina térmica transforma 100% do calor em trabalho: sempre há perda para a fonte fria.\n## Geladeira\nFaz o contrário de um motor: retira calor de dentro (frio) e joga para fora (quente), mas só **gastando trabalho** (energia elétrica do compressor). Por isso a parte de trás esquenta.\n## Exemplo resolvido\n> Um motor recebe 1 000 J de calor por ciclo e rejeita 700 J. Trabalho: 300 J. Rendimento: 300/1 000 = 30%. Os 70% restantes viram calor no ambiente.\n## Como cai no ENEM\nRendimento de motores e usinas, funcionamento da geladeira, aplicação da 1ª lei e por que não existe moto-perpétuo.\n## Erros comuns\n- Usar temperatura em °C no rendimento de Carnot (tem que ser kelvin).\n- Achar que a geladeira \"produz frio\": ela retira calor.",
+  "videos": [
+   [
+    "0HYKoSEDG_A",
+    "1ª lei da termodinâmica (Prof. Boaro)"
+   ],
+   [
+    "utRovTzYL18",
+    "Termodinâmica, parte 2 (Prof. Boaro)"
+   ]
+  ]
+ },
+ "Óptica (espelhos, lentes)": {
+  "texto": "## Ideia central\nÓptica estuda o comportamento da **luz**: como ela se reflete, se desvia e forma imagens. Explica espelhos, lentes, óculos, câmeras e o próprio olho humano.\n## Reflexão e refração\n- **Reflexão**: a luz bate numa superfície e volta. O ângulo de incidência é igual ao de reflexão.\n- **Refração**: a luz muda de velocidade ao passar de um meio para outro (ar → água) e, se chegar inclinada, muda de direção. Por isso o canudo parece \"quebrado\" no copo e a piscina parece mais rasa. O arco-íris vem da refração e dispersão da luz nas gotas de chuva.\n## Espelhos\n- **Plano**: imagem do mesmo tamanho, direita, à mesma distância atrás do espelho, e invertida da esquerda para a direita (por isso \"AMBULÂNCIA\" é escrito ao contrário nas viaturas).\n- **Côncavo** (curvado para dentro): pode ampliar (espelho de maquiagem, de dentista) ou concentrar luz (fogão solar, farol).\n- **Convexo** (curvado para fora): imagem menor e direita, com campo de visão maior. Retrovisores de moto, espelhos de garagem e de ônibus.\n## Lentes\n- **Convergentes** (bordas finas): concentram a luz. Lupa, câmera, projetor, correção da hipermetropia.\n- **Divergentes** (bordas grossas): espalham a luz. Correção da miopia.\n- Vergência (grau) = 1/f, em dioptrias (\"graus\"), com f em metros.\n## O olho e os defeitos da visão\nO cristalino é uma lente convergente que forma a imagem na retina.\n- **Miopia**: olho alongado; a imagem se forma **antes** da retina. Dificuldade de ver de longe. Lente **divergente**.\n- **Hipermetropia**: olho curto; imagem **depois** da retina. Dificuldade de ver de perto. Lente **convergente**.\n- **Presbiopia** (vista cansada): o cristalino perde elasticidade com a idade. Lente convergente para leitura.\n- **Astigmatismo**: córnea irregular. Lente cilíndrica.\n[[fig:olho]]\n## Exemplo resolvido\n> Uma pessoa enxerga bem o livro, mas não lê a placa do ônibus. É míope: precisa de lente divergente.\n## Como cai no ENEM\nEscolher espelho ou lente para uma função, explicar fenômenos de refração e relacionar defeitos da visão com lentes.\n## Erros comuns\n- Trocar as lentes da miopia e da hipermetropia.\n- Achar que espelho convexo aumenta a imagem.",
+  "videos": [
+   [
+    "Kp_J_jhv5LI",
+    "Revisão de óptica para o ENEM: teoria e exercícios (Prof. Boaro)"
+   ],
+   [
+    "CJ08cirBZkI",
+    "Como funciona o olho humano: óptica da visão (Prof. Boaro)"
+   ]
+  ]
+ },
+ "Física moderna (relatividade, radioatividade)": {
+  "texto": "## Ideia central\nFísica moderna é a física do século XX: o mundo do muito pequeno (átomos, núcleos) e do muito rápido (perto da velocidade da luz). No ENEM, o foco está em **radioatividade, energia nuclear e efeito fotoelétrico**, sempre ligados a usos e riscos.\n## Radiações\nNúcleos instáveis emitem radiação para ficar estáveis.\n- **Alfa (α)**: 2 prótons e 2 nêutrons. Pouco penetrante: uma folha de papel barra. Perigosa se ingerida.\n- **Beta (β)**: elétron emitido pelo núcleo. Atravessa papel, é barrada por alumínio.\n- **Gama (γ)**: onda eletromagnética de alta energia. Muito penetrante: exige chumbo ou concreto grosso.\n## Meia-vida\nTempo para **metade** dos núcleos radioativos de uma amostra decair. Depois de 1 meia-vida resta 1/2; de 2, resta 1/4; de 3, resta 1/8. O carbono-14 (meia-vida de cerca de 5 730 anos) é usado para datar fósseis e objetos antigos.\n## Fissão e fusão\n- **Fissão**: um núcleo pesado (urânio-235) é quebrado por um nêutron, liberando energia e mais nêutrons (reação em cadeia). Usinas nucleares como Angra e bombas atômicas.\n- **Fusão**: núcleos leves (hidrogênio) se unem formando hélio. Libera ainda mais energia. É o que acontece no **Sol**.\n## Efeito fotoelétrico\nLuz incidindo num metal pode arrancar elétrons, mas só se a **frequência** for alta o suficiente; aumentar a intensidade de uma luz de baixa frequência não adianta. Einstein explicou isso tratando a luz como pacotes de energia (**fótons**), com E = h·f. Aplicações: células fotoelétricas, portas automáticas, sensores, base dos painéis solares.\n## Relatividade (o essencial)\nA velocidade da luz no vácuo é a mesma para todos (cerca de 300 000 km/s) e nada viaja mais rápido. Massa e energia se equivalem: **E = m·c²**, que explica a enorme energia das reações nucleares.\n## Usos e cuidados\nRadioterapia e medicina nuclear (diagnóstico e tratamento de câncer), esterilização de alimentos e materiais, raios X. Cuidados: tempo curto de exposição, distância e blindagem. O acidente de **Goiânia** (1987, césio-137) é exemplo de descarte errado.\n## Exemplo resolvido\n> Uma amostra de 80 g de um isótopo com meia-vida de 2 dias. Após 6 dias (3 meias-vidas): 80 → 40 → 20 → 10 g.\n## Como cai no ENEM\nMeia-vida, tipos de radiação e blindagem, prós e contras da energia nuclear, efeito fotoelétrico em sensores e placas solares.\n## Erros comuns\n- Achar que alimento irradiado fica radioativo (não fica).\n- Achar que luz mais forte sempre arranca elétrons.",
+  "videos": [
+   [
+    "aYwkmcyMwKQ",
+    "Física moderna: efeito fotoelétrico e relatividade"
+   ],
+   [
+    "pygdhqfKHI8",
+    "Revisão ENEM: radioatividade"
+   ]
+  ]
+ },
+ "Matéria e suas transformações": {
+  "texto": "## Ideia central\n**Matéria** é tudo o que tem massa e ocupa espaço. Ela pode mudar de forma (transformação física) ou virar outra substância (transformação química). Saber diferenciar as duas é a base de toda a química.\n## Fenômenos físicos e químicos\n- **Físico**: a substância continua a mesma. Derreter gelo, quebrar vidro, dissolver açúcar na água, amassar papel.\n- **Químico**: surgem substâncias novas, com outras propriedades. Queimar papel, enferrujar ferro, cozinhar um ovo, fermentar a massa do pão, digerir alimentos.\nPistas de transformação química: liberação de gás, mudança de cor, formação de sólido (precipitado), produção de luz ou calor. São pistas, não provas: é preciso verificar se surgiu uma substância nova.\n## Estados físicos\n- **Sólido**: forma e volume fixos; partículas organizadas e próximas.\n- **Líquido**: volume fixo, forma do recipiente.\n- **Gasoso**: forma e volume variáveis; partículas afastadas e agitadas.\n## Mudanças de estado\n- Fusão (sólido → líquido) e solidificação (líquido → sólido).\n- Vaporização (líquido → gás) e condensação ou liquefação (gás → líquido). A vaporização pode ser evaporação (lenta, na superfície), ebulição (rápida, em todo o líquido) ou calefação (brusca).\n- Sublimação (sólido → gás direto: naftalina, gelo-seco) e ressublimação.\nDurante a mudança de estado de uma substância pura, a **temperatura fica constante**.\n[[fig:aquecimento]]\n## Propriedades da matéria\n- Gerais: massa, volume (todas as matérias têm).\n- Específicas (identificam a substância): ponto de fusão, ponto de ebulição, **densidade** (d = m/V). O óleo boia na água porque é menos denso.\n## Exemplo resolvido\n> Gelo-seco (CO₂ sólido) \"solta fumaça\" numa festa. É sublimação, um fenômeno físico: o CO₂ continua sendo CO₂, só passou para gás.\n## Como cai no ENEM\nClassificar fenômenos do cotidiano, interpretar curvas de aquecimento e usar densidade para separar ou identificar materiais.\n## Erros comuns\n- Achar que dissolver é transformação química.\n- Achar que a \"fumaça\" da chaleira é vapor (é gotículas de água já condensada).",
+  "videos": [
+   [
+    "n6lcjSneAWM",
+    "Fenômenos físicos e químicos: aula completa (Olhar Químico)"
+   ],
+   [
+    "XnxvVOK_-PM",
+    "Estados físicos da matéria: guia para o ENEM"
+   ]
+  ]
+ },
+ "Química geral (matéria, substâncias, misturas)": {
+  "texto": "## Ideia central\nQuase nada na natureza é puro: ar, água do mar, petróleo e sangue são **misturas**. A química precisa saber reconhecê-las e **separar seus componentes**, o que aparece no ENEM em tratamento de água, refino de petróleo e reciclagem.\n## Substância pura x mistura\n- **Substância pura**: um só componente, com propriedades constantes. Simples (um só elemento: O₂, Fe) ou composta (dois ou mais elementos: H₂O, NaCl).\n- **Mistura**: dois ou mais componentes.\n  - **Homogênea** (solução): uma só fase, aspecto uniforme. Água com sal, ar, álcool 70%, ligas metálicas.\n  - **Heterogênea**: duas ou mais fases visíveis. Água e óleo, areia e água, granito.\n## Gráficos de mudança de estado\n- Substância pura: **dois patamares** (fusão e ebulição com temperatura constante).\n- Mistura comum: temperatura varia durante as mudanças, sem patamares.\n- Exceções: mistura eutética (fusão constante) e azeotrópica (ebulição constante).\n## Separação de misturas heterogêneas\n- **Filtração**: sólido de líquido (coar café, filtro de água).\n- **Decantação**: deixar o mais denso assentar (água e areia); funil de separação para líquidos imiscíveis (água e óleo).\n- **Centrifugação**: acelera a decantação (separar componentes do sangue, lavadora de roupa).\n- **Peneiração**, **catação**, **separação magnética** (ferro com ímã), **flotação**.\n## Separação de misturas homogêneas\n- **Destilação simples**: sólido dissolvido em líquido (água do mar → água doce). O líquido evapora e é condensado.\n- **Destilação fracionada**: líquidos com pontos de ebulição diferentes (refino do **petróleo**, separação do ar líquido).\n- **Evaporação**: obter o sólido (sal nas salinas).\n- **Cromatografia**: separar pigmentos.\n## Tratamento de água\nCoagulação e floculação → decantação → filtração → desinfecção com cloro → fluoretação.\n## Exemplo resolvido\n> Para obter água potável de água do mar num barco, o processo adequado é a destilação simples: a água evapora, o sal fica, e o vapor condensado é água doce.\n## Como cai no ENEM\nEscolher o método de separação para uma situação real, interpretar gráficos de aquecimento e as etapas do tratamento de água.\n## Erros comuns\n- Achar que filtração separa sal da água (sal dissolvido passa pelo filtro).\n- Confundir substância composta com mistura.",
+  "videos": [
+   [
+    "1yc9Fhykk4I",
+    "Substâncias puras e misturas"
+   ],
+   [
+    "-oBzojZSxI4",
+    "Separação de misturas no Enem (Brasil Escola)"
+   ]
+  ]
+ },
+ "Atomística": {
+  "texto": "## Ideia central\nO átomo é a unidade que forma toda a matéria. Ninguém o vê diretamente: os **modelos atômicos** foram sendo construídos e corrigidos conforme novos experimentos mostravam o que o modelo anterior não explicava.\n## Evolução dos modelos\n- **Dalton** (1808): esfera maciça, indivisível e indestrutível (\"bola de bilhar\"). Átomos de um mesmo elemento são iguais.\n- **Thomson** (1897): descobre o **elétron**. Esfera positiva com elétrons espalhados (\"pudim de passas\").\n- **Rutherford** (1911): bombardeia uma folha de ouro com partículas alfa. A maioria atravessa, poucas desviam. Conclusão: o átomo é quase todo **vazio**, com um **núcleo** pequeno, denso e positivo, e elétrons girando em volta (modelo planetário).\n- **Bohr** (1913): os elétrons ficam em **camadas de energia** definidas. Ao receber energia, o elétron salta para uma camada mais externa; ao voltar, libera essa energia como **luz** de cor específica. Explica fogos de artifício, teste de chama e letreiros de neon.\n- Modelo atual (quântico): o elétron é descrito por regiões de probabilidade (orbitais).\n## Partículas e números\n- **Prótons** (+, no núcleo), **nêutrons** (sem carga, no núcleo), **elétrons** (−, na eletrosfera).\n- **Número atômico (Z)** = número de prótons. Define o elemento.\n- **Número de massa (A)** = prótons + nêutrons. Nêutrons = A − Z.\n- Átomo neutro: elétrons = prótons. Íons: cátion perdeu elétrons (+), ânion ganhou elétrons (−).\n## Isótopos, isóbaros e isótonos\n- **Isótopos**: mesmo Z, massas diferentes (carbono-12 e carbono-14). São o mesmo elemento.\n- **Isóbaros**: mesmo A, Z diferente.\n- **Isótonos**: mesmo número de nêutrons.\n## Exemplo resolvido\n> O sódio tem Z = 11 e A = 23. Prótons: 11; nêutrons: 23 − 11 = 12; elétrons (átomo neutro): 11. O íon Na⁺ tem 10 elétrons.\n## Como cai no ENEM\nInterpretar o experimento de Rutherford, explicar cores de fogos e lâmpadas pelo modelo de Bohr, usar isótopos em datação e medicina.\n## Erros comuns\n- Achar que o número de massa inclui elétrons.\n- Achar que isótopos são elementos diferentes.",
+  "videos": [
+   [
+    "5-fa4IKp5bU",
+    "Modelos atômicos: tudo que você precisa saber (Toda Matéria)"
+   ],
+   [
+    "AQ-plldZnEc",
+    "Modelos atômicos: atomística, aula 1"
+   ]
+  ]
+ },
+ "Tabela periódica e ligações químicas": {
+  "texto": "## Ideia central\nA tabela periódica organiza os elementos por **número atômico** e agrupa os que têm comportamento parecido. Pela posição de um elemento dá para prever que tipo de **ligação** ele faz e as propriedades da substância formada.\n## Organização da tabela\n- **Períodos** (linhas): número de camadas eletrônicas.\n- **Famílias** (colunas): mesmo número de elétrons na última camada, propriedades parecidas.\n  - 1: metais alcalinos (Na, K), muito reativos.\n  - 2: alcalinoterrosos (Ca, Mg).\n  - 17: halogênios (F, Cl).\n  - 18: gases nobres (He, Ne, Ar), estáveis, quase não reagem.\n- **Metais** à esquerda (maioria), **ametais** à direita, hidrogênio à parte.\n- **Eletronegatividade** (tendência de atrair elétrons) cresce para a direita e para cima. O flúor é o mais eletronegativo.\n## Regra do octeto\nOs átomos tendem a ficar com 8 elétrons na última camada, como os gases nobres. Para isso, ganham, perdem ou compartilham elétrons.\n## Tipos de ligação\n- **Iônica**: metal + ametal. O metal **doa** elétrons (vira cátion) e o ametal **recebe** (vira ânion). Ex.: NaCl. Compostos sólidos, alto ponto de fusão, conduzem eletricidade **fundidos ou dissolvidos** em água.\n- **Covalente**: ametal + ametal (ou H). Os átomos **compartilham** elétrons. Ex.: H₂O, CO₂, O₂. Formam moléculas; em geral pontos de fusão mais baixos e não conduzem eletricidade.\n- **Metálica**: metal + metal. Cátions mergulhados num \"mar de elétrons\" livres. Explica brilho, maleabilidade e boa condução de calor e eletricidade.\n## Polaridade e solubilidade\n- Ligação polar: elétrons puxados para o átomo mais eletronegativo (H₂O).\n- Molécula polar dissolve polar; apolar dissolve apolar: **\"semelhante dissolve semelhante\"**. Água (polar) dissolve sal e açúcar; óleo e gasolina (apolares) não se misturam com água. O sabão tem uma parte polar e outra apolar e por isso remove gordura.\n## Exemplo resolvido\n> O sal de cozinha não conduz eletricidade sólido, mas conduz dissolvido em água. Motivo: é iônico; na água, os íons Na⁺ e Cl⁻ ficam livres para se mover.\n## Como cai no ENEM\nPrever propriedades pela ligação, explicar solubilidade e a ação do sabão, interpretar a posição dos elementos na tabela.\n## Erros comuns\n- Achar que todo composto iônico conduz no estado sólido.\n- Achar que a água dissolve qualquer coisa.",
+  "videos": [
+   [
+    "ajcXyjmJs9s",
+    "Ligação química: iônica, covalente, coordenada e metálica"
+   ],
+   [
+    "UR7mFWrnCPk",
+    "Ligações iônica, covalente e metálica: resumo"
+   ]
+  ]
+ },
+ "Reações químicas e balanceamento": {
+  "texto": "## Ideia central\nNuma reação química, os átomos dos **reagentes** se reorganizam e formam **produtos**. Nenhum átomo some ou aparece: por isso a equação precisa ser **balanceada**.\n## Lei de Lavoisier\n\"Na natureza, nada se cria, nada se perde, tudo se transforma.\" Em sistema fechado, a **massa dos reagentes é igual à massa dos produtos**. Se queimamos papel num sistema aberto, a massa parece diminuir porque gases (CO₂, vapor) escapam.\n## Balanceamento por tentativas\nAjustar os **coeficientes** (números na frente das fórmulas) até que cada elemento tenha a mesma quantidade de átomos dos dois lados. Nunca se mudam os índices (números pequenos dentro da fórmula).\nOrdem prática (regra \"MACHO\"): Metais, Ametais, Carbono, Hidrogênio, Oxigênio.\nExemplo: combustão do metano.\nCH₄ + O₂ → CO₂ + H₂O (desbalanceada)\nCH₄ + **2** O₂ → CO₂ + **2** H₂O\nConfira: C: 1 = 1; H: 4 = 4; O: 4 = 2 + 2.\n## Tipos de reação\n- **Síntese** (adição): A + B → AB. Ex.: 2 H₂ + O₂ → 2 H₂O.\n- **Decomposição** (análise): AB → A + B. Ex.: 2 H₂O₂ → 2 H₂O + O₂ (água oxigenada).\n- **Simples troca**: A + BC → AC + B. Ex.: Zn + 2 HCl → ZnCl₂ + H₂.\n- **Dupla troca**: AB + CD → AD + CB. Ex.: neutralização, ácido + base → sal + água: HCl + NaOH → NaCl + H₂O.\n- **Combustão**: combustível + O₂ → CO₂ + H₂O + energia. Se faltar oxigênio, forma CO (monóxido de carbono, tóxico) e fuligem: combustão incompleta.\n## Exemplo resolvido\n> Balancear: Al + O₂ → Al₂O₃. Ajuste o O: 3 O₂ → 2 Al₂O₃ (6 O dos dois lados). Agora há 4 Al à direita: 4 Al. Resultado: 4 Al + 3 O₂ → 2 Al₂O₃.\n## Como cai no ENEM\nBalancear equações de combustão, fotossíntese ou processos industriais, aplicar a lei de Lavoisier e reconhecer o tipo de reação. É a base da estequiometria.\n## Erros comuns\n- Mudar o índice da fórmula em vez do coeficiente.\n- Achar que a massa \"some\" quando um gás escapa.",
+  "videos": [
+   [
+    "u7NSnN9UBB4",
+    "Tipos de reação: síntese, decomposição, simples e dupla troca"
+   ],
+   [
+    "oOwYFsD3TRg",
+    "Balanceamento pelo método das tentativas"
+   ]
+  ]
+ },
+ "Eletroquímica": {
+  "texto": "## Ideia central\nEletroquímica estuda a relação entre **reações químicas e eletricidade**. Numa **pilha**, uma reação espontânea gera corrente elétrica. Na **eletrólise**, a corrente elétrica força uma reação que não aconteceria sozinha.\n## Oxidação e redução\n- **Oxidação**: perda de elétrons (o número de oxidação aumenta).\n- **Redução**: ganho de elétrons (o número de oxidação diminui).\n- **Agente redutor**: a espécie que se oxida (doa elétrons). **Agente oxidante**: a que se reduz (recebe).\nAs duas acontecem juntas: reações **redox**.\n## Pilha (célula galvânica)\nExemplo clássico: pilha de Daniell, zinco e cobre.\n- **Ânodo**: polo **negativo**, onde ocorre a **oxidação**. O zinco se desgasta: Zn → Zn²⁺ + 2e⁻.\n- **Cátodo**: polo **positivo**, onde ocorre a **redução**. O cobre se deposita: Cu²⁺ + 2e⁻ → Cu.\n- Os elétrons vão do ânodo para o cátodo pelo fio. A **ponte salina** fecha o circuito.\n- Quem tem maior **potencial de redução** se reduz (cátodo). A ddp (voltagem) é a diferença entre os potenciais.\nBaterias de celular (íon-lítio), de carro (chumbo-ácido) e pilhas comuns funcionam com esse princípio.\n[[fig:pilha]]\n## Eletrólise\nUsa uma fonte de energia para provocar uma reação não espontânea. Aplicações: obtenção de alumínio, cloro e soda cáustica; **galvanoplastia** (cobrir objetos com uma camada de metal: cromagem, folheados).\n## Pilha x eletrólise\n- Pilha: química → elétrica, espontânea, ânodo negativo.\n- Eletrólise: elétrica → química, não espontânea, ânodo positivo.\nNos dois casos, **oxidação no ânodo e redução no cátodo**.\n## Corrosão e proteção\nA ferrugem é a oxidação do ferro com oxigênio e água. Proteções:\n- Pintura e graxa (isolam o metal).\n- **Galvanização**: cobrir o ferro com zinco.\n- **Metal de sacrifício**: ligar um metal mais fácil de oxidar (zinco, magnésio) a cascos de navios e tubulações. Ele se oxida no lugar do ferro.\n## Exemplo resolvido\n> Num navio, placas de zinco são presas ao casco de aço. O zinco tem menor potencial de redução, então se oxida primeiro e protege o ferro. Precisa ser trocado de tempos em tempos.\n## Como cai no ENEM\nIdentificar ânodo e cátodo, o metal que se desgasta, métodos contra corrosão e o descarte correto de pilhas e baterias (metais pesados).\n## Erros comuns\n- Achar que o ânodo é sempre positivo (na pilha é negativo).\n- Confundir agente oxidante com a espécie que se oxida.",
+  "videos": [
+   [
+    "WnwxTBiBoVU",
+    "Pilha e eletrólise: aula completa"
+   ],
+   [
+    "qh7_pJ123C0",
+    "Eletroquímica: pilhas e eletrólise em 10 minutos"
    ]
   ]
  }

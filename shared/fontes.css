@@ -1,0 +1,7 @@
+/* Fontes do visual Gravura, servidas do próprio repositório (funcionam offline).
+   Fraunces (títulos) e Figtree (texto), licença SIL Open Font License 1.1 (veja fontes/LEIA-ME.md).
+   Arquivos variáveis, só o alfabeto latino (cobre o português). */
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url(fontes/fraunces.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:100 900;font-display:swap;src:url(fontes/fraunces-italico.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url(fontes/figtree.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-style:italic;font-weight:300 900;font-display:swap;src:url(fontes/figtree-italico.woff2) format("woff2")}

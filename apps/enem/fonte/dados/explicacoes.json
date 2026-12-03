@@ -1,0 +1,39 @@
+{
+ "enem2010-58": {
+  "explicacao": "**Resposta: D.** A temperatura em que a água ferve depende da pressão sobre ela: quanto menor a pressão, menor o ponto de ebulição (é por isso que, no alto de montanhas, a água ferve abaixo de 100 °C, e na panela de pressão ferve acima).\n\nAo puxar o êmbolo com a seringa tampada, o volume interno aumenta e a pressão sobre a água cai. Com pressão menor, o ponto de ebulição fica abaixo da temperatura em que a água ainda está, e ela volta a ferver sem receber calor nenhum.\n\nPor que as outras estão erradas: não entrou calor (A), o atrito é desprezível (B), o aumento de volume reduz a pressão e portanto **diminui** o ponto de ebulição, não aumenta (C), e a densidade da água líquida praticamente não muda (E).",
+  "assunto": "Calorimetria"
+ },
+ "enem2011-139": {
+  "explicacao": "**Resposta: A (2 614).** Leia cada relógio da esquerda (milhar) para a direita (unidade) e anote o **último número que o ponteiro já ultrapassou**, nunca o próximo.\n\nAtenção: os relógios vizinhos giram em sentidos opostos (um em sentido horário, o outro anti-horário), então olhe a ordem dos números em cada um antes de decidir.\n\n- Milhar: o ponteiro está entre 2 e 3 → 2.\n- Centena: entre 6 e 7 → 6.\n- Dezena: entre 1 e 2 → 1.\n- Unidade: entre 4 e 5 → 4.\n\nLeitura: 2 614 kWh. O erro mais comum é arredondar para o número mais próximo do ponteiro (daria 2 725) ou ler todos os relógios no mesmo sentido."
+ },
+ "enem2011-162": {
+  "explicacao": "**Resposta: D (42 000).** As vendas sobem sempre o mesmo valor por mês: 34 500 − 33 000 = 1 500 e 36 000 − 34 500 = 1 500. É uma progressão aritmética de razão 1 500.\n\nDe janeiro a julho são 6 aumentos (fev, mar, abr, mai, jun, jul):\n\n33 000 + 6 × 1 500 = 33 000 + 9 000 = **42 000**.\n\nCuidado com a contagem: julho é o 7º mês, mas são só 6 \"passos\" a partir de janeiro. Quem faz 7 × 1 500 chega a 43 500, que nem está nas alternativas."
+ },
+ "enem2012-150": {
+  "explicacao": "**Resposta: B (24).** As colunas têm 1, 2, 3, 4, 5, 6 e 7 cartas. Total nas colunas:\n\n1 + 2 + 3 + 4 + 5 + 6 + 7 = 28 cartas.\n\n(Atalho: some as pontas, 1 + 7 = 8, e multiplique pela metade do número de colunas: 8 × 7 ÷ 2 = 28.)\n\nO monte é o que sobra do baralho: 52 − 28 = **24** cartas.\n\nA alternativa D (28) é a armadilha: é o número de cartas **nas colunas**, não no monte. Releia sempre o que a pergunta pede."
+ },
+ "enem2016-11": {
+  "explicacao": "**Resposta: E (conhecimentos tradicionais).** A foto, do site do IPHAN, mostra as mãos de um artesão fabricando uma viola à mão. O que é protegido aqui não é o instrumento em si, e sim o **saber fazer**: a técnica passada de geração em geração.\n\nO Texto II fala de \"novas formas de conceber o patrimônio cultural\": além de prédios e objetos (patrimônio material), o Brasil passou a proteger o **patrimônio imaterial**, como modos de fazer, festas, músicas e saberes de comunidades.\n\nPor isso \"heranças materiais\" (B) e \"objetos arqueológicos\" (C) não servem: o foco é o conhecimento do artesão. Não há nada de sagrado (A) nem de comércio (D) na proposta do texto."
+ },
+ "enem2017-131": {
+  "explicacao": "**Resposta: E (17,4 m).** Compare as duas distâncias até parar.\n\n**Motorista atento:** freia a 14 m/s com desaceleração de 5 m/s². Pela fórmula de Torricelli (v² = v₀² − 2·a·d, com v = 0): d = 14² ÷ (2 × 5) = 196 ÷ 10 = **19,6 m**.\n\n**Motorista desatento:** demora 1 s a mais e, nesse segundo, continua acelerando a 1 m/s².\n- Distância nesse segundo: d = 14 × 1 + (1 × 1²) ÷ 2 = **14,5 m**.\n- Velocidade ao frear: 14 + 1 × 1 = 15 m/s.\n- Distância de frenagem: 15² ÷ 10 = 225 ÷ 10 = **22,5 m**.\n- Total: 14,5 + 22,5 = 37 m.\n\nDiferença: 37 − 19,6 = **17,4 m**.\n\nQuem esquece que o carro continua acelerando no segundo de distração marca 14 m (B) ou 14,5 m (C)."
+ },
+ "enem2017-63": {
+  "explicacao": "**Resposta: C (a modernidade é a superação decisiva da história).** O manifesto manda incendiar bibliotecas, inundar museus e derrubar cidades antigas. Bibliotecas, museus e cidades históricas são justamente os lugares que guardam o passado.\n\nO Futurismo (Marinetti, 1909) e outras vanguardas do início do século XX defendiam **romper com a tradição** e celebrar o novo: a máquina, a velocidade, a cidade moderna. O passado era visto como um peso a ser destruído.\n\nAs alternativas A, B e E dizem o contrário: valorizam tradição e memória, exatamente o que o texto quer queimar. A D fala de economia, assunto que o trecho não toca."
+ },
+ "enem2020-137": {
+  "explicacao": "**Resposta: A (16/42).** Primeiro conte os assentos: o ônibus tem **42** lugares (numerados de 01 a 42). Depois conte os mais escuros, que são os já vendidos: são **16**.\n\nA pergunta pede a razão entre **vendidos** e **total**, nessa ordem:\n\nvendidos ÷ total = 16 ÷ 42 → **16/42**.\n\nArmadilhas das outras alternativas:\n- 16/26: vendidos ÷ disponíveis (42 − 16 = 26), não ÷ total.\n- 42/16 e 42/26: frações de cabeça para baixo.\n\nNuma razão, o primeiro termo citado vai em cima. Leia \"razão entre A e B\" como A ÷ B.",
+  "assunto": "Razão, proporção e regra de três"
+ },
+ "enem2021-67": {
+  "explicacao": "**Resposta: E (reconfiguração dos espaços ocupados e das dinâmicas comunitárias).** A resposta está no fim do texto: as medidas das autoridades depois dos incêndios \"convertiam a devastação em ocasião para alterar e expandir não só a **topografia urbana**, mas as **práticas sociais** até então vigentes\".\n\nTopografia urbana = os espaços da cidade. Práticas sociais = as dinâmicas da comunidade. É exatamente o que diz a alternativa E.\n\nO texto menciona o imaginário religioso (o incêndio como castigo do juízo final), mas como forma de os medievais **interpretarem** o fogo, não como o impacto que ele provocava, por isso a C não é a melhor. Não há nada sobre regras sanitárias (A), meio ambiente (B) ou sistema político (D).\n\nDica: em questões de texto, procure a frase que responde a pergunta; ela costuma estar quase literal numa alternativa.",
+  "assunto": "História Antiga e Medieval",
+  "disciplina": "História"
+ },
+ "enem2023-100": {
+  "explicacao": "**Resposta: C (V = 0 e a ≠ 0, para baixo).** No ponto mais alto, a esfera para por um instante antes de começar a descer: a velocidade é **zero**.\n\nMas a aceleração **não** é zero. Durante todo o voo, subindo, parada no alto ou descendo, a única força sobre a esfera (desprezando o ar) é o peso. Então a aceleração é sempre a da gravidade, cerca de 10 m/s², **para baixo**.\n\nSe a aceleração fosse zero no alto, a esfera ficaria parada lá para sempre. É justamente a gravidade agindo que a faz voltar.\n\nO erro mais comum é achar que \"parou, então nada está agindo\" e marcar a = 0."
+ },
+ "enem2025-168": {
+  "explicacao": "**Resposta: E (III, com R$ 1 200,00).** Calcule o custo total em cada autoescola: 20 aulas teóricas + 10 aulas práticas + aluguel.\n\n- I: 20 × 10 + 10 × 80 + 400 = 200 + 800 + 400 = R$ 1 400.\n- II: 20 × 30 + 10 × 50 + 200 = 600 + 500 + 200 = R$ 1 300.\n- III: 20 × 20 + 10 × 40 + 400 = 400 + 400 + 400 = **R$ 1 200**.\n\nA mais barata é a III.\n\nArmadilhas: as alternativas B (R$ 280) e D (R$ 460) somam só **um** de cada item, esquecendo de multiplicar pelo número de aulas. Leia de novo: são pacotes de 20 e de 10 aulas."
+ }
+}
