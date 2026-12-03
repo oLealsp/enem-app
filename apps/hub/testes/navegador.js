@@ -7,7 +7,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), os = r
 const RAIZ = path.resolve(__dirname, "../../.."), PORTA = 8795, BASE = "http://localhost:" + PORTA + "/atlas/";
 const falhas = [], erros = [];
 const ok = (c, m) => { console.log((c ? "OK    " : "FALHA ") + m); if (!c) falhas.push(m); };
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css", ".woff2": "font/woff2" };
 
 // servidor simples que imita o GitHub Pages em /atlas/
 const srv = http.createServer((q, r) => {
@@ -148,6 +148,8 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(BASE + "apps/hub/").catch(() => { }); await p2.waitForTimeout(600);
   ok(((await p2.textContent("#view").catch(() => "")) || "").includes("Tarefa importada"), "abre sem internet");
+  const fts = await p2.evaluate(async () => { await Promise.all(["16px Fraunces", "16px Figtree"].map(f => document.fonts.load(f).catch(() => []))); return [...document.fonts].filter(f => f.status === "loaded").map(f => f.family); });
+  ok(fts.includes("Fraunces") && fts.includes("Figtree"), "fontes do visual carregam sem internet: " + fts.join(", "));
   await ctx.setOffline(false); await ctx.close();
 
   // 8. sincronização entre dois aparelhos usando a chave da Trilha
