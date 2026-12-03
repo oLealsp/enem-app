@@ -8,6 +8,9 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/treino/`. Abre pelo ATLAS; o **�
 - **Biblioteca**: todos os exercícios com passos, erros comuns, versão mais fácil e mais difícil.
 - **Dados**: resumo, provas de nível, evolução por exercício, histórico, sincronização, exportar/importar JSON e CSV.
 
+## Visual
+- Gravura do ATLAS (desde 03/12/2026), tema escuro: `shared/gravura.css` com `data-app="treino"` (acento #E8804A, do emblema da luva). O bloco "Gravura do ATLAS" no fim do CSS liga as variáveis do app às `--g-*`, deixa os botões em pílula e põe as abas numa barra embaixo com ícones.
+
 ## Arquivos
 - `index.html`: interface (HTML, CSS e JS num arquivo só, sem build). As figuras e a biblioteca estão aqui.
 - `logica.js`: datas, calendário das 12 semanas (`montarSlots`), níveis e categorias da prova (`lvl`, `provaCats`), sequência, validação (`limpar`, aceita o JSON do artefato antigo) e junção da sincronização (`mesclar`). Vale no navegador (`window.TreinoLogica`) e no Node.

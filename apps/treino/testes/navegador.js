@@ -22,6 +22,9 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok(await pg.isVisible("#tabs"), "abas aparecem");
   const hoje = await pg.evaluate(() => { const d = new Date(), p = n => (n < 10 ? "0" : "") + n; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); });
   ok(!(await pg.evaluate(() => localStorage.getItem("atlas:treino"))) || !Object.keys(JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino"))).sessions).length, "abre sem dados (nada pessoal no código)");
+  // visual Gravura: fundo carvão, abas fixas embaixo
+  const gv = await pg.evaluate(() => { const n = document.querySelector("#tabs"), r = n.getBoundingClientRect(); return [getComputedStyle(document.body).backgroundColor, getComputedStyle(n).position, Math.round(r.bottom), innerHeight, document.documentElement.dataset.app]; });
+  ok(gv[0] === "rgb(26, 25, 23)" && gv[1] === "fixed" && Math.abs(gv[2] - gv[3]) <= 1 && gv[4] === "treino", "visual Gravura: fundo carvão, abas embaixo, acento do app " + JSON.stringify(gv));
   for (const t of ["trilha", "treino", "lib", "dados"]) { await pg.click(`#tabs [data-tab=${t}]`); await pg.waitForTimeout(250); await R.semRolagem(pg, "aba " + t); }
   await pg.click("#tabs [data-tab=trilha]"); await pg.waitForTimeout(200);
   ok((await pg.inputValue("#start")) === hoje, "trilha começa hoje num aparelho novo");

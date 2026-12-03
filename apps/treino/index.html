@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-app="treino">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Treino · ATLAS</title>
-<meta name="theme-color" content="#0d0d0f">
+<meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
+<link rel="stylesheet" href="../../shared/gravura.css">
 <style>
 :root{
   --bg:#0d0d0f;--surface:#161619;--surface-2:#1e1e22;--line:#2b2b31;--fg:#ecebe7;--muted:#8e8d95;
@@ -281,6 +282,22 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .fig .eye{fill:#231915}
 .fig .cap{fill:var(--muted);font:600 7px var(--sans);letter-spacing:.04em}
 @media (max-width:380px){.dl .t{font-size:22px}.iv .big{font-size:50px}.week{grid-template-columns:36px repeat(5,1fr);gap:4px}}
+
+/* ===== Gravura do ATLAS (03/12/2026): cores e peças de shared/gravura.css, acento do emblema, abas embaixo ===== */
+:root{--bg:var(--g-bg);--surface:var(--g-card);--surface-2:var(--g-soft);--line:var(--g-line);--fg:var(--g-ink);--muted:var(--g-muted);
+ --accent:var(--g-acc);--accent-soft:rgba(232,128,74,.16);--ok:var(--g-good);--warn:var(--g-warn);--serif:var(--g-fd);--sans:var(--g-fb)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-variation-settings:"SOFT" 100}
+.card{border-radius:var(--g-r-card);padding:16px}
+.btn{border-radius:99px;min-height:44px}
+.btn.primary{background:var(--g-pill);border-color:var(--g-pill);color:var(--g-pill-ink)}
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:25;border-bottom:0;border-top:1px solid var(--g-line);background:var(--g-bg);
+ padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));gap:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;font-size:12px;font-weight:600;border-radius:14px}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{background:none;color:var(--g-ink);font-weight:700}
+.dock{bottom:calc(70px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:rgba(26,25,23,.97)}
+.eyebrow{font-size:12px}
 </style>
 </head>
 <body>
@@ -305,7 +322,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <div class="sync" id="sync"><i></i><span>neste aparelho</span></div>
   </header>
   <nav class="tabs" id="tabs">
-    <button data-tab="trilha">Trilha</button><button data-tab="treino">Treino</button><button data-tab="lib">Biblioteca</button><button data-tab="dados">Dados</button>
+    <button data-tab="trilha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg>Trilha</button><button data-tab="treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treino</button><button data-tab="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Biblioteca</button><button data-tab="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dados</button>
   </nav>
   <main id="view"></main>
 </div>
