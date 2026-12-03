@@ -41,15 +41,16 @@
       const tenta = () => { const el = document.querySelector(seletor); if (el) M.classe(el, nome || "mv-pop mv-anel", 650); else if (n++ < 8) requestAnimationFrame(tenta); };
       requestAnimationFrame(tenta);
     },
-    confete(cores) {
+    confete(cores, n) {
       if (!temDoc || parado()) return;
-      pecasConfete(34, cores || ["#E8804A", "#E9DFC4", "#7CC49A", "#8FA9E0"], Date.now() % 100000 + 1).forEach(p => {
+      pecasConfete(n || 34, cores || ["#E8804A", "#E9DFC4", "#7CC49A", "#8FA9E0"], Date.now() % 100000 + 1).forEach(p => {
         const c = document.createElement("i"); c.className = "mv-confete";
         c.style.cssText = `left:${innerWidth / 2 + p.x}px;top:${innerHeight * 0.42}px;background:${p.cor};--dx:${p.dx}px;--dy:${p.dy}px;--r:${p.r}deg`;
         document.body.appendChild(c); setTimeout(() => c.remove(), 1400);
       });
     },
-    celebrar(cores) { M.confete(cores); M.vibrar([40, 40, 90]); },
+    /* discreto: metade do confete e uma vibração só (fim de lição ou de sessão) */
+    celebrar(cores, discreto) { M.confete(cores, discreto ? 16 : 34); M.vibrar(discreto ? 40 : [40, 40, 90]); },
     /* número que conta até o valor novo; mostra o ganho subindo */
     contar(el, de, ate, fmt) {
       if (!el) return; fmt = fmt || fmtInteiro;
