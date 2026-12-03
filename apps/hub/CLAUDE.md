@@ -22,6 +22,10 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - Emblemas dos apps (`EMB` no index.html): moeda (Financeiro), coruja (Trilha), pergaminho (Inglês), luva (Treino), blocos (Projetos), cada um sobre a cor profunda do app.
 - O botão + fica dentro da barra de baixo, para não cobrir nada.
 
+## Animações
+- `shared/movimento.css/js` (desde 03/12/2026, só visual): onda e vibração leve ao tocar, hábito marcado dá um pulo com anel, tarefa concluída é riscada e sai deslizando antes de mudar de lista (com "reduzir movimento" conclui na hora), vibração ao terminar o Reset/Refoco, cartões entram em sequência ao trocar de tela, aviso sobe de baixo.
+- Ajustes: "Vibração ao tocar" (`atlas:vibrar`, vale para todos os apps). Com "reduzir movimento" no celular, nada anima.
+
 ## Arquivos
 - `index.html`: interface (HTML, CSS e JS). Veio do artefato "Hub da vida" do claude.ai.
 - `logica.js`: datas, agenda (repetições, próximo compromisso), hábitos (estabilidade, sequências, totais), validação dos dados (`clean`) e decisão e junção da sincronização (`decidirSync`, `mesclar`). Sem interface; vale no navegador (`window.HubLogica`) e no Node.
