@@ -74,6 +74,45 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok(e2 && e2.placement && e2.placement.ok === 13, "notebook recebe o progresso do celular");
   ok((await o.pg.textContent("#sync")).includes("Sincronizado"), "status mostra Sincronizado");
 
+  // animações (aprovadas em 03/12/2026): só visual, os dados continuam iguais
+  const sessaoUnidade = async (q, checar) => {
+    await q.click("#tabs [data-tab=trilha]"); await q.waitForTimeout(200);
+    await q.click("[data-act=unit][data-u=u1]"); await q.waitForTimeout(300);
+    await q.click("[data-act=ustart][data-k=unit]"); await q.waitForTimeout(300);
+    let pulo = false, conferiu = false;
+    for (let i = 0; i < 14 && !(await q.$("#run [data-act=close]")); i++) {
+      const op = await q.$("#run .opt:not([disabled])");
+      if (op) { await op.click(); if (checar && !pulo) { await q.waitForTimeout(40); pulo = await q.evaluate(() => !!document.querySelector("#run .opt.mv-pop")); } }
+      else { for (let k = 0; k < 30; k++) { const t = await q.$("#run .bankw .tok:not([disabled])"); if (!t) break; await t.click(); } }
+      const cf = await q.$("#run [data-act=conf]:not([disabled])");
+      if (cf) { await cf.click(); if (checar && !conferiu) { await q.waitForTimeout(40); conferiu = await q.evaluate(() => !!document.querySelector("#run .mv-pop, #run .mv-entra")); } }
+      const nx = await q.$("#run [data-act=next]"); if (nx) await nx.click(); await q.waitForTimeout(60);
+    }
+    return { pulo, conferiu };
+  };
+  {
+    const m = await novo(); await m.pg.goto(URL); await m.pg.waitForTimeout(400);
+    const r = await sessaoUnidade(m.pg, true);
+    ok(r.pulo, "alternativa escolhida dá um pulo");
+    ok(r.conferiu, "ao conferir, a resposta certa ganha destaque animado");
+    const txt = await m.pg.textContent("#run"); const ac = +((txt.match(/Acertos: (\d+)/) || [])[1] || 0);
+    const conf = await m.pg.evaluate(() => document.querySelectorAll(".mv-confete").length);
+    ok(ac > 0 ? conf >= 10 : conf === 0, "fim da sessão celebra quando há acertos (" + ac + " acertos, " + conf + " peças)");
+    ok(((await est(m.pg)).qs && Object.keys((await est(m.pg)).qs).length >= 1), "as respostas ficam registradas");
+    await m.pg.click("#run [data-act=close]"); await m.pg.waitForTimeout(200);
+    await m.pg.click("#tabs [data-tab=progresso]"); await m.pg.waitForTimeout(40);
+    ok(await m.pg.evaluate(() => document.querySelector("#view").classList.contains("mv-seq")), "trocar de aba: cartões entram em sequência");
+    await m.pg.waitForTimeout(300);
+    ok(await m.pg.isChecked("#vibOn"), "Vibração ao tocar começa ligada");
+    await m.pg.uncheck("#vibOn"); ok(await m.pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "desligar a vibração fica guardado");
+    await m.ctx.close();
+    const qc = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }); await qc.route(/fonts\.(googleapis|gstatic)|youtube|ytimg/, r => r.abort());
+    const q = await qc.newPage(); q.on("pageerror", e => R.erros.push(String(e)));
+    await q.goto(URL); await q.waitForTimeout(400); await sessaoUnidade(q, false);
+    ok(await q.evaluate(() => !document.querySelector(".mv-confete")) && Object.keys((await est(q)).qs || {}).length >= 1, "reduzir movimento: sem confete, respostas registradas igual");
+    await qc.close();
+  }
+
   // offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(URL).catch(() => { }); await p2.waitForTimeout(600);

@@ -1,5 +1,5 @@
 // Modo offline do Inglês: busca na rede primeiro e guarda uma cópia; sem internet, usa a cópia.
-const V='atlas-ingles-v3',ARQ=['./','index.html','logica.js','../../shared/sync.js','../../shared/seguranca.js','../../shared/fontes.css','../../shared/gravura.css','../../shared/fontes/fraunces.woff2','../../shared/fontes/fraunces-italico.woff2','../../shared/fontes/figtree.woff2','../../shared/fontes/figtree-italico.woff2'];
+const V='atlas-ingles-v4',ARQ=['./','index.html','logica.js','../../shared/sync.js','../../shared/seguranca.js','../../shared/movimento.js','../../shared/movimento.css','../../shared/fontes.css','../../shared/gravura.css','../../shared/fontes/fraunces.woff2','../../shared/fontes/fraunces-italico.woff2','../../shared/fontes/figtree.woff2','../../shared/fontes/figtree-italico.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('atlas-ingles-')&&x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{

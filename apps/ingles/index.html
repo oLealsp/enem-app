@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
 <link rel="stylesheet" href="../../shared/gravura.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
 <style>
 /* VOICE everyday study, calm and serious, sibling of the Trilha do Conhecimento
    IDEA a grammar workbook: one lesson page a day, answers checked in the margin
@@ -224,10 +225,14 @@ nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 <div id="aviso" hidden></div>
 <script src="../../shared/sync.js"></script>
 <script src="../../shared/seguranca.js"></script>
+<script src="../../shared/movimento.js"></script>
 <script src="logica.js"></script>
 <script>
 {
 const IL=window.InglesLogica,SY=window.AtlasSync;
+/* animações (shared/movimento.js): só visual, nada aqui mexe em dados */
+const MV=window.AtlasMovimento||{pop(){},classe(){},celebrar(){},sequencia(){},depois(){},vibrar(){},parado:()=>true,iniciar(){},vibracaoAtiva:()=>true,ligarVibracao(){}};
+const CORES_INGLES=['#4FC9C4','#E9DFC4','#7CC49A','#A8E3E0'];
 const UNITS=[
 {id:"u1",lv:"A1",t:"Verbo to be",ex:"Em inglês, <b>ser<\/b> e <b>estar<\/b> são o mesmo verbo: <b>be<\/b>. No presente: I <b>am<\/b> · he, she, it <b>is<\/b> · you, we, they <b>are<\/b>. Na negativa, coloque <b>not<\/b> depois (I'm not, isn't, aren't). Na pergunta, inverta: <b>Is<\/b> she tired? <b>Are<\/b> you ready? O inglês nunca deixa o verbo de fora: \"Ela cansada\" não existe, é <i>She is tired<\/i>.",
 eg:[["She is a nurse.","Ela é enfermeira."],["We aren't at home.","Não estamos em casa."],["Is it expensive?","É caro?"]],
@@ -1550,8 +1555,8 @@ document.getElementById("run").addEventListener("click",async e=>{
   else if(a==="quit")close();
   else if(a==="stay"){R.confirm=false;rrender()}
   else if(a==="close")close();
-  else if(a==="pick"&&st.conf===null){st.pick=+b.dataset.i;rrender()}
-  else if(a==="build"&&st.conf===null){st.built.push(+b.dataset.i);rrender()}
+  else if(a==="pick"&&st.conf===null){st.pick=+b.dataset.i;rrender();MV.depois('#run .opt[data-i="'+st.pick+'"]',"mv-pop");MV.vibrar(10)}
+  else if(a==="build"&&st.conf===null){st.built.push(+b.dataset.i);rrender();MV.depois("#run .tokens.ans .tok:last-child","mv-pop")}
   else if(a==="unbuild"&&st.conf===null){st.built.splice(+b.dataset.pos,1);rrender()}
   else if(a==="hint"&&st.conf===null){
     st.hint++;
@@ -1567,13 +1572,17 @@ document.getElementById("run").addEventListener("click",async e=>{
     const ansText=st.kind==="m"?st.o[st.a]:st.ans;
     R.res.push({ok,conf:st.conf,hint:st.hint,tag:st.tag,p:st.p,ans:ansText,w:st.w,ui:st.ui});
     if(st.tag==="pl"){R.miss=ok?0:R.miss+1;if(R.miss>=5)R.stopNow=true}
+    R.anima=ok?1:-1;
     rrender();
+    if(R&&R.anima){MV.depois(st.kind==="m"?"#run .opt.right":"#run .tokens.ans",R.anima>0?"mv-pop mv-anel":"mv-entra");MV.vibrar(R.anima>0?15:[30,40,30]);R.anima=0}
   }
   else if(a==="next"){
     if(st.type==="q"&&st.conf===null)return;
     R.ai="";
-    if(R.stopNow||R.i>=R.steps.length-1)finish();else R.i++;
+    const fim=R.stopNow||R.i>=R.steps.length-1;
+    if(fim)finish();else R.i++;
     rrender();document.getElementById("run").scrollTop=0;
+    if(fim&&R.ok>0){const unidade=R.kind==="unit"&&R.pts>=6;MV.celebrar(CORES_INGLES,!unidade)}
   }
   else if(a==="copy"){try{await navigator.clipboard.writeText(geminiPrompt());document.getElementById("cp").textContent="Copiado"}catch(err){document.getElementById("cp").textContent="Selecione o texto e copie"}}
   else if(a==="ask"){
@@ -1696,6 +1705,7 @@ function progressoView(){
   h+=`<section class="card"><h3 style="font-size:24px">Acerto por unidade, piores primeiro<\/h3>${acc.length?acc.map(x=>`<div class="hb"><div><div class="t">${uIdx(x.u.id)+1}. ${esc(x.u.t)}<\/div><div class="track"><i style="width:${Math.round(x.a.p*100)}%"><\/i><\/div><\/div><div class="v">${Math.round(x.a.p*100)}%<\/div><\/div>`).join(""):`<p class="note">Aparece depois das primeiras sessões.<\/p>`}<\/section>`;
   h+=`<section class="card"><h3 style="font-size:24px">Avaliações da semana<\/h3>${S.evals.length?`<table><thead><tr><th>Data<\/th><th class="r">Acertos<\/th><th class="r">Domínio<\/th><\/tr><\/thead><tbody>${S.evals.slice(-8).reverse().map(e=>`<tr><td>${e.d.split("-").reverse().join("/")}<\/td><td class="r">${e.ok} de ${e.n}<\/td><td class="r">${e.pts!=null?fmt(e.pts):"–"}<\/td><\/tr>`).join("")}<\/tbody><\/table>`:`<p class="note">A primeira é no sábado.<\/p>`}<\/section>`;
   h+=`<section class="card"><h3 style="font-size:24px">Sincronizar celular e notebook<\/h3>${SY.token()?`<p class="note">Ligada${SY.origemToken()==="trilha"?" com a chave colada na Trilha":""}. O inglês fica no repositório privado <b>${esc(SY.repo())}<\/b>, junto com o ATLAS.<\/p><div class="foot"><button class="btn ghost" data-act="sy-agora">Sincronizar agora<\/button>${SY.origemToken()==="atlas"?`<button class="btn ghost" data-act="sy-sair">Desligar neste aparelho<\/button>`:""}<\/div>`:`<p class="note">Cole a chave do GitHub (a mesma do ATLAS e da Trilha). Ela fica só neste aparelho.<\/p><input class="dados-in" id="sytk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><div class="foot"><button class="btn ghost" data-act="sy-ligar">Ligar<\/button><\/div>`}<\/section>
+  <section class="card"><h3 style="font-size:24px">Toque<\/h3><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="vibOn" ${MV.vibracaoAtiva()?"checked":""}> Vibração ao tocar (Android)<\/label><p class="note">As animações seguem o celular: com "reduzir movimento" ligado, ficam paradas.<\/p><\/section>
   <section class="card"><h3 style="font-size:24px">Seus dados<\/h3><p class="note">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia. A importação aceita também o backup copiado do app antigo (salve o texto num arquivo .json).<\/p><div class="foot"><button class="btn ghost" data-act="exp-arq">Exportar JSON<\/button><button class="btn ghost" data-act="imp-arq">Importar<\/button><button class="btn ghost" data-act="reset">Recomeçar do zero<\/button><\/div><input type="file" id="impf" accept=".json,application/json,text/plain" hidden><label class="k" for="impTxt">Veio do app antigo? Lá, em Progresso, toque em Copiar backup e cole aqui:<\/label><textarea class="dados-in" id="impTxt" rows="3"><\/textarea><div class="foot"><button class="btn ghost" data-act="imp-txt">Importar texto colado<\/button><\/div><div id="rz"><\/div><\/section>
   <section class="card"><h3 style="font-size:24px">Cópias automáticas<\/h3><p class="note">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.<\/p>${(()=>{const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];return cps.length?cps.map((c,i)=>`<div class="foot" style="justify-content:space-between;align-items:center"><span>${esc(AtlasSeguranca.nome(c))}<\/span><button class="btn ghost" data-act="rest-copia" data-i="${i}">Restaurar<\/button><\/div>`).join(""):`<p class="note">A primeira cópia aparece amanhã.<\/p>`})()}<\/section><\/div><\/div>`;
   return h;
@@ -1731,9 +1741,10 @@ function render(){
   v.innerHTML=tab==="hoje"?hojeView():tab==="trilha"?trilhaView():tab==="leitura"?leituraView():tab==="metodo"?metodoView():progressoView();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")addUnitTime()});
-document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;addUnitTime();openU=null;uStart=0;render();window.scrollTo(0,0)});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;addUnitTime();openU=null;uStart=0;render();window.scrollTo(0,0);MV.sequencia(document.getElementById("view"))});
 document.getElementById("view").addEventListener("change",e=>{
   if(e.target.id==="impf"&&e.target.files&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>importarTexto(String(fr.result));fr.readAsText(e.target.files[0]);return}
+  if(e.target.id==="vibOn"){MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20);return}
   const id=e.target.id;if(id==="bsrc"){bankF.src=e.target.value;render()}else if(id==="bn"){bankF.n=+e.target.value;render()}else if(id==="bu"){bankF.u=e.target.value;render()}
 });
 document.getElementById("view").addEventListener("click",async e=>{
@@ -1787,6 +1798,7 @@ Escreva em português, sem markdown, até 160 palavras: 1) o que está indo bem,
   }
 });
 render();
+MV.iniciar({onda:".btn,.opt,.tok,nav#tabs button",avisos:["aviso"]});
 
 function unitPage(u){
   const st=S.ust[u.id]||{};const i=uIdx(u.id);const nx=nextStep(u);const s=S.units[u.id]||{};
