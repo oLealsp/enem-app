@@ -65,6 +65,43 @@
       if (!r.ok) throw new Error(S.erro(r));
       const j = await r.json();
       return j.content.sha;
+    },
+
+    /* O que fazer na sincronização, comparando com a última vez (mesma regra do ATLAS).
+       shaRemoto: versão no GitHub (null se não existe); shaVisto: a da última sincronização;
+       localAtualizado: quando o estado mudou aqui; base: o "atualizado" da última sincronização. */
+    decidir(o) {
+      if (o.shaRemoto == null) return "enviar";
+      const mudouAqui = (o.localAtualizado || 0) > (o.base || 0);
+      const mudouLa = o.shaRemoto !== o.shaVisto;
+      if (mudouAqui && mudouLa) return "mesclar";
+      if (mudouLa) return "baixar";
+      if (mudouAqui) return "enviar";
+      return "nada";
+    },
+
+    /* Sincroniza um app inteiro com um arquivo. cfg:
+       arquivo ("atlas/treino.json"), chaveMeta (localStorage da última sincronização),
+       estado() devolve o estado atual (com .atualizado), limpar(x) valida o que veio de fora,
+       mesclar(local, remoto) junta os dois, aplicar(novo, comoMudou) grava e redesenha.
+       Devolve "nada", "baixou", "enviou" ou "mesclou". Se o arquivo mudou no meio, tenta mais uma vez. */
+    async sincronizarArquivo(cfg) {
+      const lerMeta = () => { try { return JSON.parse(ls.get(cfg.chaveMeta)) || {}; } catch (e) { return {}; } };
+      const gravarMeta = m => ls.set(cfg.chaveMeta, JSON.stringify(m));
+      for (let tent = 0; tent < 2; tent++) {
+        const meta = lerMeta(), rem = await S.ler(cfg.arquivo), atual = cfg.estado();
+        const acao = S.decidir({ shaRemoto: rem ? rem.sha : null, shaVisto: meta.sha, localAtualizado: atual.atualizado, base: meta.base });
+        if (acao === "nada") return "nada";
+        if (acao === "baixar") { const novo = cfg.limpar(rem.dados); cfg.aplicar(novo, "baixou"); gravarMeta({ sha: rem.sha, base: novo.atualizado }); return "baixou"; }
+        const env = acao === "mesclar" ? cfg.limpar(cfg.mesclar(atual, rem.dados)) : atual;
+        try {
+          const sha = await S.gravar(cfg.arquivo, env, rem ? rem.sha : null, (cfg.msg || cfg.arquivo) + " " + new Date().toISOString());
+          if (acao === "mesclar") cfg.aplicar(env, "mesclou");
+          gravarMeta({ sha, base: env.atualizado });
+          return acao === "mesclar" ? "mesclou" : "enviou";
+        } catch (e) { if (!e.conflito || tent) throw e; }
+      }
+      return "nada";
     }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = S; else raiz.AtlasSync = S;

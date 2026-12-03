@@ -39,3 +39,34 @@ test("gravar: manda o sha anterior e avisa conflito", async () => {
   simular([{ status: 409 }]);
   await assert.rejects(S.gravar("atlas/hub.json", {}, "x"), e => e.conflito === true);
 });
+
+test("decidir: mesma regra do ATLAS", () => {
+  assert.equal(S.decidir({ shaRemoto: null }), "enviar");
+  assert.equal(S.decidir({ shaRemoto: "a", shaVisto: "a", localAtualizado: 5, base: 5 }), "nada");
+  assert.equal(S.decidir({ shaRemoto: "b", shaVisto: "a", localAtualizado: 5, base: 5 }), "baixar");
+  assert.equal(S.decidir({ shaRemoto: "a", shaVisto: "a", localAtualizado: 9, base: 5 }), "enviar");
+  assert.equal(S.decidir({ shaRemoto: "b", shaVisto: "a", localAtualizado: 9, base: 5 }), "mesclar");
+});
+
+function memoria() { const m = {}; global.localStorage = { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; return m; }
+const arquivo = (dados, sha) => ({ status: 200, json: { sha, content: S.paraBase64(JSON.stringify(dados)) } });
+
+test("sincronizarArquivo: cria, baixa, junta e tenta de novo quando o arquivo muda no meio", async () => {
+  const m = memoria(); let estado = { atualizado: 10, n: 1 }; const aplicados = [];
+  const cfg = { arquivo: "atlas/x.json", chaveMeta: "x:sync", estado: () => estado, limpar: d => d, mesclar: (a, b) => ({ atualizado: Math.max(a.atualizado, b.atualizado), n: a.n + b.n }), aplicar: (d, c) => { estado = d; aplicados.push(c); } };
+  // 1. arquivo não existe: envia
+  simular([{ status: 404 }, { status: 200 }, { status: 201, json: { content: { sha: "s1" } } }]);
+  assert.equal(await S.sincronizarArquivo(cfg), "enviou");
+  assert.deepEqual(JSON.parse(m["x:sync"]), { sha: "s1", base: 10 });
+  // 2. outro aparelho mudou: baixa
+  simular([arquivo({ atualizado: 20, n: 7 }, "s2")]);
+  assert.equal(await S.sincronizarArquivo(cfg), "baixou");
+  assert.equal(estado.n, 7);
+  // 3. os dois mudaram: junta; na primeira gravação o arquivo mudou de novo (409), na segunda dá certo
+  estado = { atualizado: 30, n: 1 };
+  simular([arquivo({ atualizado: 25, n: 2 }, "s3"), { status: 409 }, arquivo({ atualizado: 26, n: 3 }, "s4"), { status: 201, json: { content: { sha: "s5" } } }]);
+  assert.equal(await S.sincronizarArquivo(cfg), "mesclou");
+  assert.equal(estado.n, 4);
+  assert.deepEqual(aplicados, ["baixou", "mesclou"]);
+  delete global.localStorage;
+});
