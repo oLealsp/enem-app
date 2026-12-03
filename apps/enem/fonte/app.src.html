@@ -338,6 +338,8 @@ a.btn{border-radius:99px}
 .figt .l{stroke:var(--ink);fill:none;stroke-width:1.6}.figt .a{stroke:var(--acc);fill:none}.figt .af{fill:var(--acc);stroke:none}
 .figt .ok{stroke:var(--ok)}.figt .bd{stroke:var(--bad)}.figt text{font:13px var(--sans);fill:var(--ink);stroke:none}.figt text.m{fill:var(--mut)}
 .figt line.m{stroke:var(--mut)}
+.pl-det summary{min-height:44px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:0 16px;margin-top:4px}
+.pl-det summary::after{content:"▾";color:var(--mut)}.pl-det[open] summary::after{content:"▴"}
 .figt figcaption{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.45}
 @media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--line);border-radius:22px;padding:6px}}
 </style>
@@ -363,7 +365,7 @@ const FIG=/*FIG*/{}; // figuras dos textos-base (SVG), de fonte/dados/figuras.py
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='03/12 · figuras e explicações'
+const VERSAO='03/12 · letra mínima e acessibilidade'
 /* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
 /* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
 function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)}
@@ -512,7 +514,7 @@ const pedirPersist=async()=>{if(pedido)return;pedido=true;try{if(navigator.stora
 /* ================= utilidades ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgTag=i=>`<img data-act="zoom" src="${esc(i.src)}" alt="${esc(i.alt||'')}" tabindex="0">`;
+const imgTag=i=>`<img data-act="zoom" src="${esc(i.src)}" alt="${esc(i.alt||'Figura da questão (toque para ampliar)')}" tabindex="0">`;
 const comImg=(t,x,us)=>txt(t).replace(/\[\[img:(\d+)\]\]/g,(m,k)=>{const i=(x.imagens||[])[+k];if(!i||!/^data:image\//.test(i.src||''))return '';us.add(+k);return imgTag(i)});
 const inlMd=h=>h.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(“"'—–-])_([^_\n]+?)_(?=[\s.,;:!?)”"'—–-]|$)/gm,'$1<i>$2</i>').replace(/\\\*/g,'*').replace(/&lt;(\/?)(sub|sup)&gt;/g,'<$1$2>');
 const txt=s=>s?inlMd(esc(s)).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join(''):'';
@@ -978,7 +980,7 @@ function vQuestao(){
   const alts=x.alternativas.map(a=>{
     let c='alt';if(r.alt===a.letra)c+=' sel';if(risc.includes(a.letra))c+=' risc';
     if(feito){if(a.letra===x.gabarito)c+=' ok';else if(r.alt===a.letra)c+=' bad'}
-    const img=a.img&&/^data:image\//.test(a.img)?`<img src="${esc(a.img)}" alt="" style="max-width:100%">`:'';
+    const img=a.img&&/^data:image\//.test(a.img)?`<img src="${esc(a.img)}" alt="Alternativa ${esc(a.letra||'')} em imagem" style="max-width:100%">`:'';
     return `<div class="${c}"><button class="pick" data-act="pick" data-v="${a.letra}" ${feito?'disabled':''} aria-pressed="${r.alt===a.letra}"><span class="l">${a.letra}</span><span class="t">${inlMd(esc(a.texto))}${img}</span></button><button class="eye" data-act="risc" data-v="${a.letra}" aria-label="${risc.includes(a.letra)?'Desfazer risco da':'Riscar'} alternativa ${a.letra}">${risc.includes(a.letra)?'voltar':'riscar'}</button></div>`}).join('');
   const usadas=new Set(),baseH=comImg(x.textoBase,x,usadas),enunH=comImg(x.enunciado,x,usadas);
   const aviso=x._inc?`<div class="card" style="border-color:var(--bad,#9B3D35)"><b>Questão incompleta neste banco.</b> <span class="mut">${esc(x._inc)}. Não conta no desempenho. Procure a prova original (INEP) para ver a figura.</span></div>`:'';
