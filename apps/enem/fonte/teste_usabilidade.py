@@ -53,6 +53,15 @@ try:
     pg.goto(URL+'#trilha');pg.wait_for_timeout(300);pg.click('[data-act=tr-area][data-v=CN]');pg.wait_for_timeout(150);pg.click('[data-act=tr-disc][data-v="Física"]');pg.wait_for_timeout(150)
     pg.click('[data-act=cont][data-v^="Termodin"]');pg.wait_for_timeout(400);t=pg.text_content('#app')
     ok('ainda não escrito' not in t and 'Carnot' in t,'Termodinâmica tem texto-base')
+    # figuras nos textos-base
+    pg.evaluate("__t.S().trSel='Triângulos';location.hash='#x';location.hash='#conteudo'");pg.wait_for_timeout(400)
+    ok(pg.query_selector('figure.figt svg') is not None and '[[fig' not in pg.text_content('#app'),'Triângulos mostra a figura do teorema de Pitágoras')
+    # explicações das questões erradas, com o pacote em nova versão
+    ex=json.load(open('fonte/dados/explicacoes.json'))
+    for qid,v in ex.items():
+        dd=json.load(open('packs/enem-%s.json'%qid[4:8]));qq=[x for x in dd['questoes'] if x['id']==qid][0]
+        ok(qq.get('explicacao')==v['explicacao'] and ('**Resposta: %s'%qq['gabarito']) in v['explicacao'],qid+': explicação no pacote e de acordo com o gabarito')
+        if 'assunto' in v: ok(qq['assunto']==v['assunto'],qid+': assunto corrigido para '+v['assunto'])
     d=json.load(open('packs/enem-2024.json'))
     q=[x for x in d['questoes'] if x['id']=='enem2024-166'][0]
     ok('d(Q) e d(R)' in q['textoBase'],'Q166 de 2024 sem quebra de linha no meio da frase')

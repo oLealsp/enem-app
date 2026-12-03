@@ -4,7 +4,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## O que faz
 - **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
-- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**` e `*itálico*`.
+- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**`, `*itálico*` e `[[fig:nome]]` (figura SVG de `fonte/dados/figuras.json`, gerado por `figuras.py`, que também põe o marcador no texto; 12 figuras em Matemática e Natureza).
 - **Questões**: banco de questões com filtros em cascata, simulados, revisão espaçada, favoritas, notas e caderno de erros (ponte com o caderno físico: código e foto da página).
 - **Progresso**: desempenho por área, nota estimada pela TRI e aba da Fátima.
 - **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
@@ -23,6 +23,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
   Fluxo: `cd fonte && python3 build.py && cp index.html ../index.html` (o `fonte/index.html` não vai para o repositório).
 - `fonte/dados/`: trilha (`trilha-ordem.json`), taxonomia, TRI, textos e vídeos por conteúdo (`conteudos-*.json`, `saber.json`), questões incompletas, além dos scripts que geram esses JSON (`fonte_*.py`, `gera_ch.py`). Nada pessoal: o app publicado começa vazio.
 - `fonte/converter*.py`, `classificar*.py`, `casar_tri*.py`, `enriquecer.py`, `novos_anos.py`: scripts que geram os pacotes de provas.
+- `fonte/dados/explicacoes.json` + `fonte/explicar.py`: explicações escritas à mão (e correções de assunto) aplicadas aos pacotes; sobem a versão do pacote. Começaram pelas 11 questões erradas até 03/12/2026.
 - `packs/`: provas oficiais em JSON (`enem-AAAA.json`, cerca de 115 MB) e `index.json`. O app baixa via `fetch('packs/…')`.
 - `sw.js`: service worker. Cache `enem-app-vN` (só apaga caches com prefixo `enem-`); a página vem sempre da rede primeiro e os packs não passam pelo cache. Suba o número da versão quando mudar os arquivos fixos.
 - `manifest.webmanifest`, `icon.svg`: PWA.

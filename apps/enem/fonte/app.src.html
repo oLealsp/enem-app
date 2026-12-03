@@ -333,6 +333,12 @@ body.sessao .toast{bottom:18px}
 .kpis{border-radius:14px}
 a.btn{border-radius:99px}
 ::selection{background:var(--acc);color:var(--pill-ink)}
+.figt{margin:14px 0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.figt svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.figt .l{stroke:var(--ink);fill:none;stroke-width:1.6}.figt .a{stroke:var(--acc);fill:none}.figt .af{fill:var(--acc);stroke:none}
+.figt .ok{stroke:var(--ok)}.figt .bd{stroke:var(--bad)}.figt text{font:13px var(--sans);fill:var(--ink);stroke:none}.figt text.m{fill:var(--mut)}
+.figt line.m{stroke:var(--mut)}
+.figt figcaption{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.45}
 @media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--line);border-radius:22px;padding:6px}}
 </style>
 </head>
@@ -353,10 +359,11 @@ const SEED=window.__SEED_TESTE||null;
 const TERMO=/*TERMO*/{};
 const CONT=/*CONT*/{};
 const SABER=/*SABER*/{};
+const FIG=/*FIG*/{}; // figuras dos textos-base (SVG), de fonte/dados/figuras.py
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='03/12 · visual Gravura';
+const VERSAO='03/12 · figuras e explicações'
 /* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
 /* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
 function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)}
@@ -796,6 +803,7 @@ const linkVideo=c=>(S.mapa[c]&&S.mapa[c].lkVideo)||'https://www.youtube.com/resu
 function mexe(c){const m=S.mapa[c];if(!m||!m.status||m.status==='Não iniciado')setMapa(c,'status','Em estudo');return S.mapa[c]}
 function md(t){const ln=String(t).split('\n');let h='',ul=false;const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+?)\*/g,'<i>$1</i>');
   for(const l of ln){if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=true}h+='<li>'+inl(l.slice(2))+'</li>';continue}if(ul){h+='</ul>';ul=false}
+    const fg=l.match(/^\[\[fig:([a-z0-9-]+)\]\]$/);if(fg){const f=FIG[fg[1]];if(f)h+='<figure class="figt">'+f.svg+'<figcaption>'+esc(f.leg)+'</figcaption></figure>';continue}
     if(l.startsWith('## '))h+='<h4>'+inl(l.slice(3))+'</h4>';else if(l.startsWith('> '))h+='<p class="ex">'+inl(l.slice(2))+'</p>';else if(l.trim())h+='<p>'+inl(l)+'</p>'}
   return h+(ul?'</ul>':'')}
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null};
