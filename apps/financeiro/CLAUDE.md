@@ -17,9 +17,14 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 - `shared/movimento.css/js` (desde 03/12/2026, só visual): onda e vibração leve ao tocar, conta paga e item conferido dão um pulo, celebração discreta quando todas as contas do mês ficam pagas, saldo de hoje e pior caso contam até o valor novo ao voltar ao Início, cartões entram em sequência ao trocar de aba, aviso sobe de baixo.
 - Dados › Toque: "Vibração ao tocar" (`atlas:vibrar`, vale para todos os apps). Com "reduzir movimento" no celular, nada anima.
 
+## Cenários, verba e compras (fase 2, 05/12/2026)
+- **Cenário** (`cen`, padrão `conservador`), trocado com 1 toque no Início e em Compras. Previsto: valores cadastrados, gastos que variam pela média. Conservador: renda −3% e contas +10% (ex.: 880 → 850; 170 → 190). Pessimista: renda −25% e contas +50% com gastos que variam no máximo. Sempre de R$ 10 em R$ 10 (renda para baixo, contas para cima). Margens em `cenCfg`, ajustáveis em Planejar. Pendências ficam de fora.
+- **Verba em ordem** (`verba: [{id,n,modo:"valor"|"pct",v,compra}]`; `v` em centavos ou em %). Contas primeiro; o que sobra vai para os envelopes na ordem da lista. Se falta, os últimos ficam sem e o Início mostra "Não cabe".
+- **Fila de compras** (`compras: [{id,n,preco,link,cat,feito}]`; `cat` = id do envelope; `feito` = data). Cada categoria junta por mês o que o envelope recebe; o app mostra o mês em que cada item cabe. "Comprei" em 1 toque; reordenar muda a prioridade. Link só http/https.
+
 ## Arquivos
 - `index.html`: interface, sem build.
-- `logica.js`: dinheiro em centavos (`parseValor`, `fmt`), meses (`horizonte`), previsão (`calcular`), extrato (`lerExtratoCSV`, `juntarExtrato`, `resumoExtrato`, `saldoDiario`), validação (`limpar`) e junção (`mesclar`). Vale no navegador (`window.FinLogica`) e no Node.
+- `logica.js`: dinheiro em centavos (`parseValor`, `fmt`), meses (`horizonte`), previsão (`calcular`), extrato (`lerExtratoCSV`, `juntarExtrato`, `resumoExtrato`, `saldoDiario`), cenários (`cenario`), verba em ordem (`distribuirVerba`, `verbaSugerida`), fila de compras (`filaCompras`), validação (`limpar`) e junção (`mesclar`). Vale no navegador (`window.FinLogica`) e no Node.
 - `sw.js`: modo offline (cache `atlas-financeiro-vN`). Procura versão nova ao abrir e ao voltar para a tela; mostra "Versão nova pronta · Atualizar" e só recarrega quando o dono toca, depois de salvar (desde 05/12/2026; teste em `apps/hub/testes/versao-nova.js`).
 
 ## Onde ficam os dados
@@ -30,4 +35,4 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 
 ## Testes
 - Lógica: `node --test` na raiz.
-- Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, animações e reduzir movimento, exportar/importar, sincronização, offline). Só dados fictícios.
+- Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, cenários, verba, fila de compras, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, animações e reduzir movimento, exportar/importar, sincronização, offline). Só dados fictícios.
