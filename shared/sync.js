@@ -88,20 +88,26 @@
     async sincronizarArquivo(cfg) {
       const lerMeta = () => { try { return JSON.parse(ls.get(cfg.chaveMeta)) || {}; } catch (e) { return {}; } };
       const gravarMeta = m => ls.set(cfg.chaveMeta, JSON.stringify(m));
-      for (let tent = 0; tent < 2; tent++) {
+      /* Se a pessoa mudar algo enquanto o envio está no ar, nada se perde (bug de 05/12/2026): o envio usa uma cópia,
+         a mudança nova é juntada ao que foi enviado (nunca substituída) e vai na volta seguinte. */
+      let res = "nada", conflitos = 0;
+      for (let volta = 0; volta < 5; volta++) {
         const meta = lerMeta(), rem = await S.ler(cfg.arquivo), atual = cfg.estado();
         const acao = S.decidir({ shaRemoto: rem ? rem.sha : null, shaVisto: meta.sha, localAtualizado: atual.atualizado, base: meta.base });
-        if (acao === "nada") return "nada";
-        if (acao === "baixar") { const novo = cfg.limpar(rem.dados); cfg.aplicar(novo, "baixou"); gravarMeta({ sha: rem.sha, base: novo.atualizado }); return "baixou"; }
-        const env = acao === "mesclar" ? cfg.limpar(cfg.mesclar(atual, rem.dados)) : atual;
-        try {
-          const sha = await S.gravar(cfg.arquivo, env, rem ? rem.sha : null, (cfg.msg || cfg.arquivo) + " " + new Date().toISOString());
-          if (acao === "mesclar") cfg.aplicar(env, "mesclou");
-          gravarMeta({ sha, base: env.atualizado });
-          return acao === "mesclar" ? "mesclou" : "enviou";
-        } catch (e) { if (!e.conflito || tent) throw e; }
+        if (acao === "nada") return res;
+        if (acao === "baixar") { const novo = cfg.limpar(rem.dados); cfg.aplicar(novo, "baixou"); gravarMeta({ sha: rem.sha, base: novo.atualizado }); return res === "nada" ? "baixou" : res; }
+        const ini = atual.atualizado;
+        const env = acao === "mesclar" ? cfg.limpar(cfg.mesclar(atual, rem.dados)) : cfg.limpar(JSON.parse(JSON.stringify(atual)));
+        let sha;
+        try { sha = await S.gravar(cfg.arquivo, env, rem ? rem.sha : null, (cfg.msg || cfg.arquivo) + " " + new Date().toISOString()); }
+        catch (e) { if (!e.conflito || conflitos++) throw e; continue; }
+        gravarMeta({ sha, base: env.atualizado });
+        res = acao === "mesclar" || res === "mesclou" ? "mesclou" : "enviou";
+        const agora = cfg.estado();
+        if (agora.atualizado === ini) { if (acao === "mesclar") cfg.aplicar(env, "mesclou"); return res; }
+        if (acao === "mesclar") cfg.aplicar(cfg.limpar(cfg.mesclar(env, agora)), "mesclou");
       }
-      return "nada";
+      return res;
     }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = S; else raiz.AtlasSync = S;

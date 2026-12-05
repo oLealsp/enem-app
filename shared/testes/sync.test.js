@@ -70,3 +70,26 @@ test("sincronizarArquivo: cria, baixa, junta e tenta de novo quando o arquivo mu
   assert.deepEqual(aplicados, ["baixou", "mesclou"]);
   delete global.localStorage;
 });
+
+test("sincronizarArquivo: mudança feita enquanto o envio está no ar não se perde (bug de 05/12/2026)", async () => {
+  const m = memoria(); let estado = { atualizado: 10, n: 1 }; const enviados = [];
+  const cfg = { arquivo: "atlas/x.json", chaveMeta: "x:sync", estado: () => estado, limpar: d => d,
+    mesclar: (a, b) => (a.atualizado >= b.atualizado ? a : b), aplicar: d => { estado = d; } };
+  const put = (sha, depois) => ({ status: 201, json: { content: { sha } }, depois });
+  const respostas = [];
+  S.fetch = async (u, o) => { const r = respostas.shift(); if (o && o.method === "PUT") enviados.push(JSON.parse(S.deBase64(JSON.parse(o.body).content))); if (r.depois) r.depois(); return { ok: r.status < 300, status: r.status, json: async () => r.json }; };
+  // 1. envio simples; durante o PUT a pessoa muda o estado (objeto vivo, como nos apps)
+  respostas.push({ status: 404 }, { status: 200 }, put("s1", () => { estado.n = 2; estado.atualizado = 20; }),
+    arquivo({ atualizado: 10, n: 1 }, "s1"), put("s2"));
+  assert.equal(await S.sincronizarArquivo(cfg), "enviou");
+  assert.deepEqual(enviados.map(e => e.n), [1, 2], "a mudança feita no meio vai na volta seguinte");
+  assert.deepEqual(JSON.parse(m["x:sync"]), { sha: "s2", base: 20 });
+  // 2. junção; durante o PUT a pessoa muda de novo: a junção não pode apagar a mudança local
+  enviados.length = 0; estado = { atualizado: 30, n: 3 };
+  respostas.push(arquivo({ atualizado: 25, n: 9 }, "s3"), put("s4", () => { estado = { atualizado: 40, n: 4 }; }),
+    arquivo({ atualizado: 30, n: 3 }, "s4"), put("s5"));
+  assert.equal(await S.sincronizarArquivo(cfg), "mesclou");
+  assert.equal(estado.n, 4, "a mudança local feita durante o envio continua no aparelho");
+  assert.deepEqual(enviados.map(e => e.n), [3, 4], "e chega ao repositório");
+  delete global.localStorage;
+});
