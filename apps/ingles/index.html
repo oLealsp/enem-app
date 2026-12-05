@@ -1624,7 +1624,7 @@ function timeCard(){
 function abrirCartao(){
   if(!window.AtlasCartao)return;addUnitTime();
   const k=dk(),d=S.days[k]||{},extra={nivel:S.placement?level():"–",sessao:d.done&&KIND[d.kind]?KIND[d.kind]+" feita":""};
-  AtlasCartao.abrir({app:"ingles",data:k,gerar:p=>Object.assign(IL.resumoCartao(S,k,p,extra),{cor:"#4FC9C4"})});
+  AtlasCartao.abrir({app:"ingles",data:k,gerar:p=>Object.assign(IL.resumoCartao(S,k,p,extra),{cor:"#4FC9C4",profunda:"#0C4A4C"})});
 }
 function weekCard(){
   const t=new Date();const w=t.getDay();const mon=new Date(t);mon.setDate(t.getDate()-((w+6)%7));

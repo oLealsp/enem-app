@@ -1285,7 +1285,7 @@ function abrirCartao(n){
   var unid={},tipos={};Object.keys(EX).forEach(function(k){if(EX[k].u==='s')unid[k]='s'});Object.keys(TYPES).forEach(function(k){tipos[k]=TYPES[k].n});
   var seq=totals().streak;
   AtlasCartao.abrir({app:'treino',data:slot(n).iso,periodos:[['dia','Este treino'],['semana','Semana']],
-    gerar:function(p){var c=TL.resumoCartao(SLOTS,S.sessions,n,p,{tipos:tipos,unid:unid,seq:seq});c.cor='#E8804A';return c}});
+    gerar:function(p){var c=TL.resumoCartao(SLOTS,S.sessions,n,p,{tipos:tipos,unid:unid,seq:seq});c.cor='#E8804A';c.profunda='#5E2210';return c}});
 }
 function refreshProgress(){var p=$('#prog');if(p&&SES){var pr=sessProgress(S.sel,SES);p.textContent=pr.ok+' de '+pr.tot+' feitos'}}
 

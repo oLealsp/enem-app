@@ -1077,7 +1077,7 @@ const estudoHoje=()=>S.estudo.filter(e=>e.data===hoje());
 function abrirCartao(periodo){
   if(!window.AtlasCartao||!window.ResumoTrilha)return;
   const extra={focoMin:S.foco?Math.floor(focoMs()/60000):0,minimoOk:qHoje()>=10||minHoje()>=blocoRef().min};
-  AtlasCartao.abrir({app:'estudo',data:hoje(),periodo:periodo==='semana'?'semana':'dia',gerar:p=>Object.assign(ResumoTrilha.resumoCartao(S,hoje(),p,extra),{cor:'#8FA9E0'})});
+  AtlasCartao.abrir({app:'estudo',data:hoje(),periodo:periodo==='semana'?'semana':'dia',gerar:p=>Object.assign(ResumoTrilha.resumoCartao(S,hoje(),p,extra),{cor:'#8FA9E0',profunda:'#14295F'})});
 }
 const minHoje=()=>estudoHoje().reduce((a,e)=>a+(e.min||0),0)+(S.foco?Math.floor(focoMs()/60000):0);
 const qHoje=()=>S.tent.filter(t=>t.d===hoje()).length;
