@@ -18,7 +18,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/treino/`. Abre pelo ATLAS; o **�
 ## Arquivos
 - `index.html`: interface (HTML, CSS e JS num arquivo só, sem build). As figuras e a biblioteca estão aqui.
 - `logica.js`: datas, calendário das 12 semanas (`montarSlots`), níveis e categorias da prova (`lvl`, `provaCats`), sequência, validação (`limpar`, aceita o JSON do artefato antigo) e junção da sincronização (`mesclar`). Vale no navegador (`window.TreinoLogica`) e no Node.
-- `sw.js`: modo offline (cache `atlas-treino-vN`, só apaga caches `atlas-treino-`).
+- `sw.js`: modo offline (cache `atlas-treino-vN`, só apaga caches `atlas-treino-`). Procura versão nova ao abrir e ao voltar para a tela; mostra "Versão nova pronta · Atualizar" e só recarrega quando o dono toca, depois de salvar (desde 05/12/2026; teste em `apps/hub/testes/versao-nova.js`).
 - Fontes e sincronização vêm de `../../shared/`.
 
 ## Onde ficam os dados

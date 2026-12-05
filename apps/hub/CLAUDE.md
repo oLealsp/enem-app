@@ -32,7 +32,8 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - `index.html`: interface (HTML, CSS e JS). Veio do artefato "Hub da vida" do claude.ai.
 - `logica.js`: datas, agenda (repetições, próximo compromisso), hábitos (estabilidade, sequências, totais), validação dos dados (`clean`) e decisão e junção da sincronização (`decidirSync`, `mesclar`). Sem interface; vale no navegador (`window.HubLogica`) e no Node.
 - `../../shared/sync.js`: leitura e gravação do arquivo no repositório privado (usado aqui e pelos outros apps). `../../shared/fontes.css`: Fraunces e Figtree servidas do repositório.
-- `sw.js`: modo offline (rede primeiro, cópia em cache `atlas-hub-vN`; só apaga caches `atlas-hub-`).
+- `sw.js`: modo offline (rede primeiro, sempre conferindo com o servidor; cópia em cache `atlas-hub-vN`; só apaga caches `atlas-hub-`). Suba o `vN` a cada mudança publicada.
+- **Versão nova** (desde 05/12/2026): o app procura versão nova ao abrir e sempre que volta para a tela; quando chega, mostra o aviso "Versão nova pronta · Atualizar" e só recarrega quando a pessoa toca (depois de salvar). Nunca recarrega sozinho.
 - `manifest.webmanifest`: instalável, com escopo da raiz do repositório (um ícone só para todos os apps). `icone.svg`, `icone-192.png`, `icone-512.png`: a gravura do Atlas (marfim sobre verde #123B22), vetorizada da imagem do dono. O 512 tem margem para o recorte do Android.
 
 ## Onde ficam os dados
@@ -47,6 +48,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## Testes
 - Lógica: `node --test` na raiz do repositório (roda `apps/hub/testes/*.test.js` e `shared/testes/*.test.js`).
+- Versão nova em todos os apps: `node apps/hub/testes/versao-nova.js` (serve um sw.js diferente e confere o aviso, que nada recarrega sozinho e que tocar atualiza).
 - Navegador: `node apps/hub/testes/navegador.js` (tela de celular, dados fictícios, GitHub simulado). Testa abrir, tarefas, Ajustes, importar, metas (destaque com foto, submeta pelo modelo com números da Trilha, mural Ir, recarregar), exportar (com fotos), abrir a Trilha e voltar, modo offline e a sincronização entre dois aparelhos.
 
 ## O que não existe fora do claude.ai

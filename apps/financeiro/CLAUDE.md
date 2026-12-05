@@ -20,7 +20,7 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 ## Arquivos
 - `index.html`: interface, sem build.
 - `logica.js`: dinheiro em centavos (`parseValor`, `fmt`), meses (`horizonte`), previsão (`calcular`), extrato (`lerExtratoCSV`, `juntarExtrato`, `resumoExtrato`, `saldoDiario`), validação (`limpar`) e junção (`mesclar`). Vale no navegador (`window.FinLogica`) e no Node.
-- `sw.js`: modo offline (cache `atlas-financeiro-vN`).
+- `sw.js`: modo offline (cache `atlas-financeiro-vN`). Procura versão nova ao abrir e ao voltar para a tela; mostra "Versão nova pronta · Atualizar" e só recarrega quando o dono toca, depois de salvar (desde 05/12/2026; teste em `apps/hub/testes/versao-nova.js`).
 
 ## Onde ficam os dados
 - **localStorage** `atlas:financeiro`. Cópias automáticas em `atlas:financeiro:copias` (uma por dia, e antes de importar, restaurar ou apagar). `atlas:financeiro:sync`: última sincronização.

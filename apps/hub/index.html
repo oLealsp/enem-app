@@ -339,6 +339,7 @@ nav .gap{display:block}
   .now{max-width:660px}
 }
 .proj-card .apps{margin-top:2px}
+#nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:61;min-height:44px;padding:0 18px;border-radius:99px;background:var(--pill);color:var(--pill-ink);border:0;font:600 14px var(--fb);box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
 /* metas: destaque, submetas e mural */
 .mhero{background:var(--deep);color:var(--iv);border-radius:28px;overflow:hidden}
 .art{display:block;width:100%;object-fit:cover}
@@ -1276,7 +1277,19 @@ try{AtlasSeguranca.copiaDoDia(KEY,S); AtlasSeguranca.persistir()}catch(e){}
 if(window.AtlasMovimento){AtlasMovimento.iniciar({onda:"button,.app,nav a,a.btn",avisos:["toast"]}); document.addEventListener("change",e=>{if(e.target.id==="vibOn") AtlasMovimento.ligarVibracao(e.target.checked)})}
 if(SY.token()) sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible") return; if(diaVisto!==today()&&$("sheet").hidden) render(); if(SY.token()) sincronizar()});
-try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+/* Versão nova: nunca recarrega sozinho (poderia interromper o que está em andamento). Procura versão nova ao abrir e
+   sempre que o app volta para a tela; quando chega, mostra um aviso, e só atualiza quando a pessoa toca (depois de salvar). */
+function avisoVersao(){
+  if($("nova-versao")) return;
+  const b=document.createElement("button"); b.id="nova-versao"; b.type="button"; b.textContent="Versão nova pronta · Atualizar";
+  b.onclick=()=>{try{guardar()}catch(e){} setTimeout(()=>location.reload(),200)};
+  document.body.appendChild(b);
+}
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
+  const tinha=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{}); document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible") r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha) avisoVersao()});
+}}catch(e){}
 window.__atlas={S:()=>S,sincronizar,importar};
 }
 </script>

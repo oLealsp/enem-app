@@ -22,7 +22,7 @@ Os 4 recursos que usavam a IA do Claude (dúvida da lição, dúvida da unidade,
 ## Arquivos
 - `index.html`: interface e conteúdo (unidades, questões, textos), sem build.
 - `logica.js`: datas, nível, revisão espaçada (`registrarResposta`), leitura do texto colado (`lerTextoGerado`), validação (`limpar`, aceita o backup do artefato antigo) e junção da sincronização (`mesclar`). Vale no navegador (`window.InglesLogica`) e no Node.
-- `sw.js`: modo offline (cache `atlas-ingles-vN`).
+- `sw.js`: modo offline (cache `atlas-ingles-vN`). Procura versão nova ao abrir e ao voltar para a tela; mostra "Versão nova pronta · Atualizar" e só recarrega quando o dono toca, depois de salvar (desde 05/12/2026; teste em `apps/hub/testes/versao-nova.js`).
 - Fontes e sincronização vêm de `../../shared/`.
 
 ## Onde ficam os dados

@@ -206,6 +206,7 @@ nav#tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;mi
 nav#tabs button svg{width:22px;height:22px}
 nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 #aviso{bottom:calc(96px + env(safe-area-inset-bottom,0px));border-radius:12px;background:var(--g-iv);color:#1A1917}
+#nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1838,7 +1839,10 @@ function hoursCard(){
 }
 
 }
-try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+/* Versão nova: nunca recarrega sozinho (poderia interromper o que está em andamento). Procura versão nova ao abrir e
+   sempre que o app volta para a tela; quando chega, mostra um aviso, e só atualiza quando a pessoa toca (depois de salvar). */
+function avisoVersao(){if(document.getElementById("nova-versao"))return;var b=document.createElement("button");b.id="nova-versao";b.type="button";b.textContent="Versão nova pronta · Atualizar";b.onclick=function(){try{addUnitTime()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(function(){location.reload()},200)};document.body.appendChild(b)}
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){var tinhaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update().catch(function(){})})}).catch(function(){});navigator.serviceWorker.addEventListener("controllerchange",function(){if(tinhaSW)avisoVersao()})}}catch(e){}
 </script>
 </body>
 </html>
