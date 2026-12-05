@@ -123,7 +123,7 @@
       id: str(g.id, 20) || uid(), t: str(g.t, 120), why: str(g.why, 300), hz: ["mes", "ano", "sonho"].includes(g.hz) ? g.hz : "ano", a: AREAS.includes(g.a) ? g.a : "",
       steps: (arr(g.steps, 40) || []).map(s => ({ id: str(s.id, 20) || uid(), t: str(s.t, 120), done: s.done === true })),
       lista: LISTAS.includes(g.lista) ? g.lista : "", destaque: g.destaque === true, arte: ARTES.includes(g.arte) ? g.arte : "", foto: g.foto === true,
-      data: okDate(g.data) ? g.data : "", subs: (arr(g.subs, 12) || []).map(cleanSub)
+      data: okDate(g.data) ? g.data : "", subs: (arr(g.subs, 12) || []).map(cleanSub), ref: str(g.ref, 20)
     };
   }
   /* resumo da Trilha (texto do localStorage) -> objeto ou null */
@@ -166,6 +166,57 @@
   function modeloSub(f) {
     return cleanSub({ t: nomeFonte(f) + " afiada", inds: [
       { k: "conteudos", f, alvo: 0 }, { k: "questoes", f, alvo: 300 }, { k: "acerto", f, alvo: 70 }, { k: "simulados", f: "", alvo: 4 }, { k: "nota", f, alvo: 700 }] });
+  }
+
+  /* ---------- sugestão de metas para Economia ----------
+     Notas de corte de Economia nas melhores públicas de SP, ampla concorrência (pesquisa de 05/12/2026; conferir no edital do ano).
+     O corte é comparado com a média simples das 5 provas (as universidades usam pesos parecidos, mas não iguais).
+     Os alvos por prova somam o corte: Matemática puxa mais (é o curso), Linguagens e Humanas têm teto mais baixo no ENEM. */
+  const CORTES_ECONOMIA = [
+    { id: "fea-usp", nome: "USP · FEA São Paulo", via: "Enem-USP 2026, último chamado ~839 (integral) e ~833 (noturno)", corte: 839,
+      alvos: { MT: 920, CN: 790, CH: 780, LC: 730, RED: 980 }, q: 600, ac: 80, sims: 8, red: 30 },
+    { id: "unifesp", nome: "Unifesp · Osasco", via: "Sisu 2026, ~792", corte: 792,
+      alvos: { MT: 860, CN: 730, CH: 750, LC: 700, RED: 920 }, q: 450, ac: 75, sims: 6, red: 24 },
+    { id: "ufscar", nome: "UFSCar · Sorocaba", via: "Sisu, ~754", corte: 754,
+      alvos: { MT: 820, CN: 690, CH: 720, LC: 680, RED: 860 }, q: 300, ac: 70, sims: 4, red: 16 }
+  ];
+  const RED_NOTA = "Nota da redação", RED_FEITAS = "Redações escritas";
+  const corteEconomia = id => CORTES_ECONOMIA.find(c => c.id === id) || null;
+  /* as 5 submetas sugeridas (4 áreas com números da Trilha + Redação contada à mão) */
+  function sugerirEconomia(id) {
+    const c = corteEconomia(id) || CORTES_ECONOMIA[0];
+    const subs = FONTES_AREA.map(([f]) => cleanSub({ t: nomeFonte(f) + " afiada", inds: [
+      { k: "conteudos", f, alvo: 0 }, { k: "questoes", f, alvo: c.q }, { k: "acerto", f, alvo: c.ac }, { k: "simulados", f: "", alvo: c.sims }, { k: "nota", f, alvo: c.alvos[f] }] }));
+    subs.push(cleanSub({ t: "Redação afiada", inds: [{ k: "manual", n: RED_NOTA, alvo: c.alvos.RED }, { k: "manual", n: RED_FEITAS, alvo: c.red }] }));
+    return { corte: c, subs };
+  }
+  /* junta a sugestão nas submetas da meta sem perder nada: submeta com o mesmo nome só tem os alvos trocados
+     (o que você já contou à mão fica); indicador que falta entra se couber (até 5); submeta nova entra no fim (até 12). */
+  function aplicarSugestao(g, subs) {
+    const chave = t => String(t || "").trim().toLowerCase();
+    const mesmo = (a, b) => a.k === b.k && (a.k === "manual" ? chave(a.n) === chave(b.n) : a.k === "simulados" || a.f === b.f);
+    let novas = 0, atualizadas = 0;
+    subs.forEach(su => {
+      const ex = g.subs.find(x => chave(x.t) === chave(su.t));
+      if (!ex) { if (g.subs.length < 12) { g.subs.push(cleanSub(JSON.parse(JSON.stringify(su)))); novas++; } return; }
+      su.inds.forEach(i => {
+        const e = ex.inds.find(x => mesmo(x, i));
+        if (e) e.alvo = i.alvo; else if (ex.inds.length < 5) ex.inds.push(cleanInd(Object.assign({}, i, { id: uid() })));
+      });
+      atualizadas++;
+    });
+    return { novas, atualizadas };
+  }
+  /* quanto falta para o corte: média prevista com as notas que já existem (TRI da Trilha + redação contada à mão) */
+  function distanciaCorte(g, R) {
+    const c = corteEconomia(g.ref); if (!c) return null;
+    const provas = FONTES_AREA.map(([f, n]) => { const a = R && R.areas[f]; return { f, n, atual: a && num(a.nota) ? a.nota : null, alvo: c.alvos[f] }; });
+    let red = null;
+    g.subs.forEach(s => s.inds.forEach(i => { if (i.k === "manual" && i.n.trim().toLowerCase() === RED_NOTA.toLowerCase() && i.atual > 0) red = i.atual; }));
+    provas.push({ f: "RED", n: "Redação", atual: red, alvo: c.alvos.RED });
+    const tem = provas.filter(p => p.atual != null);
+    const mediaP = tem.length ? Math.round(media(tem.map(p => p.atual))) : null;
+    return { corte: c, provas, media: mediaP, n: tem.length, faltam: mediaP == null ? null : Math.max(0, c.corte - mediaP), pct: mediaP == null ? 0 : Math.min(1, mediaP / c.corte) };
   }
 
   /* Aceita o estado salvo (v3), o do artefato antigo (v2) e o arquivo exportado ({tipo, dados} ou {s}). */
@@ -313,7 +364,7 @@
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
     okDate, okHM, okHex, okLink, linkInterno, linkTrilha, linkApp,
     newHabit, newEvent, padrao, clean, cleanHabit, cleanEvent,
-    LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub,
+    LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
     decidirSync, mesclar

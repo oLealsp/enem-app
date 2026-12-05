@@ -206,6 +206,26 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     ok(fol.includes("120 de 300") && fol.includes("70% de 70%") && fol.includes("610 de 700") && fol.includes("8 de 80"), "indicadores leem os números da Trilha");
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(100);
     ok((await pg.textContent(".mhero")).includes("Matemática afiada"), "submeta aparece no destaque com a porcentagem");
+    // Sugerir para Economia: escolhe a universidade, confere e salva tudo de uma vez
+    await pg.click(".mhero [data-a=sub-new]"); await pg.waitForTimeout(150);
+    await pg.click("[data-a=sub-sugerir]"); await pg.waitForTimeout(150);
+    let sug = await pg.textContent("#panel");
+    ok(sug.includes("Metas para Economia") && sug.includes("839") && sug.includes("hoje 610 · faltam 310") && sug.includes("troca só os alvos"), "Sugerir mostra o corte da FEA-USP e compara com a nota da Trilha");
+    await pg.click("[data-a=sug-ref][data-r=unifesp]"); await pg.waitForTimeout(150);
+    sug = await pg.textContent("#panel");
+    ok(sug.includes("792") && sug.includes("faltam 250"), "trocar para a Unifesp troca o corte e os alvos");
+    await semRolagem(pg, "tela do Sugerir");
+    await pg.click("[data-a=sug-salvar]"); await pg.waitForTimeout(250);
+    ok((await pg.textContent("#toast")).includes("4 submetas novas, 1 com alvo novo"), "Salvar junta as submetas sem duplicar a de Matemática");
+    const hero = await pg.textContent(".mhero");
+    ok(hero.includes("Unifesp") && hero.includes("Sua média") && hero.includes("610") && hero.includes("Redação afiada") && (hero.match(/Matemática afiada/g) || []).length === 1, "destaque mostra o corte, a média prevista e as 5 submetas");
+    const gs = await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")).goals.find(g => g.id === "g1"));
+    await pg.click(".mhero [data-a=sub-open]:has-text('Redação afiada')"); await pg.waitForTimeout(150);
+    await pg.fill("#panel form[data-f=ind-val] input", "880"); await pg.click("#panel form[data-f=ind-val] button"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#panel")).includes("880 de 920"), "nota da redação se digita direto (sem apertar + 880 vezes)");
+    await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(100);
+    ok((await pg.textContent(".mhero")).includes("com 2 de 5 notas") && (await pg.textContent(".mhero")).includes(String(Math.round((610 + 880) / 2))), "média prevista junta a nota da Trilha e a da redação");
+    ok(gs.ref === "unifesp" && gs.subs.length === 5 && gs.subs[0].inds.find(i => i.k === "nota").alvo === 860, "referência e alvos ficam salvos na meta");
     await pg.click("[data-a=gtab][data-k=ir]"); await pg.waitForTimeout(100);
     await pg.click("[data-a=g-new]"); await pg.waitForTimeout(150);
     ok(await pg.inputValue("form[data-f=goal] select[name=lista]") === "ir", "+ Novo na aba Ir já vem como lugar para ir");
@@ -220,6 +240,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     ok(!peq.length, "#metas sem letra menor que 12 px " + JSON.stringify(peq.slice(0, 5)));
     await pg.reload(); await pg.waitForTimeout(600); await pg.evaluate(() => location.hash = "metas"); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => !!document.querySelector(".mhero img.art")) && (await pg.textContent(".mhero")).includes("Matemática afiada"), "depois de recarregar: destaque, foto e submeta continuam");
+    ok((await pg.textContent(".mhero")).includes("Corte · Unifesp"), "depois de recarregar: o corte escolhido continua");
     await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(200);
     ok((await pg.textContent("#view")).includes("Meta fictícia"), "Início mostra a meta principal em Para sonhar");
   }
@@ -229,7 +250,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("[data-a=exportar]")]);
   const exp = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
   ok(exp.tipo === "atlas-hub" && exp.dados.tasks[0].t === "Tarefa importada" && /atlas-hub-\d{4}-\d{2}-\d{2}\.json/.test(dl.suggestedFilename()), "exportar baixa um JSON com os dados");
-  ok(exp.fotos && /^data:image\/jpeg/.test(exp.fotos.g1 || "") && exp.dados.goals.find(g => g.id === "g1").subs.length === 1, "exportar leva a foto e as submetas");
+  ok(exp.fotos && /^data:image\/jpeg/.test(exp.fotos.g1 || "") && exp.dados.goals.find(g => g.id === "g1").subs.length === 5 && exp.dados.goals.find(g => g.id === "g1").ref === "unifesp", "exportar leva a foto, as submetas e o corte escolhido");
   await pg.click("#panel button[data-a=close]");
 
   // 6. abrir a Trilha e voltar

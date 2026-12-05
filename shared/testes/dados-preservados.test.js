@@ -52,8 +52,8 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
     events: [L.newEvent({ id: "e1", t: "Evento", d: "2026-12-06", h: "20:00", r: "weekly", days: [6] })],
     goals: [{ id: "g1", t: "Meta", why: "porque", hz: "sonho", a: "Estudo", steps: [{ id: "s1", t: "passo", done: true }],
       lista: "", destaque: true, arte: "relogio", foto: true, data: "2027-11-07",
-      subs: [{ id: "u1", t: "Matemática afiada", inds: [{ id: "i1", k: "questoes", f: "MT", n: "", alvo: 300, atual: 0 }, { id: "i2", k: "manual", f: "", n: "Redações", alvo: 20, atual: 4 }] }] },
-      { id: "g2", t: "Lugar", why: "", hz: "sonho", a: "", steps: [], lista: "ir", destaque: false, arte: "mar", foto: false, data: "", subs: [] }],
+      subs: [{ id: "u1", t: "Matemática afiada", inds: [{ id: "i1", k: "questoes", f: "MT", n: "", alvo: 300, atual: 0 }, { id: "i2", k: "manual", f: "", n: "Redações", alvo: 20, atual: 4 }] }], ref: "fea-usp" },
+      { id: "g2", t: "Lugar", why: "", hz: "sonho", a: "", steps: [], lista: "ir", destaque: false, arte: "mar", foto: false, data: "", subs: [], ref: "" }],
     habits: [L.newHabit({ id: "h1", n: "Ler", type: "num", unit: "folhas", target: 10, created: "2026-11-01", log: { "2026-12-01": 12 }, notes: { "2026-12-01": "bom" } })] });
   const o = L.clean(x);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");

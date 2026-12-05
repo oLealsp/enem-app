@@ -250,3 +250,52 @@ test("modelo de submeta de estudo e dias até a data", () => {
   assert.equal(L.diasAte("2026-12-10", "2026-12-05"), 5); assert.equal(L.diasAte("", "2026-12-05"), null);
   assert.equal(L.diasAte("2027-03-01", "2026-12-05"), 86, "atravessa a virada do ano e o horário de verão");
 });
+
+test("sugestão para Economia: os alvos das 5 provas somam o corte de cada universidade", () => {
+  L.CORTES_ECONOMIA.forEach(c => {
+    const soma = c.alvos.MT + c.alvos.CN + c.alvos.CH + c.alvos.LC + c.alvos.RED;
+    assert.ok(Math.abs(soma / 5 - c.corte) <= 1, c.id + ": média dos alvos " + soma / 5 + " longe do corte " + c.corte);
+    Object.values(c.alvos).forEach(v => assert.ok(v <= 1000));
+  });
+  const s = L.sugerirEconomia("unifesp");
+  assert.equal(s.corte.id, "unifesp");
+  assert.deepEqual(s.subs.map(x => x.t), ["Matemática afiada", "Natureza afiada", "Humanas afiada", "Linguagens afiada", "Redação afiada"]);
+  assert.equal(s.subs[0].inds.find(i => i.k === "nota").alvo, 860);
+  assert.equal(s.subs[4].inds[0].n, L.RED_NOTA); assert.equal(s.subs[4].inds[0].alvo, 920);
+  s.subs.forEach(x => assert.ok(x.inds.length <= 5));
+  assert.equal(L.sugerirEconomia("não existe").corte.id, "fea-usp", "referência desconhecida cai no sonho");
+});
+
+test("aplicar sugestão: troca só os alvos, não perde o que foi contado e não duplica", () => {
+  const g = L.cleanGoal({ t: "Passar no ENEM para Economia", subs: [
+    { id: "m1", t: "Matemática afiada", inds: [{ id: "a", k: "nota", f: "MT", alvo: 700 }, { id: "b", k: "manual", n: "Listas", alvo: 10, atual: 3 }] },
+    { id: "r1", t: "redação afiada", inds: [{ id: "c", k: "manual", n: "Nota da redação", alvo: 800, atual: 760 }] }] });
+  const r = L.aplicarSugestao(g, L.sugerirEconomia("fea-usp").subs);
+  assert.deepEqual(r, { novas: 3, atualizadas: 2 });
+  assert.equal(g.subs.length, 5);
+  const m = g.subs.find(x => x.id === "m1");
+  assert.equal(m.inds.length, 5, "cabem só 5 indicadores");
+  assert.equal(m.inds.find(i => i.id === "a").alvo, 920);
+  assert.deepEqual(m.inds.find(i => i.id === "b"), { id: "b", k: "manual", f: "", n: "Listas", alvo: 10, atual: 3 }, "indicador próprio fica intacto");
+  const red = g.subs.find(x => x.id === "r1");
+  assert.equal(red.inds[0].atual, 760, "nota já contada fica"); assert.equal(red.inds[0].alvo, 980);
+  assert.equal(red.inds.length, 2);
+  L.aplicarSugestao(g, L.sugerirEconomia("fea-usp").subs);
+  assert.equal(g.subs.length, 5, "sugerir de novo não duplica");
+  assert.deepEqual(L.cleanGoal(JSON.parse(JSON.stringify(g))), g, "continua válido");
+});
+
+test("distância do corte: média com as notas que existem e quanto falta", () => {
+  const g = L.cleanGoal({ ref: "fea-usp" });
+  L.aplicarSugestao(g, L.sugerirEconomia("fea-usp").subs);
+  assert.equal(L.distanciaCorte(L.cleanGoal({}), null), null, "sem referência não mostra nada");
+  const vazio = L.distanciaCorte(g, null);
+  assert.equal(vazio.media, null); assert.equal(vazio.n, 0); assert.equal(vazio.corte.corte, 839);
+  const R = { em: 1, sims: 0, disc: {}, areas: { MT: { nota: 700 }, CH: { nota: 650 }, CN: { nota: null }, LC: {} } };
+  g.subs.find(x => x.t === "Redação afiada").inds[0].atual = 880;
+  const d = L.distanciaCorte(g, R);
+  assert.equal(d.n, 3); assert.equal(d.media, Math.round((700 + 650 + 880) / 3)); assert.equal(d.faltam, 839 - d.media);
+  assert.equal(d.provas.find(p => p.f === "CN").atual, null);
+  R.areas = { MT: { nota: 950 }, CH: { nota: 900 }, CN: { nota: 900 }, LC: { nota: 900 } };
+  assert.equal(L.distanciaCorte(g, R).faltam, 0); assert.equal(L.distanciaCorte(g, R).pct, 1);
+});
