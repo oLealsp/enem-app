@@ -25,7 +25,7 @@ try:
     pg.reload();pg.wait_for_timeout(6000)
     n1=pg.evaluate("[...Array(200).keys()].filter(i=>{const q=__t.q('enem2023-'+i);return q&&q.assunto}).length")
     ok(n1>100,'após recarregar, atualizou com assuntos (%d)'%n1)
-    pg.goto(URL+'#trilha');pg.wait_for_timeout(500)
+    pg.goto(URL+'#trilha');pg.wait_for_timeout(500);pg.click('[data-act=tr-disc][data-v="Matemática"]');pg.wait_for_timeout(150)
     nb=pg.evaluate("[...document.querySelectorAll('.tr-sub')].filter(e=>/questões no banco/.test(e.textContent)).length");ok(nb>5,'Trilha mostra questões no banco (%d)'%nb)
     pg.click('[data-act=cont][data-v="Razão, proporção e regra de três"]');pg.wait_for_timeout(300);pg.click('[data-act=cont-q]');pg.wait_for_timeout(500)
     ok('#' in pg.url or True,'abre treino');print(pg.text_content('#app')[:160])

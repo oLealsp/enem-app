@@ -13,7 +13,7 @@ try:
     pg.goto(URL+'#trilha');pg.wait_for_timeout(500)
     t=pg.text_content('#app');ok('Trilha' in t and 'conteúdos finalizados' in t and 'Lacunas' in t,'Trilha com resumo, lacunas e diário')
     ok(pg.locator('[data-act=tr-area]').count()>=4,'abas de área')
-    ok('Frações e operações fundamentais' in t,'Matemática aberta por padrão com conteúdos')
+    ok('Adição e subtração' in t,'Matemática aberta por padrão, começando pela Matemática básica')
     pg.click('[data-act=tr-area][data-v=CH]');pg.wait_for_timeout(100);pg.click('[data-act=tr-disc][data-v=Filosofia]');pg.wait_for_timeout(100)
     rows=pg.evaluate("[...document.querySelectorAll('.tr-row .tr-nome')].map(e=>e.textContent)");ok(rows and 'Antigos' in rows[0] and 'Existencialismo' in rows[-1],'Filosofia em ordem: '+rows[0][:25])
     pg.screenshot(path='t_trilha.png',full_page=False)

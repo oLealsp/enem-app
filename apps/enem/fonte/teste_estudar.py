@@ -22,6 +22,7 @@ try:
     P.click('[data-act=ea-ir]');P.wait_for_timeout(300)
     fo=P.evaluate('__t.S().foco');ok(fo and fo['area']=='MT' and fo['rot']=='Probabilidade' and P.evaluate('location.hash')=='#conteudo','Começar liga o cronômetro e abre o conteúdo')
     ok(P.locator('.foco-bn').count()==1,'cronômetro aparece no topo do conteúdo')
+    P.evaluate("document.querySelector('details.apoio').open=true");P.wait_for_timeout(50);  # Matemática: texto e vídeo ficam no Material de apoio
     P.click('[data-act=et][data-v=texto]');P.click('[data-act=et][data-v=video]');P.wait_for_timeout(100)
     P.click('[data-act=cont-q]');P.wait_for_timeout(300)
     for k in range(2):P.click('[data-act=pick][data-v=A]');P.click('[data-act=conf][data-v=confiante]');P.click('[data-act=next]');P.wait_for_timeout(60)

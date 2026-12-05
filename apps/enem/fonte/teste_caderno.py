@@ -18,13 +18,14 @@ try:
     P=c.new_page();P.on('pageerror',lambda e:err.append(str(e)));P.route('**/fonts.g*/**',lambda r:r.abort());P.route('**/youtube*/**',lambda r:r.abort())
     P.goto(U+'#inicio');P.wait_for_timeout(900);P.click('[data-act=ofi-baixa][data-v="2023"]');P.wait_for_timeout(2500)
     P.evaluate(f"__t.S().trSel={json.dumps(C)}");P.evaluate('location.hash="#conteudo"');P.wait_for_timeout(200)
+    P.evaluate("document.querySelector('details.apoio').open=true");P.wait_for_timeout(50);  # Natureza: resumo fica no Material de apoio
     t=P.text_content('#app');ok('Caderno: BIO' in t,'conteúdo mostra o código do caderno: '+t[t.find('Caderno:'):t.find('Caderno:')+15])
     P.set_input_files('#ft-in','/tmp/pagina.jpg');P.wait_for_timeout(1500)
     m=P.evaluate(f"__t.S().mapa[{json.dumps(C)}]");ok(len(m.get('fotos',[]))==1,'foto da página guardada')
     sz=P.evaluate(f"(async()=>{{const i=__t.S().mapa[{json.dumps(C)}].fotos[0].id;const r=await new Promise(res=>{{const q=indexedDB.open('enem-questoes');q.onsuccess=()=>{{const g=q.result.transaction('kv').objectStore('kv').get('foto:'+i);g.onsuccess=()=>res(g.result)}}}});return r?r.length:0}})()")
     ok(0<sz<450000,'foto comprimida (%d KB)'%(sz//1024))
     ok(P.evaluate("document.querySelector('img[data-foto]').src.startsWith('data:image/jpeg')"),'miniatura aparece')
-    ok(P.locator('.etapa').nth(2).evaluate("e=>e.classList.contains('feita')"),'foto do caderno conclui a etapa do resumo')
+    ok(P.locator('.etapa.op h4',has_text='resumo').text_content().startswith('✓'),'foto do caderno conclui o resumo')
     # perguntas
     for q,a in [('O que é eutrofização?','Excesso de nutrientes, algas, falta de O2, peixes morrem'),('Quanto da energia passa de um nível trófico ao outro?','Cerca de 10%')]:
         P.fill('#pq-q',q);P.fill('#pq-a',a);P.click('[data-act=pq-add]');P.wait_for_timeout(100)

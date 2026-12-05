@@ -16,7 +16,8 @@ def contexto(b,**kw):
 def sessao(pg):
     pg.goto(URL+'#inicio');pg.wait_for_timeout(900);pg.click('[data-act=ofi-baixa][data-v="2023"]');pg.wait_for_timeout(3000)
     pg.goto(URL+'#hoje');pg.wait_for_timeout(500)
-    pg.click('[data-act=ea-area][data-v=MT]');pg.wait_for_timeout(100);pg.click('[data-act=ea-ir]');pg.wait_for_timeout(300)
+    pg.click('[data-act=ea-area][data-v=MT]');pg.wait_for_timeout(100);pg.select_option('#ea-c','Números inteiros, racionais, irracionais');pg.wait_for_timeout(100);pg.click('[data-act=ea-ir]');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('details.apoio').open=true");pg.wait_for_timeout(50)  # Matemática: texto e vídeo no Material de apoio
     pg.click('[data-act=et][data-v=texto]');pg.click('[data-act=et][data-v=video]');pg.wait_for_timeout(100)
     pg.click('[data-act=cont-q]');pg.wait_for_timeout(300)
 try:
