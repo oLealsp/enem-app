@@ -65,3 +65,12 @@ Ainda não resolvidas. Não mude sem combinar antes.
 - O diário, as lacunas e o progresso exportados do Notion saíram do app em 01/12/2026, mas continuam no histórico do git.
 - O progresso fica no IndexedDB, não no localStorage.
 - As chaves genéricas de localStorage (`quem`, `sync-*`) podem colidir com outros apps no mesmo domínio do GitHub Pages.
+
+## Como usar (tutorial das abas)
+- Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `fonte/app.src.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).
+
+## Cartão para o story (desde 05/12/2026)
+- Botão **Compartilhar no story**: imagem 1080×1920 no estilo capa do ATLAS (aprovado em 05/12/2026: cor profunda do app no alto, símbolo do ATLAS grande com brilho, números num painel escuro, assinatura com o símbolo e o lema; o símbolo vem de `shared/atlas-emblema.js`, guardado pelo `sw.js`) com o resumo do dia ou da semana (`shared/cartao.js` desenha; o resumo vem de `resumoCartao`; na Trilha, em `resumo-logica.js`). Fundo Gravura ou sem fundo (adesivo sobre foto). Compartilha pelo celular (Instagram › Stories) ou salva o PNG. Não grava nada.
+- Treino: abre sozinho ao marcar **Completa**; no dia de prova mostra a categoria. Inglês: no cartão "Seus 30 minutos". Trilha: no "Mínimo de hoje" e em Progresso › Sua semana.
+- Teste: `node apps/hub/testes/cartao.js` (com `CARTAO_SAIDA=pasta` guarda as imagens).

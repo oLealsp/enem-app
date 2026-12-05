@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => {
 });
 
 // GitHub simulado: guarda o arquivo atlas/hub.json em memória
-const gh = { arquivo: null, sha: 0, puts: 0, auth: [] };
+const gh = { arquivo: null, sha: 0, puts: 0, auth: [], atraso: 0 };
 async function simularGitHub(ctx) {
   await ctx.route("https://api.github.com/**", async rt => {
     const q = rt.request(), u = q.url();
@@ -33,6 +33,7 @@ async function simularGitHub(ctx) {
       return rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sha: "s" + gh.sha, content: Buffer.from(gh.arquivo).toString("base64") }) });
     }
     if (u.endsWith("/contents/atlas/hub.json") && q.method() === "PUT") {
+      if (gh.atraso) await new Promise(r => setTimeout(r, gh.atraso));
       const b = JSON.parse(q.postData());
       if ((b.sha || null) !== (gh.arquivo ? "s" + gh.sha : null)) return rt.fulfill({ status: 409, body: "{}" });
       gh.arquivo = Buffer.from(b.content, "base64").toString("utf8"); gh.sha++; gh.puts++;
@@ -297,6 +298,18 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   const fim = JSON.parse(gh.arquivo).tasks.map(t => t.t);
   ok(["Feita no celular", "Feita no notebook", "Outra do celular"].every(t => fim.includes(t)), "mudanças dos dois aparelhos se juntam: " + fim.join(", "));
   ok((await pg.textContent("#sync")).includes("Sincronizado"), "status mostra Sincronizado");
+  {
+    // bug de 05/12/2026: o que se cria enquanto a sincronização espera a internet sumia (uma submeta, no caso real)
+    gh.atraso = 1500;
+    await pg.fill("form[data-f=quick] input", "Antes da espera"); await pg.click("form[data-f=quick] button");
+    const p = pg.evaluate(() => window.__atlas.sincronizar(true)); await pg.waitForTimeout(500);
+    await pg.fill("form[data-f=quick] input", "Durante a espera"); await pg.click("form[data-f=quick] button");
+    await p; gh.atraso = 0; await pg.waitForTimeout(400);
+    ok((await pg.textContent("#view")).includes("Durante a espera"), "mudança feita durante a sincronização continua na tela");
+    ok(JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:hub"))).tasks.some(t => t.t === "Durante a espera"), "e continua salva no aparelho");
+    await pg.waitForTimeout(2500);
+    ok(JSON.parse(gh.arquivo).tasks.some(t => t.t === "Durante a espera") && JSON.parse(gh.arquivo).tasks.some(t => t.t === "Antes da espera"), "e chega ao repositório na sincronização seguinte");
+  }
 
   ok(erros.length === 0, "sem erros de página " + JSON.stringify(erros));
   await b.close(); srv.close();

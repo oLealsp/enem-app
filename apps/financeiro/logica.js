@@ -108,13 +108,73 @@
     return out;
   }
 
+  /* ---------- cenários, verba em ordem e fila de compras ----------
+     Previsto: os valores cadastrados (gastos que variam pela média).
+     Conservador (padrão): renda um pouco menor e contas um pouco maiores, só para ter margem
+       (ex.: renda R$ 880 −3% → R$ 850; contas R$ 170 +10% → R$ 190), sempre de R$ 10 em R$ 10.
+     Pessimista: renda bem menor e contas bem maiores (gastos que variam no máximo).
+     Pendências ficam de fora: são dívidas paradas, não gasto do mês. */
+  const CENARIOS = ["previsto", "conservador", "pessimista"];
+  const CEN_NOMES = { previsto: "Previsto", conservador: "Conservador", pessimista: "Pessimista" };
+  const cenPadrao = () => ({ cons: { r: 3, c: 10 }, pess: { r: 25, c: 50 } });
+  const abaixo10 = c => Math.floor(Math.round(c) / 1000) * 1000;
+  const acima10 = c => Math.ceil(Math.round(c) / 1000) * 1000;
+  function cenario(S, cen) {
+    cen = CENARIOS.indexOf(cen) > -1 ? cen : "conservador";
+    const cfg = S.cenCfg || cenPadrao();
+    const renda = S.renda.reduce((a, r) => a + r.v, 0);
+    const fix = S.fixos.reduce((a, f) => a + (f.on ? f.v : 0), 0);
+    const media = S.faixas.reduce((a, f) => a + Math.round((f.min + f.max) / 2), 0);
+    const hi = S.faixas.reduce((a, f) => a + Math.max(f.min, f.max), 0);
+    let r = renda, c = fix + media + (S.dia || 0);
+    if (cen === "conservador") { r = abaixo10(renda * (100 - cfg.cons.r) / 100); c = acima10(c * (100 + cfg.cons.c) / 100); }
+    if (cen === "pessimista") { r = abaixo10(renda * (100 - cfg.pess.r) / 100); c = acima10((fix + hi + (S.dia || 0)) * (100 + cfg.pess.c) / 100); }
+    return { cen, nome: CEN_NOMES[cen], renda: r, contas: c, livre: r - c };
+  }
+  /* Reparte o que sobra depois das contas, na ordem da lista (a ordem é a prioridade).
+     Cada envelope pede um valor fixo ou uma % do que sobra; se o dinheiro acaba, os últimos ficam sem. */
+  function distribuirVerba(livre, verba) {
+    let resto = Math.max(0, livre);
+    const itens = (verba || []).map(v => {
+      const quer = v.modo === "pct" ? Math.round(Math.max(0, livre) * v.v / 100 / 100) * 100 : v.v;
+      const recebe = Math.min(quer, resto); resto -= recebe;
+      return { id: v.id, n: v.n, compra: !!v.compra, quer, recebe, falta: quer - recebe };
+    });
+    return { itens, sobra: resto, negativo: Math.max(0, -livre) };
+  }
+  /* Em que mês cada compra cabe: cada categoria junta, todo mês, o que o envelope dela recebe;
+     os itens entram na ordem da lista. Índice 0 = este mês. */
+  function filaCompras(compras, dist, hojeYM) {
+    const mensal = {}; (dist.itens || []).forEach(i => { mensal[i.id] = i.recebe; });
+    const acum = {};
+    return (compras || []).filter(c => !c.feito).map(c => {
+      const o = { id: c.id, n: c.n, preco: c.preco, link: c.link, cat: c.cat, mes: "", em: -1, motivo: "" };
+      if (!c.preco) { o.motivo = "preço a definir"; return o; }
+      if (!(c.cat in mensal)) { o.motivo = "escolha a categoria"; return o; }
+      const m = mensal[c.cat]; acum[c.cat] = (acum[c.cat] || 0) + c.preco;
+      if (m <= 0) { o.motivo = "sem verba nesse cenário"; return o; }
+      const i = Math.ceil(acum[c.cat] / m) - 1;
+      if (i > 35) { o.motivo = "mais de 3 anos"; return o; }
+      o.em = i; o.mes = somaMes(hojeYM, i); return o;
+    });
+  }
+  /* sugestão para montar a verba em 1 toque (dá para mudar tudo depois) */
+  const verbaSugerida = () => [
+    { id: uid(), n: "Investir", modo: "pct", v: 10, compra: false },
+    { id: uid(), n: "Sair", modo: "pct", v: 10, compra: false },
+    { id: uid(), n: "Imprevistos", modo: "pct", v: 10, compra: false },
+    { id: uid(), n: "Aparência", modo: "valor", v: 10000, compra: true },
+    { id: uid(), n: "Quarto", modo: "valor", v: 5000, compra: true }
+  ];
+  const okLink = s => (typeof s === "string" && /^https?:\/\/\S+$/i.test(s.trim()) ? s.trim().slice(0, 500) : "");
+
   /* ---------- dados ---------- */
   const num = x => typeof x === "number" && isFinite(x);
   const cent = x => (num(x) ? Math.round(x) : 0);
   const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
   const uid = () => "i" + Math.random().toString(36).slice(2, 9);
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 60).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "" });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
     const o = padrao(); if (!src || typeof src !== "object") return o;
@@ -138,6 +198,11 @@
     });
     o.extrato = (Array.isArray(src.extrato) ? src.extrato : []).filter(t => t && okData(t.d) && num(t.v)).slice(-3000).map(t => ({ d: t.d, n: str(t.n, 80), v: Math.round(t.v), c: str(t.c, 30) || "outros" }));
     o.tab = okMes(src.tab) ? src.tab : "";
+    o.cen = CENARIOS.indexOf(src.cen) > -1 ? src.cen : "conservador";
+    const cc = src.cenCfg && typeof src.cenCfg === "object" ? src.cenCfg : {}, pc = (x, d, mx) => (num(x) ? Math.max(0, Math.min(mx, Math.round(x))) : d);
+    o.cenCfg = { cons: { r: pc((cc.cons || {}).r, 3, 90), c: pc((cc.cons || {}).c, 10, 300) }, pess: { r: pc((cc.pess || {}).r, 25, 90), c: pc((cc.pess || {}).c, 50, 300) } };
+    o.verba = lista(src.verba, r => { const modo = r.modo === "pct" ? "pct" : "valor"; return { id: str(r.id, 20) || uid(), n: str(r.n, 40), modo, v: modo === "pct" ? pc(r.v, 0, 100) : Math.max(0, cent(r.v)), compra: r.compra === true }; });
+    o.compras = (Array.isArray(src.compras) ? src.compras : []).filter(r => r && typeof r === "object").slice(0, 300).map(r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 80), preco: Math.max(0, cent(r.preco)), link: okLink(r.link), cat: str(r.cat, 20), feito: okData(r.feito) ? r.feito : "" }));
     return o;
   }
   /* Junta dois aparelhos: valores e listas do mais recente; meses juntam os pagamentos marcados; extratos se somam sem repetir. */
@@ -153,6 +218,6 @@
     return o;
   }
 
-  const F = { parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar };
+  const F = { parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);

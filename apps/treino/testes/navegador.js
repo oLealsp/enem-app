@@ -113,6 +113,9 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok(await pg.evaluate(() => document.querySelectorAll(".mv-confete").length > 10), "treino completo solta confete");
   await pg.waitForTimeout(1500);
   ok(await pg.evaluate(() => !document.querySelector(".mv-confete")), "o confete some sozinho");
+  await pg.waitForSelector("#cartao-ov", { timeout: 3000 }).catch(() => { });
+  ok(await pg.isVisible("#cartao-ov"), "treino completo abre o cartão para o story");
+  await pg.click("#cartao-ov [data-cv=x]"); await pg.waitForTimeout(100);
   await pg.click("#tabs [data-tab=dados]"); await pg.waitForTimeout(250);
   ok(await pg.isChecked("#vibOn"), "Vibração ao tocar começa ligada");
   await pg.uncheck("#vibOn"); ok(await pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "desligar a vibração fica guardado");

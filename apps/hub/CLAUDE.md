@@ -53,3 +53,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## O que não existe fora do claude.ai
 - "Organizar com IA" (precisa do claude.ai): os botões não aparecem.
+
+## Como usar (tutorial das abas)
+- Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `index.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).

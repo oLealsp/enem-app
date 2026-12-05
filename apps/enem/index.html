@@ -8,7 +8,18 @@
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
 <link rel="stylesheet" href="../../shared/movimento.css">
-<style>:root{--mv-cor:#8FA9E0}</style>
+<style>:root{--mv-cor:#8FA9E0}/* Como usar: tutorial curto de cada aba */
+.ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"}
+.ajuda[open] summary{color:var(--g-ink,#EDE6D6)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--g-acc,#D9B45A);color:var(--g-acc,#D9B45A);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
+.ajuda ol b,.ajuda .aj-d b{font-weight:700}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+</style>
 <style>
 /* VOICE: calmo e focado, como uma sala de prova bem iluminada
    IDEA: o caderno azul do ENEM + o cartão-resposta
@@ -346,6 +357,7 @@ a.btn{border-radius:99px}
 body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 .figt figcaption{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.45}
 @media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--line);border-radius:22px;padding:6px}}
+.btn-cartao{width:100%;min-height:48px;border-radius:99px;border:1.5px solid #8FA9E0;background:transparent;color:#EDE6D6;font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
 </style>
 <style>
 #gate,#fat{display:none}
@@ -464,6 +476,8 @@ body.modo-fatima{background:#F4F0E8}
 <main id="app"></main>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="../../shared/movimento.js"></script>
+<script src="../../shared/cartao.js"></script>
+<script src="resumo-logica.js"></script>
 <script>
 {
 /* ================= constantes e taxonomia (vem do Mapa de Conteúdos do Notion) ================= */
@@ -1059,6 +1073,12 @@ function ondeParou(A){const t=arvore();if(!t[A])return null;const cs=Object.valu
   if(u&&cs.includes(u)&&!FIN.includes(stOf(u)))return u;return cs.find(c=>stOf(c)==='Em estudo')||cs.find(c=>!FIN.includes(stOf(c)))||cs[0]}
 function areaHoje(){const p=(S.plano||{})[new Date().getDay()];return p||S.eaArea||'MT'}
 const estudoHoje=()=>S.estudo.filter(e=>e.data===hoje());
+/* cartão do story (shared/cartao.js): resumo do dia e da semana, com a lógica em resumo-logica.js */
+function abrirCartao(periodo){
+  if(!window.AtlasCartao||!window.ResumoTrilha)return;
+  const extra={focoMin:S.foco?Math.floor(focoMs()/60000):0,minimoOk:qHoje()>=10||minHoje()>=blocoRef().min};
+  AtlasCartao.abrir({app:'estudo',data:hoje(),periodo:periodo==='semana'?'semana':'dia',gerar:p=>Object.assign(ResumoTrilha.resumoCartao(S,hoje(),p,extra),{cor:'#8FA9E0',profunda:'#14295F'})});
+}
 const minHoje=()=>estudoHoje().reduce((a,e)=>a+(e.min||0),0)+(S.foco?Math.floor(focoMs()/60000):0);
 const qHoje=()=>S.tent.filter(t=>t.d===hoje()).length;
 function proximo(){
@@ -1109,7 +1129,8 @@ function vHoje(){
   <div class="card"><h3>Mínimo de hoje</h3>
    <p style="margin:6px 0">${ok?'<b>Mínimo cumprido.</b> O resto é bônus: pode parar sem culpa ou seguir estudando.':`10 questões <b>ou</b> ${bl.min} min de estudo (${bl.n.toLowerCase()}). Qualquer um conta.`}</p>
    <div class="row mut"><span>${qh}/10 questões</span><span>·</span><span><span data-contar="min-hoje" data-valor="${mh}">${mh}</span> min de estudo${S.foco?' (sessão em andamento)':''}</span></div>
-   <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.round(100*Math.max(qh/10,mh/bl.min)))}%"></i></div></div>
+   <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.round(100*Math.max(qh/10,mh/bl.min)))}%"></i></div>
+   <div class="row" style="margin-top:12px"><button class="btn-cartao" data-act="cartao" data-v="dia">Compartilhar no story</button></div></div>
   ${rec.length?`<div class="card"><h3>Últimas sessões</h3><table><tbody>${rec.map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 function logEstudo(o){S.estudo.push(Object.assign({ts:Date.now(),data:hoje()},o));save()}
@@ -1256,6 +1277,7 @@ function vSemana(){
   const fin=S.estudo.filter(e=>sem.has(e.data)&&/^Finalizado: /.test(e.titulo||'')).length,rv=S.estudo.filter(e=>sem.has(e.data)&&/^Revisão \d+:/.test(e.titulo||'')).length,L='DSTQQSS';
   return `<div class="card"><h3>Sua semana</h3><div class="semana">${dias.map(x=>`<div class="${at.has(x)?'on':''}${x===hoje()?' hj':''}"><i></i><span>${L[new Date(x+'T12:00:00').getDay()]}</span></div>`).join('')}</div>
    <div class="kpis"><div class="kpi"><b>${seq}</b><span>dia${seq===1?'':'s'} seguido${seq===1?'':'s'}</span></div><div class="kpi"><b>${dur(minE+minQ)}</b><span>de estudo em 7 dias</span></div><div class="kpi"><b>${tq.length}</b><span>questões em 7 dias</span></div><div class="kpi"><b>${fin}</b><span>conteúdos finalizados${rv?' · '+rv+' revisões':''}</span></div></div>
+   <div class="row" style="margin-top:12px"><button class="btn-cartao" data-act="cartao" data-v="semana">Compartilhar a semana no story</button></div>
    ${(()=>{const pa={};for(const e of S.estudo.filter(e=>sem.has(e.data))){const a=e.area||areaDeDisc(e.disciplina)||(ASS[e.titulo]||{}).area||'OU';pa[a]=(pa[a]||0)+(e.min||0)}
      for(const t of tq.filter(t=>!jan.some(([a,b])=>t.ts>=a&&t.ts<=b))){const x=IDX.get(t.q);if(x)pa[x.area]=(pa[x.area]||0)+(t.t||0)/60}
      const L=EA.filter(([k])=>pa[k]>=1),mx=Math.max(1,...L.map(([k])=>pa[k]));return L.length?`<p class="mut" style="margin:14px 0 4px">Tempo por matéria</p><table><tbody>${L.map(([k,n])=>`<tr><td>${n}</td><td style="width:45%"><div class="bar"><i style="width:${Math.round(100*pa[k]/mx)}%"></i></div></td><td class="n">${dur(Math.round(pa[k]))}</td></tr>`).join('')}</tbody></table>`:''})()}
@@ -1340,13 +1362,86 @@ function textoBackup(){S.ultimoBackup=hoje();save();return JSON.stringify({tipo:
 let tick=null,tickF=null;
 const rota=()=>(location.hash||'#hoje').slice(1);
 var ULTR=null;
+
+/* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
+var AJUDA_ABAS={
+"hoje": {
+"t": "o Hoje",
+"p": [
+"Escolha onde você está: <b>Ônibus</b> (30 min), <b>Em casa</b> (25 min) ou <b>Livre</b>. Isso define o mínimo do dia.",
+"Em <b>Estudar agora</b>, a matéria do dia já vem marcada pelo plano da semana. Toque em <b>Começar</b>: o cronômetro liga e o conteúdo abre.",
+"Se aparecer um cartão com o que fazer antes (como <b>Antes, a revisão</b>), faça isso primeiro.",
+"<b>Mínimo de hoje</b>: 10 questões <b>ou</b> o tempo do bloco. Cumpriu, o resto é bônus.",
+"Acabou? Toque em <b>Terminei</b>. Se trocar de aba, o cronômetro continua e aparece no topo.",
+"<b>Compartilhar no story</b> (no Mínimo de hoje) gera a imagem do seu dia ou da semana para o Instagram."
+],
+"d": "<b>Plano da semana</b> (no fim de Estudar agora): escolha a matéria de cada dia."
+},
+"trilha": {
+"t": "a Trilha",
+"p": [
+"Escolha a área e a disciplina nas abas do topo. Os conteúdos vêm na ordem, do básico ao avançado (✓ = finalizado).",
+"Toque num conteúdo para abrir as etapas: ler o texto, assistir à videoaula, fazer o resumo e resolver questões.",
+"<b>Lacunas e dúvidas</b> guarda o que ficou em aberto, para voltar depois."
+]
+},
+"conteudo": {
+"t": "o conteúdo",
+"p": [
+"Faça as etapas em ordem: <b>Ler o texto</b>, <b>Assistir à videoaula</b>, <b>Fazer o resumo</b> no caderno (dá para fotografar a página) e <b>Resolver questões</b>.",
+"<b>O que você precisa saber</b> é o roteiro: confira se consegue explicar cada item sem olhar.",
+"<b>Minhas perguntas</b>: as da margem do caderno. Elas voltam como cartões em 1, 3, 7, 14 e 30 dias.",
+"No fim, toque em <b>Finalizar conteúdo</b>: ele volta para revisão nos dias certos."
+]
+},
+"inicio": {
+"t": "as Questões",
+"p": [
+"Se aparecer <b>Revisar agora</b>, faça primeiro: são as questões do dia na revisão espaçada.",
+"<b>Provas oficiais</b>: baixe uma vez com internet. <b>Dia 1</b> e <b>Dia 2</b> abrem a prova inteira, com o tempo oficial.",
+"<b>O que vamos treinar?</b> filtre por área, disciplina, assunto, prova, situação (inéditas, erradas, revisão de hoje…) e dificuldade.",
+"<b>Treinar com correção na hora</b> mostra se acertou a cada questão. O <b>Simulado</b> tem tempo e só corrige no fim.",
+"Ao responder, marque sua certeza: <b>Confiante</b>, <b>Dúvida</b> ou <b>Chutei</b>. Acerto no chute volta para revisão."
+]
+},
+"desempenho": {
+"t": "o Progresso",
+"p": [
+"<b>Meu progresso</b>: sua semana, a trilha por área, o acerto por dificuldade e por disciplina.",
+"<b>Caderno de erros</b>: <b>Refazer as erradas</b> começa pelas mais fáceis, que são as que mais rendem pontos.",
+"<b>Certeza × acerto</b>: o ideal é acertar quase todas as que você marcou como Confiante.",
+"<b>Compartilhar a semana no story</b> (em Sua semana) gera a imagem da semana para o Instagram.",
+"A aba <b>Fátima</b> mostra o progresso dela."
+]
+},
+"cartoes": {
+"t": "os cartões",
+"p": [
+"Tente responder de cabeça (ou em voz baixa) antes de ver.",
+"Toque em <b>Ver resposta</b> e diga se <b>Lembrei</b> ou <b>Não lembrei</b>. O que você não lembrou volta amanhã."
+]
+},
+"dados": {
+"t": "os Dados",
+"p": [
+"<b>Sincronizar</b>: cole a chave do GitHub para juntar celular e notebook.",
+"<b>Backup do progresso</b>: toque em <b>Baixar arquivo</b> de vez em quando. O histórico fica neste aparelho.",
+"<b>Cópias automáticas</b>: uma por dia. Se algo der errado, toque em <b>Restaurar</b>.",
+"<b>Pacotes de questões</b>: as provas baixadas. Remova uma para liberar espaço."
+]
+}
+};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
+  return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 function render(){
   let r=rota();
   if((r==='questao'||r==='resultado')&&!ses)r='hoje';
   if(r==='resultado'&&ses.fase!=='revisao')r='questao';
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
   const faixa=S.foco&&r!=='hoje'?`<button class="foco-bn" data-act="foco-ir"><span>${S.foco.pausa?'Pausado':'Estudando'}</span><b id="ft">${focoTxt().t}</b><span>Ver ›</span></button>`:'';
-  $('#app').innerHTML=faixa+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():vHoje());
+  $('#app').innerHTML=faixa+ajudaHTML(r)+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():vHoje());
   document.body.classList.toggle('sessao',r==='questao');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
@@ -1430,6 +1525,7 @@ $('#app').addEventListener('click',async ev=>{
   const a=b.dataset.act,v=b.dataset.v,f=S.filtro,c=S.cfg;
   if(a!=='zerar')zerarArm=false;if(a!=='restaurar')restArm=false;
   if(a!=='entregar'&&ses)ses.confEntrega=false;
+  if(a==='cartao'){abrirCartao(v);return}
   if(a==='area'){f.areas=f.areas.includes(v)?f.areas.filter(z=>z!==v):[...f.areas,v];f.disc='';f.assunto='';save();render()}
   else if(a==='status'){f.status=v;save();render()}
   else if(a==='limpar'){S.filtro=novo().filtro;save();render()}

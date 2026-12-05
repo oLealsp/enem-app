@@ -57,3 +57,17 @@ test("mesclar: não perde minutos, questões, textos gerados nem avaliações", 
   assert.deepEqual(Object.keys(m.units).sort(), ["u1", "u2"]);
   assert.equal(m.atualizado, 20);
 });
+
+test("cartão do inglês: minutos do dia (trilha + Duolingo + Gemini), dias seguidos e semana de segunda a domingo", () => {
+  const S = { days: { "2026-12-03": { app: 600, duo: 10, gem: 0, done: true }, "2026-12-04": { app: 0, duo: 5, gem: 0 }, "2026-12-05": { app: 900, duo: 10, gem: 10, done: true } } };
+  const d = I.resumoCartao(S, "2026-12-05", "dia", { nivel: "A2", sessao: "Gramática feita" });
+  assert.equal(d.titulo, "Gramática feita"); assert.deepEqual(d.destaque, { v: "35", u: "de 30 min" });
+  assert.deepEqual(d.stats.map(x => x.v), ["15 min", "10 min", "10 min", "A2"]);
+  assert.deepEqual(d.selos, ["30 minutos fechados", "3 dias seguidos"]);
+  assert.deepEqual(d.barras.v, [0, 0, 0, 20, 5, 35, 0]); assert.equal(d.barras.meta, 30); assert.equal(d.barras.marca, 5);
+  const s = I.resumoCartao(S, "2026-12-05", "semana", { nivel: "A2" });
+  assert.deepEqual(s.destaque, { v: "60", u: "min na semana" }); assert.deepEqual(s.stats.map(x => x.v), ["2", "3/7", "9 min", "A2"]);
+  assert.equal(s.sub, "30 de novembro a 6 de dezembro");
+  assert.equal(I.diasSeguidos(S.days, "2026-12-06"), 3, "hoje ainda vazio não quebra a sequência");
+  assert.equal(I.resumoCartao({ days: {} }, "2026-12-05", "dia").titulo, "Inglês de hoje");
+});

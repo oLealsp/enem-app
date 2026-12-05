@@ -42,7 +42,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const hero = await pg.evaluate(() => { const h = document.querySelector(".hero2"); return [getComputedStyle(h).backgroundImage.includes("gradient"), getComputedStyle(document.querySelector("#hSaldo")).color]; });
   ok(hero[0] && hero[1] === "rgb(233, 223, 196)", "cartão principal na cor da moeda, saldo em marfim");
   const nb = await pg.evaluate(() => { const n = document.getElementById("nav"), r = n.getBoundingClientRect(); return [getComputedStyle(n).position, Math.round(r.bottom), innerHeight, n.querySelectorAll("a").length]; });
-  ok(nb[0] === "fixed" && Math.abs(nb[1] - nb[2]) <= 1 && nb[3] === 5, "barra com 5 abas embaixo");
+  ok(nb[0] === "fixed" && Math.abs(nb[1] - nb[2]) <= 1 && nb[3] === 6, "barra com 6 abas embaixo (Compras entrou)");
   await pg.click("[data-ir=planejar]"); await pg.waitForTimeout(200);
   ok((await pg.textContent("#lblFim")).includes("pior caso"), "rótulo do mês da meta");
   await R.semRolagem(pg, "simular preenchido");
@@ -125,6 +125,61 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   }
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
   await pg.fill("#f-saldo", "-200,00"); await pg.waitForTimeout(500); await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(900);
+
+  // cenários, verba em ordem e fila de compras (renda 2.000; contas 800 + faixa 400–600 + dia a dia 300)
+  {
+    await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+    ok((await pg.getAttribute("#cPode [data-cen-k=conservador]", "aria-pressed")) === "true", "cenário conservador é o padrão");
+    ok((await pg.textContent("#vLivre")).includes("R$ 180,00") && (await pg.textContent("#vConta")).includes("Renda R$ 1.940,00 − contas R$ 1.760,00"), "conservador: renda −3% para baixo e contas +10% para cima, de 10 em 10: " + await pg.textContent("#vConta"));
+    await pg.click("#cPode [data-cen-k=previsto]"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#vLivre")).includes("R$ 400,00"), "previsto: 1 toque troca o cenário");
+    await pg.click("#cPode [data-cen-k=pessimista]"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#vLivre")).includes("−R$ 1.050,00") && await pg.isVisible("#vEnv .warnbox"), "pessimista no vermelho avisa que as contas passam da renda");
+    await pg.click("#cPode [data-cen-k=conservador]"); await pg.waitForTimeout(150);
+    ok(await pg.isVisible("#vMonta [data-sug]"), "sem envelopes, oferece montar com a sugestão");
+    await pg.click("#vMonta [data-sug]"); await pg.waitForTimeout(200);
+    const envs = await pg.$$eval("#vEnv .env", es => es.map(e => e.textContent));
+    ok(envs.length === 6 && /Contas/.test(envs[0]) && /Investir.*R\$ 18,00/.test(envs[1]) && /Aparência.*R\$ 100,00/.test(envs[4]), "envelopes em ordem: contas primeiro, depois investir... " + envs.slice(0, 2).join(" | "));
+    ok(/Quarto.*R\$ 26,00.*faltam R\$ 24,00/.test(envs[5]), "o último envelope mostra o que não cabe: " + envs[5]);
+    ok(await pg.isHidden("#vMonta"), "a sugestão some depois de usada");
+
+    await pg.click("#nav [data-t=compras]"); await pg.waitForTimeout(300);
+    ok(await pg.isVisible("#t-compras"), "aba Compras abre");
+    const add = async (n, v, l, cat) => { await pg.fill("#cNome", n); await pg.fill("#cPreco", v); await pg.fill("#cLink", l); await pg.selectOption("#cCat", { label: cat }); await pg.click("#cSalvar"); await pg.waitForTimeout(150); };
+    await add("Creme", "40", "", "Aparência");
+    await add("Navalha", "90", "loja.exemplo/navalha", "Aparência");
+    ok((await pg.$$("#fila .cp")).length === 1 && (await pg.inputValue("#cNome")) === "Navalha", "link sem https não entra e o formulário guarda o que foi digitado");
+    await pg.fill("#cLink", "https://loja.exemplo/navalha"); await pg.click("#cSalvar"); await pg.waitForTimeout(150);
+    await add("Relógio", "300", "", "Aparência");
+    let fila = await pg.$$eval("#fila .cp", es => es.map(e => e.textContent));
+    ok(fila.length === 3 && /Creme.*este mês/.test(fila[0]) && /Navalha.*mês que vem/.test(fila[1]) && /Relógio.*Cabe em/.test(fila[2]), "fila: cada item mostra em que mês cabe: " + fila.join(" | "));
+    ok((await pg.getAttribute("#fila .cp:nth-child(2) a", "href")) === "https://loja.exemplo/navalha", "item online tem o link da loja");
+    const rel = '#fila .cp:nth-child(3)';
+    await pg.click(rel + ' [data-c=sobe]'); await pg.waitForTimeout(100); await pg.click('#fila .cp:nth-child(2) [data-c=sobe]'); await pg.waitForTimeout(100);
+    fila = await pg.$$eval("#fila .cp .cn", es => es.map(e => e.textContent));
+    ok(fila.join(",") === "Relógio,Creme,Navalha", "reordenar muda a prioridade: " + fila.join(","));
+    await pg.click('#fila .cp:nth-child(2) [data-c=comprei]'); await pg.waitForTimeout(200);
+    ok((await pg.$$("#fila .cp")).length === 2 && await pg.isVisible("#cFeitos") && (await pg.textContent("#feitosSum")).includes("1"), "Comprei com 1 toque leva o item para Comprados");
+    await pg.click('#fila .cp:nth-child(2) [data-c=editar]'); await pg.fill("#cPreco", "80"); await pg.click("#cSalvar"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#fila .cp:nth-child(2)")).includes("R$ 80,00") && (await pg.$$("#fila .cp")).length === 2, "editar o preço não duplica o item");
+    await R.semRolagem(pg, "aba Compras");
+    await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#vProx")).includes("Relógio"), "Início mostra a próxima compra");
+
+    await pg.click("#irVerba"); await pg.waitForTimeout(500);
+    ok((await pg.$$("#lVerba .vrow")).length === 5, "Planejar mostra os 5 envelopes para ajustar");
+    const q = "#lVerba .vrow:nth-child(5)";
+    await pg.fill(q + " .inp input", "60"); await pg.click("h1"); await pg.waitForTimeout(200);
+    await pg.click(q + " [data-k=sobe]"); await pg.waitForTimeout(150);
+    ok((await pg.inputValue("#lVerba .vrow:nth-child(4) .nm")) === "Quarto", "envelope sobe na ordem");
+    await pg.click("#cVerba summary"); await pg.fill("#c-cc", "20"); await pg.click("h1"); await pg.waitForTimeout(200);
+    await R.semRolagem(pg, "verba no Planejar");
+    await pg.reload(); await pg.waitForTimeout(500);
+    const e2 = await est(pg);
+    ok(e2.cen === "conservador" && e2.verba.length === 5 && e2.verba[3].n === "Quarto" && e2.verba[3].v === 6000 && e2.cenCfg.cons.c === 20, "verba, ordem e margem ficam salvas ao recarregar");
+    ok(e2.compras.length === 3 && e2.compras.filter(x => x.feito).length === 1 && e2.compras.find(x => x.n === "Navalha").link === "https://loja.exemplo/navalha", "fila de compras fica salva ao recarregar");
+    await pg.click("#cVerba summary"); await pg.fill("#c-cc", "10"); await pg.click("h1"); await pg.waitForTimeout(300);
+  }
 
   // offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);

@@ -117,6 +117,45 @@
     return o;
   }
 
-  const T = { pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar };
+  /* ---------- cartão para compartilhar (dia e semana) ----------
+     Monta o conteúdo do cartão do story a partir das sessões. tipos: nomes dos treinos; unid: unidade de cada
+     exercício ("s" = segundos, não entra nas repetições); seq: treinos seguidos. */
+  const DIA_CURTO = ["D", "S", "T", "Q", "Q", "S", "S"];
+  const diaMes = dt => dt.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+  const faixaDatas = (a, b) => (a.getMonth() === b.getMonth() ? a.getDate() + " a " + diaMes(b) : diaMes(a) + " a " + diaMes(b));
+  const dataLonga = dt => { const t = dt.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); };
+  function numerosSessao(d, unid) {
+    d = d || {}; const sets = d.sets || {}, done = d.done || {}, chaves = new Set(Object.keys(sets).filter(k => +sets[k] > 0).concat(Object.keys(done).filter(k => done[k])));
+    let reps = 0, seg = 0; chaves.forEach(k => { const v = +sets[k] || 0, ex = k.split("#")[0]; if (unid && unid[ex] === "s") seg += v; else reps += v; });
+    return { series: chaves.size, reps, seg, rounds: Object.keys(d.rounds || {}).filter(k => d.rounds[k]).length, min: Math.round((d.secs || 0) / 60), rpe: +d.rpe || 0, status: d.status || "" };
+  }
+  function resumoCartao(slots, sessoes, n, periodo, extra) {
+    extra = extra || {}; const s = slots.find(x => x.n === n) || slots[0]; if (!s) return { titulo: "Treino" };
+    const tipos = extra.tipos || {}, unid = extra.unid || {}, seq = extra.seq || 0;
+    const sem = slots.filter(x => x.week === s.week), ns = sem.map(x => numerosSessao(sessoes[x.n], unid));
+    const usaMin = ns.some(x => x.min > 0);
+    const barras = { r: sem.map(x => DIA_CURTO[x.wd]), v: ns.map(x => (usaMin ? x.min : x.series)), marca: sem.indexOf(s), titulo: usaMin ? "Minutos na semana" : "Séries na semana" };
+    if (periodo === "semana") {
+      const tot = k => ns.reduce((a, x) => a + x[k], 0), feitos = ns.filter(x => x.status === "completa").length, rp = ns.filter(x => x.rpe);
+      return { kicker: "ATLAS · Treino", titulo: "Semana " + s.week, sub: "Fase " + s.phase + " · " + faixaDatas(sem[0].date, sem[sem.length - 1].date),
+        destaque: { v: String(feitos), u: "de " + sem.length + " treinos" },
+        stats: [{ k: "Minutos", v: String(tot("min")) }, { k: "Repetições", v: String(tot("reps")) }, { k: "Rounds", v: String(tot("rounds")) }, { k: "Esforço médio", v: rp.length ? (rp.reduce((a, x) => a + x.rpe, 0) / rp.length).toFixed(1).replace(".", ",") : "–" }],
+        selos: [feitos >= sem.length ? "Semana completa" : "", seq > 1 ? seq + " treinos seguidos" : ""], barras };
+    }
+    const x = numerosSessao(sessoes[s.n], unid);
+    if (s.type === "PROVA") {
+      const c = provaCats((sessoes[s.n] || {}).prova || {}), nm = v => (v == null ? "–" : CATS[v]);
+      return { kicker: "ATLAS · Treino · Prova de nível", titulo: c.geral == null ? "Prova de nível" : "Categoria " + nm(c.geral), sub: dataLonga(s.date) + " · Semana " + s.week,
+        destaque: x.min ? { v: String(x.min), u: "min de prova" } : { v: "", u: "" },
+        stats: [{ k: "Geral", v: nm(c.geral) }, { k: "Força", v: nm(c.forca) }, { k: "Flexibilidade", v: nm(c.flex) }, { k: "Cardio", v: nm(c.cardio) }],
+        selos: [x.status === "completa" ? "Prova concluída" : "", seq > 1 ? seq + " treinos seguidos" : ""], barras };
+    }
+    return { kicker: "ATLAS · Treino · Dia " + s.n, titulo: tipos[s.type] || "Treino", sub: dataLonga(s.date) + " · Semana " + s.week,
+      destaque: x.min ? { v: String(x.min), u: "min de treino" } : { v: String(x.series), u: x.series === 1 ? "série" : "séries" },
+      stats: [{ k: "Séries", v: String(x.series) }, { k: "Repetições", v: String(x.reps) }, { k: "Rounds", v: String(x.rounds) }, { k: "Esforço", v: x.rpe ? x.rpe + "/10" : "–" }],
+      selos: [x.status === "completa" ? "Treino completo" : x.status === "parcial" ? "Treino parcial" : "", seq > 1 ? seq + " treinos seguidos" : ""], barras };
+  }
+
+  const T = { pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, numerosSessao, resumoCartao, faixaDatas };
   if (typeof module !== "undefined" && module.exports) module.exports = T; else raiz.TreinoLogica = T;
 })(typeof window !== "undefined" ? window : this);

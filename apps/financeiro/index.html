@@ -154,7 +154,50 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
 .tabs button{border-radius:99px}
 .g-nav a{text-decoration:none}
 @media (max-width:480px){.strip{grid-template-columns:minmax(0,1fr)}}
+.cens{display:flex;gap:6px;flex-wrap:wrap}
+.cens .g-chip{min-height:40px;padding:0 12px;font-size:13.5px}
+.pode .vl{font-family:var(--fd);font-variation-settings:"SOFT" 100;font-size:clamp(34px,10vw,44px);font-weight:650;line-height:1.05}
+.env{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.env .ev{font-weight:700;white-space:nowrap}
+.env .bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.env .bar i{display:block;height:100%;background:var(--accent)}
+.env.contas .bar i{background:#A39D92}
+.env small{grid-column:1/-1;color:var(--muted);font-size:12.5px}
+.env.falta small{color:var(--bad)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 36px;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.vrow .nm{width:100%;border:0;border-bottom:1.5px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:6px 0}
+.vrow .nm:focus{outline:none;border-bottom-color:var(--accent)}
+.vrow .l2{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vrow .inp{width:100px;padding:0 8px}
+.vrow .inp.pct span{order:2;margin:0 0 0 4px}
+.mini{min-width:40px;min-height:40px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13.5px Figtree,system-ui,sans-serif;cursor:pointer;padding:0 10px}
+.mini[aria-pressed=true]{background:#D9D3C7;border-color:#D9D3C7;color:#1A1917}
+.mini:disabled{opacity:.35}
+.cp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.cp .cn{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.cp .cv{font-weight:700;white-space:nowrap}
+.cp .cs{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.cp .cs b.good{color:var(--good)} .cp .cs b.warn{color:var(--warn)}
+.cp .ca{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cp .ca a{color:var(--accent);font-weight:600;min-height:40px;display:inline-flex;align-items:center;padding:0 6px}
+.cp.feito .cn{color:var(--muted);text-decoration:line-through}
+.cform{display:flex;flex-direction:column;gap:10px}
+.cform select{min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.prox{font-size:14px;color:var(--muted)} .prox b{color:var(--ink)}
+.g-nav{grid-template-columns:repeat(6,1fr)}
+@media (max-width:420px){.g-nav a{font-size:11px}.g-nav a svg{width:20px;height:20px}}
 #nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+/* Como usar: tutorial curto de cada aba */
+.ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"}
+.ajuda[open] summary{color:var(--g-ink,#EDE6D6)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--g-acc,#D9B45A);color:var(--g-acc,#D9B45A);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
+.ajuda ol b,.ajuda .aj-d b{font-weight:700}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
 </style></head><body>
 <main class="wrap">
   <header class="top">
@@ -168,6 +211,15 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
       <h2>Comece em 3 passos</h2>
       <p>1. Em <b>Planejar</b>, digite o saldo de hoje, a renda do mês, os gastos fixos e a meta.<br>2. Se quiser, importe o extrato do banco em CSV (aba <b>Extrato</b>).<br>3. A previsão aparece na hora. Tudo fica só neste aparelho.</p>
       <div class="btns"><button class="btn pri" type="button" id="irSim">Começar</button><button class="btn" type="button" data-imp="json">Importar arquivo</button></div>
+    </section>
+
+    <section class="card pode" id="cPode" aria-labelledby="h-pode">
+      <div class="cens" role="group" aria-label="Cenário"></div>
+      <div><p class="lbl" id="h-pode">Pode gastar este mês</p><p class="vl num" id="vLivre"></p><p class="line" id="vConta"></p></div>
+      <div id="vEnv"></div>
+      <div id="vMonta" hidden></div>
+      <p class="prox" id="vProx" hidden></p>
+      <div class="btns"><button class="btn" type="button" data-ir="compras">Fila de compras</button><button class="btn" type="button" id="irVerba">Ajustar verba</button></div>
     </section>
 
     <section class="hero2" aria-live="polite">
@@ -234,7 +286,42 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
     <section class="card"><div class="card-head"><h2>Gastos fixos</h2><span class="hint" id="fixTot"></span></div><div id="lFixos"></div><button class="ghost" type="button" data-add="fixos">+ Adicionar gasto fixo</button><p class="hint">O botão liga e desliga o gasto na previsão.</p></section>
     <section class="card"><div class="card-head"><h2>Gastos que variam</h2><span class="hint" id="faixaTot"></span></div><div id="lFaixas"></div><button class="ghost" type="button" data-add="faixas">+ Adicionar gasto que varia</button><p class="hint">Mínimo e máximo por mês (uma fatura, por exemplo). O máximo entra no pior caso.</p></section>
     <section class="card"><div class="card-head"><h2>Pendências</h2><span class="hint" id="pendTotH"></span></div><div id="lPend"></div><button class="ghost" type="button" data-add="pend">+ Adicionar pendência</button><p class="hint">Toque em Devo/Pago para marcar. O que você deve sai do saldo logo no início da previsão.</p></section>
+    <section class="card" id="cVerba" aria-labelledby="h-verba"><div class="card-head"><h2 id="h-verba">Verba em ordem</h2><span class="hint" id="verbaTot"></span></div>
+      <p class="hint">Depois das contas, o que sobra vai para os envelopes nesta ordem. Se faltar dinheiro, os de baixo ficam sem primeiro. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.</p>
+      <div id="lVerba"></div>
+      <div class="btns"><button class="ghost" type="button" id="addVerba">+ Adicionar envelope</button><button class="ghost" type="button" id="sugVerba">Usar a sugestão</button></div>
+      <details class="como"><summary>Margem dos cenários</summary>
+        <div class="fields">
+          <div class="field"><label for="c-cr">Conservador: renda menor em</label><div class="inp"><input id="c-cr" inputmode="numeric" data-cen="cons.r"><span>%</span></div></div>
+          <div class="field"><label for="c-cc">Conservador: contas maiores em</label><div class="inp"><input id="c-cc" inputmode="numeric" data-cen="cons.c"><span>%</span></div></div>
+          <div class="field"><label for="c-pr">Pessimista: renda menor em</label><div class="inp"><input id="c-pr" inputmode="numeric" data-cen="pess.r"><span>%</span></div></div>
+          <div class="field"><label for="c-pc">Pessimista: contas maiores em</label><div class="inp"><input id="c-pc" inputmode="numeric" data-cen="pess.c"><span>%</span></div></div>
+        </div>
+        <p class="hint">Sempre arredonda de R$ 10 em R$ 10: a renda para baixo e as contas para cima. No pessimista, os gastos que variam entram no máximo. Pendências ficam de fora.</p>
+      </details>
+    </section>
     <div class="undo" id="undo" hidden><span id="undoTxt"></span><button class="ghost" id="undoBtn" type="button">Desfazer</button></div>
+  </div>
+
+  <!-- ===== Compras ===== -->
+  <div class="tela" id="t-compras" hidden>
+    <section class="card" aria-labelledby="h-fila">
+      <div class="card-head"><h2 id="h-fila">Fila de compras</h2><span class="hint" id="filaTot"></span></div>
+      <div class="cens" role="group" aria-label="Cenário"></div>
+      <div id="fila"></div>
+      <p class="hint" id="filaHint"></p>
+    </section>
+    <section class="card" aria-labelledby="h-cnovo">
+      <h2 id="h-cnovo">Novo item</h2>
+      <form class="cform" id="cForm">
+        <input class="txt" id="cNome" maxlength="80" placeholder="Nome (ex.: Creme)" aria-label="Nome do item" autocomplete="off">
+        <div class="inp"><span>R$</span><input id="cPreco" inputmode="decimal" placeholder="Preço" aria-label="Preço" autocomplete="off"></div>
+        <input class="txt" id="cLink" type="url" maxlength="500" placeholder="Link da loja (se for online)" aria-label="Link da loja" autocomplete="off">
+        <select id="cCat" aria-label="Categoria"></select>
+        <div class="btns"><button class="btn pri" type="submit" id="cSalvar">Pôr na fila</button><button class="btn" type="button" id="cCancelar" hidden>Cancelar</button></div>
+      </form>
+    </section>
+    <section class="card" id="cFeitos" hidden><details class="como"><summary id="feitosSum">Comprados</summary><div id="feitos"></div></details></section>
   </div>
 
   <!-- ===== Extrato ===== -->
@@ -277,6 +364,7 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
   <a href="#inicio" data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
   <a href="#mes" data-t="mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/></svg>Mês</a>
   <a href="#planejar" data-t="planejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Planejar</a>
+  <a href="#compras" data-t="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Compras</a>
   <a href="#extrato" data-t="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Extrato</a>
   <a href="#dados" data-t="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Dados</a>
 </nav>
@@ -472,6 +560,107 @@ function renderExtrato(){
   drawSaldo(r.dias);
 }
 
+
+/* ---------- cenário, verba em ordem e fila de compras ---------- */
+let V=null;
+const nomeVerba=id=>{const v=S.verba.find(x=>x.id===id);return v?(v.n||"Sem nome"):""};
+const mesTxt=(i,ym)=>i===0?"este mês":i===1?"no mês que vem":"em "+F.nomeMes(ym).toLowerCase();
+function paintCen(){
+  document.querySelectorAll(".cens").forEach(g=>{
+    if(!g.children.length)g.innerHTML=F.CENARIOS.map(k=>'<button type="button" class="g-chip" data-cen-k="'+k+'">'+F.CEN_NOMES[k]+'</button>').join("");
+    g.querySelectorAll("[data-cen-k]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cenK===S.cen)))});
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cen-k]");if(!b||b.dataset.cenK===S.cen)return;S.cen=b.dataset.cenK;MV.vibrar(10);changed()});
+function paintVerba(){
+  const c=F.cenario(S,S.cen),d=F.distribuirVerba(c.livre,S.verba),fila=F.filaCompras(S.compras,d,hojeYM());V={c,d,fila};
+  paintCen();
+  const vl=$("vLivre");setText(vl,F.fmt(c.livre));vl.className="vl num "+(c.livre<0?"bad":"");
+  setText($("vConta"),S.renda.length?"Renda "+F.fmt(c.renda)+" − contas "+F.fmt(c.contas)+" · "+c.nome.toLowerCase():"Cadastre a renda e as contas em Planejar.");
+  const env=['<div class="env contas"><span>Contas <span class="hint">· primeiro</span></span><span class="ev num">'+F.fmt(c.contas)+'</span><span class="bar"><i style="width:100%"></i></span></div>']
+    .concat(d.itens.map(i=>'<div class="env'+(i.falta>0?" falta":"")+'"><span>'+esc(i.n||"Sem nome")+(i.compra?' <span class="hint">· compras</span>':'')+'</span><span class="ev num">'+F.fmt(i.recebe)+'</span><span class="bar"><i style="width:'+(i.quer?Math.min(100,i.recebe/i.quer*100):0).toFixed(1)+'%"></i></span>'+(i.falta>0?'<small>Não cabe: faltam '+F.fmt(i.falta)+'</small>':'')+'</div>'));
+  if(d.itens.length&&d.sobra>0)env.push('<div class="env"><span>Sobra solta</span><span class="ev num">'+F.fmt(d.sobra)+'</span></div>');
+  if(d.negativo>0)env.push('<p class="warnbox">Neste cenário as contas passam da renda em '+F.fmt(d.negativo)+'. Os envelopes ficam sem nada.</p>');
+  $("vEnv").innerHTML=env.join("");
+  const m=$("vMonta");m.hidden=!!S.verba.length;
+  if(!S.verba.length)m.innerHTML='<p class="hint">Monte os envelopes em 1 toque: Investir 10%, Sair 10%, Imprevistos 10%, Aparência R$ 100 e Quarto R$ 50. Dá para mudar tudo depois.</p><div class="btns"><button class="btn pri" type="button" data-sug>Usar a sugestão</button></div>';
+  const px=fila.find(x=>x.em>-1),pe=$("vProx");pe.hidden=!px;
+  if(px)pe.innerHTML='Próxima compra: <b>'+esc(px.n||"item")+'</b> ('+F.fmt(px.preco)+') cabe '+mesTxt(px.em,px.mes)+'.';
+  const tot=S.verba.reduce((a,v)=>a+(v.modo==="pct"?0:v.v),0),pcts=S.verba.reduce((a,v)=>a+(v.modo==="pct"?v.v:0),0);
+  setText($("verbaTot"),S.verba.length?(tot?F.fmt(tot):"")+(tot&&pcts?" + ":"")+(pcts?pcts+"% do que sobra":""):"");
+  document.querySelectorAll("[data-cen]").forEach(el=>{if(document.activeElement!==el){const [a,b]=el.dataset.cen.split(".");el.value=S.cenCfg[a][b]}});
+  paintFila();
+}
+function paintFila(){
+  const {d,fila,c}=V,box=$("fila"),pend=S.compras.filter(x=>!x.feito);
+  setText($("filaTot"),pend.length?pend.length+(pend.length>1?" itens · ":" item · ")+F.fmt(pend.reduce((a,x)=>a+x.preco,0)):"");
+  box.innerHTML=fila.length?fila.map((x,i)=>'<div class="cp" data-cid="'+esc(x.id)+'"><span class="cn">'+esc(x.n||"Sem nome")+'</span><span class="cv num">'+(x.preco?F.fmt(x.preco):"—")+'</span>'+
+    '<span class="cs">'+(x.cat&&nomeVerba(x.cat)?esc(nomeVerba(x.cat))+' · ':'')+(x.em>-1?'<b class="good">Cabe '+mesTxt(x.em,x.mes)+'</b>':'<b class="warn">'+esc(x.motivo.charAt(0).toUpperCase()+x.motivo.slice(1))+'</b>')+'</span>'+
+    '<span class="ca"><button type="button" class="btn pri" data-c="comprei">Comprei</button><button type="button" class="mini" data-c="sobe" aria-label="Subir na fila"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-c="desce" aria-label="Descer na fila"'+(i<fila.length-1?'':' disabled')+'>↓</button><button type="button" class="mini" data-c="editar">Editar</button>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">Abrir loja ↗</a>':'')+'</span></div>').join("")
+    :'<p class="hint">Nada na fila. Adicione abaixo o que quer comprar: o app mostra em que mês cada item cabe na verba.</p>';
+  const cats=d.itens.filter(i=>i.compra);
+  setText($("filaHint"),cats.length?"Cada categoria junta por mês o que o envelope recebe no cenário "+c.nome.toLowerCase()+": "+cats.map(i=>(i.n||"Sem nome")+" "+F.fmt(i.recebe)).join(", ")+". A ordem da lista é a prioridade.":"Marque Compras em algum envelope da Verba em ordem (Planejar) para a fila calcular os meses.");
+  const sel=$("cCat"),atual=sel.value,ops=S.verba.slice().sort((a,b)=>(b.compra?1:0)-(a.compra?1:0));
+  const html='<option value="">Categoria…</option>'+ops.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.n||"Sem nome")+'</option>').join("");
+  if(sel.innerHTML!==html){sel.innerHTML=html;sel.value=ops.some(v=>v.id===atual)?atual:""}
+  const fe=S.compras.filter(x=>x.feito);$("cFeitos").hidden=!fe.length;setText($("feitosSum"),"Comprados ("+fe.length+")");
+  $("feitos").innerHTML=fe.slice().reverse().map(x=>'<div class="cp feito" data-cid="'+esc(x.id)+'"><span class="cn">'+esc(x.n||"Sem nome")+'</span><span class="cv num">'+F.fmt(x.preco)+'</span><span class="cs">Comprado em '+x.feito.split("-").reverse().join("/")+'</span><span class="ca"><button type="button" class="mini" data-c="volta">Voltar para a fila</button><button type="button" class="mini" data-c="apaga">Apagar</button></span></div>').join("");
+}
+let cEdit=null;
+function limparForm(){cEdit=null;$("cForm").reset();setText($("cSalvar"),"Pôr na fila");$("cCancelar").hidden=true;setText($("h-cnovo"),"Novo item")}
+$("cForm").addEventListener("submit",e=>{e.preventDefault();
+  const n=$("cNome").value.trim();if(!n){aviso("Escreva o nome do item.");$("cNome").focus();return}
+  const lk=$("cLink").value.trim();if(lk&&!F.okLink(lk)){aviso("O link precisa começar com https://");return}
+  const dados={n:n.slice(0,80),preco:Math.max(0,F.parseValor($("cPreco").value)),link:F.okLink(lk),cat:$("cCat").value};
+  const it=cEdit&&S.compras.find(x=>x.id===cEdit);
+  if(it)Object.assign(it,dados);else S.compras.push(Object.assign({id:F.uid(),feito:""},dados));
+  aviso(it?"Item salvo.":"Na fila: "+dados.n+".");limparForm();changed()});
+$("cCancelar").addEventListener("click",limparForm);
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-sug]")||e.target.id==="sugVerba"){usarSugestao();return}
+  const b=e.target.closest("[data-c]");if(!b)return;const row=b.closest("[data-cid]"),it=row&&S.compras.find(x=>x.id===row.dataset.cid);if(!it)return;
+  const c=b.dataset.c;
+  if(c==="comprei"){it.feito=F.isoHoje();MV.vibrar(15);MV.celebrar(CORES_FIN,false);aviso("Comprado: "+(it.n||"item")+". Está em Comprados, se precisar voltar.")}
+  else if(c==="volta")it.feito="";
+  else if(c==="apaga"){if(!confirm("Apagar "+(it.n||"este item")+" da lista?"))return;S.compras.splice(S.compras.indexOf(it),1)}
+  else if(c==="sobe"||c==="desce"){const pend=S.compras.filter(x=>!x.feito),k=pend.indexOf(it),o=pend[c==="sobe"?k-1:k+1];if(!o)return;
+    const a=S.compras.indexOf(it),z=S.compras.indexOf(o);S.compras[a]=o;S.compras[z]=it}
+  else if(c==="editar"){cEdit=it.id;$("cNome").value=it.n;$("cPreco").value=it.preco?F.simples(it.preco):"";$("cLink").value=it.link;$("cCat").value=it.cat;
+    setText($("cSalvar"),"Salvar");$("cCancelar").hidden=false;setText($("h-cnovo"),"Editar item");$("cForm").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"center"});return}
+  changed()});
+function usarSugestao(){
+  if(S.verba.length&&!confirm("Trocar os envelopes atuais pela sugestão? Os itens da fila que usam envelopes de mesmo nome continuam ligados."))return;
+  const velhos=S.verba,novos=F.verbaSugerida();
+  novos.forEach(v=>{const m=velhos.find(x=>x.n.toLowerCase()===v.n.toLowerCase());if(m)v.id=m.id});
+  if(velhos.length)try{AtlasSeguranca.copiaAntes(KEY,S,"antes de usar a sugestão de verba")}catch(e){}
+  S.verba=novos;buildVerba();changed();aviso("Envelopes prontos. Ajuste os valores em Planejar.")}
+function buildVerba(){
+  const box=$("lVerba");box.innerHTML="";
+  if(!S.verba.length){box.innerHTML='<p class="hint">Nenhum envelope ainda. Use a sugestão ou adicione um.</p>';return}
+  S.verba.forEach((v,i)=>{
+    const r=document.createElement("div");r.className="vrow";
+    r.innerHTML='<input class="nm" maxlength="40" placeholder="Ex.: Investir" aria-label="Nome do envelope"><button type="button" class="mini" data-k="sobe" aria-label="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-k="desce" aria-label="Descer"'+(i<S.verba.length-1?'':' disabled')+'>↓</button><button type="button" class="x" aria-label="Remover envelope">×</button>'+
+      '<div class="l2"><button type="button" class="mini" data-m="valor">R$</button><button type="button" class="mini" data-m="pct">%</button><div class="inp"><span></span><input inputmode="decimal" autocomplete="off" aria-label="Quanto"></div>'+
+      '<button type="button" class="mini" data-k="compra">Compras</button></div>';
+    const nm=r.querySelector(".nm"),inp=r.querySelector(".inp input"),un=r.querySelector(".inp span");
+    nm.value=v.n;nm.addEventListener("input",()=>{v.n=nm.value.slice(0,40);changed(true)});
+    const mostra=()=>{un.textContent=v.modo==="pct"?"%":"R$";un.parentNode.classList.toggle("pct",v.modo==="pct");inp.value=v.modo==="pct"?String(v.v):F.simples(v.v);
+      r.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===v.modo)));r.querySelector('[data-k="compra"]').setAttribute("aria-pressed",String(v.compra))};
+    mostra();
+    inp.addEventListener("input",()=>{if(v.modo==="pct"){const n=parseInt(inp.value,10);v.v=isFinite(n)?Math.max(0,Math.min(100,n)):0}else v.v=Math.max(0,F.parseValor(inp.value));changed(true)});
+    inp.addEventListener("blur",mostra);
+    r.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{if(v.modo===b.dataset.m)return;v.modo=b.dataset.m;v.v=v.modo==="pct"?10:10000;mostra();changed()}));
+    r.querySelector('[data-k="compra"]').addEventListener("click",()=>{v.compra=!v.compra;mostra();changed()});
+    r.querySelectorAll('[data-k="sobe"],[data-k="desce"]').forEach(b=>b.addEventListener("click",()=>{const j=b.dataset.k==="sobe"?i-1:i+1;S.verba[i]=S.verba[j];S.verba[j]=v;buildVerba();changed()}));
+    r.querySelector(".x").addEventListener("click",()=>{const usa=S.compras.filter(x=>x.cat===v.id&&!x.feito).length;
+      if(!confirm("Remover o envelope "+(v.n||"sem nome")+"?"+(usa?" "+usa+" item(ns) da fila ficam sem categoria.":"")))return;S.verba.splice(i,1);buildVerba();changed()});
+    box.appendChild(r)});
+}
+$("addVerba").addEventListener("click",()=>{S.verba.push({id:F.uid(),n:"",modo:"valor",v:0,compra:false});buildVerba();changed();const ns=$("lVerba").querySelectorAll(".nm");ns[ns.length-1].focus()});
+document.querySelectorAll("[data-cen]").forEach(el=>{
+  el.addEventListener("input",()=>{const [a,b]=el.dataset.cen.split("."),n=parseInt(el.value,10);S.cenCfg[a][b]=isFinite(n)?Math.max(0,Math.min(b==="r"?90:300,n)):0;changed(true)});
+  el.addEventListener("blur",()=>{const [a,b]=el.dataset.cen.split(".");el.value=S.cenCfg[a][b]})});
+$("irVerba").addEventListener("click",()=>{location.hash="planejar";setTimeout(()=>$("cVerba").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"start"}),250)});
+
 /* ---------- pintura ---------- */
 let C=null;
 function paint(){
@@ -503,7 +692,7 @@ function paint(){
   if($("mBar")){$("mBar").style.width=(ck.length?n*100/ck.length:0)+"%";setText($("mPag"),n+" de "+ck.length);setText($("mRec"),F.fmt(rec)+" de "+F.fmt(prev));
     const algum=S.renda.some(r=>d.rec[r.id]);setText($("mDif"),!algum?"":(rec>=prev?"Acima do previsto em "+F.fmt(rec-prev):"Abaixo do previsto em "+F.fmt(prev-rec)))}
   const k=S.conf.filter(x=>x.ok).length;$("confBar").style.width=(S.conf.length?k*100/S.conf.length:0)+"%";setText($("confTxt"),S.conf.length?k+" de "+S.conf.length+" confirmados":"");
-  drawProj(c);
+  drawProj(c);paintVerba();
 }
 
 /* ---------- salvar e sincronizar ---------- */
@@ -515,7 +704,7 @@ function changed(typing){
   paint();if(!typing&&RX)renderExtrato();
   clearTimeout(syT);if(SY.token()){status("Salvando…");syT=setTimeout(()=>sincronizar(),typing?4000:2500)}else status("Salvo neste aparelho");
 }
-function tudo(){renderCopias();buildList("renda");buildList("fixos");buildList("faixas");buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
+function tudo(){renderCopias();buildVerba();buildList("renda");buildList("fixos");buildList("faixas");buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
 async function sincronizar(manual){
   if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Seus dados.");return}
   if(syB)return;syB=true;status("Sincronizando…");
@@ -549,15 +738,77 @@ function importar(txt){
     const antes=S.extrato.length;S.extrato=F.juntarExtrato(S.extrato,tx);aviso((S.extrato.length-antes)+" lançamentos novos no extrato.");changed();renderExtrato();return;
   }
   let j;try{j=JSON.parse(txt)}catch(e){aviso("Esse arquivo não é um JSON válido.");return}
-  const n=F.limpar(j);if(!n.renda.length&&!n.fixos.length&&!n.extrato.length&&!n.saldo&&!n.pend.length){aviso("Não achei dados do financeiro nesse arquivo.");return}
+  const n=F.limpar(j);if(!n.renda.length&&!n.fixos.length&&!n.extrato.length&&!n.saldo&&!n.pend.length&&!n.verba.length&&!n.compras.length){aviso("Não achei dados do financeiro nesse arquivo.");return}
   try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
   S=n;S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados importados.");
 }
 $("extLimpar").addEventListener("click",()=>{if(!confirm("Apagar o extrato importado? Os outros dados ficam."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar o extrato")}catch(e){}S.extrato=[];changed();renderExtrato()});
 $("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho? Eles ficam guardados como cópia."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=F.padrao();S.atualizado=Date.now();guardar();tudo();changed()});
 
+
+/* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
+var AJUDA_ABAS={
+"inicio": {
+"t": "o Início",
+"p": [
+"<b>Pode gastar este mês</b>: o que sobra da renda depois das contas. Troque o cenário com 1 toque: <b>Conservador</b> (padrão, com uma margem pequena), <b>Previsto</b> ou <b>Pessimista</b>.",
+"Os envelopes mostram para onde vai esse dinheiro, na ordem. \"Não cabe\" quer dizer que o dinheiro acabou antes daquele envelope.",
+"<b>Saldo hoje</b> e o cartão do pior caso mostram como a conta termina até o mês da meta.",
+"Primeira vez: em <b>Planejar</b>, digite saldo, renda e contas. Depois toque em <b>Usar a sugestão</b> para montar os envelopes."
+],
+"d": "Tudo fica neste aparelho. Para juntar com o notebook, ligue a sincronização em Dados."
+},
+"mes": {
+"t": "o Mês",
+"p": [
+"Escolha o mês nas abas do topo.",
+"Digite o que entrou de verdade em cada renda e marque cada conta quando pagar.",
+"<b>Para confirmar</b>: anote o que precisa conferir no banco (uma cobrança estranha, por exemplo) e marque quando resolver."
+]
+},
+"planejar": {
+"t": "o Planejar",
+"p": [
+"<b>Hoje e a meta</b>: saldo de hoje, extra a receber, o saldo que quer ter e quando, e o gasto do dia a dia por mês.",
+"Cadastre a <b>renda</b>, os <b>gastos fixos</b> (o botão liga e desliga), os <b>gastos que variam</b> (mínimo e máximo) e as <b>pendências</b> (dívidas paradas).",
+"<b>Verba em ordem</b>: os envelopes recebem o que sobra, de cima para baixo. Cada um pede um valor (R$) ou uma porcentagem (%), e ↑ ↓ mudam a prioridade. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.",
+"<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
+],
+"d": "Tudo é salvo enquanto você digita."
+},
+"compras": {
+"t": "as Compras",
+"p": [
+"Em <b>Novo item</b>: nome, preço, link (se for compra online) e categoria (o envelope que paga). Toque em <b>Pôr na fila</b>.",
+"Cada item mostra o mês em que cabe, contando o que o envelope junta por mês no cenário escolhido.",
+"↑ ↓ mudam a prioridade: o de cima é comprado primeiro. <b>Editar</b> corrige nome, preço, link ou categoria.",
+"Comprou? Toque em <b>Comprei</b>. O item vai para <b>Comprados</b>, de onde dá para voltar se tocar sem querer."
+]
+},
+"extrato": {
+"t": "o Extrato",
+"p": [
+"Baixe o extrato do banco em CSV e toque em <b>Importar extrato (CSV)</b>.",
+"O app mostra o saldo dia a dia, para onde foi o dinheiro e o resultado de cada mês.",
+"Importar de novo não repete lançamentos. Toque numa categoria para ver os lançamentos dela."
+]
+},
+"dados": {
+"t": "os Dados",
+"p": [
+"<b>Sincronizar</b>: cole a chave do GitHub (a mesma do ATLAS) para juntar celular e notebook.",
+"<b>Exportar JSON</b> guarda uma cópia em arquivo. <b>Importar JSON</b> traz de volta, e o estado atual vira cópia antes.",
+"<b>Cópias automáticas</b>: uma por dia, dos últimos 3 dias. Se algo der errado, toque em <b>Restaurar</b>."
+]
+}
+};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
+  return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 /* ---------- abas ---------- */
-const TELAS=["inicio","mes","planejar","extrato","dados"];
+const TELAS=["inicio","mes","planejar","compras","extrato","dados"];
+TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("afterbegin",ajudaHTML(t)));
 function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"inicio";
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
