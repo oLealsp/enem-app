@@ -95,6 +95,39 @@
     return o;
   }
 
-  const I = { pad, dk, addDays, okData, nivel, nivelLeitura, registrarResposta, pendentes, lerTextoGerado, padrao, limpar, mesclar };
+  /* ---------- cartão para compartilhar (dia e semana) ----------
+     Minutos de cada dia: trilha (segundos → min) + Duolingo + Gemini; meta de 30 min. extra: {nivel, sessao (nome da sessão feita)}. */
+  const DIA_CURTO = ["D", "S", "T", "Q", "Q", "S", "S"];
+  const minDia = d => (d ? Math.round((d.app || 0) / 60) + (d.duo || 0) + (d.gem || 0) : 0);
+  const isoDe = s => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const somaDia = (s, n) => { const d = isoDe(s); d.setDate(d.getDate() + n); return dk(d); };
+  function diasSeguidos(days, hoje) {
+    const ativo = k => { const d = days[k]; return !!d && (d.done || minDia(d) > 0); };
+    let k = ativo(hoje) ? hoje : somaDia(hoje, -1), n = 0;
+    while (ativo(k) && n < 400) { n++; k = somaDia(k, -1); }
+    return n;
+  }
+  function resumoCartao(S, hoje, periodo, extra) {
+    extra = extra || {}; const days = S.days || {}, dt = isoDe(hoje);
+    const seg = somaDia(hoje, -((dt.getDay() + 6) % 7)), semana = [0, 1, 2, 3, 4, 5, 6].map(i => somaDia(seg, i));
+    const mins = semana.map(k => minDia(days[k])), seq = diasSeguidos(days, hoje), nivel = extra.nivel || "–";
+    const barras = { r: semana.map(k => DIA_CURTO[isoDe(k).getDay()]), v: mins, meta: 30, marca: semana.indexOf(hoje), titulo: "Minutos na semana" };
+    const longa = d => { const t = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); };
+    if (periodo === "semana") {
+      const tot = mins.reduce((a, x) => a + x, 0), ativos = mins.filter(x => x > 0).length, feitas = semana.filter(k => days[k] && days[k].done).length;
+      const dm = d => d.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }), a = isoDe(semana[0]), b = isoDe(semana[6]);
+      return { kicker: "ATLAS · Inglês", titulo: "Minha semana", sub: a.getMonth() === b.getMonth() ? a.getDate() + " a " + dm(b) : dm(a) + " a " + dm(b),
+        destaque: { v: String(tot), u: "min na semana" },
+        stats: [{ k: "Sessões", v: String(feitas) }, { k: "Dias ativos", v: ativos + "/7" }, { k: "Média por dia", v: Math.round(tot / 7) + " min" }, { k: "Nível", v: nivel }],
+        selos: [feitas >= 6 ? "Semana completa" : "", seq > 1 ? seq + " dias seguidos" : ""], barras };
+    }
+    const d = days[hoje] || {}, tot = minDia(d);
+    return { kicker: "ATLAS · Inglês", titulo: d.done && extra.sessao ? extra.sessao : "Inglês de hoje", sub: longa(dt),
+      destaque: { v: String(tot), u: "de 30 min" },
+      stats: [{ k: "Trilha", v: Math.round((d.app || 0) / 60) + " min" }, { k: "Duolingo", v: (d.duo || 0) + " min" }, { k: "Gemini", v: (d.gem || 0) + " min" }, { k: "Nível", v: nivel }],
+      selos: [tot >= 30 ? "30 minutos fechados" : d.done ? "Sessão feita" : "", seq > 1 ? seq + " dias seguidos" : ""], barras };
+  }
+
+  const I = { pad, dk, addDays, okData, nivel, nivelLeitura, registrarResposta, pendentes, lerTextoGerado, padrao, limpar, mesclar, minDia, diasSeguidos, resumoCartao };
   if (typeof module !== "undefined" && module.exports) module.exports = I; else raiz.InglesLogica = I;
 })(typeof window !== "undefined" ? window : this);

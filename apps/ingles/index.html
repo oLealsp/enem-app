@@ -218,6 +218,7 @@ nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 .ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
 .ajuda ol b,.ajuda .aj-d b{font-weight:700}
 .ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.btn-cartao{width:100%;margin-top:14px;border:1.5px solid var(--g-acc,#4FC9C4);background:transparent;color:var(--g-ink,#EDE6D6)}
 </style>
 </head>
 <body>
@@ -238,6 +239,7 @@ nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 <script src="../../shared/sync.js"></script>
 <script src="../../shared/seguranca.js"></script>
 <script src="../../shared/movimento.js"></script>
+<script src="../../shared/cartao.js"></script>
 <script src="logica.js"></script>
 <script>
 {
@@ -1616,7 +1618,13 @@ function timeCard(){
   <div class="meter" role="img" aria-label="${tot} de 30 minutos"><i style="width:${w(app)};background:var(--red)"><\/i><i style="width:${w(d.duo)};background:var(--duo)"><\/i><i style="width:${w(d.gem)};background:var(--gem)"><\/i><\/div>
   <div class="legend"><span><b style="background:var(--red)"><\/b>Trilha ${app} min<\/span><span><b style="background:var(--duo)"><\/b>Duolingo ${d.duo} min<\/span><span><b style="background:var(--gem)"><\/b>Gemini ${d.gem} min<\/span><\/div>
   ${msg}
-  <div style="margin-top:12px">${[["duo","Duolingo"],["gem","Gemini"]].map(([k,l])=>`<div class="step"><span>${l}<\/span><span class="ctl"><button data-act="dec" data-k="${k}" aria-label="Menos 5 minutos de ${l}">−<\/button><output>${d[k]} min<\/output><button data-act="inc" data-k="${k}" aria-label="Mais 5 minutos de ${l}">+<\/button><\/span><\/div>`).join("")}<\/div><\/section>`;
+  <div style="margin-top:12px">${[["duo","Duolingo"],["gem","Gemini"]].map(([k,l])=>`<div class="step"><span>${l}<\/span><span class="ctl"><button data-act="dec" data-k="${k}" aria-label="Menos 5 minutos de ${l}">−<\/button><output>${d[k]} min<\/output><button data-act="inc" data-k="${k}" aria-label="Mais 5 minutos de ${l}">+<\/button><\/span><\/div>`).join("")}<\/div><button class="btn btn-cartao" data-act="cartao">Compartilhar no story<\/button><\/section>`;
+}
+/* cartão do story (shared/cartao.js): resumo do dia e da semana, com a lógica em logica.js (resumoCartao) */
+function abrirCartao(){
+  if(!window.AtlasCartao)return;addUnitTime();
+  const k=dk(),d=S.days[k]||{},extra={nivel:S.placement?level():"–",sessao:d.done&&KIND[d.kind]?KIND[d.kind]+" feita":""};
+  AtlasCartao.abrir({app:"ingles",data:k,gerar:p=>Object.assign(IL.resumoCartao(S,k,p,extra),{cor:"#4FC9C4"})});
 }
 function weekCard(){
   const t=new Date();const w=t.getDay();const mon=new Date(t);mon.setDate(t.getDate()-((w+6)%7));
@@ -1755,7 +1763,8 @@ var AJUDA_ABAS={
 "Primeira vez: faça a <b>Prova de nível</b>. Depois de cada resposta, diga se teve certeza, dúvida ou se chutou.",
 "A <b>Sessão de hoje</b> já vem escolhida: gramática, leitura, avaliação da semana ou revisão. Para mudar, use <b>Trocar hoje por</b>.",
 "Some os minutos da trilha, do Duolingo e do Gemini com + e −. A meta é 30 min por dia.",
-"<b>Pedido para o Gemini</b>: copie e cole na conversa para praticar falando o que estudou."
+"<b>Pedido para o Gemini</b>: copie e cole na conversa para praticar falando o que estudou.",
+"<b>Compartilhar no story</b> (em Seus 30 minutos) gera a imagem do dia ou da semana para o Instagram."
 ]
 },
 "trilha": {
@@ -1820,6 +1829,7 @@ document.getElementById("view").addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="start")start(b.dataset.k);
   else if(a==="ov"){override=b.dataset.k||null;render()}
+  else if(a==="cartao")abrirCartao();
   else if(a==="inc"||a==="dec"){const d=day();const k=b.dataset.k;d[k]=Math.max(0,Math.min(120,d[k]+(a==="inc"?5:-5)));save();render()}
   else if(a==="unit"||a==="openu"){addUnitTime();openU=b.dataset.u;uStart=Date.now();if(a==="unit")tab="trilha";render();window.scrollTo(0,0)}
   else if(a==="uback"){addUnitTime();openU=null;uStart=0;render();window.scrollTo(0,0)}
