@@ -99,6 +99,75 @@
       until: okDate(e.until) ? e.until : "", skip: Array.isArray(e.skip) ? e.skip.filter(okDate).slice(-300) : [], note: str(e.note, 300), place: str(e.place, 120)
     });
   }
+  /* ---------- metas: mural, submetas e indicadores ---------- */
+  /* lista: "" = meta; "ir" = lugar para ir; "fazer" = coisa para fazer (as compras moram no Financeiro).
+     Submeta = até 5 indicadores com alvo. Os automáticos vêm do resumo que a Trilha grava (atlas:trilha:resumo). */
+  const LISTAS = ["", "ir", "fazer"];
+  const ARTES = ["", "relogio", "livro", "mar", "montanha"];
+  const IND_TIPOS = ["conteudos", "questoes", "acerto", "nota", "simulados", "manual"];
+  const IND_NOMES = { conteudos: "Conteúdos vistos", questoes: "Questões feitas", acerto: "Acerto", nota: "Nota prevista (TRI)", simulados: "Simulados feitos", manual: "Outro (eu conto)" };
+  const FONTES_AREA = [["MT", "Matemática"], ["CN", "Natureza"], ["CH", "Humanas"], ["LC", "Linguagens"]];
+  const DISCIPLINAS = ["Física", "Química", "Biologia", "História", "Geografia", "Filosofia", "Sociologia", "Português", "Literatura", "Inglês"];
+  const nn = x => (num(x) && x >= 0 ? Math.min(x, 1e6) : 0);
+  function cleanInd(i) {
+    i = i && typeof i === "object" ? i : {};
+    return { id: str(i.id, 20) || uid(), k: IND_TIPOS.includes(i.k) ? i.k : "manual", f: str(i.f, 40), n: str(i.n, 60), alvo: nn(i.alvo), atual: nn(i.atual) };
+  }
+  function cleanSub(x) {
+    x = x && typeof x === "object" ? x : {};
+    return { id: str(x.id, 20) || uid(), t: str(x.t, 120), inds: (arr(x.inds, 5) || []).map(cleanInd) };
+  }
+  function cleanGoal(g) {
+    g = g && typeof g === "object" ? g : {};
+    return {
+      id: str(g.id, 20) || uid(), t: str(g.t, 120), why: str(g.why, 300), hz: ["mes", "ano", "sonho"].includes(g.hz) ? g.hz : "ano", a: AREAS.includes(g.a) ? g.a : "",
+      steps: (arr(g.steps, 40) || []).map(s => ({ id: str(s.id, 20) || uid(), t: str(s.t, 120), done: s.done === true })),
+      lista: LISTAS.includes(g.lista) ? g.lista : "", destaque: g.destaque === true, arte: ARTES.includes(g.arte) ? g.arte : "", foto: g.foto === true,
+      data: okDate(g.data) ? g.data : "", subs: (arr(g.subs, 12) || []).map(cleanSub)
+    };
+  }
+  /* resumo da Trilha (texto do localStorage) -> objeto ou null */
+  function lerResumo(txt) {
+    let r; try { r = JSON.parse(txt); } catch (e) { return null; }
+    if (!r || typeof r !== "object" || r.v !== 1 || !r.areas || typeof r.areas !== "object") return null;
+    return { em: num(r.em) ? r.em : 0, sims: nn(r.sims), areas: r.areas, disc: r.disc && typeof r.disc === "object" ? r.disc : {} };
+  }
+  const nomeFonte = f => { const a = FONTES_AREA.find(x => x[0] === f); return a ? a[1] : f; };
+  /* valor de um indicador: { atual (ou null sem dados), alvo, pct 0..1, txt } */
+  function valorInd(ind, R) {
+    const fonte = R && ind.f ? (R.areas[ind.f] || R.disc[ind.f] || null) : null;
+    const n = v => (num(v) ? v : 0);
+    let atual = null, alvo = ind.alvo;
+    switch (ind.k) {
+      case "manual": atual = ind.atual; break;
+      case "simulados": atual = R ? R.sims : null; break;
+      case "conteudos": if (fonte) { atual = n(fonte.cf); if (!alvo) alvo = n(fonte.ct); } break;
+      case "questoes": if (fonte) atual = n(fonte.q); break;
+      case "acerto": if (fonte && n(fonte.q) > 0) atual = Math.round(n(fonte.ok) / fonte.q * 100); break;
+      case "nota": if (fonte && num(fonte.nota)) atual = fonte.nota; break;
+    }
+    const pct = alvo > 0 && atual != null ? Math.min(1, atual / alvo) : 0;
+    const un = ind.k === "acerto" ? "%" : "";
+    const txt = atual == null ? (ind.k === "nota" ? "sem nota ainda (mín. 8 questões)" : "sem dados da Trilha ainda") + (alvo ? " · alvo " + alvo + un : "")
+      : atual + un + (alvo ? " de " + alvo + un : "");
+    return { atual, alvo, pct, txt };
+  }
+  const media = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  const progSub = (sub, R) => media(sub.inds.filter(i => i.alvo > 0 || i.k === "conteudos").map(i => valorInd(i, R).pct));
+  /* progresso da meta: média das submetas e dos passos (os passos contam como uma parte); null sem nada para medir */
+  function progMeta(g, R) {
+    const partes = g.subs.filter(x => x.inds.length).map(x => progSub(x, R));
+    if (g.steps.length) partes.push(g.steps.filter(s => s.done).length / g.steps.length);
+    return partes.length ? media(partes) : null;
+  }
+  /* dias de hoje até a data (0 = hoje; negativo = passou); null sem data */
+  const diasAte = (data, t) => (okDate(data) ? Math.round((parseD(data) - parseD(t || hoje())) / 864e5) : null);
+  /* modelo pronto para uma submeta de estudo: os alvos são sugestões, a pessoa ajusta */
+  function modeloSub(f) {
+    return cleanSub({ t: nomeFonte(f) + " afiada", inds: [
+      { k: "conteudos", f, alvo: 0 }, { k: "questoes", f, alvo: 300 }, { k: "acerto", f, alvo: 70 }, { k: "simulados", f: "", alvo: 4 }, { k: "nota", f, alvo: 700 }] });
+  }
+
   /* Aceita o estado salvo (v3), o do artefato antigo (v2) e o arquivo exportado ({tipo, dados} ou {s}). */
   function clean(src) {
     const D = padrao();
@@ -111,7 +180,7 @@
     o.apps = ap ? ap.map(a => Object.assign({}, a, { u: linkApp(a) })).filter(a => okLink(a.u)).map(a => ({ id: str(a.id, 20) || uid(), n: str(a.n, 40), u: str(a.u, 500), i: ICONES_APP.includes(a.i) ? a.i : "link", c: okHex(a.c) ? a.c : "#334155", k: a.k === "proj" || a.p === true ? "proj" : "app" })) : D.apps;
     const ts = arr(src.tasks, 500); o.tasks = ts ? ts.map(t => ({ id: str(t.id, 20) || uid(), t: str(t.t, 140), l: ["inbox", "hoje", "depois"].includes(t.l) ? t.l : "inbox", a: AREAS.includes(t.a) ? t.a : "", done: t.done === true, doneAt: okDate(t.doneAt) ? t.doneAt : "", foco: t.foco === true })) : D.tasks;
     const ev = arr(src.events, 500); o.events = ev ? ev.map(cleanEvent).filter(Boolean) : D.events;
-    const gs = arr(src.goals, 60); o.goals = gs ? gs.map(g => ({ id: str(g.id, 20) || uid(), t: str(g.t, 120), why: str(g.why, 300), hz: ["mes", "ano", "sonho"].includes(g.hz) ? g.hz : "ano", a: AREAS.includes(g.a) ? g.a : "", steps: (arr(g.steps, 40) || []).map(s => ({ id: str(s.id, 20) || uid(), t: str(s.t, 120), done: s.done === true })) })) : D.goals;
+    const gs = arr(src.goals, 60); o.goals = gs ? gs.map(cleanGoal) : D.goals;
     const hb = arr(src.habits, 40); o.habits = hb ? hb.map(cleanHabit) : D.habits;
     const rv = Array.isArray(src.revisao) ? src.revisao.filter(r => Array.isArray(r) && typeof r[0] === "string" && typeof r[1] === "string" && r[0] && r[1].trim()).slice(0, 15).map(r => [r[0].slice(0, 20), r[1].trim().slice(0, 120)]) : null;
     o.revisao = rv && rv.length ? rv : D.revisao;
@@ -244,6 +313,7 @@
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
     okDate, okHM, okHex, okLink, linkInterno, linkTrilha, linkApp,
     newHabit, newEvent, padrao, clean, cleanHabit, cleanEvent,
+    LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
     decidirSync, mesclar
