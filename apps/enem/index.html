@@ -691,7 +691,22 @@ async function enviaFotos(){const pend=[];for(const [c,m] of Object.entries(S.ma
 async function pegaFoto(id){let d=await idb.get('foto:'+id);if(d||!SY.tok())return d;try{const r=await ghReq('fotos/'+id+'.jpg');if(r.status===200){const j=await r.json();if(j.content){d='data:image/jpeg;base64,'+j.content.replace(/\s/g,'');await idb.put('foto:'+id,d)}}}catch(e){}return d}
 
 let tS=null,tQ=null;
-const save=()=>{clearTimeout(tS);tS=setTimeout(()=>idb.put('estado',S),250);agendaSync()};
+/* Resumo para as metas do ATLAS: só números agregados, numa chave própria (atlas:trilha:resumo).
+   O hub só lê; nada do progresso muda aqui. */
+function resumoAtlas(){
+  try{
+    const t=arvore(),r={v:1,em:Date.now(),sims:(S.sims||[]).length,areas:{},disc:{}};
+    const conta=(cs,tt)=>({cf:cs.filter(c=>FIN.includes(stOf(c))).length,ct:cs.length,q:tt.length,ok:tt.filter(x=>x.ok).length,nota:(profic(tt)||{}).nota||null});
+    const tents=S.tent.filter(x=>IDX.has(x.q));
+    for(const a of Object.keys(AREAS)){
+      const ds=t[a]||{},ta=tents.filter(x=>IDX.get(x.q).area===a);
+      r.areas[a]=Object.assign({n:AREAS[a]},conta(Object.values(ds).flat(),ta));
+      for(const d of Object.keys(ds)){if(d==='Geral')continue;r.disc[d]=Object.assign({a},conta(ds[d],ta.filter(x=>IDX.get(x.q).disciplina===d)))}
+    }
+    localStorage.setItem('atlas:trilha:resumo',JSON.stringify(r));
+  }catch(e){}
+}
+const save=()=>{clearTimeout(tS);tS=setTimeout(()=>{idb.put('estado',S);resumoAtlas()},250);agendaSync()};
 const saveSes=()=>{clearTimeout(tQ);tQ=null;idb.put('ses',ses)};
 const flush=()=>{if(tS){clearTimeout(tS);tS=null;idb.put('estado',S)}if(tQ){clearTimeout(tQ);tQ=null;idb.put('ses',ses)}};
 const endSes=()=>{ses=null;clearTimeout(tQ);tQ=null;idb.put('ses',null)};
@@ -1589,6 +1604,7 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id)
     ses=await idb.get('ses');
   }
   aplicarSeed();migraMapa();reindex();sanFiltro();
+  resumoAtlas();
   if(db)await copiaDoDia();
   if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
   render();

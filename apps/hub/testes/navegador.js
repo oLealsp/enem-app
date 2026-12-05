@@ -180,11 +180,52 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.evaluate(() => location.hash = "rotina"); await pg.waitForTimeout(150);
   ok((await pg.textContent("#view")).includes("Item fictício da revisão"), "revisão da semana vem dos Ajustes");
 
+  // 4b. metas: destaque com foto, submeta com números da Trilha, mural Ir (dez/2026)
+  {
+    const png = path.join(os.tmpdir(), "atlas-teste-foto.png");
+    fs.writeFileSync(png, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+    await pg.evaluate(() => localStorage.setItem("atlas:trilha:resumo", JSON.stringify({ v: 1, em: Date.now(), sims: 1, areas: { MT: { n: "Matemática", cf: 8, ct: 80, q: 120, ok: 84, nota: 610 } }, disc: {} })));
+    await pg.evaluate(() => location.hash = "metas"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#view")).includes("Marque uma meta como principal"), "Metas sem principal: explica como destacar");
+    await pg.click("[data-a=g-edit][data-id=g1]"); await pg.waitForTimeout(150);
+    await pg.check("form[data-f=goal] input[name=destaque]"); await pg.fill("form[data-f=goal] input[name=data]", "2027-11-07");
+    await pg.setInputFiles("#fotoF", png); await pg.waitForTimeout(400);
+    ok((await pg.textContent("#toast")).includes("Foto pronta"), "foto escolhida fica pronta para salvar");
+    await pg.click("form[data-f=goal] button[type=submit]"); await pg.waitForTimeout(250);
+    ok(await pg.isVisible(".mhero") && (await pg.textContent(".mhero")).includes("Meta fictícia") && (await pg.textContent(".mhero")).includes("Faltam"), "meta principal em destaque, com os dias que faltam");
+    ok(await pg.evaluate(() => { const i = document.querySelector(".mhero img.art"); return !!i && i.src.startsWith("data:image/jpeg"); }), "destaque mostra a foto escolhida");
+    await pg.click(".mhero [data-a=sub-new]"); await pg.waitForTimeout(150);
+    await pg.click("[data-a=sub-modelo][data-f=MT]"); await pg.waitForTimeout(150);
+    ok(await pg.inputValue("form[data-f=sub] input[name=t]") === "Matemática afiada", "modelo preenche a submeta");
+    await pg.click("form[data-f=sub] button[type=submit]"); await pg.waitForTimeout(200);
+    const fol = await pg.textContent("#panel");
+    ok(fol.includes("120 de 300") && fol.includes("70% de 70%") && fol.includes("610 de 700") && fol.includes("8 de 80"), "indicadores leem os números da Trilha");
+    await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(100);
+    ok((await pg.textContent(".mhero")).includes("Matemática afiada"), "submeta aparece no destaque com a porcentagem");
+    await pg.click("[data-a=gtab][data-k=ir]"); await pg.waitForTimeout(100);
+    await pg.click("[data-a=g-new]"); await pg.waitForTimeout(150);
+    ok(await pg.inputValue("form[data-f=goal] select[name=lista]") === "ir", "+ Novo na aba Ir já vem como lugar para ir");
+    await pg.fill("form[data-f=goal] input[name=t]", "Lugar fictício"); await pg.click("form[data-f=goal] button[type=submit]"); await pg.waitForTimeout(200);
+    ok((await pg.textContent(".mural")).includes("Lugar fictício"), "lugar entra no mural com gravura");
+    await pg.click(".mcard"); await pg.waitForTimeout(150);
+    await pg.fill("#panel form[data-f=step] input", "Juntar o dinheiro"); await pg.click("#panel form[data-f=step] button"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#panel")).includes("Juntar o dinheiro") && (await pg.textContent("#panel")).includes("0%"), "folha do mural se atualiza depois de um passo");
+    await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(100);
+    await semRolagem(pg, "#metas com destaque e mural");
+    const peq = await pg.evaluate(() => [...document.querySelectorAll("#view *")].filter(e => e.offsetParent && !e.closest("svg") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.trim().slice(0, 30)));
+    ok(!peq.length, "#metas sem letra menor que 12 px " + JSON.stringify(peq.slice(0, 5)));
+    await pg.reload(); await pg.waitForTimeout(600); await pg.evaluate(() => location.hash = "metas"); await pg.waitForTimeout(300);
+    ok(await pg.evaluate(() => !!document.querySelector(".mhero img.art")) && (await pg.textContent(".mhero")).includes("Matemática afiada"), "depois de recarregar: destaque, foto e submeta continuam");
+    await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#view")).includes("Meta fictícia"), "Início mostra a meta principal em Para sonhar");
+  }
+
   // 5. exportar
   await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(100);
   const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("[data-a=exportar]")]);
   const exp = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
   ok(exp.tipo === "atlas-hub" && exp.dados.tasks[0].t === "Tarefa importada" && /atlas-hub-\d{4}-\d{2}-\d{2}\.json/.test(dl.suggestedFilename()), "exportar baixa um JSON com os dados");
+  ok(exp.fotos && /^data:image\/jpeg/.test(exp.fotos.g1 || "") && exp.dados.goals.find(g => g.id === "g1").subs.length === 1, "exportar leva a foto e as submetas");
   await pg.click("#panel button[data-a=close]");
 
   // 6. abrir a Trilha e voltar

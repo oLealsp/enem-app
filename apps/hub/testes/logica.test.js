@@ -197,3 +197,56 @@ test("links dos artefatos de Financeiro, Treino e Inglês viram os apps do repos
 test("aparelho novo já vem com os quatro apps", () => {
   assert.deepEqual(L.padrao().apps.map(a => a.u), ["../enem/", "../financeiro/", "../treino/", "../ingles/"]);
 });
+
+/* ---------- metas: mural, submetas e indicadores ---------- */
+const RES = L.lerResumo(JSON.stringify({ v: 1, em: 1, sims: 3, areas: { MT: { n: "Matemática", cf: 20, ct: 80, q: 200, ok: 130, nota: 650 }, CN: { cf: 0, ct: 60, q: 0, ok: 0, nota: null } }, disc: { "Física": { a: "CN", cf: 5, ct: 25, q: 40, ok: 20, nota: null } } }));
+
+test("metas antigas continuam iguais e ganham os campos novos vazios", () => {
+  const g = L.clean({ v: 3, goals: [{ id: "g1", t: "Meta", why: "p", hz: "sonho", a: "Estudo", steps: [{ id: "s1", t: "x", done: true }] }] }).goals[0];
+  assert.deepEqual([g.id, g.t, g.why, g.hz, g.a], ["g1", "Meta", "p", "sonho", "Estudo"]);
+  assert.deepEqual(g.steps, [{ id: "s1", t: "x", done: true }]);
+  assert.deepEqual([g.lista, g.destaque, g.arte, g.foto, g.data, g.subs], ["", false, "", false, "", []]);
+});
+
+test("submetas e indicadores sobrevivem à validação; valores ruins viram padrão", () => {
+  const g = L.cleanGoal({ id: "g", t: "Economia", lista: "xx", arte: "relogio", destaque: true, data: "2027-11-07",
+    subs: [{ id: "s", t: "Matemática afiada", inds: [{ id: "i", k: "questoes", f: "MT", alvo: 300 }, { k: "zzz", alvo: -5, atual: "3" }] }] });
+  assert.equal(g.lista, ""); assert.equal(g.arte, "relogio"); assert.equal(g.destaque, true); assert.equal(g.data, "2027-11-07");
+  assert.deepEqual(g.subs[0].inds[0], { id: "i", k: "questoes", f: "MT", n: "", alvo: 300, atual: 0 });
+  assert.equal(g.subs[0].inds[1].k, "manual"); assert.equal(g.subs[0].inds[1].alvo, 0); assert.equal(g.subs[0].inds[1].atual, 0);
+  assert.deepEqual(L.cleanGoal(JSON.parse(JSON.stringify(g))), g, "validar de novo não muda nada");
+});
+
+test("resumo da Trilha: aceita o formato v1 e recusa lixo", () => {
+  assert.equal(L.lerResumo("nada"), null); assert.equal(L.lerResumo('{"v":2,"areas":{}}'), null); assert.equal(L.lerResumo(null), null);
+  assert.equal(RES.sims, 3); assert.equal(RES.areas.MT.q, 200);
+});
+
+test("indicadores automáticos leem a área e a disciplina", () => {
+  const v = (k, f, alvo) => L.valorInd(L.cleanInd({ k, f, alvo }), RES);
+  assert.deepEqual([v("conteudos", "MT", 0).atual, v("conteudos", "MT", 0).alvo], [20, 80], "sem alvo, conteúdos vale o total da área");
+  assert.equal(v("questoes", "MT", 400).pct, 0.5);
+  assert.equal(v("acerto", "MT", 65).atual, 65); assert.equal(v("acerto", "MT", 65).pct, 1);
+  assert.equal(v("acerto", "CN", 70).atual, null, "sem questões não há acerto");
+  assert.equal(v("nota", "MT", 700).txt, "650 de 700");
+  assert.equal(v("nota", "CN", 700).atual, null);
+  assert.equal(v("questoes", "Física", 100).atual, 40);
+  assert.equal(v("simulados", "", 6).txt, "3 de 6");
+  assert.equal(L.valorInd(L.cleanInd({ k: "questoes", f: "MT", alvo: 10 }), null).atual, null, "sem resumo, sem número");
+  assert.equal(L.valorInd(L.cleanInd({ k: "manual", n: "Redações", alvo: 20, atual: 5 }), null).pct, 0.25);
+});
+
+test("progresso da meta é a média das submetas e dos passos", () => {
+  const g = L.cleanGoal({ subs: [{ inds: [{ k: "questoes", f: "MT", alvo: 400 }, { k: "simulados", alvo: 3 }] }], steps: [{ t: "a", done: true }, { t: "b" }] });
+  assert.equal(L.progSub(g.subs[0], RES), 0.75);
+  assert.equal(L.progMeta(g, RES), (0.75 + 0.5) / 2);
+  assert.equal(L.progMeta(L.cleanGoal({ t: "só nome" }), RES), null);
+});
+
+test("modelo de submeta de estudo e dias até a data", () => {
+  const m = L.modeloSub("CN");
+  assert.equal(m.t, "Natureza afiada"); assert.equal(m.inds.length, 5);
+  assert.deepEqual(m.inds.map(i => i.k), ["conteudos", "questoes", "acerto", "simulados", "nota"]);
+  assert.equal(L.diasAte("2026-12-10", "2026-12-05"), 5); assert.equal(L.diasAte("", "2026-12-05"), null);
+  assert.equal(L.diasAte("2027-03-01", "2026-12-05"), 86, "atravessa a virada do ano e o horário de verão");
+});
