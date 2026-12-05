@@ -299,6 +299,7 @@ h1,h2,h3{font-variation-settings:"SOFT" 100}
 .tabs button.on{background:none;color:var(--g-ink);font-weight:700}
 .dock{bottom:calc(70px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:rgba(26,25,23,.97)}
 .eyebrow{font-size:12px}
+#nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1384,7 +1385,10 @@ document.addEventListener('change',function(e){
   if(t.id==='impf'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){importarTexto(String(fr.result))};fr.readAsText(t.files[0])}
 });
 document.addEventListener('visibilitychange',function(){if(document.hidden){flush();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(SY.token()&&!SYB)sincronizar()});
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+/* Versão nova: nunca recarrega sozinho (poderia interromper o que está em andamento). Procura versão nova ao abrir e
+   sempre que o app volta para a tela; quando chega, mostra um aviso, e só atualiza quando a pessoa toca (depois de salvar). */
+function avisoVersao(){if(document.getElementById("nova-versao"))return;var b=document.createElement("button");b.id="nova-versao";b.type="button";b.textContent="Versão nova pronta · Atualizar";b.onclick=function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(function(){location.reload()},200)};document.body.appendChild(b)}
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){var tinhaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update().catch(function(){})})}).catch(function(){});navigator.serviceWorker.addEventListener("controllerchange",function(){if(tinhaSW)avisoVersao()})}}catch(e){}
 
 /* cronômetro que estava correndo quando o app fechou: continua de onde estava */
 if(S.cron&&slot(S.cron.day)){SW.day=S.cron.day;SW.base=S.cron.base;SW.t0=S.cron.t0;SW.run=true;SW.t=setInterval(updateDock,1000)}else S.cron=null;
