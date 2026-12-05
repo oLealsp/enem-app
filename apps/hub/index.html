@@ -477,24 +477,28 @@ function save(){
 }
 function lerMeta(){try{return JSON.parse(localStorage.getItem(SYNC_META))||{}}catch(e){return {}}}
 function gravarMeta(m){try{localStorage.setItem(SYNC_META,JSON.stringify(m))}catch(e){}}
+/* O que mudar neste aparelho enquanto a sincronização espera a internet não pode se perder (bug de 05/12/2026:
+   uma submeta criada nesse meio-tempo sumia). Se o estado mudou durante a espera, junta em vez de substituir. */
+let syncDeNovo=false;
 async function sincronizar(manual){
   if(!SY.token()){if(manual) toast("Cole a chave do GitHub nos Ajustes.",null); return}
-  if(syncBusy) return; syncBusy=true; sync("Sincronizando...");
+  if(syncBusy){syncDeNovo=true; return} syncBusy=true; sync("Sincronizando...");
   try{
     for(let tent=0;tent<2;tent++){
       const meta=lerMeta(), rem=await SY.ler(SYNC_ARQ);
       const acao=L.decidirSync({shaRemoto:rem?rem.sha:null,shaVisto:meta.sha,localAtualizado:S.atualizado,base:meta.base});
       if(acao==="nada"){sync("Sincronizado"); break}
       if(acao==="baixar"){S=L.clean(rem.dados); guardar(); gravarMeta({sha:rem.sha,base:S.atualizado}); if($("sheet").hidden) render(); sync("Sincronizado"); break}
-      const env=acao==="mesclar"?L.clean(L.mesclar(S,rem.dados)):S;
+      const ini=S.atualizado, env=acao==="mesclar"?L.clean(L.mesclar(S,rem.dados)):L.clean(JSON.parse(JSON.stringify(S)));
       try{
         const sha=await SY.gravar(SYNC_ARQ,env,rem?rem.sha:null,"hub "+new Date().toISOString());
-        S=env; guardar(); gravarMeta({sha,base:S.atualizado});
+        if(S.atualizado!==ini){S=L.clean(L.mesclar(env,S)); syncDeNovo=true} else S=env;
+        guardar(); gravarMeta({sha,base:env.atualizado});
         if(acao==="mesclar"&&$("sheet").hidden) render(); sync("Sincronizado"); break;
       }catch(e){if(!e.conflito||tent) throw e}
     }
   }catch(e){sync("Salvo neste aparelho"); if(manual) toast(e&&e.message?e.message:"Sem internet agora.",null)}
-  finally{syncBusy=false}
+  finally{syncBusy=false; if(syncDeNovo){syncDeNovo=false; clearTimeout(syncT); syncT=setTimeout(()=>sincronizar(),1500)}}
 }
 function commit(){save(); render()}
 function toast(msg,undo){
