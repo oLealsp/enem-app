@@ -65,3 +65,7 @@ Ainda não resolvidas. Não mude sem combinar antes.
 - O diário, as lacunas e o progresso exportados do Notion saíram do app em 01/12/2026, mas continuam no histórico do git.
 - O progresso fica no IndexedDB, não no localStorage.
 - As chaves genéricas de localStorage (`quem`, `sync-*`) podem colidir com outros apps no mesmo domínio do GitHub Pages.
+
+## Como usar (tutorial das abas)
+- Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `fonte/app.src.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).

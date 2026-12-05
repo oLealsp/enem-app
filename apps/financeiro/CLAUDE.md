@@ -36,3 +36,7 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 ## Testes
 - Lógica: `node --test` na raiz.
 - Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, cenários, verba, fila de compras, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, animações e reduzir movimento, exportar/importar, sincronização, offline). Só dados fictícios.
+
+## Como usar (tutorial das abas)
+- Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `index.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).

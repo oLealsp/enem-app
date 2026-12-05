@@ -207,6 +207,17 @@ nav#tabs button svg{width:22px;height:22px}
 nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 #aviso{bottom:calc(96px + env(safe-area-inset-bottom,0px));border-radius:12px;background:var(--g-iv);color:#1A1917}
 #nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+/* Como usar: tutorial curto de cada aba */
+.ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"}
+.ajuda[open] summary{color:var(--g-ink,#EDE6D6)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--g-acc,#D9B45A);color:var(--g-acc,#D9B45A);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
+.ajuda ol b,.ajuda .aj-d b{font-weight:700}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
 </style>
 </head>
 <body>
@@ -1735,11 +1746,68 @@ function metodoView(){
   <li><a href="https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/readers" target="_blank" rel="noopener">Leituras graduadas de Paul Nation<\/a>: livros grátis com vocabulário controlado.<\/li><\/ul>
   <p class="note">As explicações e questões do app foram escritas para ele, seguindo a sequência desses materiais. Os links levam aos originais.<\/p><\/section>`;
 }
+
+/* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
+var AJUDA_ABAS={
+"hoje": {
+"t": "o Hoje",
+"p": [
+"Primeira vez: faça a <b>Prova de nível</b>. Depois de cada resposta, diga se teve certeza, dúvida ou se chutou.",
+"A <b>Sessão de hoje</b> já vem escolhida: gramática, leitura, avaliação da semana ou revisão. Para mudar, use <b>Trocar hoje por</b>.",
+"Some os minutos da trilha, do Duolingo e do Gemini com + e −. A meta é 30 min por dia.",
+"<b>Pedido para o Gemini</b>: copie e cole na conversa para praticar falando o que estudou."
+]
+},
+"trilha": {
+"t": "a Trilha",
+"p": [
+"50 unidades do A1 ao C1, na ordem. Toque numa unidade para abrir.",
+"Cada unidade tem 7 etapas: aquecimento, base, videoaula, texto em contexto, dúvidas, questões e lacunas.",
+"<b>Banco de questões</b> (no fim): treino livre, por unidade ou só o que você errou."
+]
+},
+"unidade": {
+"t": "a unidade",
+"p": [
+"Faça as etapas de cima para baixo e marque cada uma (<b>Li a base</b>, <b>Já assisti</b>, <b>Concluir etapa</b>).",
+"Dúvida? <b>Copiar pergunta</b>, cole no Gemini e cole a resposta de volta: ela fica guardada na unidade.",
+"<b>Treinar as lacunas</b> repete o que você errou. No fim, siga para a <b>Próxima unidade</b>."
+]
+},
+"leitura": {
+"t": "a Leitura",
+"p": [
+"Textos do A2 ao B2: leia, use o glossário e responda às perguntas.",
+"<b>Texto novo</b>: toque em <b>Copiar pedido</b>, cole no Gemini e cole a resposta de volta. O texto entra na lista.",
+"<b>Leitura livre, fora do app</b>: sugestões de histórias inteiras no seu nível, para ganhar vocabulário."
+]
+},
+"progresso": {
+"t": "o Progresso",
+"p": [
+"Nível, horas até o domínio, minutos por dia e acerto por unidade (as piores primeiro).",
+"<b>Sua certeza confere?</b> e <b>Erros com certeza</b> mostram o que você achava que sabia e errou. Toque em <b>Treinar estes</b>.",
+"<b>Orientação</b>: copie o pedido e cole no Gemini para receber um conselho.",
+"No fim ficam a sincronização, exportar e importar, e as cópias automáticas."
+]
+},
+"metodo": {
+"t": "o Método",
+"p": [
+"Explica como o app ensina e por quê: as técnicas e as fontes.",
+"Leia uma vez no começo e volte quando quiser entender o motivo de cada etapa."
+]
+}
+};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
+  return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"true":"false"));
   const v=document.getElementById("view");
-  if(openU){v.innerHTML=unitPage(UNITS.find(u=>u.id===openU));return}
-  v.innerHTML=tab==="hoje"?hojeView():tab==="trilha"?trilhaView():tab==="leitura"?leituraView():tab==="metodo"?metodoView():progressoView();
+  if(openU){v.innerHTML=ajudaHTML("unidade")+unitPage(UNITS.find(u=>u.id===openU));return}
+  v.innerHTML=ajudaHTML(tab)+(tab==="hoje"?hojeView():tab==="trilha"?trilhaView():tab==="leitura"?leituraView():tab==="metodo"?metodoView():progressoView());
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")addUnitTime()});
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;addUnitTime();openU=null;uStart=0;render();window.scrollTo(0,0);MV.sequencia(document.getElementById("view"))});

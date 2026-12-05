@@ -34,3 +34,7 @@ Os 4 recursos que usavam a IA do Claude (dúvida da lição, dúvida da unidade,
 ## Testes
 - Lógica: `node --test` na raiz.
 - Navegador: `node apps/ingles/testes/navegador.js` (abas, dúvida copiada e resposta guardada, texto novo colado, exportar, importar o backup antigo, sincronização entre dois aparelhos, animações e reduzir movimento, offline).
+
+## Como usar (tutorial das abas)
+- Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `index.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).

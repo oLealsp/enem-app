@@ -187,6 +187,17 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
 .g-nav{grid-template-columns:repeat(6,1fr)}
 @media (max-width:420px){.g-nav a{font-size:11px}.g-nav a svg{width:20px;height:20px}}
 #nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+/* Como usar: tutorial curto de cada aba */
+.ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"}
+.ajuda[open] summary{color:var(--g-ink,#EDE6D6)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--g-acc,#D9B45A);color:var(--g-acc,#D9B45A);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
+.ajuda ol b,.ajuda .aj-d b{font-weight:700}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
 </style></head><body>
 <main class="wrap">
   <header class="top">
@@ -734,8 +745,70 @@ function importar(txt){
 $("extLimpar").addEventListener("click",()=>{if(!confirm("Apagar o extrato importado? Os outros dados ficam."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar o extrato")}catch(e){}S.extrato=[];changed();renderExtrato()});
 $("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho? Eles ficam guardados como cópia."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=F.padrao();S.atualizado=Date.now();guardar();tudo();changed()});
 
+
+/* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
+var AJUDA_ABAS={
+"inicio": {
+"t": "o Início",
+"p": [
+"<b>Pode gastar este mês</b>: o que sobra da renda depois das contas. Troque o cenário com 1 toque: <b>Conservador</b> (padrão, com uma margem pequena), <b>Previsto</b> ou <b>Pessimista</b>.",
+"Os envelopes mostram para onde vai esse dinheiro, na ordem. \"Não cabe\" quer dizer que o dinheiro acabou antes daquele envelope.",
+"<b>Saldo hoje</b> e o cartão do pior caso mostram como a conta termina até o mês da meta.",
+"Primeira vez: em <b>Planejar</b>, digite saldo, renda e contas. Depois toque em <b>Usar a sugestão</b> para montar os envelopes."
+],
+"d": "Tudo fica neste aparelho. Para juntar com o notebook, ligue a sincronização em Dados."
+},
+"mes": {
+"t": "o Mês",
+"p": [
+"Escolha o mês nas abas do topo.",
+"Digite o que entrou de verdade em cada renda e marque cada conta quando pagar.",
+"<b>Para confirmar</b>: anote o que precisa conferir no banco (uma cobrança estranha, por exemplo) e marque quando resolver."
+]
+},
+"planejar": {
+"t": "o Planejar",
+"p": [
+"<b>Hoje e a meta</b>: saldo de hoje, extra a receber, o saldo que quer ter e quando, e o gasto do dia a dia por mês.",
+"Cadastre a <b>renda</b>, os <b>gastos fixos</b> (o botão liga e desliga), os <b>gastos que variam</b> (mínimo e máximo) e as <b>pendências</b> (dívidas paradas).",
+"<b>Verba em ordem</b>: os envelopes recebem o que sobra, de cima para baixo. Cada um pede um valor (R$) ou uma porcentagem (%), e ↑ ↓ mudam a prioridade. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.",
+"<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
+],
+"d": "Tudo é salvo enquanto você digita."
+},
+"compras": {
+"t": "as Compras",
+"p": [
+"Em <b>Novo item</b>: nome, preço, link (se for compra online) e categoria (o envelope que paga). Toque em <b>Pôr na fila</b>.",
+"Cada item mostra o mês em que cabe, contando o que o envelope junta por mês no cenário escolhido.",
+"↑ ↓ mudam a prioridade: o de cima é comprado primeiro. <b>Editar</b> corrige nome, preço, link ou categoria.",
+"Comprou? Toque em <b>Comprei</b>. O item vai para <b>Comprados</b>, de onde dá para voltar se tocar sem querer."
+]
+},
+"extrato": {
+"t": "o Extrato",
+"p": [
+"Baixe o extrato do banco em CSV e toque em <b>Importar extrato (CSV)</b>.",
+"O app mostra o saldo dia a dia, para onde foi o dinheiro e o resultado de cada mês.",
+"Importar de novo não repete lançamentos. Toque numa categoria para ver os lançamentos dela."
+]
+},
+"dados": {
+"t": "os Dados",
+"p": [
+"<b>Sincronizar</b>: cole a chave do GitHub (a mesma do ATLAS) para juntar celular e notebook.",
+"<b>Exportar JSON</b> guarda uma cópia em arquivo. <b>Importar JSON</b> traz de volta, e o estado atual vira cópia antes.",
+"<b>Cópias automáticas</b>: uma por dia, dos últimos 3 dias. Se algo der errado, toque em <b>Restaurar</b>."
+]
+}
+};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
+  return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 /* ---------- abas ---------- */
 const TELAS=["inicio","mes","planejar","compras","extrato","dados"];
+TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("afterbegin",ajudaHTML(t)));
 function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"inicio";
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});

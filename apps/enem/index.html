@@ -8,7 +8,18 @@
 <meta name="theme-color" content="#1A1917">
 <link rel="stylesheet" href="../../shared/fontes.css">
 <link rel="stylesheet" href="../../shared/movimento.css">
-<style>:root{--mv-cor:#8FA9E0}</style>
+<style>:root{--mv-cor:#8FA9E0}/* Como usar: tutorial curto de cada aba */
+.ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"}
+.ajuda[open] summary{color:var(--g-ink,#EDE6D6)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--g-acc,#D9B45A);color:var(--g-acc,#D9B45A);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
+.ajuda ol b,.ajuda .aj-d b{font-weight:700}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+</style>
 <style>
 /* VOICE: calmo e focado, como uma sala de prova bem iluminada
    IDEA: o caderno azul do ENEM + o cartão-resposta
@@ -1340,13 +1351,84 @@ function textoBackup(){S.ultimoBackup=hoje();save();return JSON.stringify({tipo:
 let tick=null,tickF=null;
 const rota=()=>(location.hash||'#hoje').slice(1);
 var ULTR=null;
+
+/* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
+var AJUDA_ABAS={
+"hoje": {
+"t": "o Hoje",
+"p": [
+"Escolha onde você está: <b>Ônibus</b> (30 min), <b>Em casa</b> (25 min) ou <b>Livre</b>. Isso define o mínimo do dia.",
+"Em <b>Estudar agora</b>, a matéria do dia já vem marcada pelo plano da semana. Toque em <b>Começar</b>: o cronômetro liga e o conteúdo abre.",
+"Se aparecer um cartão com o que fazer antes (como <b>Antes, a revisão</b>), faça isso primeiro.",
+"<b>Mínimo de hoje</b>: 10 questões <b>ou</b> o tempo do bloco. Cumpriu, o resto é bônus.",
+"Acabou? Toque em <b>Terminei</b>. Se trocar de aba, o cronômetro continua e aparece no topo."
+],
+"d": "<b>Plano da semana</b> (no fim de Estudar agora): escolha a matéria de cada dia."
+},
+"trilha": {
+"t": "a Trilha",
+"p": [
+"Escolha a área e a disciplina nas abas do topo. Os conteúdos vêm na ordem, do básico ao avançado (✓ = finalizado).",
+"Toque num conteúdo para abrir as etapas: ler o texto, assistir à videoaula, fazer o resumo e resolver questões.",
+"<b>Lacunas e dúvidas</b> guarda o que ficou em aberto, para voltar depois."
+]
+},
+"conteudo": {
+"t": "o conteúdo",
+"p": [
+"Faça as etapas em ordem: <b>Ler o texto</b>, <b>Assistir à videoaula</b>, <b>Fazer o resumo</b> no caderno (dá para fotografar a página) e <b>Resolver questões</b>.",
+"<b>O que você precisa saber</b> é o roteiro: confira se consegue explicar cada item sem olhar.",
+"<b>Minhas perguntas</b>: as da margem do caderno. Elas voltam como cartões em 1, 3, 7, 14 e 30 dias.",
+"No fim, toque em <b>Finalizar conteúdo</b>: ele volta para revisão nos dias certos."
+]
+},
+"inicio": {
+"t": "as Questões",
+"p": [
+"Se aparecer <b>Revisar agora</b>, faça primeiro: são as questões do dia na revisão espaçada.",
+"<b>Provas oficiais</b>: baixe uma vez com internet. <b>Dia 1</b> e <b>Dia 2</b> abrem a prova inteira, com o tempo oficial.",
+"<b>O que vamos treinar?</b> filtre por área, disciplina, assunto, prova, situação (inéditas, erradas, revisão de hoje…) e dificuldade.",
+"<b>Treinar com correção na hora</b> mostra se acertou a cada questão. O <b>Simulado</b> tem tempo e só corrige no fim.",
+"Ao responder, marque sua certeza: <b>Confiante</b>, <b>Dúvida</b> ou <b>Chutei</b>. Acerto no chute volta para revisão."
+]
+},
+"desempenho": {
+"t": "o Progresso",
+"p": [
+"<b>Meu progresso</b>: sua semana, a trilha por área, o acerto por dificuldade e por disciplina.",
+"<b>Caderno de erros</b>: <b>Refazer as erradas</b> começa pelas mais fáceis, que são as que mais rendem pontos.",
+"<b>Certeza × acerto</b>: o ideal é acertar quase todas as que você marcou como Confiante.",
+"A aba <b>Fátima</b> mostra o progresso dela."
+]
+},
+"cartoes": {
+"t": "os cartões",
+"p": [
+"Tente responder de cabeça (ou em voz baixa) antes de ver.",
+"Toque em <b>Ver resposta</b> e diga se <b>Lembrei</b> ou <b>Não lembrei</b>. O que você não lembrou volta amanhã."
+]
+},
+"dados": {
+"t": "os Dados",
+"p": [
+"<b>Sincronizar</b>: cole a chave do GitHub para juntar celular e notebook.",
+"<b>Backup do progresso</b>: toque em <b>Baixar arquivo</b> de vez em quando. O histórico fica neste aparelho.",
+"<b>Cópias automáticas</b>: uma por dia. Se algo der errado, toque em <b>Restaurar</b>.",
+"<b>Pacotes de questões</b>: as provas baixadas. Remova uma para liberar espaço."
+]
+}
+};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
+  return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 function render(){
   let r=rota();
   if((r==='questao'||r==='resultado')&&!ses)r='hoje';
   if(r==='resultado'&&ses.fase!=='revisao')r='questao';
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
   const faixa=S.foco&&r!=='hoje'?`<button class="foco-bn" data-act="foco-ir"><span>${S.foco.pausa?'Pausado':'Estudando'}</span><b id="ft">${focoTxt().t}</b><span>Ver ›</span></button>`:'';
-  $('#app').innerHTML=faixa+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():vHoje());
+  $('#app').innerHTML=faixa+ajudaHTML(r)+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():vHoje());
   document.body.classList.toggle('sessao',r==='questao');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');

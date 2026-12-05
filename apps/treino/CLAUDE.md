@@ -31,3 +31,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/treino/`. Abre pelo ATLAS; o **�
 ## Testes
 - Lógica: `node --test` na raiz (roda `testes/logica.test.js`).
 - Navegador: `node apps/treino/testes/navegador.js` (abas, anotar e recarregar, exportar, importar o formato antigo, sincronização entre dois aparelhos, animações e reduzir movimento, offline).
+
+## Como usar (tutorial das abas)
+- Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `index.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).

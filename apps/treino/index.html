@@ -300,6 +300,17 @@ h1,h2,h3{font-variation-settings:"SOFT" 100}
 .dock{bottom:calc(70px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:rgba(26,25,23,.97)}
 .eyebrow{font-size:12px}
 #nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+/* Como usar: tutorial curto de cada aba */
+.ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"}
+.ajuda[open] summary{color:var(--g-ink,#EDE6D6)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--g-acc,#D9B45A);color:var(--g-acc,#D9B45A);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
+.ajuda ol b,.ajuda .aj-d b{font-weight:700}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
 </style>
 </head>
 <body>
@@ -1087,6 +1098,46 @@ function markRound(bk,r){var g=$('.rd[data-bk="'+bk+'"][data-r="'+r+'"]');if(g)g
 
 /* ============ render ============ */
 var SES=null,LIBF='all',LIBQ='';
+
+/* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
+var AJUDA_ABAS={
+"trilha": {
+"t": "a Trilha",
+"p": [
+"Comece pela <b>prova de nível</b>: ela define sua categoria (de Mosca a Pesado) e ajusta as repetições dos treinos.",
+"São 12 semanas, de segunda a sexta, em 3 fases. A fase seguinte libera com a prova das semanas 4 e 8.",
+"Cada treino feito dá XP e mantém a sequência. O próximo treino aparece no topo: toque para abrir."
+]
+},
+"treino": {
+"t": "o Treino",
+"p": [
+"Siga os blocos na ordem: aquecimento, força, sombra de boxe, circuito e alongamento. As setas ‹ › do topo mudam o dia.",
+"Toque no ▶ do bloco para o cronômetro guiar o tempo. Na força, digite as repetições e toque em ✓: o descanso começa sozinho.",
+"Toque no nome do exercício (ou no <b>i</b>) para ver o passo a passo animado.",
+"No fim, anote <b>Como foi</b>. Se o app fechar no meio, o cronômetro volta de onde estava."
+]
+},
+"lib": {
+"t": "a Biblioteca",
+"p": [
+"Todos os exercícios, só com peso do corpo e uma cadeira.",
+"Toque num exercício para ver o passo a passo animado, os erros comuns e as versões mais fácil e mais difícil."
+]
+},
+"dados": {
+"t": "os Dados",
+"p": [
+"<b>Provas de nível</b> e <b>Evolução por exercício</b> mostram o quanto você melhorou. <b>Histórico</b> lista todos os treinos.",
+"<b>Sincronizar</b>: cole a chave do GitHub (a mesma do ATLAS) para juntar celular e notebook.",
+"<b>Exportar JSON</b> guarda uma cópia. <b>Cópias automáticas</b> (uma por dia) restauram se algo der errado."
+]
+}
+};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
+  return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 function render(){
   $$('#tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===S.tab)});
   var dock=S.tab==='treino';$('#dock').hidden=!dock;document.body.classList.toggle('has-dock',dock);
@@ -1095,6 +1146,7 @@ function render(){
   else if(S.tab==='treino')v.innerHTML=vTreino();
   else if(S.tab==='lib')v.innerHTML=vLib();
   else v.innerHTML=vDados();
+  v.insertAdjacentHTML('afterbegin',ajudaHTML(S.tab));
   afterRender();
 }
 function afterRender(){
