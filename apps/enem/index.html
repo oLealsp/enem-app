@@ -1614,11 +1614,11 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tS){clearTimeout(tS);tS=null;idb.put('estado',S)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SY.tok()&&SY.t){clearTimeout(SY.t);SY.t=null;sincronizar(false)}else if(!document.hidden&&SY.tok()){const u=SY.ult?Date.now()-new Date(SY.ult).getTime():1e12;if(u>60000)sincronizar(false)}});
 addEventListener('online',()=>{if(SY.tok())sincronizar(false)});
-/* versão nova do app: nunca recarrega sozinha (poderia interromper uma lição ou sessão). Mostra um aviso; ao tocar, salva e atualiza. */
+/* versão nova do app: nunca recarrega sozinha (poderia interromper uma lição ou sessão). Procura ao abrir e ao voltar para a tela; mostra um aviso; ao tocar, salva e atualiza. */
 window.avisoVersao=()=>{if(document.getElementById('nova-versao'))return;const b=document.createElement('button');b.id='nova-versao';b.type='button';b.textContent='Versão nova pronta · Atualizar';
   b.onclick=()=>{try{flush()}catch(e){}setTimeout(()=>location.reload(),300)};document.body.appendChild(b)};
 }
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)avisoVersao()})}}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)avisoVersao()})}}catch(e){}
 </script>
 <!-- ================= ESCOLHA DE PESSOA + ÁREA DA FÁTIMA (mesma identidade do app, versão clara) ================= -->
 
