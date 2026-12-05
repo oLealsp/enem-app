@@ -1,6 +1,6 @@
 /* Cartão para compartilhar no story do Instagram (1080 × 1920), no visual Gravura do ATLAS.
    Usado pelo Treino, pelo Inglês e pela Trilha. Só desenha e compartilha: não lê nem grava dados do app.
-   Cada app monta o conteúdo (titulo, número em destaque, até 4 números, barras da semana) com a própria lógica
+   Cada app monta o conteúdo (cor e cor profunda do app, titulo, número em destaque, até 4 números, barras da semana) com a própria lógica
    e chama AtlasCartao.abrir({gerar: periodo => conteudo}). Funciona no navegador (window.AtlasCartao) e no Node (testes). */
 (function (raiz) {
   "use strict";
@@ -21,7 +21,7 @@
     }
     const d = sp.destaque && typeof sp.destaque === "object" ? sp.destaque : {};
     return {
-      cor: /^#[0-9a-f]{6}$/i.test(sp.cor) ? sp.cor : "#D9B45A",
+      cor: /^#[0-9a-f]{6}$/i.test(sp.cor) ? sp.cor : "#D9B45A", profunda: /^#[0-9a-f]{6}$/i.test(sp.profunda) ? sp.profunda : "#3A342A",
       kicker: corta(sp.kicker, 40), titulo: corta(sp.titulo, 30), sub: corta(sp.sub, 52),
       destaque: { v: corta(d.v, 6), u: corta(d.u, 26) }, stats, barras,
       selos: (Array.isArray(sp.selos) ? sp.selos : []).filter(Boolean).slice(0, 2).map(x => corta(x, 30))
@@ -30,83 +30,95 @@
   /* Nome do arquivo da imagem: atlas-treino-dia-2026-12-05.png */
   const nomeArquivo = (app, periodo, data) => ("atlas-" + app + "-" + periodo + "-" + data).replace(/[^a-z0-9-]/gi, "").toLowerCase() + ".png";
 
-  /* ---------- desenho ---------- */
+  /* ---------- desenho (estilo "capa": cor do app no topo, símbolo do ATLAS, números num painel) ---------- */
+  const FRA = "Fraunces, Georgia, serif", FIG = "Figtree, system-ui, sans-serif";
   function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; }
-  function caber(ctx, txt, peso, tam, fam, max) { let t = tam; ctx.font = peso + " " + t + "px " + fam; while (t > 30 && ctx.measureText(txt).width > max) { t -= 4; ctx.font = peso + " " + t + "px " + fam; } return t; }
+  function caber(ctx, txt, peso, tam, fam, max, min) { let t = tam; ctx.font = peso + " " + t + "px " + fam; while (t > (min || 30) && ctx.measureText(txt).width > max) { t -= 4; ctx.font = peso + " " + t + "px " + fam; } return t; }
   function espaco(ctx, px) { if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function fundoGravura(ctx, cor) {
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-    const g = ctx.createRadialGradient(W * 0.75, 380, 40, W * 0.75, 380, 1100); g.addColorStop(0, rgba(cor, 0.16)); g.addColorStop(1, "rgba(26,25,23,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.strokeStyle = "rgba(233,223,196,0.035)"; ctx.lineWidth = 2;
-    for (let x = -H; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
-    ctx.restore();
-    /* emblema gravado: anéis e meridianos, como o globo do Atlas */
-    ctx.save(); ctx.strokeStyle = rgba(cor, 0.16); ctx.lineWidth = 3; const cx = W - 140, cy = 360;
-    for (let r = 90; r <= 560; r += 42) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(cx, cy, 560 * Math.cos(k * Math.PI / 12), 560, 0, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = "rgba(233,223,196,0.28)"; ctx.lineWidth = 3; rr(ctx, 44, 44, W - 88, H - 88, 46); ctx.stroke();
-    ctx.strokeStyle = "rgba(233,223,196,0.10)"; ctx.lineWidth = 2; rr(ctx, 62, 62, W - 124, H - 124, 34); ctx.stroke();
-  }
+  /* símbolo do ATLAS (shared/atlas-emblema.js, carregado ao abrir); sem ele o cartão sai só com o nome */
+  let caminho = null;
+  function simbolo() { if (!caminho && raiz.ATLAS_EMBLEMA && typeof Path2D !== "undefined") { try { caminho = new Path2D(raiz.ATLAS_EMBLEMA); } catch (e) { } } return caminho; }
+  function emblema(ctx, x, y, h, cor) { const p = simbolo(); if (!p) return false; const k = h / 922; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = cor; ctx.fill(p, "evenodd"); ctx.restore(); return true; }
   function desenhar(canvas, sp, fundo) {
     const n = normalizar(sp), ctx = canvas.getContext("2d"), trans = fundo === "transparente";
     canvas.width = W; canvas.height = H; ctx.clearRect(0, 0, W, H);
-    if (!trans) fundoGravura(ctx, n.cor);
     const sombra = on => { ctx.shadowColor = on && trans ? "rgba(0,0,0,0.6)" : "transparent"; ctx.shadowBlur = on && trans ? 22 : 0; ctx.shadowOffsetY = on && trans ? 3 : 0; };
-    sombra(true); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-    const X = 110, LARG = W - 220;
-    /* topo */
-    ctx.fillStyle = n.cor; ctx.font = "700 34px Figtree, system-ui, sans-serif"; espaco(ctx, 7); ctx.fillText(n.kicker.toUpperCase(), X, 190); espaco(ctx, 0);
-    ctx.fillStyle = INK; caber(ctx, n.titulo, "600", 108, "Fraunces, Georgia, serif", LARG); ctx.fillText(n.titulo, X, 320);
-    ctx.fillStyle = trans ? INK : MUTED; ctx.font = "500 40px Figtree, system-ui, sans-serif"; ctx.fillText(n.sub, X, 390);
-    /* número em destaque */
-    let y = 720;
-    if (n.destaque.v) {
-      ctx.fillStyle = n.cor; const t = caber(ctx, n.destaque.v, "600", 320, "Fraunces, Georgia, serif", LARG * 0.62); ctx.fillText(n.destaque.v, X - 6, y);
-      const w = ctx.measureText(n.destaque.v).width; ctx.fillStyle = INK; ctx.font = "600 54px Figtree, system-ui, sans-serif";
-      const uw = ctx.measureText(n.destaque.u).width;
-      if (X + w + 28 + uw <= W - X) ctx.fillText(n.destaque.u, X + w + 28, y - 20); else { ctx.fillText(n.destaque.u, X, y + 70); y += 70; }
-      void t;
+    if (!trans) {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, n.profunda); g.addColorStop(0.55, rgba(n.profunda, 0.35)); g.addColorStop(1, BG);
+      ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.strokeStyle = "rgba(233,223,196,0.04)"; ctx.lineWidth = 2;
+      for (let x = -H; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
+      ctx.restore();
     }
-    /* selos */
-    y += 70; let sx = X;
-    n.selos.forEach(s => {
-      ctx.font = "600 36px Figtree, system-ui, sans-serif"; const w = ctx.measureText(s).width + 56;
-      if (sx + w > W - X) { sx = X; y += 82; }
-      sombra(false); ctx.fillStyle = rgba(n.cor, trans ? 0.85 : 0.14); rr(ctx, sx, y, w, 66, 33); ctx.fill(); ctx.strokeStyle = n.cor; ctx.lineWidth = 2.5; rr(ctx, sx, y, w, 66, 33); ctx.stroke(); sombra(true);
-      ctx.fillStyle = trans ? BG : IV; ctx.fillText(s, sx + 28, y + 45); sx += w + 18;
-    });
-    if (n.selos.length) y += 66;
-    /* números (2 colunas) */
-    y += 70; const col = LARG / 2;
+    ctx.textBaseline = "alphabetic";
+    /* símbolo grande com brilho na cor do app */
+    ctx.save(); ctx.shadowColor = rgba(n.cor, trans ? 0.8 : 0.55); ctx.shadowBlur = 80; emblema(ctx, W / 2 - 150, 90, 395, IV); ctx.restore();
+    /* topo centralizado */
+    sombra(true); ctx.textAlign = "center";
+    const kicker = (/^ATLAS\b/i.test(n.kicker) ? n.kicker : "ATLAS · " + n.kicker).toUpperCase();
+    ctx.fillStyle = n.cor; espaco(ctx, 8); caber(ctx, kicker, "700", 34, FIG, W - 140, 22); ctx.fillText(kicker, W / 2, 580); espaco(ctx, 0);
+    ctx.fillStyle = INK; caber(ctx, n.titulo, "600", 104, FRA, W - 140); ctx.fillText(n.titulo, W / 2, 700);
+    ctx.fillStyle = IV; caber(ctx, n.sub, "500", 38, FIG, W - 140, 26); ctx.fillText(n.sub, W / 2, 762);
+    /* painel */
+    sombra(false); const PT = 820, PB = 1700;
+    ctx.fillStyle = trans ? "rgba(20,19,17,0.62)" : "rgba(20,19,17,0.72)"; rr(ctx, 70, PT, W - 140, PB - PT, 40); ctx.fill();
+    ctx.strokeStyle = "rgba(233,223,196,0.16)"; ctx.lineWidth = 2; rr(ctx, 70, PT, W - 140, PB - PT, 40); ctx.stroke();
+    ctx.textAlign = "left"; const X = 130, L = W - 260;
+    /* selos numa linha no alto do painel */
+    let y = PT;
+    if (n.selos.length) {
+      let sx = X; ctx.font = "600 32px " + FIG;
+      n.selos.forEach(s => {
+        const w = ctx.measureText(s).width + 52; if (sx + w > X + L) return;
+        ctx.fillStyle = rgba(n.cor, 0.18); rr(ctx, sx, PT + 40, w, 58, 29); ctx.fill(); ctx.strokeStyle = rgba(n.cor, 0.55); ctx.lineWidth = 2; rr(ctx, sx, PT + 40, w, 58, 29); ctx.stroke();
+        ctx.fillStyle = IV; ctx.fillText(s, sx + 26, PT + 80); sx += w + 14;
+      });
+      y += 60;
+    }
+    /* número em destaque e unidade ao lado */
+    const nb = y + 220;
+    if (n.destaque.v) {
+      ctx.fillStyle = n.cor; caber(ctx, n.destaque.v, "600", 220, FRA, L * 0.56); ctx.fillText(n.destaque.v, X - 4, nb);
+      const w = ctx.measureText(n.destaque.v).width; ctx.fillStyle = INK; caber(ctx, n.destaque.u, "600", 50, FIG, L - w - 28, 28); ctx.fillText(n.destaque.u, X + w + 24, nb - 20);
+    }
+    /* números em colunas */
+    const sy = nb + 80, k = n.stats.length || 1, col = L / k;
     n.stats.forEach((s, i) => {
-      const cx = X + (i % 2) * col, cy = y + Math.floor(i / 2) * 210;
-      if (!trans) { ctx.strokeStyle = "rgba(233,223,196,0.14)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + col - 40, cy); ctx.stroke(); }
-      ctx.fillStyle = trans ? INK : MUTED; ctx.font = "600 31px Figtree, system-ui, sans-serif"; espaco(ctx, 4); ctx.fillText(s.k.toUpperCase(), cx, cy + 54); espaco(ctx, 0);
-      ctx.fillStyle = INK; caber(ctx, s.v, "600", 100, "Fraunces, Georgia, serif", col - 50); ctx.fillText(s.v, cx, cy + 160);
+      const cx = X + i * col;
+      const rot = s.k.toUpperCase(); ctx.fillStyle = MUTED; ctx.font = "600 24px " + FIG; espaco(ctx, 3); if (ctx.measureText(rot).width > col - 16) espaco(ctx, 0.5);
+      caber(ctx, rot, "600", 24, FIG, col - 16, 16); ctx.fillText(rot, cx, sy); espaco(ctx, 0);
+      ctx.fillStyle = INK; caber(ctx, s.v, "600", 72, FRA, col - 20); ctx.fillText(s.v, cx, sy + 80);
     });
-    y += Math.ceil(n.stats.length / 2) * 210;
-    /* barras da semana */
+    /* barras da semana, com a meta tracejada */
     const b = n.barras;
     if (b) {
-      const topo = Math.max(y + 40, 1340), base = 1660, alt = base - topo - 60;
-      ctx.fillStyle = trans ? INK : MUTED; ctx.font = "600 31px Figtree, system-ui, sans-serif"; espaco(ctx, 4); ctx.fillText(b.titulo.toUpperCase(), X, topo); espaco(ctx, 0);
-      const k = b.v.length, passo = LARG / k, bw = Math.min(96, passo * 0.58);
-      if (b.meta > 0) { const my = base - b.meta * alt; ctx.save(); ctx.setLineDash([14, 12]); ctx.strokeStyle = rgba(n.cor, 0.7); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X, my); ctx.lineTo(X + LARG, my); ctx.stroke(); ctx.restore(); }
+      const tt = sy + 150, topo = tt + 30, base = 1615, alt = base - topo - 30;
+      ctx.fillStyle = MUTED; ctx.font = "600 26px " + FIG; espaco(ctx, 4); ctx.fillText(b.titulo.toUpperCase(), X, tt); espaco(ctx, 0);
+      const q = b.v.length, passo = L / q, bw = Math.min(96, passo * 0.55);
+      if (b.meta > 0) { const my = base - b.meta * alt; ctx.save(); ctx.setLineDash([14, 12]); ctx.strokeStyle = rgba(n.cor, 0.7); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X, my); ctx.lineTo(X + L, my); ctx.stroke(); ctx.restore(); }
       b.h.forEach((h, i) => {
         const bx = X + i * passo + (passo - bw) / 2, bh = h > 0 ? Math.max(18, h * alt) : 8;
-        sombra(false); ctx.fillStyle = i === b.marca ? n.cor : (trans ? "rgba(237,230,214,0.85)" : "rgba(233,223,196,0.32)"); rr(ctx, bx, base - bh, bw, bh, Math.min(18, bw / 2, bh / 2)); ctx.fill(); sombra(true);
-        ctx.fillStyle = i === b.marca ? n.cor : (trans ? INK : MUTED); ctx.font = (i === b.marca ? "700" : "600") + " 32px Figtree, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.r[i], bx + bw / 2, base + 52); ctx.textAlign = "left";
+        ctx.fillStyle = i === b.marca ? n.cor : "rgba(233,223,196,0.3)"; rr(ctx, bx, base - bh, bw, bh, Math.min(18, bw / 2, bh / 2)); ctx.fill();
+        ctx.fillStyle = i === b.marca ? n.cor : MUTED; ctx.font = (i === b.marca ? "700" : "600") + " 30px " + FIG; ctx.textAlign = "center"; ctx.fillText(b.r[i], bx + bw / 2, base + 48); ctx.textAlign = "left";
       });
     }
-    /* rodapé */
-    ctx.textAlign = "center";
-    ctx.fillStyle = trans ? INK : MUTED; ctx.font = "italic 400 34px Fraunces, Georgia, serif"; ctx.fillText(LEMA, W / 2, 1790);
-    ctx.fillStyle = trans ? INK : "rgba(233,223,196,0.75)"; ctx.font = "700 30px Figtree, system-ui, sans-serif"; espaco(ctx, 12); ctx.fillText("ATLAS", W / 2, 1850); espaco(ctx, 0);
-    ctx.textAlign = "left"; sombra(false);
+    /* assinatura: lema e símbolo + ATLAS */
+    sombra(true); ctx.textAlign = "center";
+    ctx.fillStyle = trans ? INK : MUTED; ctx.font = "italic 400 32px " + FRA; ctx.fillText(LEMA, W / 2, 1758);
+    ctx.font = "600 46px " + FRA; espaco(ctx, 10); const tw = ctx.measureText("ATLAS").width, eh = 74, ew = simbolo() ? eh * 700 / 922 : 0, gap = ew ? 22 : 0, x0 = W / 2 - (ew + gap + tw) / 2;
+    if (ew) { sombra(false); emblema(ctx, x0, 1850 - eh + 12, eh, n.cor); sombra(true); }
+    ctx.textAlign = "left"; ctx.fillStyle = IV; ctx.fillText("ATLAS", x0 + ew + gap, 1850); espaco(ctx, 0);
+    sombra(false);
     return n;
+  }
+  /* carrega o símbolo uma vez (arquivo ao lado deste, guardado pelo modo offline de cada app) */
+  const BASE = (typeof document !== "undefined" && document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, "") : "";
+  let carregando = null;
+  function carregarSimbolo() {
+    if (raiz.ATLAS_EMBLEMA || typeof document === "undefined") return Promise.resolve();
+    if (!carregando) carregando = new Promise(res => { const s = document.createElement("script"); s.src = BASE + "atlas-emblema.js"; s.onload = s.onerror = () => res(); document.head.appendChild(s); setTimeout(res, 4000); });
+    return carregando;
   }
 
   /* ---------- tela de compartilhar ---------- */
@@ -156,7 +168,7 @@
         try { await navigator.share({ files: [f], title: "ATLAS" }); } catch (err) { if (err && err.name !== "AbortError") baixar(f); }
       } else baixar(f);
     });
-    pinta(); await fontes(); if (aberto === ov) pinta();
+    pinta(); await Promise.all([fontes(), carregarSimbolo()]); if (aberto === ov) pinta();
     const pri = ov.querySelector("[data-cv=share]"); if (pri) pri.focus();
     return ov;
   }

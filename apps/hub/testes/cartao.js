@@ -16,8 +16,8 @@ const SAIDA = process.env.CARTAO_SAIDA || "";
     await pg.waitForTimeout(400);
     const lbl = await pg.getAttribute("#cartao-ov canvas", "aria-label");
     ok(esperado.test(lbl), nome + ": cartão do dia mostra o resumo (" + lbl + ")");
-    const fundo = await pixel(pg, 20, 20);
-    ok(fundo[3] === 255 && fundo[0] < 40, nome + ": fundo Gravura escuro");
+    const fundo = await pixel(pg, 20, 20), base = await pixel(pg, 20, 1900);
+    ok(fundo[3] === 255 && fundo[0] + fundo[1] + fundo[2] < 260 && base[3] === 255 && base[0] < 40, nome + ": fundo Gravura (cor do app no alto, escuro embaixo)");
     if (SAIDA) { const [d] = await Promise.all([pg.waitForEvent("download"), pg.click("[data-cv=baixar]")]); await d.saveAs(path.join(SAIDA, nome + "-dia.png")); }
     await pg.click("[data-cv-p=semana]"); await pg.waitForTimeout(200);
     ok(/semana/i.test(await pg.getAttribute("#cartao-ov canvas", "aria-label")), nome + ": troca para a semana");
