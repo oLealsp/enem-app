@@ -30,6 +30,7 @@ Fila atual: 1. hub e trilha (ativo) · 2. lista de compras com verba no financei
 - Dados pessoais nunca entram no repositório. Ficam no localStorage, e todo app tem botões de exportar e importar em JSON.
 - Lógica (cálculos, pontuação, datas, progresso) fica em funções separadas da interface e tem testes com node --test. Rode os testes antes de concluir. Todo bug corrigido ganha um teste.
 - Mudanças grandes: mostre o plano antes de implementar.
+- Fases só para projeto grande (app novo, jogo). Ajuste em app existente é feito de uma vez, desde que não atrapalhe o estudo: apresente o conceito antes e depois faça tudo.
 - Interface, comentários e mensagens de commit em português. Commits pequenos.
 
 ## Apps
