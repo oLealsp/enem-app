@@ -6,6 +6,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), os = r
 
 const RAIZ = path.resolve(__dirname, "../../.."), PORTA = 8795, BASE = "http://localhost:" + PORTA + "/atlas/";
 const falhas = [], erros = [];
+let swExtra = ""; // muda o sw.js servido, como se uma versão nova tivesse sido publicada
 const ok = (c, m) => { console.log((c ? "OK    " : "FALHA ") + m); if (!c) falhas.push(m); };
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css", ".woff2": "font/woff2" };
 
@@ -16,7 +17,9 @@ const srv = http.createServer((q, r) => {
   let f = path.join(RAIZ, u.slice("/atlas/".length));
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
   if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
+  r.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" });
+  if (f.endsWith(path.join("hub", "sw.js")) && swExtra) return r.end(fs.readFileSync(f, "utf8") + "\n// " + swExtra);
+  fs.createReadStream(f).pipe(r);
 });
 
 // GitHub simulado: guarda o arquivo atlas/hub.json em memória
@@ -252,7 +255,23 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   ok(((await p2.textContent("#view").catch(() => "")) || "").includes("Tarefa importada"), "abre sem internet");
   const fts = await p2.evaluate(async () => { await Promise.all(["16px Fraunces", "16px Figtree"].map(f => document.fonts.load(f).catch(() => []))); return [...document.fonts].filter(f => f.status === "loaded").map(f => f.family); });
   ok(fts.includes("Fraunces") && fts.includes("Figtree"), "fontes do visual carregam sem internet: " + fts.join(", "));
-  await ctx.setOffline(false); await ctx.close();
+  await ctx.setOffline(false); await p2.close();
+
+  // 7b. versão nova publicada (bug de 05/12/2026: o ATLAS não avisava e o app aberto ficava na versão velha)
+  {
+    await pg.goto(BASE + "apps/hub/"); await pg.evaluate(() => navigator.serviceWorker.ready); await pg.waitForTimeout(300);
+    ok(await pg.evaluate(() => !!navigator.serviceWorker.controller), "app controlado pelo modo offline");
+    ok(!(await pg.$("#nova-versao")), "sem versão nova, sem aviso");
+    swExtra = "versao-de-teste-" + Date.now();
+    await pg.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); // como voltar para o app
+    await pg.waitForSelector("#nova-versao", { timeout: 8000 }).catch(() => { });
+    ok(!!(await pg.$("#nova-versao")), "ao voltar para o app com versão nova publicada, aparece o aviso");
+    ok(pg.url().includes("/apps/hub/") && (await pg.textContent("#view")).includes("Tarefa importada"), "o app não recarrega sozinho");
+    await Promise.all([pg.waitForNavigation(), pg.click("#nova-versao")]); await pg.waitForTimeout(400);
+    ok(!(await pg.$("#nova-versao")) && (await pg.textContent("#view")).includes("Tarefa importada"), "tocar no aviso atualiza e os dados continuam");
+    swExtra = "";
+  }
+  await ctx.close();
 
   // 8. sincronização entre dois aparelhos usando a chave da Trilha
   const TK = "github_pat_" + "x".repeat(40);
