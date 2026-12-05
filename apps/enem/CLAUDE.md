@@ -4,7 +4,14 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## O que faz
 - **Hoje**: próximo passo do dia ("Estudar agora"), sessão livre, foco com cronômetro, plano da semana.
-- **Trilha**: 122 conteúdos em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**`, `*itálico*` e `[[fig:nome]]` (figura SVG de `fonte/dados/figuras.json`, gerado por `figuras.py`, que também põe o marcador no texto; 12 figuras em Matemática e Natureza).
+- **Trilha**: 129 conteúdos (122 + 7 de Matemática básica) em 4 áreas (LC, CH, CN, MT), todos com status, texto-base, videoaula e roteiro "O que você precisa saber". Os 40 que faltavam (Português, Literatura, Leitura, Inglês, Biologia, Física, Química) foram escritos em 03/12/2026 (`fonte_lc2.py`, `fonte_cn2.py`). O texto-base aceita `## título`, `- lista`, `> exemplo`, `**negrito**`, `*itálico*` e `[[fig:nome]]` (figura SVG de `fonte/dados/figuras.json`, gerado por `figuras.py`, que também põe o marcador no texto; 12 figuras em Matemática e Natureza).
+- **Jeito de estudar por matéria** (desde 05/12/2026; `exercicios-logica.js`, `MODO`): cada disciplina tem um modo, que decide as etapas numeradas do conteúdo (as outras ficam em **Material de apoio**, opcional):
+  - **Treino pesado** (Matemática básica, Matemática): treino até dominar e, na Matemática, questões do ENEM.
+  - **Conceito e memória** (Biologia, Física, Química): texto, vídeo, lembrar e praticar (flashcards e exercícios), questões.
+  - **Ver e aplicar** (Humanas, Redação): vídeo, texto, resumo, questões.
+  - **Interpretação** (Linguagens): texto e pelo menos 10 questões.
+- **Treino até dominar**: cada item de "O que você precisa saber" vira um treino (`fonte/dados/habilidades.json`). Item de exercício: explicação curta, exemplo resolvido, diagnóstico de 10 (acertou 9, pula; errou 2, para) e blocos de 20 com teclado na tela e correção na hora. Domina com 90% em 2 blocos de dias diferentes e 60 exercícios no total. Item de memória: flashcard; domina ao lembrar em 2 dias diferentes (volta em 1 e 3 dias). **Treino misturado** (10 exercícios de todos os itens) na revisão. Os exercícios são infinitos: geradores em `geradores-mt.js` e `geradores-cn.js`.
+- **Matemática básica** (desde 05/12/2026): primeira disciplina de Matemática (7 conteúdos, código do caderno `MB`), só treino, sem questões do ENEM. Ficou separada para não mudar os códigos `MAT` do caderno.
 - **Questões**: banco de questões com filtros em cascata, simulados, revisão espaçada, favoritas, notas e caderno de erros (ponte com o caderno físico: código e foto da página).
 - **Progresso**: desempenho por área, nota estimada pela TRI e aba da Fátima.
 - **Dados**: provas oficiais do ENEM (2009–2025) baixadas sob demanda, backup e restauração, sincronização entre aparelhos.
@@ -25,18 +32,21 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 - `index.html`: o app inteiro, **gerado**. Não edite à mão.
 - `fonte/app.src.html`: código-fonte do app (HTML, CSS e JS num arquivo só). A lógica e a interface estão misturadas aqui.
 - `fonte/fatima.html`: tela de escolha de pessoa e área da Fátima, embutida no index pelo build.
-- `fonte/build.py`: monta o app. Troca os marcadores `/*TAX*/`, `/*SEED*/`, `/*TERMO*/`, `/*CONT*/`, `/*SABER*/`, `/*INC*/` e `/*FIG*/` pelos JSON de `fonte/dados/` e embute o fatima.html.
+- `fonte/build.py`: monta o app. Troca os marcadores `/*TAX*/`, `/*SEED*/`, `/*TERMO*/`, `/*CONT*/`, `/*SABER*/`, `/*HAB*/`, `/*INC*/` e `/*FIG*/` pelos JSON de `fonte/dados/` e embute o fatima.html.
   Fluxo: `cd fonte && python3 build.py && cp index.html ../index.html` (o `fonte/index.html` não vai para o repositório).
 - `fonte/dados/`: trilha (`trilha-ordem.json`), taxonomia, TRI, textos e vídeos por conteúdo (`conteudos-*.json`, `saber.json`), questões incompletas, além dos scripts que geram esses JSON (`fonte_*.py`, `gera_ch.py`). Nada pessoal: o app publicado começa vazio.
 - `fonte/converter*.py`, `classificar*.py`, `casar_tri*.py`, `enriquecer.py`, `novos_anos.py`: scripts que geram os pacotes de provas.
 - `fonte/dados/explicacoes.json` + `fonte/explicar.py`: explicações escritas à mão (e correções de assunto) aplicadas aos pacotes; sobem a versão do pacote. Começaram pelas 11 questões erradas até 03/12/2026.
 - `packs/`: provas oficiais em JSON (`enem-AAAA.json`, cerca de 115 MB) e `index.json`. O app baixa via `fetch('packs/…')`.
+- `exercicios-logica.js`: modos por matéria, critério de domínio, conferência de respostas (aceita 3,5 · 7/2 · −4 · 1.200), flashcards e junção (`mesclarHab`). `geradores-mt.js` e `geradores-cn.js` registram os geradores de exercícios. Testes: `testes/exercicios.test.js` (todo gerador aceita a própria resposta; todo item do `habilidades.json` aponta para um gerador que existe).
+- `fonte/dados/fonte_habilidades.py` (+ `fonte_hab_mt.py`, `fonte_hab_cn.py`): gera `habilidades.json` (explicação e exemplo de cada item de exercício, pergunta e resposta de cada flashcard) e põe a Matemática básica no `saber.json` e no `trilha-ordem.json`. Rodar de dentro de `fonte/dados/`.
 - `fatima-logica.js`: validação e junção do progresso da Fátima (`limparF`, `mesclarF`, `pacote`). Carregado pelo `fatima.html`.
 - `sw.js`: service worker. Cache `enem-app-vN` (só apaga caches com prefixo `enem-`); a página vem sempre da rede primeiro e os packs não passam pelo cache. Suba o número da versão quando mudar os arquivos fixos. Procura versão nova ao abrir e ao voltar para a tela; mostra "Versão nova pronta · Atualizar" e só recarrega quando o dono toca, depois de salvar (desde 05/12/2026; teste em `apps/hub/testes/versao-nova.js`).
 - `manifest.webmanifest`, `icon.svg`: PWA.
 
 ## Onde ficam os dados
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
+- **Treino** (desde 05/12/2026): `estado.mapa[conteúdo].hab[i].reg` = lista de `{ts, d, t, n, ok}` (t: `d` diagnóstico, `b` bloco, `p` treino interrompido, `r` misturado, `c` flashcard). A sincronização une as listas (`mesclarHab`), nunca sobrescreve. O treino em andamento fica em `estado.exAt` (só neste aparelho) e volta se o app fechar; sair no meio grava o que foi feito como `p`.
 - **localStorage** `atlas:trilha:resumo` (desde 05/12/2026): a cada salvamento, `resumoAtlas()` grava números agregados (por área e disciplina: conteúdos finalizados/total, questões, acertos, nota TRI; e o total de simulados) para as submetas do ATLAS. Só leitura do lado do hub; o progresso continua só no IndexedDB.
 - **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
 - **Progresso da Fátima**: IndexedDB `fatima` no aparelho dela (+ `copias-fatima`, uma por dia). Com a chave do Everton colada em Ajustes de leitura (fica em `atlas:sync-token`), cada lição vai sozinha para `atlas/fatima.json` (estado completo + resumo); a junção (`fatima-logica.js`, `mesclarF`) une sessões e nunca apaga nada, e um celular novo recupera tudo. A aba Progresso › Fátima do Everton busca esse arquivo sozinha. O envio pelo WhatsApp continua como alternativa.
@@ -54,6 +64,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_fatima_sync.py` cobre o envio automático da Fátima com GitHub simulado (envio, recebimento no painel, celular novo). A lógica da junção tem testes `node --test` em `testes/fatima.test.js`.
 - `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
 - `teste_movimento.py` cobre as animações e o "reduzir movimento" (o servidor dele começa na raiz do repositório, para achar `../../shared/`). Nos outros testes, o servidor começa em `apps/enem/` e os arquivos de `shared/` aparecem como 404 no console, sem falhar.
+- `teste_treino.py` cobre os modos por matéria, o diagnóstico, os blocos, o teclado, o treino que volta depois de fechar, os flashcards e a junção do `hab`.
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.

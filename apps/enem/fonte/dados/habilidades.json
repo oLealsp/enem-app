@@ -1,0 +1,1294 @@
+{
+"Adição e subtração": [
+{
+"g": "soma",
+"e": "Arme a conta com **unidade embaixo de unidade, dezena embaixo de dezena**. Some da direita para a esquerda. Quando uma coluna passar de 9, escreva só a unidade e leve 1 para a coluna da esquerda (o \"vai um\").",
+"x": "> 2.475 + 1.638: unidades 5 + 8 = 13 (escreve 3, vai 1). Dezenas 7 + 3 + 1 = 11 (escreve 1, vai 1). Centenas 4 + 6 + 1 = 11 (escreve 1, vai 1). Milhares 2 + 1 + 1 = 4. Resultado: 4.113."
+},
+{
+"g": "subtracao",
+"e": "Arme a conta com o maior em cima. Quando o algarismo de cima for menor que o de baixo, **pegue 1 emprestado** da coluna da esquerda: ele vale 10 na coluna atual. Para conferir, some o resultado com o número de baixo: tem que dar o de cima.",
+"x": "> 5.203 − 1.768: 3 − 8 não dá; o 0 da dezena não tem o que emprestar, então o 2 da centena empresta para a dezena (vira 10) e a dezena empresta para a unidade: 13 − 8 = 5, 9 − 6 = 3, 1 − 7 não dá, empresta do 5: 11 − 7 = 4, 4 − 1 = 3. Resultado: 3.435. Prova: 3.435 + 1.768 = 5.203."
+},
+{
+"g": "somaMental",
+"e": "Troque o número \"feio\" por um redondo perto dele, faça a conta fácil e **devolva a diferença**. Somou a mais? Tire. Tirou a mais? Devolva. É assim que se ganha tempo na prova.",
+"x": "> 198 + 47: 200 + 47 = 247; como somei 2 a mais, tiro 2: 245.\n> 503 − 298: 503 − 300 = 203; tirei 2 a mais, devolvo: 205."
+},
+{
+"g": "probSomaSub",
+"e": "Leia o problema e pergunte: está **juntando** (soma) ou **tirando, comparando, quanto falta** (subtração)? Escreva a conta antes de fazer. \"Quanto a mais\", \"diferença\" e \"troco\" são subtração.",
+"x": "> Paguei com R$ 100 uma compra de R$ 37 e outra de R$ 28. Total gasto: 37 + 28 = 65. Troco: 100 − 65 = R$ 35."
+}
+],
+"Multiplicação e tabuada": [
+{
+"g": "tabuada",
+"e": "A tabuada é a base de tudo (frações, MMC, porcentagem). Truques: **× 5** é metade de × 10; **× 9** é × 10 menos o número; **× 4** é dobrar duas vezes; a ordem não importa (7 × 8 = 8 × 7). Se travar, parta de um fato que você sabe.",
+"x": "> 7 × 8: sei que 7 × 7 = 49, mais um 7 = 56.\n> 9 × 6: 10 × 6 = 60, menos 6 = 54."
+},
+{
+"g": "mult2",
+"e": "Separe o número de dois algarismos em **dezenas + unidades**, multiplique cada parte e some. É o que a conta armada faz, só que mais fácil de controlar de cabeça.",
+"x": "> 234 × 36 = 234 × 30 + 234 × 6 = 7.020 + 1.404 = 8.424."
+},
+{
+"g": "mult10",
+"e": "Multiplicar por 10, 100 ou 1.000 é acrescentar 1, 2 ou 3 zeros no fim do número inteiro. Com número decimal, a vírgula anda para a direita (você treina isso em Números decimais).",
+"x": "> 47 × 100 = 4.700.\n> 350 × 1.000 = 350.000."
+},
+{
+"g": "probMult",
+"e": "Multiplicação é **soma repetida**: \"cada\", \"por\" e \"vezes\" pedem ×. Preço unitário × quantidade dá o total; comprimento × largura dá a área do retângulo.",
+"x": "> 12 caixas com 24 latas cada: 12 × 24 = 288 latas."
+}
+],
+"Divisão": [
+{
+"g": "divResto",
+"e": "Dividir é perguntar **quantas vezes o divisor cabe** no dividendo. O que sobra é o resto, que é sempre menor que o divisor. Prova real: divisor × quociente + resto = dividendo.",
+"x": "> 47 ÷ 5: 5 cabe 9 vezes (5 × 9 = 45) e sobram 2. Quociente 9, resto 2. Prova: 5 × 9 + 2 = 47."
+},
+{
+"g": "div2",
+"e": "Pegue as primeiras casas do dividendo até formar um número maior que o divisor. **Estime** quantas vezes o divisor cabe (arredonde o divisor de cabeça), multiplique, subtraia e baixe o próximo algarismo. Repita.",
+"x": "> 1.632 ÷ 48: 163 ÷ 48 ≈ 3 (48 × 3 = 144), sobra 19. Baixa o 2: 192 ÷ 48 = 4. Resultado: 34."
+},
+{
+"g": "divisib",
+"e": "- **2**: termina em par (0, 2, 4, 6, 8).\n- **3**: a soma dos algarismos é múltiplo de 3.\n- **5**: termina em 0 ou 5.\n- **9**: a soma dos algarismos é múltiplo de 9.\n- **10**: termina em 0.\nServem para simplificar frações e fatorar rápido.",
+"x": "> 4.383: soma 4 + 3 + 8 + 3 = 18, múltiplo de 3 e de 9. Então 4.383 é divisível por 3 e por 9, mas não por 2 (é ímpar)."
+},
+{
+"g": "probDiv",
+"e": "Divisão aparece como \"repartir igualmente\" ou \"quantos cabem\". Atenção ao **resto**: se ninguém pode ficar de fora (pessoas em vans), arredonde **para cima**; se só valem os grupos completos (caixas cheias), fique com a parte inteira.",
+"x": "> 50 pessoas em vans de 15 lugares: 50 ÷ 15 = 3 e sobram 5. Os 5 também vão: 4 vans."
+}
+],
+"Expressões numéricas": [
+{
+"g": "ordemOps",
+"e": "A ordem é sempre: **1) parênteses, 2) potências e raízes, 3) multiplicação e divisão (na ordem em que aparecem), 4) soma e subtração (na ordem em que aparecem)**. Fazer da esquerda para a direita sem olhar a ordem é o erro mais comum.",
+"x": "> 5 + 3 × 4 = 5 + 12 = 17 (e não 8 × 4 = 32).\n> 20 − 12 ÷ 4 = 20 − 3 = 17."
+},
+{
+"g": "expColchetes",
+"e": "Resolva **de dentro para fora**: primeiro os parênteses ( ), depois os colchetes [ ], depois as chaves { }. Dentro de cada um, vale a ordem das operações.",
+"x": "> 30 − [4 + (9 − 5) × 2] = 30 − [4 + 4 × 2] = 30 − [4 + 8] = 30 − 12 = 18."
+},
+{
+"g": "quadCubo",
+"e": "Potência é multiplicação repetida: 5² = 5 × 5 = 25; 2³ = 2 × 2 × 2 = 8. Decore os quadrados de 1 a 15. **Cuidado com o sinal**: (−3)² = 9, mas −3² = −9 (sem parêntese, o expoente vale só para o 3).",
+"x": "> 12² = 144. 4³ = 64. (−5)² = 25. −5² = −25."
+}
+],
+"Números primos, MMC e MDC": [
+{
+"g": "primo",
+"e": "Primo é o número que tem **exatamente dois divisores**: 1 e ele mesmo. O 1 não é primo. O 2 é o único primo par. Primos até 50: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47. Para testar, tente dividir pelos primos 2, 3, 5, 7…",
+"x": "> 91 parece primo, mas 91 = 7 × 13. Já 97 não é divisível por 2, 3, 5 nem 7 (e 11 × 11 já passa de 97): é primo."
+},
+{
+"g": "fatorar",
+"e": "Divida pelo **menor primo** que conseguir (2, depois 3, 5, 7…) até chegar a 1. Os divisores usados, multiplicados, formam a decomposição. Agrupe os repetidos como potência.",
+"x": "> 360 ÷ 2 = 180 ÷ 2 = 90 ÷ 2 = 45 ÷ 3 = 15 ÷ 3 = 5 ÷ 5 = 1. Então 360 = 2³ × 3² × 5."
+},
+{
+"g": "mmc",
+"e": "MMC é o **menor múltiplo comum**. Fatore os números e pegue **todos os primos, cada um com o maior expoente**. Outro jeito: liste os múltiplos do maior até achar um que o outro também divide.",
+"x": "> MMC(12, 18): 12 = 2² × 3; 18 = 2 × 3². Pego 2² e 3²: 4 × 9 = 36."
+},
+{
+"g": "mdc",
+"e": "MDC é o **maior divisor comum**. Fatore e pegue **só os primos que aparecem nos dois, com o menor expoente**.",
+"x": "> MDC(48, 60): 48 = 2⁴ × 3; 60 = 2² × 3 × 5. Comuns: 2² e 3. MDC = 4 × 3 = 12."
+},
+{
+"g": "probMmcMdc",
+"e": "**MMC**: coisas que se repetem e você quer saber quando **coincidem de novo** (ônibus, remédios, luzes piscando). **MDC**: você quer **dividir em partes iguais do maior tamanho possível** ou montar o maior número de grupos iguais sem sobra.",
+"x": "> Remédio A a cada 6 h e B a cada 8 h, tomados juntos agora: juntos de novo em MMC(6, 8) = 24 h.\n> Cortar barras de 18 m e 24 m em pedaços iguais e máximos: MDC(18, 24) = 6 m."
+}
+],
+"Números decimais": [
+{
+"g": "decSoma",
+"e": "Coloque **vírgula embaixo de vírgula** e complete com zeros para os dois terem as mesmas casas. Depois é conta normal; a vírgula do resultado fica alinhada.",
+"x": "> 12,5 + 3,78 → 12,50 + 3,78 = 16,28.\n> 10 − 2,35 → 10,00 − 2,35 = 7,65."
+},
+{
+"g": "decMult",
+"e": "Multiplique **como se não houvesse vírgula**. Depois conte quantas casas decimais os dois números têm juntos e coloque a vírgula no resultado com essa quantidade de casas.",
+"x": "> 2,5 × 1,2: 25 × 12 = 300. São 1 + 1 = 2 casas: 3,00 = 3."
+},
+{
+"g": "decDiv",
+"e": "Se o **divisor** tem vírgula, multiplique dividendo e divisor por 10, 100… até o divisor ficar inteiro (o resultado não muda). Aí divida normalmente; quando passar pela vírgula do dividendo, ponha a vírgula no quociente.",
+"x": "> 4,5 ÷ 0,15 = 450 ÷ 15 = 30.\n> 7,2 ÷ 4 = 1,8."
+},
+{
+"g": "decComp",
+"e": "Para comparar, **complete com zeros** até terem as mesmas casas e compare como inteiros: 0,5 = 0,50 > 0,45. Para arredondar, olhe o algarismo seguinte à casa desejada: **5 ou mais, sobe 1**; menos de 5, mantém.",
+"x": "> 3,47 com uma casa: o seguinte é 7, sobe: 3,5.\n> 2,749 com duas casas: o seguinte é 9, sobe: 2,75."
+},
+{
+"g": "dec10",
+"e": "× 10, 100, 1.000: a vírgula anda **1, 2, 3 casas para a direita**. ÷ 10, 100, 1.000: anda para a **esquerda**. Complete com zeros se faltar casa.",
+"x": "> 3,25 × 100 = 325.\n> 4,7 ÷ 1.000 = 0,0047."
+}
+],
+"Unidades de medida": [
+{
+"g": "uComp",
+"e": "Escada: **km → hm → dam → m → dm → cm → mm**. Cada degrau para baixo, × 10; para cima, ÷ 10. Os mais usados: 1 km = 1.000 m; 1 m = 100 cm; 1 cm = 10 mm.",
+"x": "> 2,5 km = 2.500 m. 340 cm = 3,4 m. 75 mm = 7,5 cm."
+},
+{
+"g": "uMassa",
+"e": "1 t = 1.000 kg; 1 kg = 1.000 g; 1 g = 1.000 mg. De unidade maior para menor, **multiplique** (o número fica maior); de menor para maior, **divida**.",
+"x": "> 3,2 kg = 3.200 g. 450 g = 0,45 kg. 2,5 t = 2.500 kg."
+},
+{
+"g": "uCap",
+"e": "1 L = 1.000 mL. **1 dm³ = 1 L** e 1 cm³ = 1 mL. **1 m³ = 1.000 L** (uma caixa de 1 m × 1 m × 1 m). Essas ligações entre volume e capacidade caem muito no ENEM.",
+"x": "> 2,5 m³ = 2.500 L. 750 mL = 0,75 L. 300 cm³ = 300 mL."
+},
+{
+"g": "uTempo",
+"e": "1 h = 60 min; 1 min = 60 s; 1 h = 3.600 s. **Hora decimal não é minuto**: 1,5 h = 1 h 30 min (0,5 × 60), e 2,25 h = 2 h 15 min. Para passar minutos para horas, divida por 60.",
+"x": "> 1,75 h = 1 h + 0,75 × 60 min = 1 h 45 min = 105 min.\n> 150 min = 150 ÷ 60 = 2,5 h."
+}
+],
+"Números inteiros, racionais, irracionais": [
+{
+"g": "nClassif",
+"e": "Os conjuntos ficam um dentro do outro: **ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ**. Naturais: 0, 1, 2… Inteiros: inclui os negativos. Racionais: tudo que vira fração a/b (decimais exatos e dízimas periódicas também). Irracionais: decimais infinitos **sem período** (π, √2). O \"menor conjunto\" é o mais apertado que contém o número.",
+"x": "> √25 = 5: natural. −8: inteiro. 0,75 = 3/4: racional. √3 = 1,732…: irracional."
+},
+{
+"g": "nRacIrr",
+"e": "Dízima periódica repete um bloco para sempre (0,333…), então **sempre vira fração**: é racional. π e √2 têm infinitas casas **sem nunca repetir um bloco**: não existem dois inteiros cuja divisão dê isso, por isso são irracionais. Raiz exata (√16 = 4) é racional; raiz não exata de número natural é irracional.",
+"x": "> 0,121212… = 12/99: racional. √49 = 7: racional. √50 = 7,071…: irracional."
+},
+{
+"g": "nFracDec",
+"e": "**Fração → decimal**: divida o numerador pelo denominador. **Dízima → fração**: o período vai no numerador e, no denominador, um 9 para cada algarismo do período (0,7777… = 7/9; 0,3636… = 36/99). Simplifique no fim.",
+"x": "> 3/8 = 3 ÷ 8 = 0,375.\n> 0,454545… = 45/99 = 5/11."
+},
+{
+"g": "nReta",
+"e": "Na reta, **quanto mais à esquerda, menor**. Entre negativos, o de maior tamanho é o menor (−8 < −3). Para localizar uma fração, transforme em decimal ou em número misto: −7/3 = −2,33…, fica entre −3 e −2.",
+"x": "> Ordem crescente de 0,5; −1,2; −3/4; 2: −1,2 < −0,75 < 0,5 < 2."
+},
+{
+"g": "nSinais",
+"e": "- **Soma**: sinais iguais, soma e mantém o sinal; diferentes, subtrai e fica o sinal do maior.\n- **Subtração**: troque por soma do oposto: a − (−b) = a + b.\n- **Multiplicação e divisão**: sinais iguais dão **+**, diferentes dão **−**.",
+"x": "> (−7) + 3 = −4. 5 − (−2) = 7. (−4) × (−6) = 24. (−18) ÷ 3 = −6."
+}
+],
+"Frações e operações fundamentais": [
+{
+"g": "fSoma",
+"e": "Só dá para somar frações com o **mesmo denominador**. Ache o MMC dos denominadores, transforme cada fração (divida o MMC pelo denominador e multiplique pelo numerador) e some os numeradores. Simplifique no final.",
+"x": "> 1/4 + 5/6: MMC(4, 6) = 12. 1/4 = 3/12 e 5/6 = 10/12. Soma: 13/12."
+},
+{
+"g": "fMultDiv",
+"e": "**Multiplicação**: numerador × numerador e denominador × denominador (dá para simplificar cruzado antes). **Divisão**: mantém a primeira e multiplica pelo **inverso da segunda**.",
+"x": "> 2/3 × 9/4 = 18/12 = 3/2.\n> 3/5 ÷ 9/10 = 3/5 × 10/9 = 30/45 = 2/3."
+},
+{
+"g": "fSimplif",
+"e": "Simplificar é dividir numerador e denominador **pelo mesmo número** até não dar mais (use os critérios de divisibilidade ou o MDC). Frações equivalentes: multiplique ou divida em cima e embaixo pelo mesmo número; o valor não muda.",
+"x": "> 24/36: ÷ 12 (o MDC) → 2/3.\n> 3/4 = x/20 → o 4 virou 20 (× 5), então x = 3 × 5 = 15."
+},
+{
+"g": "fDeQtd",
+"e": "\"a/b de N\" é **dividir N por b e multiplicar por a**. Vale para porcentagem também (25% = 1/4).",
+"x": "> 2/3 de 90: 90 ÷ 3 = 30; 30 × 2 = 60.\n> 3/8 de 400: 400 ÷ 8 = 50; 50 × 3 = 150."
+},
+{
+"g": "fExpr",
+"e": "A ordem das operações vale para frações: **multiplicação e divisão antes de soma e subtração**, e parênteses antes de tudo. Faça uma etapa por linha para não se perder.",
+"x": "> 1/2 + 1/3 × 3/4 = 1/2 + 3/12 = 1/2 + 1/4 = 2/4 + 1/4 = 3/4."
+}
+],
+"Potenciação, radiciação e propriedades": [
+{
+"g": "pProp",
+"e": "Mesma base:\n- **Multiplicação**: soma os expoentes: aᵐ · aⁿ = aᵐ⁺ⁿ.\n- **Divisão**: subtrai: aᵐ ÷ aⁿ = aᵐ⁻ⁿ.\n- **Potência de potência**: multiplica: (aᵐ)ⁿ = aᵐ·ⁿ.\nErro clássico: 2³ · 2⁴ não é 4⁷ nem 2¹².",
+"x": "> 3⁵ · 3² = 3⁷. 10⁸ ÷ 10³ = 10⁵. (2³)⁴ = 2¹²."
+},
+{
+"g": "pZeroNeg",
+"e": "**Expoente zero**: todo número (diferente de 0) elevado a 0 dá 1. **Expoente negativo**: inverte a base e o expoente fica positivo: a⁻ⁿ = 1/aⁿ. Fração com expoente negativo: (a/b)⁻ⁿ = (b/a)ⁿ.",
+"x": "> 7⁰ = 1. 2⁻³ = 1/2³ = 1/8. (2/3)⁻² = (3/2)² = 9/4."
+},
+{
+"g": "pNotCient",
+"e": "Notação científica: **um número de 1 a menos de 10 vezes uma potência de 10**. Conte quantas casas a vírgula anda: para a esquerda (número grande), expoente positivo; para a direita (número pequeno), negativo. Para multiplicar, multiplique os números e **some os expoentes**.",
+"x": "> 45.000.000 = 4,5 × 10⁷. 0,00032 = 3,2 × 10⁻⁴.\n> (3 × 10⁵) · (4 × 10²) = 12 × 10⁷ = 1,2 × 10⁸."
+},
+{
+"g": "pRaiz",
+"e": "Para simplificar, procure um **quadrado perfeito** que divide o número: √(a² · b) = a√b. Toda raiz vira potência de expoente fracionário: **ⁿ√(aᵐ) = a^(m/n)** (o índice da raiz vai para o denominador).",
+"x": "> √72 = √(36 · 2) = 6√2.\n> ∛(x²) = x^(2/3). √5 = 5^(1/2)."
+},
+{
+"g": "pRacional",
+"e": "Racionalizar é **tirar a raiz do denominador**. Com √a embaixo, multiplique em cima e embaixo por √a (porque √a · √a = a). Depois simplifique se der.",
+"x": "> 6/√3 = 6√3/3 = 2√3.\n> 1/√2 = √2/2."
+}
+],
+"Razão, proporção e regra de três": [
+{
+"g": "rRazao",
+"e": "Razão é uma **divisão que compara** duas grandezas. Velocidade = distância ÷ tempo (km/h); densidade = massa ÷ volume (g/cm³); escala = mapa ÷ real. Quando a pergunta é \"parte do total\", o total vai no denominador.",
+"x": "> 300 km em 4 h: 300 ÷ 4 = 75 km/h.\n> 12 aprovados em 30 alunos: 12/30 = 2/5."
+},
+{
+"g": "rPropFund",
+"e": "Proporção é a igualdade de duas razões: a/b = c/d. Propriedade fundamental: **produto dos meios = produto dos extremos** (a · d = b · c), o famoso \"multiplicar cruzado\".",
+"x": "> 3/5 = x/40 → 5x = 120 → x = 24."
+},
+{
+"g": "rDirInv",
+"e": "**Diretamente proporcionais**: uma dobra, a outra dobra (mais pães, mais caro). **Inversamente**: uma dobra, a outra cai pela metade (mais pedreiros, menos dias). Se não há razão fixa (idade e altura), não são proporcionais. Teste sempre dobrando.",
+"x": "> Velocidade e tempo na mesma viagem: dobrando a velocidade, o tempo cai pela metade → inversa."
+},
+{
+"g": "r3Simples",
+"e": "Monte a tabela com as duas grandezas, decida se é **direta ou inversa** e resolva:\n- **Direta**: multiplica cruzado.\n- **Inversa**: multiplica em linha reta (ou inverte uma das razões).",
+"x": "> 4 kg custam R$ 30; 10 kg custam? Direta: 4x = 300 → x = R$ 75.\n> 6 pedreiros fazem em 10 dias; 4 pedreiros? Inversa: 6 × 10 = 4x → x = 15 dias."
+},
+{
+"g": "rDivProp",
+"e": "Para dividir N em partes proporcionais a a, b, c: **some as partes** (a + b + c), divida N por essa soma (valor de cada parte) e multiplique pelo número de cada um.",
+"x": "> Dividir R$ 1.200 em partes proporcionais a 1, 2 e 3: soma 6; cada parte vale 200; recebem 200, 400 e 600."
+}
+],
+"Regra de três composta": [
+{
+"g": "r3Comp",
+"e": "Faça uma **tabela**: uma coluna por grandeza, uma linha por situação, com a incógnita (x) marcada. Isso evita misturar os números. Depois compare cada coluna com a do x, uma de cada vez.",
+"x": "> | operários | metros | dias |\n> | 4 | 200 | 10 |\n> | 6 | 450 | x |"
+},
+{
+"g": "r3cDirInv",
+"e": "Compare **cada grandeza com a incógnita**, separadamente, imaginando que as outras ficam paradas. Se aumentar essa grandeza faz o x aumentar, é **direta**; se faz o x diminuir, é **inversa**. Nunca compare duas grandezas que não são o x entre si.",
+"x": "> Dias (x) × operários: mais operários, menos dias → inversa.\n> Dias (x) × metros de muro: mais metros, mais dias → direta."
+},
+{
+"g": "r3Comp",
+"e": "Escreva a razão do x igual ao **produto das outras razões**, invertendo as que são inversas. Ou pense como \"rendimento por unidade\": quanto **1 operário faz em 1 dia** e escale.",
+"x": "> 4 operários fazem 200 m em 10 dias. 6 operários, 450 m? 1 operário faz 200 ÷ (4 × 10) = 5 m por dia. 6 operários fazem 30 m por dia → 450 ÷ 30 = 15 dias."
+},
+{
+"g": "r3Comp",
+"e": "Problemas de produção (máquinas, horas, peças), obras (operários, dias, metros) e consumo (pessoas, dias, comida) usam o mesmo método: tabela, direta ou inversa com o x, conta. O jeito do **rendimento por unidade** costuma ser o mais rápido.",
+"x": "> 5 pessoas comem 30 kg em 6 dias. 8 pessoas em 9 dias? Cada pessoa come 30 ÷ (5 × 6) = 1 kg por dia → 8 × 9 × 1 = 72 kg."
+}
+],
+"Porcentagem e juros simples": [
+{
+"g": "pcValor",
+"e": "Porcentagem é fração de denominador 100: **p% = p/100**. Para achar p% de um valor, multiplique pelo decimal. Para saber \"quanto por cento\", faça parte ÷ todo e multiplique por 100.",
+"x": "> 15% de 240 = 0,15 × 240 = 36.\n> 18 de 72 = 18 ÷ 72 = 0,25 = 25%."
+},
+{
+"g": "pcFator",
+"e": "Em vez de calcular o aumento e somar, use o **fator multiplicativo**: aumento de i% → × (1 + i); desconto de i% → × (1 − i). É mais rápido e evita erro.",
+"x": "> R$ 80 com 15% de aumento: 80 × 1,15 = R$ 92.\n> R$ 80 com 15% de desconto: 80 × 0,85 = R$ 68."
+},
+{
+"g": "pcSucess",
+"e": "Aumentos e descontos seguidos **não se somam**: **multiplique os fatores**. +20% e depois −20% dá 1,2 × 0,8 = 0,96, ou seja, queda de 4% (e não 0%).",
+"x": "> +10% e depois +10%: 1,1 × 1,1 = 1,21 → aumento total de 21%."
+},
+{
+"g": "pcVar",
+"e": "Variação percentual = **(novo − antigo) ÷ antigo**. Sempre divida pelo valor **de antes**. Resultado negativo é queda.",
+"x": "> De 50 para 65: (65 − 50) ÷ 50 = 0,3 = 30% de aumento.\n> De 80 para 60: −20 ÷ 80 = −0,25 = queda de 25%."
+},
+{
+"g": "pcJuros",
+"e": "Juros simples: o juro de cada mês é sempre sobre o capital inicial. **J = C · i · t** (i em decimal, i e t na mesma unidade de tempo) e **M = C + J**.",
+"x": "> R$ 2.000 a 3% ao mês por 5 meses: J = 2.000 × 0,03 × 5 = R$ 300; M = R$ 2.300."
+}
+],
+"Razão, escalas e gráficos": [
+{
+"g": "esEscala",
+"e": "Escala 1 : N quer dizer que **1 cm no mapa vale N cm no real**. Real = mapa × N. Depois converta: 100.000 cm = 1 km (corte 5 zeros).",
+"x": "> Escala 1 : 250.000; 4 cm no mapa = 1.000.000 cm = 10 km."
+},
+{
+"g": "esGrafico",
+"e": "Antes de calcular, leia **título, eixos e unidades** (mil? %?). Barras e colunas comparam categorias; linhas mostram evolução no tempo; setores (pizza) mostram partes de um todo (somam 100%).",
+"x": "> Gráfico de setores: 25% de 360 alunos preferem futebol → 0,25 × 360 = 90 alunos."
+},
+{
+"g": "esVariacao",
+"e": "Diferencie **variação absoluta** (a diferença: novo − antigo) e **variação percentual** (diferença ÷ antigo). O ENEM gosta de perguntar qual período teve o maior crescimento: compare as diferenças certas.",
+"x": "> 1.200 em 2020 e 1.500 em 2021: variação absoluta 300; percentual 300 ÷ 1.200 = 25%."
+},
+{
+"f": "Como identificar um gráfico enganoso?",
+"v": "Olhe o **eixo vertical**: se não começa no zero (eixo cortado), diferenças pequenas parecem enormes. Desconfie também de escala irregular (intervalos diferentes entre as marcas), figuras em 3D ou desenhos que aumentam em duas dimensões ao mesmo tempo (uma área dobrada parece quadruplicada) e de períodos escolhidos a dedo. Confira sempre os números, não o tamanho do desenho."
+}
+],
+"Equações do 1º grau e manipulação algébrica": [
+{
+"g": "eqIsolar",
+"e": "O objetivo é deixar **x sozinho**. O que soma de um lado passa subtraindo para o outro (e vice-versa); o que multiplica passa dividindo. Ou pense em **fazer a mesma coisa dos dois lados**, como uma balança.",
+"x": "> 5x − 7 = 2x + 8 → 5x − 2x = 8 + 7 → 3x = 15 → x = 5."
+},
+{
+"g": "eqTraduzir",
+"e": "Dê nome ao que não se sabe (x) e traduza frase por frase: \"o dobro\" = 2x; \"a metade\" = x/2; \"3 a mais\" = x + 3; \"é igual a\" = \"=\". Depois resolva e **confira na história**.",
+"x": "> \"A soma de um número com o seu triplo é 48\": x + 3x = 48 → x = 12."
+},
+{
+"g": "eqSistema",
+"e": "Duas incógnitas pedem duas equações. **Adição**: some (ou subtraia) as equações para uma letra sumir. **Substituição**: isole uma letra numa equação e coloque na outra.",
+"x": "> x + y = 10 e x − y = 4: somando, 2x = 14 → x = 7 e y = 3."
+},
+{
+"g": "eqProdNot",
+"e": "- **(a + b)² = a² + 2ab + b²**\n- **(a − b)² = a² − 2ab + b²**\n- **(a + b)(a − b) = a² − b²**\nO erro mais comum é esquecer o termo do meio: (x + 3)² não é x² + 9.",
+"x": "> (x + 5)² = x² + 10x + 25. (2x − 1)² = 4x² − 4x + 1. (x + 4)(x − 4) = x² − 16."
+}
+],
+"Conjuntos e operações": [
+{
+"g": "cjSoA",
+"e": "No diagrama de Venn, cada círculo é um conjunto e a parte em comum é a **interseção**. Preencha **sempre de dentro para fora**: primeiro a interseção, depois \"só A\" (n(A) − interseção) e \"só B\". Fórmula: n(A ∪ B) = n(A) + n(B) − n(A ∩ B).",
+"x": "> n(A) = 30, n(B) = 25, n(A ∩ B) = 10: só A = 20, só B = 15, n(A ∪ B) = 45."
+},
+{
+"g": "cjOper",
+"e": "- **União (A ∪ B)**: tudo o que está em A ou em B, sem repetir.\n- **Interseção (A ∩ B)**: só o que está nos dois.\n- **Diferença (A − B)**: o que está em A e não está em B.",
+"x": "> A = {1, 2, 3, 4} e B = {3, 4, 5}: A ∪ B = {1, 2, 3, 4, 5}; A ∩ B = {3, 4}; A − B = {1, 2}."
+},
+{
+"g": "cjPesquisa",
+"e": "Problemas de pesquisa: **comece pelo meio** (quem marcou as duas opções), depois calcule quem marcou só uma, e por fim quem não marcou nenhuma = total − (quem marcou alguma).",
+"x": "> 100 pessoas, 60 leem jornal, 50 leem revista, 20 leem os dois. Só jornal 40, só revista 30, algum 90, nenhum 10."
+},
+{
+"g": "cjSimb",
+"e": "**Elemento com conjunto**: ∈ (pertence) ou ∉. **Conjunto com conjunto**: ⊂ (está contido) ou ⊄. Dica: se o lado esquerdo tem chaves { }, é conjunto, então use ⊂ ou ⊄.",
+"x": "> 3 ∈ {1, 3, 5}. 2 ∉ {1, 3, 5}. {1, 5} ⊂ {1, 3, 5}. {1, 2} ⊄ {1, 3, 5}."
+}
+],
+"Equação do 2º grau e inequações": [
+{
+"g": "q2Bhaskara",
+"e": "Equação ax² + bx + c = 0. Identifique a, b e c (com sinal!). Calcule **Δ = b² − 4ac**. As raízes são **x = (−b ± √Δ) / 2a**. Faça uma conta com + e outra com −.",
+"x": "> x² − 5x + 6 = 0: a = 1, b = −5, c = 6. Δ = 25 − 24 = 1. x = (5 ± 1)/2 → 3 ou 2."
+},
+{
+"g": "q2SomaProd",
+"e": "Para ax² + bx + c = 0: **soma das raízes = −b/a** e **produto = c/a**. Com a = 1, procure de cabeça dois números que somam −b e multiplicam c: resolve muitas equações sem Bhaskara.",
+"x": "> x² − 7x + 12 = 0: soma 7, produto 12 → raízes 3 e 4."
+},
+{
+"g": "q2Delta",
+"e": "O Δ diz quantas raízes reais existem:\n- **Δ > 0**: duas raízes diferentes (a parábola corta o eixo x em 2 pontos).\n- **Δ = 0**: uma raiz (duas iguais; toca o eixo em 1 ponto).\n- **Δ < 0**: nenhuma raiz real (não toca o eixo).",
+"x": "> x² + 2x + 5 = 0: Δ = 4 − 20 = −16 < 0 → nenhuma raiz real."
+},
+{
+"g": "q2Ineq",
+"e": "Resolva como equação, com uma regra a mais: **multiplicou ou dividiu por número negativo, vira o sinal** (> vira <). Em problemas (\"a partir de quando o plano A é mais barato?\"), monte a desigualdade e veja se a resposta precisa ser inteira.",
+"x": "> −2x + 4 > 10 → −2x > 6 → x < −3 (o sinal virou ao dividir por −2)."
+},
+{
+"g": "q2Area",
+"e": "Problema de área com medida desconhecida: chame a medida de x, monte **área = comprimento × largura**, passe tudo para um lado (= 0) e use Bhaskara ou soma e produto. **Descarte a raiz negativa**: medida não é negativa.",
+"x": "> Retângulo com comprimento 2 m maior que a largura e área 48 m²: x(x + 2) = 48 → x² + 2x − 48 = 0 → x = 6 (a outra raiz, −8, não serve)."
+}
+],
+"Funções (afim, quadrática, exponencial, logarítmica)": [
+{
+"g": "fnAfimLei",
+"e": "Função afim: **f(x) = ax + b**. O **b** é o valor fixo (o que se paga mesmo com x = 0); o **a** é o que se paga **por unidade**. Em problema de táxi, conta de celular ou academia, a lei sai direto da frase.",
+"x": "> Bandeirada de R$ 5 + R$ 2 por km: f(x) = 2x + 5. Para 10 km: 2 × 10 + 5 = R$ 25."
+},
+{
+"g": "fnCoef",
+"e": "O **coeficiente angular (a)** é a taxa: quanto y muda quando x aumenta 1. Calcule com dois pontos: **a = Δy/Δx**. O **coeficiente linear (b)** é onde a reta corta o eixo y (o valor inicial, x = 0).",
+"x": "> Pontos (1, 50) e (4, 140): a = (140 − 50)/(4 − 1) = 30. b = 50 − 30 × 1 = 20. f(x) = 30x + 20."
+},
+{
+"g": "fnVertice",
+"e": "Na parábola f(x) = ax² + bx + c, o vértice é o ponto de **máximo (a < 0)** ou **mínimo (a > 0)**. **xᵥ = −b/2a**; o valor máximo ou mínimo é f(xᵥ) (substitua). Lucro máximo, altura máxima e área máxima saem daqui.",
+"x": "> L(x) = −x² + 20x − 50: xᵥ = −20/(−2) = 10. L(10) = −100 + 200 − 50 = 50 (lucro máximo)."
+},
+{
+"g": "fnExpo",
+"e": "Crescimento exponencial: a cada período, **multiplica pelo mesmo fator** (não soma o mesmo valor). Fórmula: **N = N₀ · fator^(número de períodos)**. Dobra → fator 2; cai pela metade → fator 1/2; cresce 10% → fator 1,1.",
+"x": "> 500 bactérias que dobram a cada 3 h, depois de 12 h (4 períodos): 500 × 2⁴ = 8.000."
+},
+{
+"g": "fnLog",
+"e": "Logaritmo é o **expoente**: log_b(N) = x quer dizer bˣ = N. Ele aparece para descobrir o **tempo** num crescimento exponencial: isole a potência e aplique log dos dois lados (o ENEM dá os valores de log).",
+"x": "> log₂ 32 = 5 porque 2⁵ = 32.\n> 1,2ᵗ = 2 com log 2 = 0,3 e log 1,2 = 0,08: t = 0,3 ÷ 0,08 = 3,75."
+},
+{
+"g": "fnTipo",
+"e": "Pela forma do gráfico: **reta** = afim (horizontal = constante); **parábola** = quadrática; curva que **cresce cada vez mais rápido** e corta o eixo y em um valor positivo = exponencial; curva que **cresce cada vez mais devagar**, só para x > 0 = logarítmica.",
+"x": "> Valor de um carro que perde 15% ao ano: exponencial decrescente (multiplica por 0,85 a cada ano)."
+}
+],
+"Juros compostos e financiamentos": [
+{
+"g": "jcMontante",
+"e": "Nos juros compostos, o juro de cada mês entra no capital e **passa a render juro também**. **M = C · (1 + i)ᵗ**, com i em decimal. O ENEM costuma dar o valor da potência (ex.: 1,1³ = 1,331).",
+"x": "> R$ 1.000 a 10% ao mês por 3 meses: 1.000 × 1,1³ = 1.000 × 1,331 = R$ 1.331."
+},
+{
+"g": "jcVsSimples",
+"e": "Simples cresce em **linha reta** (soma o mesmo juro todo mês); compostos crescem em **curva exponencial** (multiplica pelo fator). Para 1 período dão o mesmo; depois, os compostos ganham sempre.",
+"x": "> R$ 1.000 a 10% em 2 meses: simples R$ 1.200; compostos 1.000 × 1,21 = R$ 1.210."
+},
+{
+"g": "jcAvistaPrazo",
+"e": "Para comparar à vista e a prazo, some **quanto se paga no total** em cada opção, ou descubra a **taxa de juros embutida**: juros ÷ valor à vista. Se a taxa embutida é maior do que o dinheiro renderia aplicado, compensa pagar à vista.",
+"x": "> R$ 900 à vista ou 2 × R$ 500: no parcelado paga R$ 100 a mais (11,1% sobre os 900)."
+},
+{
+"g": "jcEquiv",
+"e": "Taxas equivalentes em juros compostos **não se somam nem se multiplicam pelo tempo**: (1 + i_mensal)ⁿ = 1 + i_do_período. Quanto mais tempo, maior a diferença em relação aos juros simples.",
+"x": "> 10% ao mês em 2 meses: 1,1² = 1,21 → 21% (e não 20%)."
+}
+],
+"Estatística (média, mediana, moda, desvio padrão)": [
+{
+"g": "stMedia",
+"e": "**Média aritmética**: soma tudo e divide pela quantidade. **Média ponderada**: multiplica cada valor pelo seu peso, soma, e divide pela **soma dos pesos**.",
+"x": "> Notas 6, 8 e 10 com pesos 1, 2 e 3: (6 + 16 + 30) ÷ 6 = 52 ÷ 6 ≈ 8,67."
+},
+{
+"g": "stMediana",
+"e": "**Mediana**: o valor do meio **depois de ordenar**. Quantidade par: média dos dois do meio. **Moda**: o valor que mais aparece (pode haver mais de uma ou nenhuma).",
+"x": "> 7, 2, 9, 4, 4: ordenado 2, 4, 4, 7, 9 → mediana 4, moda 4.\n> 3, 8, 5, 10: ordenado 3, 5, 8, 10 → mediana (5 + 8)/2 = 6,5."
+},
+{
+"g": "stFreq",
+"e": "Numa tabela de frequência, cada valor aparece tantas vezes quanto a frequência indica. Média = **soma de (valor × frequência) ÷ total de frequências**. Histograma é o gráfico de colunas encostadas dessa tabela.",
+"x": "> Gols: 0 (3 jogos), 1 (5 jogos), 2 (2 jogos). Média = (0 + 5 + 4) ÷ 10 = 0,9 gol por jogo."
+},
+{
+"g": "stDesvio",
+"e": "Desvio padrão mede o **quanto os valores se espalham em torno da média**. Menor desvio = dados mais parecidos = **mais regular**. Somar o mesmo número a todos os valores não muda o desvio; se todos são iguais, o desvio é zero.",
+"x": "> Atleta A: tempos 10, 10, 11, 10. Atleta B: 8, 13, 9, 12. Médias parecidas, mas A é mais regular (menor desvio)."
+},
+{
+"g": "stMedida",
+"e": "Valores extremos (um salário muito alto) **puxam a média**; a **mediana** não se abala. Use moda para o \"mais comum\" (número de calçado, cor preferida). Use média quando os dados são parecidos e sem extremos.",
+"x": "> Salários 2, 2, 3, 3 e 40 mil: média 10 mil (enganosa), mediana 3 mil (representa melhor)."
+}
+],
+"Introdução à Geometria Plana": [
+{
+"g": "gaComp",
+"e": "**Complementares** somam 90°; **suplementares** somam 180°; **opostos pelo vértice** são iguais. Ângulo agudo < 90°; reto = 90°; obtuso > 90°; raso = 180°.",
+"x": "> Complemento de 35° = 55°. Suplemento de 35° = 145°. Se 2x + 10 e 50 são opostos pelo vértice, 2x + 10 = 50 → x = 20."
+},
+{
+"g": "gaParalelas",
+"e": "Duas paralelas cortadas por uma transversal formam ângulos que são **iguais** (correspondentes, alternos internos, alternos externos) ou que **somam 180°** (colaterais internos e externos). Na dúvida: agudos são iguais entre si, obtusos são iguais entre si, e um agudo + um obtuso = 180°.",
+"x": "> Um ângulo de 70°: o alterno interno mede 70° e o colateral interno mede 110°."
+},
+{
+"g": "gaSomaInt",
+"e": "Soma dos ângulos internos de um polígono de n lados: **S = (n − 2) · 180°** (dá para dividir em n − 2 triângulos). A soma dos ângulos **externos** é sempre 360°.",
+"x": "> Hexágono: (6 − 2) × 180 = 720°."
+},
+{
+"g": "gaRegular",
+"e": "Polígono regular tem lados e ângulos iguais. **Ângulo interno = (n − 2) · 180° ÷ n**; **ângulo externo = 360° ÷ n**; interno + externo = 180°.",
+"x": "> Octógono regular: externo 360 ÷ 8 = 45°, interno 135°."
+}
+],
+"Triângulos": [
+{
+"g": "trClassif",
+"e": "**Pelos lados**: equilátero (3 iguais), isósceles (2 iguais), escaleno (todos diferentes). **Pelos ângulos**: acutângulo (todos < 90°), retângulo (um de 90°), obtusângulo (um > 90°).",
+"x": "> Lados 5, 5, 8: isósceles. Ângulos 30°, 60°, 90°: retângulo."
+},
+{
+"g": "trSoma",
+"e": "A soma dos ângulos internos de qualquer triângulo é **180°**. No isósceles, os dois ângulos da base são iguais. No equilátero, cada ângulo mede 60°.",
+"x": "> Ângulos 50° e 70°: o terceiro mede 180 − 120 = 60°."
+},
+{
+"g": "trPitag",
+"e": "Só no **triângulo retângulo**: **hipotenusa² = cateto² + cateto²** (a² = b² + c²). A hipotenusa é o maior lado, oposto ao ângulo reto. Ternos que caem muito: 3-4-5, 5-12-13, 8-15-17 e seus múltiplos (6-8-10).",
+"x": "> Catetos 9 e 12: a² = 81 + 144 = 225 → a = 15."
+},
+{
+"g": "trSemel",
+"e": "Triângulos semelhantes têm **ângulos iguais e lados proporcionais**. Ache a razão de semelhança (lado do grande ÷ lado correspondente do pequeno) e multiplique. Cuidado para comparar lados **correspondentes** (opostos a ângulos iguais).",
+"x": "> Pequeno com lados 3 e 5; no grande, o lado correspondente a 3 mede 12 (razão 4). O correspondente a 5 mede 20."
+},
+{
+"g": "trSombra",
+"e": "No mesmo instante, o sol forma triângulos semelhantes: **altura ÷ sombra é igual para todos os objetos**. Monte a proporção altura₁/sombra₁ = altura₂/sombra₂.",
+"x": "> Pessoa de 1,8 m com sombra de 1,2 m; prédio com sombra de 20 m: H/20 = 1,8/1,2 → H = 30 m."
+}
+],
+"Teorema de Tales": [
+{
+"f": "O que diz o Teorema de Tales?",
+"v": "Se um **feixe de retas paralelas** é cortado por duas retas transversais, os **segmentos formados numa transversal são proporcionais aos segmentos correspondentes na outra**. Exemplo: se na primeira transversal os segmentos medem 2 e 3 e, na segunda, o correspondente ao 2 mede 4, o correspondente ao 3 mede 6 (razão 2)."
+},
+{
+"g": "taProp",
+"e": "Escreva a proporção entre os segmentos **correspondentes** (os que ficam entre as mesmas paralelas): AB/BC = DE/EF. Depois multiplique cruzado.",
+"x": "> AB = 4, BC = 6 e DE = 10: 4/6 = 10/EF → 4 · EF = 60 → EF = 15."
+},
+{
+"g": "taTerreno",
+"e": "Terrenos entre duas ruas paralelas, com divisas também paralelas, são Tales puro: **cada frente numa rua é proporcional à frente na outra rua**. Ache a razão (total na rua B ÷ total na rua A) e multiplique cada frente.",
+"x": "> Frentes 10, 20 e 30 m na rua A (total 60); total na rua B = 90 m. Razão 1,5 → frentes 15, 30 e 45 m."
+}
+],
+"Geometria plana: áreas e perímetros": [
+{
+"g": "arFig",
+"e": "- Quadrado: **l²**. Retângulo: **b · h**.\n- Triângulo: **b · h ÷ 2**. Paralelogramo: **b · h** (altura perpendicular, não o lado inclinado).\n- Trapézio: **(B + b) · h ÷ 2**. Losango: **D · d ÷ 2**.\nPerímetro é a soma dos lados (contorno).",
+"x": "> Trapézio de bases 10 e 6 e altura 4: (10 + 6) × 4 ÷ 2 = 32."
+},
+{
+"g": "arCirc",
+"e": "Comprimento da circunferência: **C = 2πr**. Área do círculo: **A = πr²**. Diâmetro = 2 × raio. O ENEM costuma mandar usar π = 3 ou 3,14: leia o enunciado.",
+"x": "> Raio 5 com π = 3,14: C = 2 × 3,14 × 5 = 31,4; A = 3,14 × 25 = 78,5."
+},
+{
+"g": "arComp",
+"e": "Figura esquisita: **divida em figuras conhecidas** e some as áreas, ou calcule a figura grande e **subtraia** o pedaço que falta. Desenhe e anote as medidas de cada parte.",
+"x": "> Sala em L: retângulo 10 × 8 menos um canto 3 × 4 → 80 − 12 = 68 m²."
+},
+{
+"g": "arConv",
+"e": "Na área, cada degrau da escada vale **× 100** (porque são duas dimensões): 1 m² = 10.000 cm²; 1 km² = 1.000.000 m². **1 hectare = 10.000 m²** (100 m × 100 m) e 1 km² = 100 ha.",
+"x": "> 3,5 ha = 35.000 m². 25.000 cm² = 2,5 m²."
+},
+{
+"g": "arAmpl",
+"e": "Se as medidas de uma figura são multiplicadas por k, **a área fica multiplicada por k²** (e o volume, por k³). Aumentar o lado em 10% multiplica a área por 1,1² = 1,21.",
+"x": "> Ampliar uma foto 3 vezes: a área fica 9 vezes maior."
+}
+],
+"Geometria espacial: volumes e sólidos": [
+{
+"g": "spSolido",
+"e": "**Prismas** (bases poligonais) e **cilindros** (bases circulares) têm duas bases iguais e paralelas. **Pirâmides** e **cones** têm uma base e um vértice. **Esfera**: todos os pontos à mesma distância do centro. A planificação do cilindro é um retângulo e dois círculos; a do cone, um setor circular e um círculo.",
+"x": "> Caixa de leite: prisma (paralelepípedo). Lata: cilindro. Casquinha: cone."
+},
+{
+"g": "spPrisma",
+"e": "Prismas e cilindros: **V = área da base × altura**. Paralelepípedo: a · b · c. Cubo: a³. Cilindro: πr²h.",
+"x": "> Cilindro de raio 2 e altura 5 com π = 3: 3 × 4 × 5 = 60."
+},
+{
+"g": "spPiram",
+"e": "Pirâmides e cones: **V = área da base × altura ÷ 3** (um terço do prisma ou cilindro de mesma base e altura).",
+"x": "> Cone de raio 3 e altura 4 com π = 3: 3 × 9 × 4 ÷ 3 = 36."
+},
+{
+"g": "spCap",
+"e": "Ligação entre volume e capacidade: **1 dm³ = 1 L**, **1 m³ = 1.000 L**, **1 cm³ = 1 mL**. Calcule o volume na unidade que facilitar e converta no fim.",
+"x": "> Aquário de 50 cm × 30 cm × 40 cm = 60.000 cm³ = 60 dm³ = 60 L."
+},
+{
+"g": "spEuler",
+"e": "Em todo poliedro convexo: **V − A + F = 2** (vértices − arestas + faces). Se faltar um dos três, isole na fórmula.",
+"x": "> Cubo: 8 − 12 + 6 = 2. Poliedro com 10 faces e 16 vértices: 16 − A + 10 = 2 → A = 24."
+}
+],
+"Trigonometria básica": [
+{
+"g": "tgDef",
+"e": "No triângulo retângulo, em relação a um ângulo agudo α:\n- **sen α = oposto ÷ hipotenusa**\n- **cos α = adjacente ÷ hipotenusa**\n- **tg α = oposto ÷ adjacente**\nMacete: SOH CAH TOA.",
+"x": "> Triângulo 3-4-5, ângulo oposto ao 3: sen = 3/5, cos = 4/5, tg = 3/4."
+},
+{
+"g": "tgNotaveis",
+"e": "Tabela que precisa estar na cabeça:\n- **30°**: sen 1/2 · cos √3/2 · tg √3/3\n- **45°**: sen √2/2 · cos √2/2 · tg 1\n- **60°**: sen √3/2 · cos 1/2 · tg √3\nO seno sobe (1, √2, √3 sobre 2) e o cosseno desce na ordem contrária.",
+"x": "> sen 60° = √3/2 ≈ 0,87. tg 45° = 1."
+},
+{
+"g": "tgAltura",
+"e": "Desenhe o triângulo retângulo, marque o que você tem e o que quer. Tem a hipotenusa e quer o oposto? **Seno**. Tem o adjacente e quer o oposto (altura de prédio vista a uma distância)? **Tangente**.",
+"x": "> A 20 m de uma torre, vê-se o topo a 60°: h = 20 × tg 60° = 20√3 ≈ 34,6 m."
+},
+{
+"g": "tgRad",
+"e": "**180° = π rad**. Para converter graus em radianos, multiplique por π/180; radianos em graus, troque π por 180°. No ciclo trigonométrico, uma volta inteira tem 360° = 2π rad.",
+"x": "> 60° = 60π/180 = π/3. 3π/4 = 3 × 180/4 = 135°."
+}
+],
+"Análise combinatória": [
+{
+"g": "coPFC",
+"e": "Princípio fundamental da contagem: se uma escolha tem m opções e outra tem n, juntas têm **m × n**. Faça um tracinho para cada etapa, escreva quantas opções cada uma tem e multiplique.",
+"x": "> Placa com 3 letras (26) e 4 algarismos (10): 26³ × 10⁴."
+},
+{
+"g": "coPerm",
+"e": "Permutação é **arrumar todos** os elementos em ordem: **n!** (n × (n − 1) × … × 1). Com letras repetidas, divida pelo fatorial de cada repetição.",
+"x": "> Anagramas de LIVRO: 5! = 120. De ARARA (A 3 vezes, R 2 vezes): 5!/(3! · 2!) = 10."
+},
+{
+"g": "coArrComb",
+"e": "Escolhendo alguns de um grupo, pergunte: **trocar a ordem muda o resultado?** Muda (presidente e vice, senha, pódio) → **arranjo**. Não muda (comissão, grupo, sorteio de números) → **combinação**: divida pelo fatorial de quantos foram escolhidos.",
+"x": "> Presidente e vice entre 5: 5 × 4 = 20 (arranjo). Dupla entre 5: 20 ÷ 2! = 10 (combinação)."
+},
+{
+"g": "coProb",
+"e": "**Arranjo**: multiplique as opções de cada posição (n × (n − 1) × …). **Combinação**: faça o arranjo e divida pelo fatorial do tamanho do grupo: C(n, k) = n! / (k! (n − k)!).",
+"x": "> Comissão de 3 entre 6: (6 × 5 × 4) ÷ 3! = 120 ÷ 6 = 20."
+}
+],
+"Probabilidade": [
+{
+"g": "prSimples",
+"e": "**P = casos favoráveis ÷ casos possíveis**. Vai de 0 (impossível) a 1 (certo); em porcentagem, de 0% a 100%. Conte com cuidado os dois números antes de dividir.",
+"x": "> Dado: P(sair número maior que 4) = 2/6 = 1/3."
+},
+{
+"g": "prComp",
+"e": "**P(não A) = 1 − P(A)**. Quando a pergunta tem \"pelo menos um\", quase sempre é mais fácil calcular o contrário (nenhum) e subtrair de 1.",
+"x": "> 3 moedas: P(nenhuma cara) = 1/8 → P(pelo menos uma cara) = 7/8."
+},
+{
+"g": "prIndep",
+"e": "**\"E\" com eventos independentes**: multiplique (P(A e B) = P(A) · P(B)). **\"Ou\"**: some e tire a interseção para não contar duas vezes (P(A ou B) = P(A) + P(B) − P(A e B)).",
+"x": "> Dado: P(par ou maior que 3) = 3/6 + 3/6 − 2/6 = 4/6 = 2/3 (o 4 e o 6 estão nos dois)."
+},
+{
+"g": "prCond",
+"e": "Probabilidade condicional (\"sabendo que…\"): o **universo encolhe** para o grupo da informação dada. Na tabela, use só a linha ou coluna desse grupo: favoráveis dentro dele ÷ total dele.",
+"x": "> 40 mulheres, 30 delas usam óculos. Sorteada uma mulher, P(usar óculos) = 30/40 = 3/4."
+}
+],
+"A Ciência da Biologia": [
+{
+"f": "Quais são as características que definem um ser vivo?",
+"v": "Ser formado por **células** (uma ou muitas), ter **metabolismo** (obter e usar energia), **reproduzir-se**, ter **material genético** (DNA) que passa aos descendentes, **reagir a estímulos**, manter o equilíbrio interno (**homeostase**) e **evoluir** como população ao longo das gerações. Vírus não têm células nem metabolismo próprio, por isso sua classificação como ser vivo é discutida."
+},
+{
+"f": "Quais são os níveis de organização da vida, do menor ao maior?",
+"v": "**Célula → tecido → órgão → sistema → organismo → população → comunidade → ecossistema → biosfera.** Antes da célula ainda há átomos, moléculas e organelas. Cada nível tem propriedades que os anteriores não têm sozinhos."
+},
+{
+"f": "O que estudam as principais áreas da Biologia?",
+"v": "**Citologia**: células. **Histologia**: tecidos. **Fisiologia**: funcionamento do corpo. **Genética**: hereditariedade. **Evolução**: mudança das espécies. **Ecologia**: relações entre seres vivos e ambiente. **Botânica**: plantas. **Zoologia**: animais. **Microbiologia**: micro-organismos. **Embriologia**: desenvolvimento do embrião."
+}
+],
+"Método Científico e Origem da Vida": [
+{
+"f": "Quais são as etapas do método científico, na ordem?",
+"v": "**Observação** de um fenômeno → **pergunta** → **hipótese** (explicação provisória que pode ser testada) → **experimento** (teste controlado) → **análise dos resultados** → **conclusão** (a hipótese é aceita ou rejeitada). Se rejeitada, formula-se outra hipótese. Uma teoria é um conjunto de hipóteses muito testadas."
+},
+{
+"f": "Para que serve o grupo controle num experimento?",
+"v": "É o grupo **igual ao experimental em tudo, menos na variável testada**. Serve de comparação: se só o grupo que recebeu o tratamento mudou, a mudança pode ser atribuída ao tratamento, e não ao acaso ou a outros fatores. Exemplo: testar um adubo com dois canteiros iguais, um com adubo e outro sem."
+},
+{
+"f": "Qual a diferença entre abiogênese e biogênese? O que mostraram Redi e Pasteur?",
+"v": "**Abiogênese** (geração espontânea): vida surgindo da matéria sem vida (larvas nascendo da carne podre). **Biogênese**: todo ser vivo vem de outro ser vivo. **Redi** cobriu frascos com carne usando gaze: sem moscas pousando, não apareciam larvas. **Pasteur**, com frascos de **pescoço de cisne**, mostrou que o caldo fervido não estragava enquanto micro-organismos do ar não chegavam até ele. Os dois derrubaram a abiogênese."
+},
+{
+"f": "O que propuseram Oparin e Haldane e o que o experimento de Miller mostrou?",
+"v": "Oparin e Haldane propuseram que, na **Terra primitiva** (atmosfera sem oxigênio, com metano, amônia, hidrogênio e vapor de água), descargas elétricas e radiação formaram **moléculas orgânicas** que se acumularam nos mares (\"sopa primordial\") e depois originaram as primeiras células. **Miller** simulou essa atmosfera com faíscas elétricas e obteve **aminoácidos**, mostrando que moléculas da vida podem surgir de substâncias simples."
+}
+],
+"Água e sais minerais": [
+{
+"f": "Quais propriedades da água são importantes para a vida?",
+"v": "**Solvente universal**: dissolve muitas substâncias, permitindo as reações e o transporte no corpo. **Alto calor específico**: esquenta e esfria devagar, estabilizando a temperatura dos seres vivos e dos ambientes. **Alto calor de vaporização**: o suor resfria o corpo ao evaporar. Também participa de reações (fotossíntese, digestão) e o gelo é menos denso, então boia e isola a água líquida embaixo."
+},
+{
+"f": "Qual a função de cálcio, ferro, sódio, potássio e iodo no corpo?",
+"v": "**Cálcio**: ossos, dentes, contração muscular e coagulação. **Ferro**: faz parte da **hemoglobina**, que transporta oxigênio. **Sódio e potássio**: impulso nervoso, contração muscular e equilíbrio de água. **Iodo**: produção dos hormônios da **tireoide**. Fósforo: ossos, ATP e DNA."
+},
+{
+"f": "Que doenças a falta de ferro e de iodo causa?",
+"v": "Falta de **ferro**: **anemia ferropriva** (pouca hemoglobina, cansaço e palidez). Falta de **iodo**: **bócio** (aumento da tireoide, o \"papo\"); por isso o sal de cozinha é iodado no Brasil. Falta de cálcio: ossos fracos (**osteoporose**, raquitismo junto com falta de vitamina D)."
+}
+],
+"Citologia (células, organelas, DNA/RNA)": [
+{
+"f": "Qual a diferença entre célula procarionte e eucarionte, e entre célula animal e vegetal?",
+"v": "**Procarionte** (bactérias): sem núcleo organizado (DNA solto no citoplasma) e sem organelas membranosas. **Eucarionte** (animais, plantas, fungos, protozoários): núcleo com membrana e organelas. A **célula vegetal** tem **parede celular** de celulose, **cloroplastos** e um grande **vacúolo**; a **animal** não tem esses três, mas tem centríolos."
+},
+{
+"f": "Qual a função das principais organelas?",
+"v": "**Mitocôndria**: respiração celular (produz ATP). **Cloroplasto**: fotossíntese. **Ribossomo**: produz proteínas. **Retículo endoplasmático rugoso**: produz e transporta proteínas; **liso**: lipídios e desintoxicação. **Complexo golgiense**: modifica, empacota e secreta. **Lisossomo**: digestão intracelular. **Núcleo**: guarda o DNA e controla a célula."
+},
+{
+"f": "Como funcionam difusão, osmose e transporte ativo na membrana?",
+"v": "A membrana é **semipermeável**. **Difusão**: o soluto passa do lugar **mais concentrado para o menos concentrado**, sem gasto de energia. **Osmose**: a **água** passa do meio **menos concentrado (hipotônico) para o mais concentrado (hipertônico)**; por isso a hemácia murcha em água muito salgada e incha em água pura. **Transporte ativo**: move substâncias **contra o gradiente**, gastando ATP (ex.: bomba de sódio e potássio)."
+},
+{
+"f": "O que são duplicação, transcrição e tradução?",
+"v": "**Duplicação (replicação)**: o DNA faz uma cópia de si mesmo antes da divisão celular (cada fita nova fica com uma fita antiga: semiconservativa). **Transcrição**: um trecho do DNA (gene) é copiado em **RNA mensageiro**, no núcleo. **Tradução**: nos **ribossomos**, o RNAm é lido de 3 em 3 bases (códons) e os aminoácidos são unidos, formando a **proteína**. Resumo: DNA → RNA → proteína."
+},
+{
+"f": "Qual a diferença entre mitose e meiose?",
+"v": "**Mitose**: 1 célula gera **2 células iguais**, com o mesmo número de cromossomos (2n → 2n). Serve para crescimento, regeneração e reprodução assexuada. **Meiose**: 1 célula gera **4 células com metade dos cromossomos** (2n → n), geneticamente diferentes (há crossing-over). Forma os **gametas** e garante variabilidade."
+}
+],
+"Reinos dos seres vivos": [
+{
+"f": "Quais são as características dos cinco reinos?",
+"v": "**Monera**: procariontes unicelulares (bactérias e cianobactérias). **Protista**: eucariontes simples, unicelulares ou sem tecidos (protozoários e algas). **Fungi**: eucariontes heterótrofos que absorvem alimento, com parede de quitina (cogumelos, bolores, leveduras). **Plantae**: multicelulares, autótrofas, com clorofila e parede de celulose. **Animalia**: multicelulares, heterótrofos que ingerem alimento, sem parede celular."
+},
+{
+"f": "Por que os vírus não se encaixam nos reinos?",
+"v": "Porque **não têm célula**: são apenas material genético (DNA ou RNA) envolvido por uma cápsula de proteína. Não têm metabolismo próprio e só se reproduzem **dentro de uma célula hospedeira** (são parasitas intracelulares obrigatórios). Fora dela, ficam inertes."
+},
+{
+"f": "Quais são os quatro grupos de plantas e o que diferencia cada um?",
+"v": "**Briófitas** (musgos): sem vasos condutores, pequenas, vivem em lugar úmido. **Pteridófitas** (samambaias): com vasos, mas **sem sementes** (esporos). **Gimnospermas** (pinheiros, araucária): com **sementes nuas**, sem flores verdadeiras e sem frutos. **Angiospermas**: com **flores e frutos** que protegem as sementes; é o grupo mais diverso."
+},
+{
+"f": "Quais são os grandes grupos de animais e uma característica de cada?",
+"v": "**Poríferos** (esponjas, sem tecidos verdadeiros), **cnidários** (águas-vivas, células urticantes), **platelmintos** (vermes achatados, como a tênia), **nematódeos** (vermes cilíndricos, como a lombriga), **anelídeos** (corpo em anéis, minhoca), **moluscos** (corpo mole, muitos com concha), **artrópodes** (patas articuladas e exoesqueleto: insetos, aracnídeos, crustáceos), **equinodermos** (estrela-do-mar) e **cordados** (peixes, anfíbios, répteis, aves e mamíferos)."
+}
+],
+"Fisiologia humana": [
+{
+"f": "Como funcionam os sistemas digestório, respiratório, circulatório e excretor?",
+"v": "**Digestório**: quebra o alimento em moléculas pequenas (boca, estômago, intestino delgado) e absorve os nutrientes no intestino delgado; o grosso absorve água. **Respiratório**: leva O₂ aos alvéolos pulmonares, onde ele passa para o sangue e o CO₂ sai. **Circulatório**: o coração bombeia o sangue, que leva O₂ e nutrientes às células e recolhe CO₂ e resíduos. **Excretor**: os **rins** filtram o sangue e eliminam ureia e excesso de sais e água na urina."
+},
+{
+"f": "Qual a diferença entre o papel do sistema nervoso e o dos hormônios?",
+"v": "O **sistema nervoso** controla respostas **rápidas e curtas** por impulsos elétricos nos neurônios (reflexos, movimentos). O **sistema endócrino** usa **hormônios** levados pelo sangue, com respostas **mais lentas e duradouras** (crescimento, metabolismo, reprodução). Exemplos de glândulas: tireoide, pâncreas, suprarrenais (adrenalina), hipófise."
+},
+{
+"f": "Como os hábitos se relacionam com hipertensão e diabetes?",
+"v": "**Hipertensão** (pressão alta): ligada a excesso de **sal**, sedentarismo, obesidade, estresse, álcool e cigarro. **Diabetes tipo 2**: ligado a **sedentarismo, obesidade e excesso de açúcar e alimentos ultraprocessados**, que levam à resistência à insulina. Atividade física, alimentação equilibrada e sono adequado previnem e ajudam a controlar as duas."
+},
+{
+"f": "Como insulina e glucagon regulam a glicemia?",
+"v": "Os dois são produzidos pelo **pâncreas**. Depois de comer, a glicose no sangue sobe e a **insulina** faz as células absorverem glicose e o fígado guardá-la como glicogênio: a glicemia **baixa**. Em jejum, o **glucagon** faz o fígado quebrar o glicogênio e liberar glicose: a glicemia **sobe**. No diabetes tipo 1 falta insulina; no tipo 2 as células resistem a ela."
+}
+],
+"Imunologia": [
+{
+"f": "Qual a diferença entre imunidade inata e adquirida?",
+"v": "**Inata**: já nasce com a pessoa, é **inespecífica** e rápida: pele, mucosas, inflamação e células que fagocitam invasores (macrófagos, neutrófilos). **Adquirida**: desenvolvida ao longo da vida, é **específica** para cada invasor e tem **memória**: linfócitos B (produzem anticorpos) e T."
+},
+{
+"f": "Qual a diferença entre vacina e soro?",
+"v": "**Vacina**: contém o antígeno (micro-organismo morto, enfraquecido ou partes dele) e faz o **próprio corpo produzir anticorpos e memória**: imunização **ativa**, **preventiva** e duradoura, mas que demora a fazer efeito. **Soro**: já contém **anticorpos prontos** (feitos em outro animal): imunização **passiva**, **curativa**, imediata e temporária. Ex.: soro antiofídico após picada de cobra."
+},
+{
+"f": "Qual é o papel dos anticorpos e da memória imunológica?",
+"v": "**Anticorpos** são proteínas feitas pelos linfócitos B que se ligam a antígenos específicos, neutralizando o invasor e marcando-o para ser destruído. Depois do primeiro contato, ficam **células de memória**: num segundo contato, a resposta é **mais rápida e mais forte**, muitas vezes sem a pessoa adoecer. É assim que a vacina protege."
+},
+{
+"f": "Por que a vacinação coletiva protege quem não pode se vacinar?",
+"v": "Quando a maioria da população está vacinada, o micro-organismo **não encontra pessoas suscetíveis suficientes para circular**, e a transmissão é interrompida. Isso é a **imunidade de rebanho** (coletiva): protege bebês, pessoas com imunidade baixa e quem tem contraindicação. Se a cobertura cai, doenças controladas (como o sarampo) voltam."
+}
+],
+"Parasitologia": [
+{
+"f": "Qual é o agente causador de dengue, tuberculose, malária, doença de Chagas, esquistossomose e ascaridíase?",
+"v": "**Vírus**: dengue, zika, chikungunya, febre amarela, gripe, HIV, sarampo. **Bactérias**: tuberculose, cólera, tétano, hanseníase, leptospirose. **Protozoários**: malária (*Plasmodium*), doença de Chagas (*Trypanosoma cruzi*), leishmaniose, giardíase, amebíase. **Vermes**: esquistossomose (*Schistosoma*), ascaridíase (lombriga), teníase, ancilostomose (amarelão)."
+},
+{
+"f": "Como são transmitidas dengue, malária, doença de Chagas e esquistossomose?",
+"v": "**Dengue**: picada da fêmea do mosquito ***Aedes aegypti***, que se reproduz em água parada limpa. **Malária**: picada do mosquito ***Anopheles*** (prego). **Doença de Chagas**: fezes do **barbeiro** depositadas na pele durante a picada (ou alimentos contaminados, como caldo de cana e açaí). **Esquistossomose**: larvas (cercárias) liberadas por **caramujos** penetram na pele de quem entra em água doce contaminada por fezes humanas."
+},
+{
+"f": "Como prevenir essas doenças a partir da forma de transmissão?",
+"v": "Ataque o elo da transmissão: contra **vetores**, eliminar água parada (dengue), usar telas e repelentes (malária), casas de alvenaria em vez de pau a pique (barbeiro). Para doenças ligadas a **fezes e água**, **saneamento básico** (esgoto tratado e água potável), higiene das mãos e dos alimentos. Também vacinas (febre amarela, sarampo) e tratamento dos doentes para quebrar o ciclo."
+}
+],
+"Genética e evolução": [
+{
+"g": "biMendel",
+"e": "**1ª Lei de Mendel**: cada característica é determinada por **um par de alelos**, que se separam na formação dos gametas (cada gameta leva só um). Para cruzar, escreva os gametas de cada pai e monte o **quadro de Punnett**. Aa × Aa dá 1 AA : 2 Aa : 1 aa (3 dominantes : 1 recessivo).",
+"x": "> Aa × Aa → AA, Aa, aA, aa. P(aa) = 1/4. P(fenótipo dominante) = 3/4."
+},
+{
+"f": "Qual a diferença entre genótipo e fenótipo, e entre dominante e recessivo?",
+"v": "**Genótipo**: a constituição genética (AA, Aa, aa). **Fenótipo**: a característica observável (cor, forma), resultado do genótipo e do ambiente. **Dominante** (A): se manifesta mesmo com uma só cópia (AA ou Aa). **Recessivo** (a): só aparece em dose dupla (aa). Homozigoto = alelos iguais; heterozigoto = diferentes."
+},
+{
+"g": "biSangue",
+"e": "**Sistema ABO**: alelos Iᴬ e Iᴮ são codominantes e i é recessivo. Tipo A: IᴬIᴬ ou Iᴬi; B: IᴮIᴮ ou Iᴮi; AB: IᴬIᴮ; O: ii. **Herança ligada ao X** (daltonismo, hemofilia): o homem (XY) tem só um X, então basta um alelo recessivo para manifestar; a mulher precisa de dois.",
+"x": "> Iᴬi × Iᴮi → IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B), ii (O), 1/4 cada."
+},
+{
+"f": "Qual a diferença entre as ideias de Lamarck e de Darwin?",
+"v": "**Lamarck**: **uso e desuso** (o órgão usado se desenvolve) e **herança dos caracteres adquiridos** (a girafa esticava o pescoço e passava isso aos filhos). Está errado: o que se adquire na vida não vai para os genes. **Darwin**: na população **já existe variação**; os indivíduos com características vantajosas **sobrevivem e se reproduzem mais** (seleção natural) e as passam adiante. A explicação atual (neodarwinismo) junta isso à genética: mutação e recombinação geram a variação."
+},
+{
+"f": "Como mutação e seleção natural explicam bactérias resistentes a antibióticos?",
+"v": "Numa população de bactérias, algumas **já têm, por mutação ao acaso**, genes que as tornam resistentes. O antibiótico **mata as sensíveis e seleciona as resistentes**, que se multiplicam. O antibiótico não causa a mutação: ele seleciona. Por isso usar antibiótico sem necessidade ou parar o tratamento antes do fim aumenta as bactérias resistentes."
+}
+],
+"Biotecnologia e bioética": [
+{
+"f": "O que são transgênicos, clonagem e células-tronco?",
+"v": "**Transgênico**: organismo que recebeu **gene de outra espécie** (ex.: milho com gene de bactéria que o torna resistente a pragas; bactéria que produz insulina humana). **Clonagem**: produzir um indivíduo **geneticamente idêntico** a outro (ovelha Dolly: núcleo de célula adulta colocado num óvulo sem núcleo). **Células-tronco**: células **não especializadas** que podem se transformar em vários tipos de célula; as embrionárias têm mais potencial, por isso prometem tratar doenças."
+},
+{
+"f": "Como o DNA é usado em testes de paternidade e perícia?",
+"v": "Cada pessoa tem um padrão de DNA único (exceto gêmeos idênticos). No teste, compara-se esse padrão (**DNA fingerprint**): o filho tem **metade das marcas da mãe e metade do pai**; se as marcas que não vieram da mãe não estão no suposto pai, ele é excluído. Na perícia, o DNA de sangue, cabelo ou saliva da cena do crime é comparado com o de suspeitos."
+},
+{
+"f": "Quais são os riscos e benefícios éticos das biotecnologias?",
+"v": "**Benefícios**: remédios (insulina por bactérias), vacinas, alimentos mais produtivos e resistentes, terapias com células-tronco, diagnóstico de doenças. **Riscos e dilemas**: impactos ambientais de transgênicos (cruzamento com espécies nativas, resistência de pragas), concentração das sementes em poucas empresas, uso de embriões, discriminação genética e privacidade dos dados genéticos. A bioética discute limites e regras para esses usos."
+}
+],
+"Conceitos básicos em Ecologia e dinâmica de populações": [
+{
+"f": "Qual a diferença entre população, comunidade, ecossistema, habitat e nicho?",
+"v": "**População**: indivíduos da **mesma espécie** numa área. **Comunidade**: todas as populações (espécies diferentes) de uma área. **Ecossistema**: comunidade + **ambiente físico** (água, solo, luz). **Habitat**: o **lugar** onde a espécie vive (o \"endereço\"). **Nicho ecológico**: o **papel** da espécie, o que come, quando age, como interage (a \"profissão\")."
+},
+{
+"f": "O que são as curvas de crescimento populacional e a capacidade de suporte?",
+"v": "Sem limites, a população cresceria em **curva J** (exponencial, potencial biótico). Na natureza, a **resistência do meio** (falta de alimento e espaço, predadores, doenças) faz o crescimento desacelerar até se estabilizar em **curva S**. O teto onde a população se estabiliza é a **capacidade de suporte** do ambiente."
+},
+{
+"f": "Quais são as principais relações ecológicas e o efeito de cada uma?",
+"v": "**Predação**: um mata e come o outro (+/−). **Parasitismo**: o parasita vive à custa do hospedeiro, sem matá-lo logo (+/−). **Mutualismo**: os dois ganham e dependem um do outro (líquen = alga + fungo) (+/+). **Comensalismo**: um ganha, o outro não ganha nem perde (+/0). **Competição**: disputam o mesmo recurso (−/−); entre espécies, pode excluir uma delas."
+}
+],
+"Ecologia (cadeias, ciclos, impactos)": [
+{
+"f": "Como montar uma cadeia alimentar e identificar os níveis tróficos?",
+"v": "A seta vai **de quem é comido para quem come** (sentido da energia). **Produtores** (plantas, algas) fazem fotossíntese; **consumidores primários** (herbívoros) comem produtores; **secundários** comem herbívoros; **terciários** comem os secundários. **Decompositores** (fungos e bactérias) reciclam a matéria de todos. Uma **teia** é o conjunto de cadeias interligadas, e um mesmo animal pode ocupar níveis diferentes."
+},
+{
+"g": "biEnergia",
+"e": "A energia entra pela fotossíntese e **diminui a cada nível trófico**: cada nível usa a maior parte na respiração e perde calor, passando só cerca de **10%** ao seguinte. Por isso a pirâmide de energia nunca é invertida e as cadeias têm poucos níveis. A **matéria** é reciclada; a energia, não.",
+"x": "> 10.000 kcal nos produtores → 1.000 nos herbívoros → 100 nos carnívoros."
+},
+{
+"f": "Como funcionam os ciclos do carbono, do nitrogênio e da água?",
+"v": "**Carbono**: entra nos seres vivos pela **fotossíntese** (CO₂ do ar) e volta ao ar pela **respiração, decomposição e queima de combustíveis**. **Nitrogênio**: o N₂ do ar só é usado depois de **fixado por bactérias** (muitas nas raízes de leguminosas) em amônia; outras bactérias o transformam em nitrato, absorvido pelas plantas; as desnitrificantes devolvem N₂ ao ar. **Água**: evaporação e transpiração das plantas, condensação nas nuvens, precipitação e escoamento ou infiltração no solo."
+},
+{
+"f": "O que são bioacumulação, eutrofização e espécies invasoras?",
+"v": "**Bioacumulação** (magnificação trófica): substâncias que o corpo não elimina (mercúrio, DDT) **se acumulam e ficam mais concentradas a cada nível da cadeia**; os predadores do topo são os mais contaminados. **Eutrofização**: excesso de nutrientes (esgoto, fertilizantes) faz as **algas proliferarem**; quando morrem, a decomposição por bactérias consome o oxigênio e os peixes morrem. **Espécie invasora** (exótica): introduzida num ambiente sem seus predadores naturais, se multiplica e prejudica as nativas (ex.: caramujo-africano, javali)."
+},
+{
+"f": "Como impactos ambientais causam desequilíbrios nos ecossistemas?",
+"v": "Remover ou adicionar uma espécie altera toda a teia: tirar predadores faz as presas explodirem e devastarem a vegetação; desmatar destrói habitats e reduz a biodiversidade; poluição e queimadas alteram ciclos de nutrientes e o clima. Exemplos: caça de onças aumenta capivaras; esgoto nos rios causa eutrofização; queima de combustíveis intensifica o efeito estufa."
+}
+],
+"Conceito básico da física": [
+{
+"g": "fiEscVet",
+"e": "**Grandeza escalar** fica definida só pelo **número e a unidade** (massa, tempo, temperatura, energia). **Vetorial** precisa também de **direção e sentido** (força, velocidade, aceleração, peso, deslocamento) e é representada por uma seta.",
+"x": "> \"Um carro a 60 km/h\" não diz para onde ele vai; \"a 60 km/h para o norte\" descreve o vetor velocidade."
+},
+{
+"g": "fiSI",
+"e": "No **Sistema Internacional**: comprimento em **metro**, massa em **quilograma**, tempo em **segundo**, temperatura em **kelvin**, corrente em **ampère**. Derivadas: força em **newton**, energia em **joule**, potência em **watt**, pressão em **pascal**. Antes de usar uma fórmula, passe tudo para o SI.",
+"x": "> 500 g = 0,5 kg; 72 km/h = 20 m/s; 2 h = 7.200 s."
+},
+{
+"g": "fiConv",
+"e": "**km/h → m/s: divida por 3,6. m/s → km/h: multiplique por 3,6.** (1 km/h = 1.000 m / 3.600 s.) Outras: 1 h = 3.600 s; 1 km = 1.000 m.",
+"x": "> 90 km/h ÷ 3,6 = 25 m/s. 15 m/s × 3,6 = 54 km/h."
+}
+],
+"Análise Dimensional": [
+{
+"f": "Como verificar se uma fórmula é coerente pelas unidades?",
+"v": "Substitua cada grandeza pela sua unidade e simplifique: **os dois lados da igualdade precisam ter a mesma unidade**, e só se somam termos de mesma unidade. Exemplo: em s = v·t, (m/s)·s = m ✓. Se uma fórmula der m = m/s, está errada. Isso também ajuda a descobrir a unidade de uma constante desconhecida."
+},
+{
+"g": "fiDerivada",
+"e": "Unidades derivadas saem das fórmulas: **F = m·a** → N = kg·m/s²; **E = F·d** → J = N·m = kg·m²/s²; **P = E/t** → W = J/s; **p = F/A** → Pa = N/m²; **Q = i·t** → C = A·s.",
+"x": "> Energia cinética m·v²/2 → kg·(m/s)² = kg·m²/s² = J ✓."
+},
+{
+"g": "fiOrdem",
+"e": "Notação científica: a × 10ⁿ com 1 ≤ a < 10. **Ordem de grandeza** é a potência de 10 mais próxima: se a < 3,16 (√10), a ordem é 10ⁿ; se a ≥ 3,16, é 10ⁿ⁺¹.",
+"x": "> 2,5 × 10⁶ → ordem 10⁶. 6 × 10⁶ → ordem 10⁷."
+}
+],
+"Cinemática (MRU, MRUV)": [
+{
+"g": "fiVm",
+"e": "**Velocidade média = distância total ÷ tempo total** (vm = Δs/Δt). Cuidado: com trechos diferentes, a velocidade média **não é a média das velocidades**; some as distâncias e os tempos.",
+"x": "> 120 km em 1,5 h: 80 km/h."
+},
+{
+"g": "fiMRUV",
+"e": "**MRU** (velocidade constante): s = s₀ + v·t. **MRUV** (aceleração constante): **v = v₀ + a·t**; **s = s₀ + v₀·t + a·t²/2**; **Torricelli: v² = v₀² + 2·a·Δs** (use quando não há tempo).",
+"x": "> Parte do repouso com a = 4 m/s²: em 5 s, v = 20 m/s e s = 4 × 25 ÷ 2 = 50 m."
+},
+{
+"f": "Como interpretar gráficos de posição e de velocidade em função do tempo?",
+"v": "**Posição × tempo**: reta inclinada = MRU (a **inclinação é a velocidade**); reta horizontal = parado; curva (parábola) = MRUV. **Velocidade × tempo**: reta horizontal = MRU; reta inclinada = MRUV (a **inclinação é a aceleração**); a **área sob o gráfico é o deslocamento**."
+},
+{
+"g": "fiQueda",
+"e": "Queda livre é um MRUV com a = **g ≈ 10 m/s²** (sem resistência do ar, todos os corpos caem juntos, qualquer que seja a massa). Partindo do repouso: **v = g·t** e **h = g·t²/2**. Lançado para cima, sobe até v = 0 e o tempo de subida é igual ao de descida.",
+"x": "> Cai por 3 s: v = 30 m/s e h = 10 × 9 ÷ 2 = 45 m."
+}
+],
+"Dinâmica (leis de Newton)": [
+{
+"g": "fiNewton",
+"e": "**1ª lei (inércia)**: sem força resultante, o corpo fica parado ou em MRU. **2ª lei**: **F = m·a** (a força resultante muda a velocidade). **3ª lei (ação e reação)**: forças sempre em pares, de mesma intensidade e sentidos opostos, **em corpos diferentes** (por isso não se anulam).",
+"x": "> Ao frear, o corpo continua indo para a frente (inércia); o cinto aplica a força que o para."
+},
+{
+"g": "fiFma",
+"e": "A **força resultante** é a soma vetorial das forças: mesmo sentido, soma; sentidos opostos, subtrai. Depois, **a = F_resultante ÷ m**. Se as forças se equilibram, a = 0 (parado ou velocidade constante).",
+"x": "> 30 N para a direita e 10 N para a esquerda num corpo de 4 kg: resultante 20 N, a = 5 m/s²."
+},
+{
+"f": "Como reconhecer peso, normal, atrito e tração num desenho?",
+"v": "**Peso (P = m·g)**: sempre **vertical para baixo**, aplicado no centro do corpo. **Normal**: feita pela superfície de apoio, **perpendicular a ela** (num plano horizontal, para cima). **Atrito**: paralelo à superfície, **contrário ao movimento** (ou à tendência de movimento). **Tração**: feita por fios e cordas, **ao longo do fio, puxando**. Desenhe todas antes de calcular a resultante."
+},
+{
+"f": "Por que usar cinto de segurança? Qual lei explica?",
+"v": "Pela **1ª lei de Newton (inércia)**: numa batida, o carro para de repente, mas o corpo do passageiro **tende a continuar em movimento** com a mesma velocidade e é lançado para a frente. O cinto aplica a força que freia o corpo junto com o carro, distribuindo-a pelo tronco. O encosto de cabeça evita o \"efeito chicote\" quando o carro é atingido por trás."
+}
+],
+"Energia, trabalho e potência": [
+{
+"g": "fiEnergia",
+"e": "- **Cinética**: Ec = m·v²/2 (energia do movimento; dobrar a velocidade quadruplica).\n- **Potencial gravitacional**: Ep = m·g·h.\n- **Potencial elástica**: Ee = k·x²/2.\nTudo em joules (J), com massa em kg, velocidade em m/s e altura em m.",
+"x": "> Moto de 200 kg a 10 m/s: Ec = 200 × 100 ÷ 2 = 10.000 J."
+},
+{
+"g": "fiConserv",
+"e": "Sem atrito, a **energia mecânica (Ec + Ep) se conserva**: o que se perde de uma vira a outra. Descendo, Ep vira Ec: **v = √(2gh)**, independente da massa. Com atrito, parte vira calor.",
+"x": "> Bola solta de 20 m: v no chão = √(2 × 10 × 20) = 20 m/s."
+},
+{
+"g": "fiTrabPot",
+"e": "**Trabalho** é energia transferida por uma força: **τ = F·d** (força na direção do deslocamento). Para levantar um corpo, τ = m·g·h. **Potência** é a rapidez: **P = τ ÷ Δt**, em watts (J/s).",
+"x": "> Erguer 50 kg a 2 m em 4 s: τ = 1.000 J, P = 250 W."
+},
+{
+"g": "fiKwh",
+"e": "**Energia = potência × tempo**. Na conta de luz usa-se **kWh**: potência em **kW** (W ÷ 1.000) × tempo em **horas**. Rendimento = energia útil ÷ energia total.",
+"x": "> Chuveiro de 5.000 W por 30 min (0,5 h): 5 kW × 0,5 h = 2,5 kWh por banho."
+}
+],
+"Termometria": [
+{
+"g": "fiTemp",
+"e": "**C/5 = (F − 32)/9 = (K − 273)/5**. Na prática: **K = C + 273** e **F = 1,8·C + 32**. Variações: 1 °C = 1 K = 1,8 °F. Água congela a 0 °C (32 °F, 273 K) e ferve a 100 °C (212 °F, 373 K) ao nível do mar.",
+"x": "> 25 °C = 298 K = 1,8 × 25 + 32 = 77 °F."
+},
+{
+"f": "Qual a diferença entre calor e temperatura?",
+"v": "**Temperatura** mede o **grau de agitação das partículas** de um corpo (é uma propriedade do corpo, medida em °C ou K). **Calor** é **energia em trânsito**, que passa espontaneamente do corpo **mais quente para o mais frio** por causa da diferença de temperatura. Um corpo não \"tem\" calor; ele tem energia interna e troca calor."
+},
+{
+"f": "O que é equilíbrio térmico?",
+"v": "Quando corpos com temperaturas diferentes ficam em contato, o calor passa do mais quente para o mais frio **até as temperaturas se igualarem**: aí não há mais troca de calor e eles estão em **equilíbrio térmico**. É por isso que o termômetro precisa ficar um tempo em contato com o corpo para marcar a temperatura certa."
+}
+],
+"Calorimetria": [
+{
+"g": "fiCalor",
+"e": "**Calor sensível** (muda a temperatura): **Q = m·c·ΔT**. **Calor latente** (muda o estado, a temperatura fica constante): **Q = m·L**. Água: c = 1 cal/g·°C; fusão do gelo L = 80 cal/g; vaporização L = 540 cal/g. Num sistema isolado, **calor cedido + calor recebido = 0**.",
+"x": "> Aquecer 200 g de água em 30 °C: Q = 200 × 1 × 30 = 6.000 cal."
+},
+{
+"f": "O que são calor específico e capacidade térmica?",
+"v": "**Calor específico (c)**: quanto calor **1 g** de uma substância precisa para subir **1 °C**; é característica do material. A água tem c alto (1 cal/g·°C): esquenta e esfria devagar, por isso regula o clima do litoral. **Capacidade térmica (C = m·c)**: quanto calor o **corpo inteiro** precisa para subir 1 °C; depende da massa. Uma piscina tem capacidade térmica muito maior que um copo d'água."
+},
+{
+"f": "Como ler uma curva de aquecimento com mudanças de estado?",
+"v": "No gráfico temperatura × calor (ou tempo), os **trechos inclinados** são aquecimento sem mudança de estado (calor sensível). Os **patamares horizontais** são as **mudanças de estado** (fusão, ebulição): o calor recebido é usado para mudar o estado e a temperatura **fica constante**. Substância pura tem patamares bem definidos; mistura não tem patamar constante."
+},
+{
+"g": "fiPropag",
+"e": "**Condução**: de partícula a partícula, principalmente em **sólidos** (metais são bons condutores; isopor, lã e ar, isolantes). **Convecção**: correntes em **fluidos** (ar quente sobe, frio desce: brisas, ar-condicionado no alto, congelador em cima). **Irradiação**: por ondas eletromagnéticas, **até no vácuo** (Sol, fogueira, estufa).",
+"x": "> Garrafa térmica: vácuo entre as paredes (corta condução e convecção) e paredes espelhadas (refletem a irradiação)."
+}
+],
+"Dilatometria": [
+{
+"g": "fiDilat",
+"e": "Aquecido, o material se expande. **Linear**: ΔL = L₀·α·ΔT. **Superficial**: ΔA = A₀·β·ΔT, com β = 2α. **Volumétrica**: ΔV = V₀·γ·ΔT, com γ = 3α. Quanto maior o coeficiente, mais o material dilata.",
+"x": "> Trilho de 50 m, α = 1,2 × 10⁻⁵ °C⁻¹, aquecido 30 °C: ΔL = 50 × 1,2 × 10⁻⁵ × 30 = 0,018 m = 18 mm."
+},
+{
+"f": "O que é o comportamento anômalo da água?",
+"v": "Entre **0 °C e 4 °C**, a água **contrai ao ser aquecida** (o contrário do normal) e tem **densidade máxima a 4 °C**. Ao congelar, ela se expande, por isso o **gelo é menos denso e boia**. Nos lagos de lugares frios, o gelo forma uma camada na superfície que isola a água de baixo (a 4 °C), permitindo a vida aquática no inverno. Também explica garrafas que estouram no congelador."
+},
+{
+"f": "Para que servem as juntas de dilatação em pontes, calçadas e trilhos?",
+"v": "São **espaços deixados de propósito** entre as partes da estrutura para que o material possa **se dilatar no calor e contrair no frio sem se deformar ou rachar**. Sem elas, o concreto racharia e os trilhos entortariam. Pelo mesmo motivo, fios de alta tensão ficam um pouco frouxos (para não arrebentar ao contrair no frio)."
+}
+],
+"Termodinâmica": [
+{
+"g": "fiPrimeiraLei",
+"e": "**1ª lei (conservação da energia)**: **Q = τ + ΔU**. O calor recebido (Q) vira trabalho realizado pelo gás (τ) e/ou aumento da energia interna (ΔU, ligada à temperatura). Sinais: Q > 0 recebe calor; τ > 0 o gás se expande e realiza trabalho; ΔU > 0 a temperatura sobe.",
+"x": "> Recebe 500 J e realiza 200 J de trabalho: ΔU = 300 J (esquenta)."
+},
+{
+"f": "Como funcionam as máquinas térmicas e as geladeiras?",
+"v": "**Máquina térmica** (motor de carro, usina termelétrica): recebe calor de uma **fonte quente**, transforma parte em **trabalho** e rejeita o resto para uma **fonte fria**. **Geladeira** faz o caminho inverso: com trabalho do **compressor**, **retira calor do interior** (fonte fria) e o joga no ambiente pela grade de trás (fonte quente). Ela não produz frio; ela tira calor."
+},
+{
+"g": "fiRend",
+"e": "**Rendimento = trabalho útil ÷ calor recebido**: η = τ/Q₁, com τ = Q₁ − Q₂ (calor recebido menos calor rejeitado). O rendimento máximo possível é o de **Carnot**: η = 1 − T_fria/T_quente (temperaturas em kelvin).",
+"x": "> Recebe 1.000 J e rejeita 700 J: τ = 300 J, η = 30%."
+},
+{
+"f": "Por que nenhuma máquina térmica tem rendimento de 100%?",
+"v": "Pela **2ª lei da termodinâmica**: o calor só passa espontaneamente do quente para o frio e **é impossível transformar todo o calor recebido em trabalho**; sempre uma parte precisa ser rejeitada para a fonte fria. Mesmo a máquina ideal de Carnot tem rendimento menor que 100%. A 2ª lei também diz que a **entropia** (desordem) do universo tende a aumentar."
+}
+],
+"Óptica (espelhos, lentes)": [
+{
+"f": "Qual a diferença entre reflexão e refração da luz?",
+"v": "**Reflexão**: a luz **bate e volta** para o mesmo meio, com ângulo de incidência igual ao de reflexão (espelhos). **Refração**: a luz **passa para outro meio** e muda de velocidade, por isso geralmente **muda de direção** (canudo parece quebrado no copo, piscina parece mais rasa). A **dispersão** (arco-íris, prisma) é a refração separando as cores."
+},
+{
+"g": "fiEspelho",
+"e": "**Plano**: imagem do mesmo tamanho, virtual e invertida lateralmente (esquerda e direita). **Côncavo** (curvado para dentro): concentra a luz; de perto, amplia (maquiagem, dentista, faróis). **Convexo** (curvado para fora): imagem sempre menor e campo de visão maior (retrovisores, garagens, lojas).",
+"x": "> Retrovisor externo do carro: convexo, por isso \"os objetos estão mais próximos do que parecem\"."
+},
+{
+"f": "Qual a diferença entre lentes convergentes e divergentes?",
+"v": "**Convergente** (borda fina, centro mais grosso): **junta os raios** de luz num ponto (foco); serve de lupa e corrige hipermetropia e vista cansada. **Divergente** (borda grossa, centro fino): **espalha os raios**; forma imagem menor e corrige miopia. Câmeras, projetores e o próprio cristalino do olho são lentes convergentes."
+},
+{
+"g": "fiVisao",
+"e": "**Miopia**: olho \"comprido\", a imagem se forma **antes da retina**, enxerga mal de longe → **lente divergente**. **Hipermetropia**: olho \"curto\", imagem **depois da retina**, enxerga mal de perto → **convergente**. **Presbiopia** (vista cansada, idade): cristalino perde flexibilidade → convergente. **Astigmatismo**: córnea irregular → lente cilíndrica.",
+"x": "> Óculos que fazem os olhos parecerem menores são divergentes: a pessoa é míope."
+}
+],
+"Ondas e acústica": [
+{
+"g": "fiOnda",
+"e": "**v = λ·f**: velocidade = comprimento de onda × frequência. A frequência (em Hz) é definida pela fonte e não muda ao trocar de meio; a velocidade depende do meio. Som no ar ≈ 340 m/s; luz no vácuo = 3 × 10⁸ m/s.",
+"x": "> Som de 680 Hz no ar: λ = 340 ÷ 680 = 0,5 m."
+},
+{
+"g": "fiTipoOnda",
+"e": "**Mecânicas** precisam de um **meio material** para se propagar (som, ondas na água, sísmicas): não passam no vácuo. **Eletromagnéticas** não precisam de meio e viajam no vácuo a 3 × 10⁸ m/s (luz, rádio, micro-ondas, raio X, Wi-Fi).",
+"x": "> No espaço não se ouve uma explosão (som é mecânico), mas se vê a luz dela (eletromagnética)."
+},
+{
+"g": "fiSom",
+"e": "**Altura**: grave ou agudo, depende da **frequência** (agudo = frequência alta). **Intensidade**: forte ou fraco (volume), depende da **amplitude**, medida em decibéis. **Timbre**: o que diferencia a mesma nota em instrumentos ou vozes diferentes (forma da onda).",
+"x": "> \"Fale mais baixo\" no dia a dia quer dizer menos intensidade, mas na Física \"baixo\" é grave."
+},
+{
+"f": "O que são eco, ressonância e efeito Doppler?",
+"v": "**Eco**: reflexão do som num obstáculo, percebida separada do som original (precisa de pelo menos 17 m de distância); o sonar e a ecolocalização dos morcegos usam isso. **Ressonância**: um corpo passa a vibrar com **grande amplitude** quando recebe vibrações na sua **frequência natural** (taça que quebra com a voz, sintonizar rádio). **Efeito Doppler**: a frequência percebida **aumenta quando a fonte se aproxima** (mais agudo) e **diminui quando se afasta** (mais grave), como a sirene da ambulância."
+}
+],
+"Eletricidade e eletromagnetismo": [
+{
+"g": "fiOhm",
+"e": "**Lei de Ohm**: U = R·i (tensão em volts, resistência em ohms, corrente em ampères). **Potência elétrica**: P = U·i = R·i² = U²/R. Um aparelho de maior potência, na mesma tensão, puxa mais corrente.",
+"x": "> Chuveiro de 4.400 W em 220 V: i = 4.400 ÷ 220 = 20 A."
+},
+{
+"g": "fiConta",
+"e": "Energia consumida = **potência (kW) × tempo (h)**, em kWh. Custo = kWh × preço do kWh. Converta minutos em horas (÷ 60) e watts em quilowatts (÷ 1.000).",
+"x": "> Ar-condicionado de 1.500 W, 8 h por dia, 30 dias: 1,5 × 240 = 360 kWh; a R$ 0,80 = R$ 288."
+},
+{
+"g": "fiCircuito",
+"e": "**Série**: um caminho só; a **corrente é a mesma** em todos; **R_eq = soma**; se um queima, todos apagam. **Paralelo**: vários caminhos; a **tensão é a mesma** em todos; 1/R_eq = soma dos inversos (dois resistores: produto ÷ soma); R_eq fica menor que o menor resistor. As tomadas de casa estão em paralelo.",
+"x": "> 6 Ω e 3 Ω: em série 9 Ω; em paralelo 18 ÷ 9 = 2 Ω."
+},
+{
+"f": "O que é indução eletromagnética e como funciona um gerador?",
+"v": "**Indução eletromagnética** (Faraday): um **campo magnético que varia** através de uma bobina **gera corrente elétrica** nela. No **gerador**, uma fonte de energia (água da hidrelétrica, vapor, vento) **gira uma bobina entre ímãs** (ou ímãs dentro de uma bobina): o campo varia e surge corrente. Transforma energia mecânica em elétrica. O transformador também usa indução para mudar a tensão."
+}
+],
+"Física moderna (relatividade, radioatividade)": [
+{
+"f": "Quais são os tipos de radiação (alfa, beta, gama) e o que é meia-vida?",
+"v": "**Alfa (α)**: 2 prótons + 2 nêutrons; muito ionizante, mas **pouco penetrante** (uma folha de papel barra). **Beta (β)**: elétron emitido pelo núcleo; penetra mais (barrada por alumínio). **Gama (γ)**: onda eletromagnética de alta energia, **muito penetrante** (precisa de chumbo ou concreto grosso). **Meia-vida**: tempo para **metade dos núcleos** radioativos de uma amostra decair; depois de 2 meias-vidas resta 1/4, de 3 resta 1/8."
+},
+{
+"f": "Qual a diferença entre fissão e fusão nuclear?",
+"v": "**Fissão**: um núcleo **pesado se divide** em núcleos menores ao ser atingido por um nêutron, liberando muita energia e mais nêutrons (reação em cadeia). Usada nas **usinas nucleares** (urânio) e na bomba atômica; gera lixo radioativo. **Fusão**: núcleos **leves se unem** formando um mais pesado (hidrogênio → hélio), liberando ainda mais energia. Acontece no **Sol e nas estrelas**; ainda não é usada comercialmente."
+},
+{
+"f": "O que é o efeito fotoelétrico, de forma simples?",
+"v": "É a **emissão de elétrons por um metal quando a luz incide nele**. Só acontece se a luz tiver **frequência acima de um mínimo** (cada fóton precisa ter energia suficiente, E = h·f); aumentar a intensidade de uma luz de frequência baixa não adianta. Einstein explicou isso tratando a luz como formada por partículas (**fótons**). Aplicações: células fotoelétricas, painéis solares, portas automáticas."
+},
+{
+"f": "Quais são os usos da radiação na medicina e os cuidados necessários?",
+"v": "**Usos**: raio X e tomografia (diagnóstico), **radioterapia** (destruir células de tumores), medicina nuclear com radioisótopos (cintilografia), esterilização de materiais. **Cuidados**: a radiação ionizante pode danificar o DNA e causar câncer; por isso se usa a **menor dose possível**, aventais e paredes de **chumbo**, distância e pouco tempo de exposição, e descarte correto do material (o acidente com **césio-137 em Goiânia, em 1987**, aconteceu por descarte errado)."
+}
+],
+"Matéria e suas transformações": [
+{
+"g": "quFisQui",
+"e": "**Fenômeno físico**: muda forma, tamanho ou estado, mas a **substância continua a mesma** (gelo derretendo, papel rasgado). **Químico** (reação): **forma substância nova**. Pistas de reação: liberação de gás, mudança de cor, formação de sólido (precipitado), cheiro, luz ou calor.",
+"x": "> Ferver água: físico (continua H₂O). Queimar madeira: químico (vira CO₂, água e cinzas)."
+},
+{
+"f": "Quais são os estados físicos e os nomes das mudanças de estado?",
+"v": "**Sólido** (forma e volume fixos, partículas organizadas), **líquido** (volume fixo, forma do recipiente), **gasoso** (sem forma nem volume fixos, partículas muito afastadas). Mudanças: **fusão** (sólido → líquido), **solidificação** (líquido → sólido), **vaporização** (líquido → gás: evaporação lenta, ebulição rápida, calefação brusca), **condensação ou liquefação** (gás → líquido) e **sublimação** (sólido ↔ gás direto, como a naftalina e o gelo-seco)."
+},
+{
+"g": "quDens",
+"e": "**Densidade = massa ÷ volume** (d = m/V), em g/cm³ ou g/mL (1 cm³ = 1 mL). Massa é a quantidade de matéria; volume, o espaço ocupado. Mais denso que o líquido afunda; menos denso flutua (gelo, 0,92 g/cm³, boia na água, 1 g/cm³).",
+"x": "> 54 g de alumínio ocupam 20 cm³: d = 2,7 g/cm³."
+}
+],
+"Química geral (matéria, substâncias, misturas)": [
+{
+"g": "quMistura",
+"e": "**Substância pura**: um só tipo de componente, com temperaturas de fusão e ebulição **constantes** (água destilada, O₂). **Mistura**: dois ou mais componentes. **Homogênea**: uma fase só, aspecto uniforme (água com sal, ar, álcool 70%). **Heterogênea**: duas ou mais fases visíveis (água e óleo, granito).",
+"x": "> Água com gelo é substância pura (só H₂O), mas com duas fases."
+},
+{
+"g": "quSep",
+"e": "Escolha pelo tipo de mistura: **sólido + líquido insolúvel** → filtração ou decantação; **líquidos imiscíveis** → funil de decantação; **sólido dissolvido** → evaporação (fica o sólido) ou destilação simples (recupera o líquido); **líquidos miscíveis** → destilação fracionada; com ferro → separação magnética; partículas finas → centrifugação.",
+"x": "> Petróleo → destilação fracionada (gasolina, diesel, querosene saem em temperaturas diferentes)."
+},
+{
+"f": "Como diferenciar no gráfico de mudança de estado uma substância pura de uma mistura?",
+"v": "**Substância pura**: os dois patamares (fusão e ebulição) ficam **horizontais**: a temperatura fica constante durante cada mudança. **Mistura comum**: os dois trechos de mudança de estado são **inclinados** (a temperatura varia). Há misturas especiais: **eutética** tem fusão constante (e ebulição variável); **azeotrópica** tem ebulição constante (ex.: álcool 96%)."
+}
+],
+"Atomística": [
+{
+"f": "Como evoluíram os modelos atômicos de Dalton, Thomson, Rutherford e Bohr?",
+"v": "**Dalton (1808)**: átomo é uma **esfera maciça e indivisível** (bola de bilhar). **Thomson (1897)**: descobriu o elétron; átomo é uma esfera positiva com **elétrons espalhados** (pudim de passas). **Rutherford (1911)**: com o experimento da folha de ouro, mostrou que o átomo é quase todo **vazio**, com um **núcleo pequeno e positivo** e elétrons ao redor (modelo planetário). **Bohr (1913)**: os elétrons giram em **camadas (níveis) de energia** definidas; ao saltar de camada, absorvem ou emitem luz (explica os fogos de artifício e os testes de chama)."
+},
+{
+"g": "quAtomo",
+"e": "**Z (número atômico)** = número de **prótons** (identifica o elemento). **A (número de massa)** = prótons + nêutrons. Nêutrons = A − Z. No átomo **neutro**, elétrons = prótons. **Cátion** (+) perdeu elétrons; **ânion** (−) ganhou.",
+"x": "> ²⁷Al (Z = 13): 13 prótons, 14 nêutrons, 13 elétrons. Al³⁺: 10 elétrons."
+},
+{
+"g": "quIso",
+"e": "**Isótopos**: mesmo número de **prótons** (mesmo elemento, massas diferentes: ¹²C e ¹⁴C). **Isóbaros**: mesmo número de **massa** (elementos diferentes). **Isótonos**: mesmo número de **nêutrons**. Macete: isótoPos (Prótons), isóbAros (mAssa), isótoNos (Nêutrons).",
+"x": "> ⁴⁰K (Z = 19) e ⁴⁰Ca (Z = 20): mesma massa, são isóbaros."
+}
+],
+"Tabela periódica e ligações químicas": [
+{
+"f": "Como a tabela periódica é organizada e o que dá para prever com ela?",
+"v": "Os elementos estão em ordem de **número atômico**. **Períodos** (linhas): indicam o **número de camadas** eletrônicas. **Famílias ou grupos** (colunas): mesmo número de elétrons na última camada, por isso **propriedades parecidas**. Grupo 1: metais alcalinos (muito reativos, perdem 1 elétron); 2: alcalino-terrosos; 17: halogênios (ganham 1 elétron); 18: gases nobres (estáveis, quase não reagem). **Metais** à esquerda (conduzem corrente, brilho), **ametais** à direita. O raio atômico cresce para baixo e para a esquerda; a eletronegatividade cresce para cima e para a direita (flúor é o mais eletronegativo)."
+},
+{
+"g": "quLig",
+"e": "**Iônica**: metal + ametal; o metal **doa** elétrons e o ametal **recebe**, formando íons que se atraem (NaCl). **Covalente**: ametal + ametal (ou H); **compartilham** pares de elétrons (H₂O, CO₂). **Metálica**: entre metais; elétrons livres formam um \"mar de elétrons\" (cobre, ferro).",
+"x": "> CaO: cálcio (metal) + oxigênio (ametal) → iônica."
+},
+{
+"f": "Como o tipo de ligação se relaciona com condutividade e ponto de fusão?",
+"v": "**Compostos iônicos**: sólidos com **altos pontos de fusão**; **não conduzem** corrente no estado sólido, mas **conduzem fundidos ou dissolvidos em água** (íons livres). **Covalentes moleculares**: pontos de fusão geralmente **baixos** (muitos são líquidos ou gases) e **não conduzem**. **Metais**: conduzem corrente e calor **no estado sólido** (elétrons livres), são maleáveis e dúcteis, e quase todos têm alto ponto de fusão."
+},
+{
+"f": "O que é polaridade e o que quer dizer 'semelhante dissolve semelhante'?",
+"v": "Uma molécula é **polar** quando a distribuição de elétrons é desigual, formando um lado parcialmente positivo e outro negativo (água, álcool); é **apolar** quando a distribuição é equilibrada (óleo, gasolina, CO₂). **Substâncias polares dissolvem polares e apolares dissolvem apolares**: água dissolve sal e açúcar, mas não óleo. O **sabão** funciona porque tem uma ponta polar (atraída pela água) e uma cauda apolar (atraída pela gordura)."
+}
+],
+"Reações químicas e balanceamento": [
+{
+"g": "quBal",
+"e": "Balancear é acertar os **coeficientes** para que o **número de átomos de cada elemento seja igual nos dois lados** (nunca mude os índices das fórmulas). Método das tentativas: comece pelo elemento que aparece **em menos substâncias**, deixe H e O por último e confira tudo no fim.",
+"x": "> CH₄ + O₂ → CO₂ + H₂O: C já está certo; 4 H pedem 2 H₂O; agora há 4 O à direita → 2 O₂. Fica CH₄ + 2 O₂ → CO₂ + 2 H₂O."
+},
+{
+"g": "quTipoReacao",
+"e": "**Síntese**: A + B → AB. **Decomposição** (análise): AB → A + B (por calor, luz ou eletricidade). **Simples troca** (deslocamento): A + BC → AC + B (um elemento sozinho desloca outro, se for mais reativo). **Dupla troca**: AB + CD → AD + CB (inclui a neutralização ácido + base → sal + água).",
+"x": "> Zn + CuSO₄ → ZnSO₄ + Cu: o zinco desloca o cobre → simples troca."
+},
+{
+"g": "quLavoisier",
+"e": "**Lei de Lavoisier**: em sistema fechado, **a massa total dos reagentes é igual à massa total dos produtos** (\"na natureza nada se cria, nada se perde, tudo se transforma\"). Se a reação libera gás num recipiente aberto, a balança mostra menos massa, mas a massa não sumiu.",
+"x": "> 12 g de carbono + 32 g de oxigênio → 44 g de CO₂."
+}
+],
+"Química físico-química (soluções, pH, concentração, estequiometria)": [
+{
+"g": "quConc",
+"e": "**Concentração comum**: C = massa do soluto (g) ÷ volume da solução (L), em g/L. **Concentração molar**: M = mols do soluto ÷ volume (L), em mol/L. Para achar os mols: n = massa ÷ massa molar.",
+"x": "> 20 g de NaOH (40 g/mol) em 2 L: n = 0,5 mol; M = 0,25 mol/L; C = 10 g/L."
+},
+{
+"g": "quDil",
+"e": "Na diluição só se acrescenta solvente: a **quantidade de soluto não muda**. Então **C₁·V₁ = C₂·V₂**. Dobrar o volume divide a concentração por 2.",
+"x": "> 200 mL a 3 mol/L diluídos até 600 mL: C₂ = 3 × 200 ÷ 600 = 1 mol/L."
+},
+{
+"g": "quPH",
+"e": "**pH = −log[H⁺]**. A 25 °C: pH < 7 ácido, = 7 neutro, > 7 básico. Cada unidade de pH a menos significa **10 vezes mais H⁺** (pH 3 é 10 vezes mais ácido que pH 4). pH + pOH = 14.",
+"x": "> [H⁺] = 10⁻⁵ mol/L → pH 5 (ácido). Sangue: pH ≈ 7,4 (levemente básico)."
+},
+{
+"g": "quEsteq",
+"e": "Estequiometria usa a **proporção dos coeficientes** da equação balanceada, que vale em **mols**. Passos: balanceie, transforme o dado em mols (÷ massa molar; ou 22,4 L por mol de gás nas CNTP), use a proporção e transforme o resultado na unidade pedida.",
+"x": "> 2 H₂ + O₂ → 2 H₂O: 4 g de H₂ (2 mol) formam 2 mol de H₂O = 36 g."
+}
+],
+"Eletroquímica": [
+{
+"f": "O que são oxidação, redução, agente oxidante e agente redutor?",
+"v": "**Oxidação**: **perda de elétrons** (o número de oxidação, Nox, aumenta). **Redução**: **ganho de elétrons** (o Nox diminui). As duas acontecem juntas. O **agente redutor** é a espécie que **se oxida** (doa os elétrons e provoca a redução do outro); o **agente oxidante** é a que **se reduz**. Exemplo: Zn + Cu²⁺ → Zn²⁺ + Cu: o zinco se oxida (redutor) e o Cu²⁺ se reduz (oxidante)."
+},
+{
+"f": "Como funcionam as pilhas e baterias?",
+"v": "Uma pilha transforma **energia química em elétrica** com uma reação de oxirredução **espontânea**. O metal que se oxida mais facilmente é o **ânodo** (polo negativo), onde ocorre a **oxidação** e que se desgasta; o outro é o **cátodo** (polo positivo), onde ocorre a **redução**. Os elétrons vão do ânodo para o cátodo pelo fio, gerando corrente; a ponte salina fecha o circuito. Baterias recarregáveis invertem a reação ao serem carregadas."
+},
+{
+"f": "Qual a diferença entre pilha e eletrólise?",
+"v": "**Pilha**: reação **espontânea** que **gera** corrente elétrica (química → elétrica). **Eletrólise**: reação **não espontânea** forçada por uma **fonte de corrente externa** (elétrica → química). A eletrólise é usada para obter alumínio, cloro e soda cáustica, purificar cobre e fazer revestimentos metálicos (galvanoplastia, como cromagem)."
+},
+{
+"f": "O que é corrosão e como a galvanização e o metal de sacrifício protegem o ferro?",
+"v": "**Corrosão** é a oxidação de um metal pelo ambiente; a ferrugem é o ferro reagindo com **oxigênio e água** (piora com sal, como na beira-mar). **Galvanização**: cobrir o ferro com uma camada de **zinco**, que isola e se oxida no lugar dele. **Metal de sacrifício**: prender ao ferro um metal **mais fácil de oxidar** (zinco, magnésio), que se oxida primeiro e protege o ferro; usado em cascos de navios e tubulações. Pintura e óleo também isolam."
+}
+],
+"Química orgânica (funções, reações, hidrocarbonetos)": [
+{
+"g": "quFuncao",
+"e": "Reconheça pelo **grupo funcional**: só C e H = hidrocarboneto; **—OH** em carbono saturado = álcool (no anel aromático = fenol); **—CHO** = aldeído; **C=O no meio** = cetona; **—COOH** = ácido carboxílico; **—COO—** = éster; **—O—** entre carbonos = éter; **—NH₂** = amina; **—CONH₂** = amida.",
+"x": "> Etanol (CH₃CH₂OH): álcool. Ácido acético (CH₃COOH): ácido carboxílico, o do vinagre."
+},
+{
+"f": "Como classificar uma cadeia carbônica?",
+"v": "**Aberta** (acíclica) ou **fechada** (cíclica); fechada com anel benzênico = **aromática**. **Normal** (reta) ou **ramificada**. **Saturada** (só ligações simples entre carbonos) ou **insaturada** (tem dupla ou tripla). **Homogênea** (só carbonos na cadeia) ou **heterogênea** (tem heteroátomo, como O ou N, entre carbonos). Exemplo: CH₃—CH=CH₂ é aberta, normal, insaturada e homogênea."
+},
+{
+"f": "O que são combustão, esterificação, saponificação e polimerização?",
+"v": "**Combustão**: queima de um composto orgânico com O₂; completa gera **CO₂ + H₂O** e energia; incompleta gera **CO** (tóxico) ou fuligem. **Esterificação**: **ácido carboxílico + álcool → éster + água** (aromas e essências). **Saponificação**: **gordura (éster) + base forte (NaOH) → sabão + glicerina**. **Polimerização**: muitas moléculas pequenas (**monômeros**) se unem formando uma cadeia gigante (**polímero**): plásticos como polietileno e PVC."
+},
+{
+"f": "Como os compostos orgânicos aparecem no cotidiano?",
+"v": "**Combustíveis**: gasolina, diesel e gás de cozinha (hidrocarbonetos do petróleo), etanol (álcool, renovável). **Plásticos**: polímeros (PET, polietileno, PVC), em geral derivados do petróleo e de decomposição lenta. **Alimentos**: carboidratos, lipídios (ésteres), proteínas (amidas, a partir de aminoácidos), vitaminas. **Remédios**: ácido acetilsalicílico (aspirina), paracetamol. Também perfumes (ésteres), solventes (acetona) e o formol (aldeído)."
+}
+],
+"Química ambiental (poluentes, água, solo)": [
+{
+"f": "Qual a química da chuva ácida, do efeito estufa e da destruição da camada de ozônio?",
+"v": "**Chuva ácida**: óxidos de enxofre (SO₂, da queima de carvão e diesel) e de nitrogênio (NOₓ, dos motores) reagem com a água do ar formando **ácido sulfúrico e nítrico**; corrói monumentos, acidifica solos e lagos. **Efeito estufa**: gases como **CO₂, CH₄ e vapor de água** retêm o calor (infravermelho) irradiado pela Terra; é natural e necessário, mas a queima de combustíveis fósseis e o desmatamento o intensificam (aquecimento global). **Camada de ozônio**: os **CFCs** liberam cloro, que destrói o O₃ da estratosfera, aumentando a radiação ultravioleta (câncer de pele); proibidos pelo Protocolo de Montreal."
+},
+{
+"f": "Quais são as etapas do tratamento de água e de esgoto?",
+"v": "**Água (ETA)**: captação → **coagulação/floculação** (sulfato de alumínio junta a sujeira em flocos) → **decantação** (os flocos descem) → **filtração** (areia, cascalho, carvão) → **desinfecção** com cloro → **fluoretação** (contra cáries) → correção do pH. **Esgoto (ETE)**: grades e caixas de areia retiram sólidos → decantação → tratamento **biológico** (bactérias decompõem a matéria orgânica) → a água tratada volta ao rio e o lodo é tratado."
+},
+{
+"f": "Como metais pesados e agrotóxicos contaminam o solo e a água?",
+"v": "**Metais pesados** (mercúrio do garimpo, chumbo, cádmio de pilhas e baterias descartadas no lixo comum) e **agrotóxicos** se infiltram no solo, chegam ao **lençol freático** e aos rios. Como não são eliminados pelos organismos, sofrem **bioacumulação** e se concentram ao longo da cadeia alimentar, chegando ao ser humano pelos peixes e alimentos; causam danos neurológicos, renais e câncer. O mercúrio do garimpo afeta especialmente os povos ribeirinhos e indígenas da Amazônia."
+},
+{
+"f": "Que soluções químicas existem para problemas ambientais?",
+"v": "Trocar combustíveis fósseis por **renováveis** (etanol, biodiesel, energia solar e eólica); **catalisadores** nos escapamentos (transformam CO e NOₓ em CO₂ e N₂); filtros e lavadores de gases nas chaminés; **tratamento de esgoto** e de efluentes industriais; **reciclagem** (latas, plásticos, papel) e **descarte correto** de pilhas, baterias e óleo de cozinha; **coleta seletiva**; biorremediação (micro-organismos que degradam poluentes); química verde (processos com menos resíduos tóxicos); calagem (calcário) para corrigir solos ácidos."
+}
+]
+}

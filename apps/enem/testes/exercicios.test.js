@@ -1,0 +1,158 @@
+// Testes da lógica de exercícios da Trilha: leitura de respostas, critério de domínio, flashcards, junção e geradores.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const E = require("../exercicios-logica.js");
+require("../geradores-mt.js");
+require("../geradores-cn.js");
+const HAB = require("../fonte/dados/habilidades.json");
+
+const reg = (t, n, ok, d, ts) => ({ ts, d, t, n, ok });
+
+test("lê respostas digitadas no celular", () => {
+  assert.equal(E.ler("3,5"), 3.5);
+  assert.equal(E.ler("3.5"), 3.5);
+  assert.equal(E.ler("7/2"), 3.5);
+  assert.equal(E.ler("−4"), -4);
+  assert.equal(E.ler("-2/3"), -2 / 3);
+  assert.equal(E.ler("1.200"), 1200, "ponto de milhar");
+  assert.equal(E.ler("1.234,56"), 1234.56);
+  assert.equal(E.ler("R$ 12,50"), 12.5);
+  assert.equal(E.ler("15%"), 15);
+  assert.equal(E.ler("x = 3"), 3);
+  assert.equal(E.ler("12 cm"), 12);
+  assert.ok(Number.isNaN(E.ler("")));
+  assert.ok(Number.isNaN(E.ler("abc")));
+  assert.ok(Number.isNaN(E.ler("3/0")));
+});
+
+test("confere número, fração e alternativa", () => {
+  assert.ok(E.conferir({ t: "num", r: 66.29 }, "66,29").ok);
+  assert.ok(!E.conferir({ t: "num", r: 66.29 }, "66,3").ok);
+  assert.ok(E.conferir({ t: "num", r: 7.33, tol: 0.011 }, "7,33").ok);
+  assert.ok(E.conferir({ t: "num", r: 2161.5, tol: 0.005 }, "2.161,50").ok);
+  const fr = { t: "frac", r: [31, 15] };
+  assert.ok(E.conferir(fr, "31/15").ok);
+  const q = E.conferir(fr, "62/30");
+  assert.ok(!q.ok && q.quase, "valor certo sem simplificar avisa");
+  assert.ok(E.conferir({ t: "frac", r: [1, 4] }, "0,25").ok, "decimal vale quando não exige fração");
+  assert.ok(!E.conferir({ t: "frac", r: [1, 3], soFracao: true }, "0,3333333333").ok);
+  assert.ok(E.conferir({ t: "frac", r: [6, 3] }, "2").ok, "fração inteira aceita o inteiro");
+  assert.ok(E.conferir({ t: "alt", c: 2 }, 2).ok);
+  assert.ok(!E.conferir({ t: "alt", c: 2 }, 1).ok);
+  assert.ok(E.conferir({ t: "num", r: 3 }, "abc").invalida);
+});
+
+test("domínio por diagnóstico: 9 de 10 pula a habilidade", () => {
+  assert.equal(E.estadoTreino({ reg: [reg("d", 10, 9, "2026-12-05", 1)] }).via, "diag");
+  const e = E.estadoTreino({ reg: [reg("d", 10, 8, "2026-12-05", 1)] });
+  assert.ok(!e.dom);
+  assert.match(e.falta, /2 blocos/);
+  assert.match(E.estadoTreino({}).falta, /diagnóstico/);
+});
+
+test("domínio por treino: 90% em blocos de 20, em 2 dias diferentes, com 60 exercícios no total", () => {
+  const mesmoDia = { reg: [reg("d", 10, 5, "2026-12-05", 1), reg("b", 20, 19, "2026-12-05", 2), reg("b", 20, 20, "2026-12-05", 3), reg("b", 20, 18, "2026-12-05", 4)] };
+  const e1 = E.estadoTreino(mesmoDia);
+  assert.ok(!e1.dom, "três blocos bons no mesmo dia não bastam");
+  assert.match(e1.falta, /outro dia/);
+  assert.ok(E.precisaOutroDia(mesmoDia, "2026-12-05"));
+  const doisDias = { reg: mesmoDia.reg.concat([reg("b", 20, 18, "2026-12-06", 5)]) };
+  const e2 = E.estadoTreino(doisDias);
+  assert.ok(e2.dom); assert.equal(e2.via, "treino"); assert.equal(e2.diaDom, "2026-12-06");
+  assert.equal(e2.feitos, 90); assert.equal(e2.acertos, 80);
+  const poucos = { reg: [reg("b", 20, 20, "2026-12-05", 1), reg("b", 20, 20, "2026-12-06", 2)] };
+  const e3 = E.estadoTreino(poucos);
+  assert.ok(!e3.dom, "dois blocos (40) não chegam ao mínimo de 60");
+  assert.match(e3.falta, /mais 20 exercícios/);
+  const ruim = { reg: [reg("b", 20, 17, "2026-12-05", 1), reg("b", 20, 17, "2026-12-06", 2), reg("b", 20, 17, "2026-12-07", 3)] };
+  assert.ok(!E.estadoTreino(ruim).dom, "85% não chega à meta");
+  const parcial = { reg: [reg("p", 12, 12, "2026-12-05", 1), reg("b", 20, 19, "2026-12-05", 2), reg("b", 20, 19, "2026-12-06", 3), reg("r", 10, 9, "2026-12-07", 4)] };
+  assert.ok(E.estadoTreino(parcial).dom, "treino interrompido e revisão contam no total, não como bloco");
+});
+
+test("flashcard: domina lembrando em 2 dias diferentes, volta amanhã e depois em 3 dias", () => {
+  const h0 = {};
+  assert.ok(E.estadoCard(h0, "2026-12-05").devido);
+  const h1 = { reg: [reg("c", 1, 1, "2026-12-05", 1)] };
+  const e1 = E.estadoCard(h1, "2026-12-05");
+  assert.ok(!e1.dom && !e1.devido); assert.equal(e1.prox, "2026-12-06");
+  assert.ok(E.estadoCard(h1, "2026-12-06").devido);
+  const h2 = { reg: h1.reg.concat([reg("c", 1, 1, "2026-12-05", 2)]) };
+  assert.ok(!E.estadoCard(h2, "2026-12-05").dom, "duas vezes no mesmo dia não basta");
+  const h3 = { reg: h1.reg.concat([reg("c", 1, 1, "2026-12-06", 3)]) };
+  const e3 = E.estadoCard(h3, "2026-12-06");
+  assert.ok(e3.dom); assert.equal(e3.prox, "2026-12-09");
+  const h4 = { reg: h3.reg.concat([reg("c", 1, 0, "2026-12-09", 4)]) };
+  const e4 = E.estadoCard(h4, "2026-12-09");
+  assert.ok(!e4.dom && e4.devido, "esqueceu: volta a ser devido no mesmo dia");
+});
+
+test("junção entre aparelhos une registros e nunca apaga", () => {
+  const a = { 0: { reg: [reg("d", 10, 6, "2026-12-05", 1), reg("b", 20, 19, "2026-12-05", 2)], nota: "meu" }, 2: { reg: [reg("c", 1, 1, "2026-12-05", 9)] } };
+  const b = { 0: { reg: [reg("d", 10, 6, "2026-12-05", 1), reg("b", 20, 18, "2026-12-06", 3)], extra: 1 }, 1: { reg: [reg("p", 5, 5, "2026-12-06", 4)] } };
+  const m = E.mesclarHab(a, b);
+  assert.deepEqual(m[0].reg.map(r => r.ts), [1, 2, 3], "sem repetir o registro igual");
+  assert.equal(m[0].nota, "meu"); assert.equal(m[0].extra, 1, "campos desconhecidos dos dois lados ficam");
+  assert.equal(m[1].reg.length, 1); assert.equal(m[2].reg.length, 1);
+  assert.deepEqual(E.mesclarHab(m, m), m, "juntar de novo não muda nada");
+  assert.ok(E.estadoTreino(m[0]).diasBons.length === 2);
+  assert.deepEqual(E.mesclarHab(undefined, a)[2], a[2]);
+});
+
+test("validação tira só registros quebrados", () => {
+  const h = E.limparHab({ 0: { reg: [reg("b", 20, 19, "2026-12-05", 1), { ts: "x" }, null, reg("z", 1, 1, "2026-12-05", 2)], outro: [1] }, 1: "lixo", 2: [] });
+  assert.deepEqual(Object.keys(h), ["0"]);
+  assert.equal(h[0].reg.length, 1); assert.deepEqual(h[0].outro, [1]);
+  assert.deepEqual(E.limparHab(null), {});
+  const x = { 3: { reg: [reg("c", 1, 0, "2026-12-01", 5)], v: 2 } };
+  assert.deepEqual(E.limparHab(JSON.parse(JSON.stringify(E.limparHab(x)))), E.limparHab(x));
+});
+
+test("modo de estudo por matéria e etapas que contam para finalizar", () => {
+  assert.equal(E.modoDe("Matemática básica"), "treino");
+  assert.equal(E.modoDe("Matemática"), "treino");
+  assert.equal(E.modoDe("Biologia"), "conceito");
+  assert.equal(E.modoDe("História"), "aplicar");
+  assert.equal(E.modoDe("Português"), "interpretar");
+  assert.equal(E.modoDe("Geral"), "interpretar");
+  assert.equal(E.modoDe("Qualquer"), "aplicar");
+  assert.deepEqual(E.requisitos("treino", true, true), ["hab", "q"]);
+  assert.deepEqual(E.requisitos("treino", true, false), ["hab"], "Matemática básica não tem questão do ENEM própria");
+  assert.deepEqual(E.requisitos("conceito", true, true), ["texto", "video", "hab", "q"]);
+  assert.deepEqual(E.requisitos("aplicar", false, true), ["video", "texto", "resumo", "q"]);
+  assert.deepEqual(E.requisitos("interpretar", false, true), ["texto", "q"]);
+  assert.equal(E.MINQ_MODO.interpretar, 10);
+});
+
+test("todo gerador cria exercícios válidos e aceita a própria resposta", () => {
+  for (const id of Object.keys(E.GEN)) {
+    for (let s = 1; s <= 60; s++) {
+      const ex = E.gerar(id, s * 104729);
+      const txt = ex.p + " " + ex.sol + " " + (ex.alts || []).join(" ");
+      assert.ok(ex.p && ex.sol, id);
+      assert.doesNotMatch(txt, /\bNaN\b|undefined|Infinity|\[object/, id);
+      if (ex.t === "alt") { assert.ok(ex.alts.length >= 2 && new Set(ex.alts).size === ex.alts.length, id); assert.ok(E.conferir(ex, ex.c).ok, id); }
+      else if (ex.t === "frac") { const g = E.mdc(ex.r[0], ex.r[1]), n = ex.r[0] / g, d = ex.r[1] / g; assert.ok(E.conferir(ex, d === 1 ? String(n) : n + "/" + d).ok, id + " " + ex.p); }
+      else assert.ok(E.conferir(ex, E.fmt(ex.r, 6)).ok, id + " " + ex.p);
+    }
+  }
+});
+
+test("mesma semente gera os mesmos exercícios; a lista não repete enunciado", () => {
+  assert.deepEqual(E.gerar("fSoma", 42), E.gerar("fSoma", 42));
+  const l = E.lista("tabuada", 20, 7);
+  assert.equal(l.length, 20);
+  assert.equal(new Set(l.map(x => x.p)).size, 20);
+  const mix = E.lista(["soma", "subtracao", "tabuada"], 10, 3);
+  assert.deepEqual([...new Set(mix.slice(0, 3).map(x => x.g))].sort(), ["soma", "subtracao", "tabuada"], "revisão intercalada começa passando por todos");
+});
+
+test("habilidades: todo gerador citado existe e todo item tem explicação ou resposta", () => {
+  for (const [c, l] of Object.entries(HAB)) {
+    for (const [i, h] of l.entries()) {
+      if (h.g) assert.ok(E.GEN[h.g], `${c} #${i}: gerador ${h.g}`);
+      else assert.ok(h.f && h.v, `${c} #${i}: flashcard sem pergunta ou resposta`);
+      if (h.g) assert.ok(h.e && h.x, `${c} #${i}: falta explicação ou exemplo`);
+    }
+  }
+});

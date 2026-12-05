@@ -10,6 +10,8 @@ for area, discs in tax.items():
 src = (d / "app.src.html").read_text(encoding="utf-8")
 assert "/*TAX*/{}" in src
 assert "/*TERMO*/{}" in src
+assert "/*HAB*/{}" in src
+src = src.replace("/*HAB*/{}", (d / "dados" / "habilidades.json").read_text(encoding="utf-8").replace("</", "<\\/"))
 src = src.replace("/*SABER*/{}", (d / "dados" / "saber.json").read_text(encoding="utf-8"))
 assert "/*FIG*/{}" in src
 src = src.replace("/*FIG*/{}", (d / "dados" / "figuras.json").read_text(encoding="utf-8").replace("</", "<\\/"))
