@@ -1,0 +1,540 @@
+/* Geradores de exercícios de Matemática básica e Matemática (corrigidos na hora, infinitos).
+   Cada gerador recebe o sorteio (r) e os ajudantes (h) e devolve {p: enunciado, r: resposta | c: alternativa certa,
+   alts?, t?: 'num'|'frac'|'alt', tol?, sol: resolução passo a passo}. Registro em exercicios-logica.js. */
+(function (raiz) {
+  "use strict";
+  const E = typeof module !== "undefined" && module.exports ? require("./exercicios-logica.js") : raiz.Exercicios;
+  const { fmt, dinheiro, fracStr, mdc, mmc, alternativas } = E.H;
+  const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  const sup = n => String(n).split("").map(c => SUP[c] || c).join("");
+  const par = x => (x < 0 ? "(" + fmt(x) + ")" : fmt(x));
+  const fat = n => (n <= 1 ? 1 : n * fat(n - 1));
+  const comb = (n, k) => fat(n) / (fat(k) * fat(n - k));
+  const r2 = x => Math.round(x * 100) / 100;
+  const frac = (n, d, sol, p, extra) => Object.assign({ p, t: "frac", r: [n, d], sol }, extra || {});
+  const num = (p, r, sol, tol) => (tol == null ? { p, r, sol } : { p, r, sol, tol });
+  const alt = (r, p, certa, erradas, sol) => Object.assign({ p, sol }, alternativas(r, certa, erradas));
+  const fatores = n => { const o = []; for (let p = 2; n > 1; p++) while (n % p === 0) { o.push(p); n /= p; } return o; };
+  const fatStr = n => { const f = fatores(n), c = {}; f.forEach(p => (c[p] = (c[p] || 0) + 1)); return Object.keys(c).map(p => p + (c[p] > 1 ? sup(c[p]) : "")).join(" × "); };
+  const ehPrimo = n => n > 1 && fatores(n).length === 1;
+  const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun"];
+
+  const G = {
+    /* ================= Matemática básica ================= */
+    soma(r) { const a = r.int(150, 9899), b = r.int(150, 9899);
+      return num(`${fmt(a)} + ${fmt(b)}`, a + b, `Arme a conta com unidade embaixo de unidade. Some da direita para a esquerda; quando passar de 9, escreva a unidade e "vai um" para a próxima casa. ${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}.`); },
+    subtracao(r) { const a = r.int(1000, 9999), b = r.int(120, a - 50);
+      return num(`${fmt(a)} − ${fmt(b)}`, a - b, `Arme a conta. Quando o algarismo de cima for menor, pegue 1 emprestado da casa da esquerda (vale 10). Confira somando: ${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}.`); },
+    somaMental(r) { const base = r.pick([100, 200, 300, 400, 500, 1000]), d = r.int(1, 4), a = base - d, b = r.int(13, 89), mais = r.f() < 0.6;
+      return mais ? num(`Faça de cabeça: ${fmt(a)} + ${b}`, a + b, `Arredonde ${fmt(a)} para ${fmt(base)} e compense: ${fmt(base)} + ${b} = ${fmt(base + b)}; tire os ${d} que você somou a mais: ${fmt(a + b)}.`)
+        : num(`Faça de cabeça: ${fmt(base + b)} − ${fmt(a)}`, base + b - a, `Pense em ${fmt(base + b)} − ${fmt(base)} = ${b}. Como você tirou ${d} a mais, devolva: ${b} + ${d} = ${b + d}.`); },
+    probSomaSub(r) {
+      const k = r.int(0, 2);
+      if (k === 0) { const a = r.int(12, 60), b = r.int(8, 35), n = a + b < 50 ? 50 : 100;
+        return num(`Você compra um lanche de R$ ${a} e um suco de R$ ${b} e paga com uma nota de R$ ${n}. Qual é o troco, em reais?`, n - a - b, `Total gasto: ${a} + ${b} = ${a + b}. Troco: ${n} − ${a + b} = ${n - a - b} reais.`); }
+      if (k === 1) { const s = r.int(300, 900), e = r.int(100, 600), g = r.int(200, 900);
+        return num(`Sua conta tinha R$ ${s}. Entraram R$ ${e} e você pagou um boleto de R$ ${g}. Qual é o saldo agora? (use − se ficar negativo)`, s + e - g, `${s} + ${e} − ${g} = ${fmt(s + e - g)}.${s + e - g < 0 ? " Gastou mais do que tinha: o saldo fica negativo." : ""}`); }
+      const a = r.int(1200, 2900), b = r.int(300, 1100);
+      return num(`Uma cidade tem altitude de ${fmt(a)} m e outra de ${fmt(b)} m. Quantos metros a primeira está acima da segunda?`, a - b, `Diferença é subtração: ${fmt(a)} − ${fmt(b)} = ${fmt(a - b)} m.`);
+    },
+    tabuada(r) { const a = r.int(2, 10), b = r.int(2, 10);
+      return r.f() < 0.7 ? num(`${a} × ${b}`, a * b, `${a} × ${b} = ${a * b}. Se travou, use um fato vizinho: ${a} × ${b - 1} = ${a * (b - 1)}, mais ${a} dá ${a * b}.`)
+        : num(`? × ${b} = ${a * b}`, a, `Pergunte "quantas vezes ${b} cabe em ${a * b}": ${a * b} ÷ ${b} = ${a}.`); },
+    mult2(r) { const a = r.int(12, 499), b = r.int(11, 99), d = Math.floor(b / 10) * 10, u = b % 10;
+      return num(`${fmt(a)} × ${b}`, a * b, `Separe ${b} em ${d} + ${u}: ${fmt(a)} × ${d} = ${fmt(a * d)} e ${fmt(a)} × ${u} = ${fmt(a * u)}. Some: ${fmt(a * b)}.`); },
+    mult10(r) { const a = r.int(2, 999), p = r.pick([10, 100, 1000]), z = String(p).length - 1;
+      return num(`${fmt(a)} × ${fmt(p)}`, a * p, `Multiplicar por ${fmt(p)} é acrescentar ${z} zero${z > 1 ? "s" : ""}: ${fmt(a * p)}.`); },
+    probMult(r) {
+      const k = r.int(0, 2);
+      if (k === 0) { const c = r.int(6, 30), q = r.int(12, 48); return num(`Cada caixa tem ${c} garrafas. Quantas garrafas há em ${q} caixas?`, c * q, `Total = ${q} × ${c} = ${fmt(c * q)}.`); }
+      if (k === 1) { const p = r.int(3, 45), q = r.int(4, 25); return num(`Um caderno custa R$ ${p}. Quanto custam ${q} cadernos, em reais?`, p * q, `Preço × quantidade: ${p} × ${q} = ${fmt(p * q)} reais.`); }
+      const a = r.int(4, 15), b = r.int(3, 12); return num(`Uma sala retangular tem ${a} m por ${b} m. Quantos metros quadrados de piso são necessários?`, a * b, `Área do retângulo = comprimento × largura = ${a} × ${b} = ${a * b} m².`);
+    },
+    divResto(r) { const d = r.int(3, 9), q = r.int(12, 140), s = r.int(1, d - 1), n = d * q + s, pedeResto = r.f() < 0.5;
+      return num(`${fmt(n)} ÷ ${d}: qual é o ${pedeResto ? "resto" : "quociente (parte inteira)"}?`, pedeResto ? s : q, `${d} × ${q} = ${fmt(d * q)} e ${fmt(n)} − ${fmt(d * q)} = ${s}. Quociente ${q}, resto ${s}. Prova: ${d} × ${q} + ${s} = ${fmt(n)}.`); },
+    div2(r) { const d = r.int(12, 48), q = r.int(6, 99), n = d * q;
+      return num(`${fmt(n)} ÷ ${d}`, q, `Estime: ${d} cabe quantas vezes nas primeiras casas de ${fmt(n)}? Vá casa por casa, multiplicando e subtraindo. Prova: ${d} × ${q} = ${fmt(n)}.`); },
+    divisib(r) { const k = r.pick([2, 3, 5, 9, 10]), ok = k * r.int(12, 1100);
+      const errs = []; while (errs.length < 4) { const x = r.int(100, 9999); if (x % k && !errs.includes(x) && x !== ok) errs.push(x); }
+      const regra = { 2: "termina em número par (0, 2, 4, 6, 8)", 3: "a soma dos algarismos é múltipla de 3", 5: "termina em 0 ou 5", 9: "a soma dos algarismos é múltipla de 9", 10: "termina em 0" }[k];
+      const soma = String(ok).split("").reduce((a, c) => a + +c, 0);
+      return alt(r, `Qual destes números é divisível por ${k}?`, fmt(ok), errs.map(x => fmt(x)), `Divisível por ${k}: ${regra}. ${fmt(ok)}${k === 3 || k === 9 ? ": soma dos algarismos = " + soma : ""}.`); },
+    probDiv(r) {
+      const k = r.int(0, 2);
+      if (k === 0) { const l = r.pick([12, 15, 16, 20]), n = l * r.int(2, 6) + r.int(1, l - 1), v = Math.ceil(n / l);
+        return num(`${n} pessoas vão viajar em vans de ${l} lugares. Quantas vans são necessárias, no mínimo?`, v, `${n} ÷ ${l} = ${Math.floor(n / l)} e sobra ${n % l}. Quem sobra também precisa ir: ${v} vans (arredonde para cima).`); }
+      if (k === 1) { const p = r.int(3, 8), v = r.int(25, 240), t = p * v;
+        return num(`Uma conta de R$ ${fmt(t)} vai ser dividida igualmente entre ${p} amigos. Quanto paga cada um, em reais?`, v, `${fmt(t)} ÷ ${p} = ${v} reais.`); }
+      const c = r.pick([6, 8, 12, 24]), n = c * r.int(5, 40) + r.int(1, c - 1);
+      return num(`Uma fábrica produziu ${n} ovos de chocolate e embala ${c} por caixa. Quantas caixas ficam completas?`, Math.floor(n / c), `${n} ÷ ${c} = ${Math.floor(n / c)}, com resto ${n % c}. Só contam as caixas cheias: ${Math.floor(n / c)}.`);
+    },
+    ordemOps(r) {
+      const k = r.int(0, 3), a = r.int(2, 20), b = r.int(2, 9), c = r.int(2, 9), d = r.int(1, 9);
+      if (k === 0) return num(`${a} + ${b} × ${c}`, a + b * c, `Primeiro a multiplicação: ${b} × ${c} = ${b * c}. Depois a soma: ${a} + ${b * c} = ${a + b * c}.`);
+      if (k === 1) { const q = b * c; return num(`${a + q} − ${q} ÷ ${c}`, a + q - b, `Primeiro a divisão: ${q} ÷ ${c} = ${b}. Depois: ${a + q} − ${b} = ${a + q - b}.`); }
+      if (k === 2) return num(`${a} × ${b} − ${c} × ${d}`, a * b - c * d, `Multiplicações primeiro: ${a * b} e ${c * d}. Depois: ${a * b} − ${c * d} = ${a * b - c * d}.`);
+      return num(`(${a} + ${b}) × ${c} − ${d}`, (a + b) * c - d, `Parênteses primeiro: ${a + b}. Depois × ${c} = ${(a + b) * c}. Por último − ${d} = ${(a + b) * c - d}.`);
+    },
+    expColchetes(r) {
+      if (r.f() < 0.5) { const a = r.int(40, 90), b = r.int(2, 10), c = r.int(6, 12), d = r.int(1, 5), e = r.int(2, 4), v = a - (b + (c - d) * e);
+        return num(`${a} − [${b} + (${c} − ${d}) × ${e}]`, v, `De dentro para fora. Parênteses: ${c} − ${d} = ${c - d}. Colchetes: ${b} + ${c - d} × ${e} = ${b} + ${(c - d) * e} = ${b + (c - d) * e}. Fim: ${a} − ${b + (c - d) * e} = ${v}.`); }
+      const f = r.int(2, 5), R = r.int(3, 15), b = r.int(2, 4), c = r.int(1, 5), d = r.int(1, 5), e = r.int(1, 9), X = R * f, a = X - b * (c + d) + e;
+      if (a < 1) return G.expColchetes(r);
+      return num(`{${a} + [${b} × (${c} + ${d}) − ${e}]} ÷ ${f}`, R, `Parênteses: ${c + d}. Colchetes: ${b} × ${c + d} − ${e} = ${b * (c + d) - e}. Chaves: ${a} + ${b * (c + d) - e} = ${X}. Fim: ${X} ÷ ${f} = ${R}.`);
+    },
+    quadCubo(r) {
+      const k = r.int(0, 3);
+      if (k === 0) { const n = r.int(2, 20); return num(`${n}${sup(2)}`, n * n, `${n}${sup(2)} = ${n} × ${n} = ${n * n}.`); }
+      if (k === 1) { const n = r.int(1, 10); return num(`${n}${sup(3)}`, n ** 3, `${n}${sup(3)} = ${n} × ${n} × ${n} = ${n ** 3}.`); }
+      if (k === 2) { const n = r.int(2, 9); return num(`(−${n})${sup(2)}`, n * n, `O sinal está dentro do parêntese: (−${n}) × (−${n}) = ${n * n} (menos com menos dá mais).`); }
+      const n = r.int(2, 9); return num(`−${n}${sup(2)}`, -n * n, `Sem parêntese, o expoente vale só para o ${n}: −(${n} × ${n}) = −${n * n}. Pegadinha clássica!`);
+    },
+    primo(r) { const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97], C = [9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 55, 57, 63, 65, 69, 77, 81, 85, 87, 91, 93, 95, 1];
+      const p = r.pick(P), errs = r.emb(C).slice(0, 4);
+      return alt(r, "Qual destes números é primo?", String(p), errs.map(String), `${p} só é divisível por 1 e por ele mesmo. Os outros: ${errs.map(x => x === 1 ? "1 não é primo (tem só um divisor)" : x + " = " + fatores(x).join(" × ")).join("; ")}.`); },
+    fatorar(r) { const e2 = r.int(0, 3), e3 = r.int(0, 2), e5 = r.int(0, 2), e7 = r.int(0, 1); let n = 2 ** e2 * 3 ** e3 * 5 ** e5 * 7 ** e7;
+      if (n < 12 || n > 2000 || fatores(n).length < 3) return G.fatorar(r);
+      const certo = fatStr(n), errs = [fatStr(n * 2), fatStr(n % 4 === 0 ? n / 2 : n * 3), fatStr(n % 3 === 0 ? (n / 3) * 2 : n * 5), fatStr(n % 5 === 0 ? (n / 5) * 3 : n * 7)].filter(x => x !== certo);
+      return alt(r, `Qual é a decomposição de ${fmt(n)} em fatores primos?`, certo, errs, `Divida pelo menor primo possível até chegar a 1: ${fmt(n)} = ${fatores(n).join(" × ")} = ${certo}.`); },
+    mmc(r) { const tres = r.f() < 0.3, a = r.pick([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20]), b = r.pick([3, 4, 6, 8, 9, 10, 12, 15, 21, 24]), c = r.pick([2, 3, 4, 5, 6]);
+      if (a === b) return G.mmc(r);
+      const v = tres ? mmc(mmc(a, b), c) : mmc(a, b);
+      return num(`MMC(${a}, ${b}${tres ? ", " + c : ""})`, v, `Fatore: ${a} = ${fatStr(a)}; ${b} = ${fatStr(b)}${tres ? "; " + c + " = " + fatStr(c) : ""}. MMC = todos os primos, cada um com o maior expoente: ${fatStr(v)} = ${v}.`); },
+    mdc(r) { const g = r.pick([2, 3, 4, 5, 6, 8, 9, 12, 15]), x = r.int(2, 9); let y = r.int(2, 9); while (mdc(x, y) !== 1 || x === y) y = r.int(2, 11);
+      const a = g * x, b = g * y;
+      return num(`MDC(${a}, ${b})`, g, `Fatore: ${a} = ${fatStr(a)}; ${b} = ${fatStr(b)}. MDC = só os primos comuns, com o menor expoente: ${g === 1 ? 1 : fatStr(g)} = ${g}.`); },
+    probMmcMdc(r) {
+      const k = r.int(0, 2);
+      if (k === 0) { const a = r.pick([10, 12, 15, 20]), b = r.pick([8, 18, 25, 30, 45]); if (a === b) return G.probMmcMdc(r);
+        return num(`Um ônibus passa no ponto a cada ${a} minutos e outro a cada ${b} minutos. Passaram juntos às 7h. Depois de quantos minutos passam juntos de novo?`, mmc(a, b), `"Encontrar de novo" é MMC: MMC(${a}, ${b}) = ${mmc(a, b)} minutos.`); }
+      const g = r.pick([5, 6, 8, 10, 12, 15]), x = r.int(2, 7); let y = r.int(3, 9); while (mdc(x, y) !== 1 || x === y) y = r.int(3, 11);
+      if (k === 1) return num(`Duas fitas de ${g * x} cm e ${g * y} cm serão cortadas em pedaços iguais, do maior tamanho possível, sem sobra. Quantos cm terá cada pedaço?`, g, `"Dividir no maior tamanho igual" é MDC: MDC(${g * x}, ${g * y}) = ${g} cm.`);
+      return num(`Um professor tem ${g * x} lápis e ${g * y} borrachas e quer montar kits iguais, com o maior número de kits possível, sem sobrar nada. Quantos kits ele monta?`, g, `Maior número de grupos iguais é MDC: MDC(${g * x}, ${g * y}) = ${g} kits (cada um com ${x} lápis e ${y} borrachas).`);
+    },
+    decSoma(r) { const a = r.int(105, 9999) / 100, b = r.int(15, 999) / (r.f() < 0.5 ? 10 : 100), mais = r.f() < 0.5;
+      const x = mais ? a + b : Math.max(a, b) - Math.min(a, b), A = mais ? a : Math.max(a, b), B = mais ? b : Math.min(a, b);
+      return num(`${fmt(A)} ${mais ? "+" : "−"} ${fmt(B)}`, r2(x), `Coloque vírgula embaixo de vírgula e complete com zeros: ${fmt(A, 2)} ${mais ? "+" : "−"} ${fmt(B, 2)} = ${fmt(r2(x))}.`, 1e-9); },
+    decMult(r) { const a = r.int(12, 99) / 10, b = r.f() < 0.5 ? r.int(2, 9) : r.int(11, 39) / 10, ca = 1, cb = Number.isInteger(b) ? 0 : 1;
+      const v = Math.round(a * b * 100) / 100;
+      return num(`${fmt(a)} × ${fmt(b)}`, v, `Multiplique sem vírgula: ${Math.round(a * 10)} × ${Math.round(b * 10 ** cb)} = ${Math.round(a * 10) * Math.round(b * 10 ** cb)}. Depois conte as casas decimais (${ca + cb}) e ponha a vírgula: ${fmt(v)}.`, 1e-9); },
+    decDiv(r) { const b = r.pick([2, 4, 5, 8, 0.5, 0.2, 0.25]), q = r.int(3, 90) / (r.f() < 0.5 ? 1 : 10), a = Math.round(q * b * 1000) / 1000;
+      return num(`${fmt(a)} ÷ ${fmt(b)}`, q, Number.isInteger(b) ? `Divida normalmente e ponha a vírgula no resultado quando passar pela vírgula do dividendo: ${fmt(a)} ÷ ${b} = ${fmt(q)}.` : `Multiplique os dois por ${b === 0.25 ? 100 : 10} para o divisor ficar inteiro: ${fmt(a * (b === 0.25 ? 100 : 10))} ÷ ${fmt(b * (b === 0.25 ? 100 : 10))} = ${fmt(q)}.`, 1e-9); },
+    decComp(r) {
+      if (r.f() < 0.5) { const d = r.int(1, 9), e = r.int(0, 9), base = [`0,${d}`, `0,${d}${e}`, `0,0${d}${e}`, `0,${e}${d}`, `0,${d}0${e}`];
+        const vals = [...new Set(base)], num_ = s => parseFloat(s.replace(",", ".")), maior = vals.slice().sort((x, y) => num_(y) - num_(x))[0];
+        if (vals.length < 4) return G.decComp(r);
+        return alt(r, "Qual é o maior número?", maior, vals.filter(v => v !== maior), `Complete com zeros para ficarem com as mesmas casas: ${vals.map(v => v.padEnd(5, "0")).join(" · ")}. Compare casa por casa: o maior é ${maior}.`); }
+      const n = r.int(1000, 99999), ent = Math.floor(n / 100), c = n % 100, d1 = Math.floor(c / 10), d2 = c % 10, arr = (ent * 10 + d1 + (d2 >= 5 ? 1 : 0)) / 10;
+      return num(`Arredonde ${fmt(n / 100, 2)} para uma casa decimal.`, arr, `Olhe a segunda casa (${d2}): ${d2 >= 5 ? "5 ou mais, sobe 1 na primeira casa" : "menor que 5, mantém"}. Resultado: ${fmt(arr)}.`, 1e-9);
+    },
+    dec10(r) { const x = r.int(11, 9999) / r.pick([10, 100]), p = r.pick([10, 100, 1000]), vezes = r.f() < 0.5, z = String(p).length - 1, v = vezes ? x * p : x / p;
+      return num(`${fmt(x)} ${vezes ? "×" : "÷"} ${fmt(p)}`, Math.round(v * 1e6) / 1e6, `${vezes ? "Multiplicar" : "Dividir"} por ${fmt(p)} é andar com a vírgula ${z} casa${z > 1 ? "s" : ""} para a ${vezes ? "direita" : "esquerda"}: ${fmt(v, 6)}.`, 1e-9); },
+    uComp(r) { const U = [["km", 1000], ["m", 1], ["cm", 0.01], ["mm", 0.001]]; let i = r.int(0, 3), j = r.int(0, 3); while (j === i) j = r.int(0, 3);
+      const v = r.f() < 0.5 ? r.int(2, 95) : r.int(12, 950) / 10, res = Math.round(v * U[i][1] / U[j][1] * 1e6) / 1e6;
+      return num(`${fmt(v)} ${U[i][0]} = quantos ${U[j][0]}?`, res, `Escada km → hm → dam → m → dm → cm → mm: cada degrau vale × 10 descendo e ÷ 10 subindo. ${fmt(v)} ${U[i][0]} = ${fmt(res, 6)} ${U[j][0]}.`, 1e-9); },
+    uMassa(r) { const U = [["t", 1e6], ["kg", 1000], ["g", 1], ["mg", 0.001]]; let i = r.int(0, 3), j = r.int(0, 3); while (Math.abs(i - j) !== 1) { i = r.int(0, 3); j = r.int(0, 3); }
+      const v = r.f() < 0.5 ? r.int(2, 95) : r.int(12, 950) / 10, res = Math.round(v * U[i][1] / U[j][1] * 1e6) / 1e6;
+      return num(`${fmt(v)} ${U[i][0]} = quantos ${U[j][0]}?`, res, `1 t = 1.000 kg · 1 kg = 1.000 g · 1 g = 1.000 mg. ${fmt(v)} ${U[i][0]} = ${fmt(res, 6)} ${U[j][0]}.`, 1e-9); },
+    uCap(r) { const k = r.int(0, 3), v = r.int(2, 95) / (r.f() < 0.5 ? 1 : 10);
+      if (k === 0) return num(`${fmt(v)} L = quantos mL?`, Math.round(v * 1000), `1 L = 1.000 mL: ${fmt(v)} × 1.000 = ${fmt(v * 1000)} mL.`);
+      if (k === 1) { const m = r.int(15, 3500); return num(`${fmt(m)} mL = quantos litros?`, m / 1000, `Divida por 1.000: ${fmt(m / 1000)} L.`, 1e-9); }
+      if (k === 2) return num(`${fmt(v)} m³ = quantos litros?`, Math.round(v * 1000), `1 m³ = 1.000 L: ${fmt(v * 1000)} L.`);
+      const c = r.int(50, 3000); return num(`${fmt(c)} cm³ = quantos mL?`, c, `1 cm³ = 1 mL (e 1 dm³ = 1 L). Então ${fmt(c)} cm³ = ${fmt(c)} mL.`);
+    },
+    uTempo(r) { const k = r.int(0, 3);
+      if (k === 0) { const h = r.int(1, 5), m = r.int(5, 55); return num(`${h} h ${m} min = quantos minutos?`, h * 60 + m, `1 h = 60 min: ${h} × 60 + ${m} = ${h * 60 + m} min.`); }
+      if (k === 1) { const h = r.pick([0.5, 1.5, 2.5, 0.25, 1.25, 0.75, 2.75]); return num(`${fmt(h)} h = quantos minutos?`, h * 60, `Hora decimal: ${fmt(h)} × 60 = ${h * 60} min. Cuidado: ${fmt(h)} h NÃO é ${Math.floor(h)} h ${Math.round((h % 1) * 100)} min.`); }
+      if (k === 2) { const m = r.pick([90, 150, 45, 75, 105, 210, 135]); return num(`${m} min = quantas horas? (resposta em número decimal)`, m / 60, `Divida por 60: ${m} ÷ 60 = ${fmt(m / 60)} h.`, 1e-9); }
+      const m = r.int(2, 15); return num(`${m} min = quantos segundos?`, m * 60, `1 min = 60 s: ${m} × 60 = ${m * 60} s.`);
+    },
+
+    /* ================= Números inteiros, racionais, irracionais ================= */
+    nClassif(r) { const op = [["Naturais (ℕ)", () => String(r.int(0, 99)), "é natural: serve para contar"], ["Inteiros (ℤ)", () => "−" + r.int(1, 99), "é inteiro negativo: não é natural"],
+        ["Racionais (ℚ)", () => r.pick(["3/7", "−2/5", "0,75", "1,2", "0,333…", "2,1515…", "−4,5"]), "pode ser escrito como fração (decimal exato e dízima periódica são racionais)"],
+        ["Irracionais", () => r.pick(["√2", "√3", "π", "√7", "√10", "1,41421356…"]), "tem infinitas casas sem repetir período: não vira fração"],
+        ["Naturais (ℕ)", () => r.pick(["√16", "√49", "√81", "12/4"]), "parece raiz ou fração, mas dá um número natural"]];
+      const [cj, f, por] = r.pick(op), x = f();
+      return alt(r, `Qual é o menor conjunto numérico ao qual ${x} pertence?`, cj, ["Naturais (ℕ)", "Inteiros (ℤ)", "Racionais (ℚ)", "Irracionais"], `${x} ${por}. Lembre: ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ, e os irracionais ficam fora de ℚ.`); },
+    nRacIrr(r) { const I = ["√2", "√3", "√5", "π", "√8", "√12", "2√3", "π/2", "0,1010010001…"], R = ["0,333…", "√16", "3/7", "−5", "2,75", "√(9/4)", "1,2525…", "√0,25", "−√36"];
+      const irr = r.f() < 0.6, certa = irr ? r.pick(I) : r.pick(R), errs = r.emb(irr ? R : I).slice(0, 4);
+      return alt(r, irr ? "Qual destes números é irracional?" : "Qual destes números é racional?", certa, errs, `Racional = pode virar fração a/b (inteiros, decimais exatos, dízimas periódicas e raízes exatas como √16 = 4). Irracional = infinitas casas sem período, como π, √2 e raízes não exatas. Resposta: ${certa}.`); },
+    nFracDec(r) { const k = r.int(0, 2);
+      if (k === 0) { const b = r.pick([2, 4, 5, 8, 10, 20, 25]); let a = r.int(1, b * 2); if (a % b === 0) a++;
+        return num(`Escreva ${a}/${b} em decimal.`, a / b, `Divida o numerador pelo denominador: ${a} ÷ ${b} = ${fmt(a / b)}.`, 1e-9); }
+      if (k === 1) { const a = r.int(1, 8); return frac(a, 9, `Dízima com 1 algarismo repetindo: o período sobre 9. 0,${a}${a}${a}… = ${a}/9${mdc(a, 9) > 1 ? " = " + fracStr(a, 9) : ""}.`, `Escreva a dízima 0,${a}${a}${a}… como fração irredutível.`, { soFracao: true }); }
+      const ab = r.int(10, 98); if (ab % 11 === 0) return G.nFracDec(r);
+      return frac(ab, 99, `Período de 2 algarismos: período sobre 99. 0,${ab}${ab}… = ${ab}/99${mdc(ab, 99) > 1 ? " = " + fracStr(ab, 99) : ""}.`, `Escreva a dízima 0,${ab}${ab}${ab}… como fração irredutível.`, { soFracao: true });
+    },
+    nReta(r) {
+      if (r.f() < 0.5) { const b = r.pick([2, 3, 4, 5]); let a = r.int(2, 19); if (a % b === 0) a++; const x = -a / b, lo = Math.floor(x);
+        return num(`Na reta numérica, −${a}/${b} fica entre dois inteiros consecutivos. Qual é o menor deles?`, lo, `−${a}/${b} = ${fmt(x, 3)}. Fica entre ${lo} e ${lo + 1}. Nos negativos, o menor é o que está mais à esquerda: ${lo}.`); }
+      const v = r.emb([-r.int(1, 9), -r.int(10, 30) / 10, r.int(1, 9) / 10, -r.int(1, 9) / 4, r.int(1, 5)]).map(x => Math.round(x * 100) / 100), uniq = [...new Set(v)];
+      if (uniq.length < 4) return G.nReta(r);
+      const menor = Math.min(...uniq);
+      return alt(r, "Qual é o menor número?", fmt(menor), uniq.filter(x => x !== menor).map(x => fmt(x)), `Na reta, quanto mais à esquerda, menor. Entre negativos, o de maior "tamanho" é o menor: ${fmt(menor)}.`);
+    },
+    nSinais(r) { const a = r.nz(-20, 20), b = r.nz(-20, 20), k = r.int(0, 3);
+      if (k === 0) return num(`${par(a)} + ${par(b)}`, a + b, a * b > 0 ? `Sinais iguais: soma e mantém o sinal. ${fmt(a + b)}.` : `Sinais diferentes: subtrai os tamanhos e fica o sinal do maior. ${fmt(a + b)}.`);
+      if (k === 1) return num(`${par(a)} − ${par(b)}`, a - b, `Subtrair é somar o oposto: ${par(a)} + ${par(-b)} = ${fmt(a - b)}.`);
+      if (k === 2) return num(`${par(a)} × ${par(b)}`, a * b, `Sinais ${a * b > 0 ? "iguais dão +" : "diferentes dão −"}: ${fmt(a * b)}.`);
+      const p = a * b; return num(`${par(p)} ÷ ${par(b)}`, a, `Sinais ${p / b > 0 ? "iguais dão +" : "diferentes dão −"}: ${fmt(a)}.`);
+    },
+
+    /* ================= Frações ================= */
+    fSoma(r) { const b = r.int(2, 12), d = r.int(2, 12), a = r.int(1, b + 3), c = r.int(1, d + 3), mais = r.f() < 0.6, m = mmc(b, d);
+      const n = mais ? a * d + c * b : a * d - c * b, den = b * d;
+      return frac(n, den, `MMC(${b}, ${d}) = ${m}. ${a}/${b} = ${a * m / b}/${m} e ${c}/${d} = ${c * m / d}/${m}. ${mais ? "Some" : "Subtraia"} os numeradores: ${a * m / b} ${mais ? "+" : "−"} ${c * m / d} = ${n * m / den}. Resultado: ${n * m / den}/${m} = ${fracStr(n, den)}.`, `${a}/${b} ${mais ? "+" : "−"} ${c}/${d} (simplifique)`); },
+    fMultDiv(r) { const a = r.int(1, 9), b = r.int(2, 9), c = r.int(1, 9), d = r.int(2, 9), vezes = r.f() < 0.5;
+      return vezes ? frac(a * c, b * d, `Multiplique em linha: (${a} × ${c})/(${b} × ${d}) = ${a * c}/${b * d} = ${fracStr(a * c, b * d)}.`, `${a}/${b} × ${c}/${d} (simplifique)`)
+        : frac(a * d, b * c, `Mantém a primeira e multiplica pelo inverso da segunda: ${a}/${b} × ${d}/${c} = ${a * d}/${b * c} = ${fracStr(a * d, b * c)}.`, `${a}/${b} ÷ ${c}/${d} (simplifique)`); },
+    fSimplif(r) { let p = r.int(1, 9), q = r.int(2, 11); while (mdc(p, q) !== 1 || p === q) { p = r.int(1, 9); q = r.int(2, 11); } const k = r.int(2, 9);
+      if (r.f() < 0.6) return frac(p, q, `Divida em cima e embaixo pelo maior divisor comum (${k}): ${p * k}/${q * k} = ${p}/${q}.`, `Simplifique ${p * k}/${q * k} até a forma irredutível.`, { soFracao: true });
+      return num(`${p}/${q} = x/${q * k}. Quanto vale x?`, p * k, `O denominador foi multiplicado por ${k}; faça o mesmo com o numerador: ${p} × ${k} = ${p * k}.`); },
+    fDeQtd(r) { const b = r.int(2, 9), a = r.int(1, b - 1), n = b * r.int(3, 40);
+      return num(`Quanto é ${a}/${b} de ${n}?`, a * n / b, `Divida pelo denominador e multiplique pelo numerador: ${n} ÷ ${b} = ${n / b}; ${n / b} × ${a} = ${a * n / b}.`); },
+    fExpr(r) { const a = r.int(1, 5), b = r.int(2, 6), c = r.int(1, 5), d = r.int(2, 6), e = r.int(1, 5), f = r.int(e + 1, 8);
+      const pn = c * e, pd = d * f, n = a * pd + pn * b, den = b * pd;
+      return frac(n, den, `Primeiro a multiplicação: ${c}/${d} × ${e}/${f} = ${pn}/${pd}. Depois a soma: ${a}/${b} + ${pn}/${pd} = ${fracStr(n, den)}.`, `${a}/${b} + ${c}/${d} × ${e}/${f} (simplifique)`); },
+
+    /* ================= Potenciação e radiciação ================= */
+    pProp(r) { const b = r.pick([2, 3, 5, 10, "a", "x"]), m = r.int(2, 9), n = r.int(2, 9), k = r.int(0, 2);
+      if (k === 0) return num(`${b}${sup(m)} · ${b}${sup(n)} = ${b}^? (diga o expoente)`, m + n, `Multiplicação de mesma base: conserva a base e SOMA os expoentes. ${m} + ${n} = ${m + n}.`);
+      if (k === 1) { const M = m + n; return num(`${b}${sup(M)} ÷ ${b}${sup(n)} = ${b}^? (diga o expoente)`, m, `Divisão de mesma base: conserva a base e SUBTRAI os expoentes. ${M} − ${n} = ${m}.`); }
+      return num(`(${b}${sup(m)})${sup(n)} = ${b}^? (diga o expoente)`, m * n, `Potência de potência: MULTIPLICA os expoentes. ${m} × ${n} = ${m * n}.`); },
+    pZeroNeg(r) { const k = r.int(0, 2), a = r.int(2, 10), n = r.int(1, 3);
+      if (k === 0) return num(`${r.pick([a, -a, "(3/4)", "1.000"])}${sup(0)}`, 1, `Todo número diferente de zero elevado a 0 dá 1.`);
+      if (k === 1) { if (a ** n > 1000) return G.pZeroNeg(r); return frac(1, a ** n, `Expoente negativo: inverte a base e troca o sinal do expoente. ${a}${sup(-n)} = 1/${a}${sup(n)} = 1/${a ** n}.`, `${a}${sup(-n)} (em fração ou decimal)`); }
+      const p = r.int(1, 5), q = r.int(2, 7); if (p === q) return G.pZeroNeg(r);
+      return frac(q, p, `Inverte a fração e o expoente vira positivo: (${p}/${q})${sup(-1)} = ${q}/${p}.`, `(${p}/${q})${sup(-1)}`); },
+    pNotCient(r) { const m = r.int(11, 99) / 10, e = r.pick([-6, -5, -4, -3, 3, 4, 5, 6, 7, 8]), val = m * 10 ** e;
+      if (r.f() < 0.6) { const s = e > 0 ? fmt(Math.round(val)) : fmt(val, 9), certa = `${fmt(m)} × 10${sup(e)}`;
+        return alt(r, `Qual é ${s} em notação científica?`, certa, [`${fmt(m)} × 10${sup(-e)}`, `${fmt(m)} × 10${sup(e + 1)}`, `${fmt(m * 10)} × 10${sup(e - 1)}`, `${fmt(m)} × 10${sup(e - 1)}`], `Notação científica: um número entre 1 e 10 vezes potência de 10. Conte quantas casas a vírgula andou: ${e} ${e > 0 ? "(número grande, expoente positivo)" : "(número pequeno, expoente negativo)"}. ${certa}.`); }
+      const a = r.int(2, 4), b = r.int(2, 4), x = r.int(2, 6), y = r.int(-4, 7), p = a * b, ex = x + y, certa = p >= 10 ? `${fmt(p / 10)} × 10${sup(ex + 1)}` : `${p} × 10${sup(ex)}`;
+      return alt(r, `(${a} × 10${sup(x)}) · (${b} × 10${sup(y)}) = ?`, certa, [`${p} × 10${sup(x * y)}`, `${fmt(p / 10)} × 10${sup(ex - 1)}`, `${a + b} × 10${sup(ex)}`, `${p} × 10${sup(ex + 2)}`], `Multiplique os números (${a} × ${b} = ${p}) e some os expoentes (${x} + ${y} = ${ex}): ${p} × 10${sup(ex)}${p >= 10 ? " = " + certa + " (ajustando para ficar entre 1 e 10)" : ""}.`); },
+    pRaiz(r) { if (r.f() < 0.6) { const a = r.int(2, 6), m = r.pick([2, 3, 5, 6, 7]), n = a * a * m, certa = `${a}√${m}`;
+        return alt(r, `Simplifique √${n}.`, certa, [`${m}√${a}`, `${a * a}√${m}`, `${a}√${m * 2}`, `√${n / 2}`, `${a + 1}√${m}`], `Procure um quadrado perfeito que divide ${n}: ${n} = ${a * a} × ${m}. √${n} = √${a * a} · √${m} = ${a}√${m}.`); }
+      const x = r.pick(["2", "5", "x", "a"]), i = r.int(2, 3), p = r.int(1, 5); if (p % i === 0) return G.pRaiz(r);
+      const raiz = i === 2 ? `√(${x}${sup(p)})` : `∛(${x}${sup(p)})`, certa = `${x}^(${p}/${i})`;
+      return alt(r, `Escreva ${raiz} como potência.`, certa, [`${x}^(${i}/${p})`, `${x}^${p * i}`, `${x}^(${p}/${i + 1})`, `${x}^${p - i}`], `Raiz vira expoente fracionário: o expoente de dentro fica em cima e o índice da raiz embaixo. ${raiz} = ${certa}.`); },
+    pRacional(r) { const a = r.pick([2, 3, 5, 6, 7]), k = r.pick([1, a, 2 * a, 3, 4]), g = mdc(k, a), n = k / g, d = a / g;
+      const certa = (n === 1 ? "" : n) + "√" + a + (d === 1 ? "" : "/" + d);
+      return alt(r, `Racionalize ${k}/√${a}.`, certa, [`${k}/${a}`, `${k}√${a}`, `√${a}/${k}`, `${k * a}√${a}`, `${k}√${a}/${a * a}`].filter(x => x !== certa), `Multiplique em cima e embaixo por √${a}: ${k}√${a}/(√${a} · √${a}) = ${k}√${a}/${a}${g > 1 ? " = " + certa : ""}.`); },
+
+    /* ================= Razão, proporção e regra de três ================= */
+    rRazao(r) { const k = r.int(0, 2);
+      if (k === 0) { const v = r.pick([40, 50, 60, 72, 80, 90]), t = r.pick([1.5, 2, 2.5, 3, 4]); return num(`Um carro percorreu ${fmt(v * t)} km em ${fmt(t)} h. Qual foi a velocidade média, em km/h?`, v, `Velocidade = distância ÷ tempo = ${fmt(v * t)} ÷ ${fmt(t)} = ${v} km/h.`); }
+      if (k === 1) { const d = r.pick([0.8, 1.2, 2.7, 7.8, 11.3, 19.3]), v = r.int(5, 40); return num(`Um objeto tem massa de ${fmt(d * v)} g e volume de ${v} cm³. Qual é a densidade, em g/cm³?`, d, `Densidade = massa ÷ volume = ${fmt(d * v)} ÷ ${v} = ${fmt(d)} g/cm³.`, 1e-6); }
+      const h = r.int(8, 30), m = r.int(8, 30);
+      return frac(h, h + m, `Razão é "parte ÷ todo" quando a pergunta é sobre o total. Total: ${h} + ${m} = ${h + m}. Razão: ${h}/${h + m}${mdc(h, h + m) > 1 ? " = " + fracStr(h, h + m) : ""}.`, `Numa turma há ${h} meninos e ${m} meninas. Qual é a razão entre o número de meninos e o total de alunos? (fração simplificada)`, { soFracao: true });
+    },
+    rPropFund(r) { const a = r.int(2, 12), b = r.int(2, 15), k = r.int(2, 8); if (a === b) return G.rPropFund(r);
+      return num(`${a}/${b} = x/${b * k}. Quanto vale x?`, a * k, `Produto dos meios = produto dos extremos: ${b} · x = ${a} · ${b * k}, então x = ${a * b * k} ÷ ${b} = ${a * k}.`); },
+    rDirInv(r) { const B = [["Quantidade de pães comprados e valor pago", 0], ["Velocidade de um carro e tempo da viagem (mesma distância)", 1], ["Número de pedreiros e dias para terminar a mesma obra", 1], ["Litros de gasolina e distância percorrida", 0],
+        ["Número de torneiras iguais abertas e tempo para encher a caixa", 1], ["Horas trabalhadas e salário recebido (valor por hora fixo)", 0], ["Idade de uma pessoa e sua altura", 2], ["Número de pessoas dividindo uma pizza e tamanho de cada pedaço", 1],
+        ["Área de uma parede e latas de tinta necessárias", 0], ["Vazão de uma bomba e tempo para esvaziar uma piscina", 1], ["Número de convidados e quantidade de refrigerante", 0], ["Número de lados de um polígono e seu perímetro (lado fixo)", 0], ["Temperatura em °C e hora do dia", 2]];
+      const [d, k] = r.pick(B), O = ["Diretamente proporcionais", "Inversamente proporcionais", "Não são proporcionais"];
+      return alt(r, `${d}: como são essas grandezas?`, O[k], O, ["Direta: uma dobra, a outra dobra.", "Inversa: uma dobra, a outra cai pela metade.", "Não há razão fixa entre elas: uma não depende da outra de forma proporcional."][k] + " Teste dobrando uma delas."); },
+    r3Simples(r) {
+      if (r.f() < 0.5) { const u = r.int(2, 15), a = r.int(2, 9), b = r.int(10, 40); return num(`${a} kg de carne custam R$ ${a * u}. Quanto custam ${b} kg, em reais?`, u * b, `Direta (mais carne, mais caro): ${a}/${a * u} = ${b}/x → x = ${a * u} × ${b} ÷ ${a} = ${u * b}.`); }
+      const w = r.int(2, 6), d = r.int(4, 12), t = w * d, w2 = r.pick([2, 3, 4, 6, 8, 12].filter(x => t % x === 0 && x !== w)) || w * 2;
+      return num(`${w} pintores pintam uma casa em ${d} dias. Em quantos dias ${w2} pintores, no mesmo ritmo, pintariam a mesma casa?`, t / w2, `Inversa (mais pintores, menos dias): multiplique em linha reta. ${w} × ${d} = ${w2} × x → x = ${t} ÷ ${w2} = ${fmt(t / w2)} dias.`);
+    },
+    rDivProp(r) { const a = r.int(1, 5), b = r.int(2, 6), c = r.f() < 0.4 ? r.int(1, 4) : 0, s = a + b + c, u = r.int(5, 60) * 10, N = s * u, nomes = ["Ana", "Bruno", "Caio"];
+      const qual = r.int(0, c ? 2 : 1), parte = [a, b, c][qual];
+      return num(`R$ ${fmt(N)} serão divididos entre ${c ? "Ana, Bruno e Caio" : "Ana e Bruno"} em partes proporcionais a ${a}, ${b}${c ? " e " + c : ""}. Quanto recebe ${nomes[qual]}?`, parte * u, `Some as partes: ${s}. Cada parte vale ${fmt(N)} ÷ ${s} = ${fmt(u)}. ${nomes[qual]}: ${parte} × ${fmt(u)} = ${fmt(parte * u)}.`); },
+
+    /* ================= Regra de três composta ================= */
+    r3Comp(r) { const k = r.int(0, 2), tx = r.int(1, 4);
+      if (k === 0) { const w1 = r.int(2, 8), d1 = r.int(3, 10), w2 = r.int(2, 10), d2 = r.int(2, 12), o1 = tx * w1 * d1, o2 = tx * w2 * d2;
+        return num(`${w1} operários fazem ${o1} m de muro em ${d1} dias. Quantos dias ${w2} operários levam para fazer ${o2} m, no mesmo ritmo?`, d2,
+          `Monte a tabela: operários | metros | dias. Dias × operários: inversa; dias × metros: direta. ${d1}/x = (${w2}/${w1}) · (${o1}/${o2}) → x = ${d1} · ${w1} · ${o2} ÷ (${w2} · ${o1}) = ${d2} dias.`); }
+      if (k === 1) { const m1 = r.int(2, 6), h1 = r.int(2, 8), m2 = r.int(2, 9), h2 = r.int(2, 10), p1 = tx * 10 * m1 * h1, p2 = tx * 10 * m2 * h2;
+        return num(`${m1} máquinas produzem ${fmt(p1)} peças em ${h1} horas. Quantas peças ${m2} máquinas produzem em ${h2} horas?`, p2,
+          `Peças × máquinas: direta; peças × horas: direta. x = ${fmt(p1)} · (${m2}/${m1}) · (${h2}/${h1}) = ${fmt(p2)} peças.`); }
+      const p1 = r.int(4, 12), d1 = r.int(5, 15), kg = r.int(1, 3), c1 = p1 * d1 * kg, p2 = r.int(2, 15), d2 = r.int(2, 20), c2 = p2 * d2 * kg;
+      return num(`${p1} pessoas consomem ${c1} kg de arroz em ${d1} dias. Quantos kg ${p2} pessoas consomem em ${d2} dias?`, c2,
+        `Consumo × pessoas: direta; consumo × dias: direta. x = ${c1} · (${p2}/${p1}) · (${d2}/${d1}) = ${c2} kg.`); },
+    r3cDirInv(r) { const B = [["Numa obra, o número de dias", "o número de operários", 1], ["Numa obra, o número de dias", "o tamanho da obra (metros a construir)", 0], ["Numa fábrica, a quantidade de peças", "as horas de trabalho por dia", 0],
+        ["Numa fábrica, o tempo para produzir um lote", "o número de máquinas iguais", 1], ["Numa viagem, o tempo gasto", "a velocidade média", 1], ["Numa viagem, o consumo de combustível", "a distância percorrida", 0],
+        ["Num acampamento, o número de dias que a comida dura", "o número de pessoas", 1], ["Num acampamento, a quantidade de comida necessária", "o número de dias", 0], ["Ao encher uma piscina, o tempo", "o número de torneiras iguais", 1], ["Ao imprimir, o número de páginas", "o número de impressoras iguais (mesmo tempo)", 0]];
+      const [inc, g, k] = r.pick(B), O = ["Aumenta: é diretamente proporcional", "Diminui: é inversamente proporcional", "Não muda"];
+      return alt(r, `${inc} (a incógnita): o que acontece com ela se aumentarmos ${g}, mantendo o resto igual?`, O[k], O, `Compare sempre cada grandeza com a incógnita, uma de cada vez, fixando as outras. ${k ? "Mais " + g.split(" (")[0] + " faz a incógnita diminuir: inversa (inverte a razão na conta)." : "Mais " + g.split(" (")[0] + " faz a incógnita aumentar: direta."}`); },
+
+    /* ================= Porcentagem e juros simples ================= */
+    pcValor(r) { const k = r.int(0, 2);
+      if (k === 0) { const p = r.pick([5, 10, 12, 15, 20, 25, 30, 35, 40, 60, 75]), v = r.int(4, 90) * 20; return num(`Quanto é ${p}% de ${fmt(v)}?`, p * v / 100, `${p}% = ${p}/100 = ${fmt(p / 100)}. ${fmt(p / 100)} × ${fmt(v)} = ${fmt(p * v / 100)}.`, 1e-9); }
+      if (k === 1) { const p = r.int(1, 150); return num(`Escreva ${p}% na forma decimal.`, p / 100, `Divida por 100 (vírgula duas casas para a esquerda): ${fmt(p / 100)}.`, 1e-9); }
+      const t = r.pick([20, 25, 40, 50, 80, 200, 500]), p = r.pick([5, 10, 20, 25, 40, 50, 75]);
+      return num(`${fmt(t * p / 100)} é quantos por cento de ${t}?`, p, `Parte ÷ todo: ${fmt(t * p / 100)} ÷ ${t} = ${fmt(p / 100)} = ${p}%.`, 1e-9); },
+    pcFator(r) { const P = r.int(20, 400) * 5, i = r.pick([5, 8, 10, 12, 15, 20, 25, 30, 40]), sobe = r.f() < 0.5, f = sobe ? 1 + i / 100 : 1 - i / 100;
+      if (r.f() < 0.3) return num(`Um ${sobe ? "aumento" : "desconto"} de ${i}% equivale a multiplicar o valor por quanto?`, f, `Fator = 1 ${sobe ? "+" : "−"} ${fmt(i / 100)} = ${fmt(f)}.`, 1e-9);
+      return num(`Um produto de ${dinheiro(P)} teve ${sobe ? "aumento" : "desconto"} de ${i}%. Qual é o novo preço, em reais?`, r2(P * f), `Fator multiplicativo: 1 ${sobe ? "+" : "−"} ${fmt(i / 100)} = ${fmt(f)}. ${fmt(P)} × ${fmt(f)} = ${dinheiro(P * f)}.`, 0.005); },
+    pcSucess(r) { const a = r.pick([10, 20, 25, 30, 50]), b = r.pick([10, 20, 25, 40, 50]), sa = r.sinal(), sb = r.f() < 0.6 ? -sa : sa, f = (1 + sa * a / 100) * (1 + sb * b / 100), v = Math.round((f - 1) * 10000) / 100;
+      const d = x => (x > 0 ? "aumento" : "desconto");
+      return num(`Um preço teve ${d(sa)} de ${a}% e depois ${d(sb)} de ${b}%. Qual é a variação total, em %? (use − se for queda)`, v,
+        `Multiplique os fatores, não some: ${fmt(1 + sa * a / 100)} × ${fmt(1 + sb * b / 100)} = ${fmt(f)}. ${fmt(f)} − 1 = ${fmt(f - 1)} → ${fmt(v)}%.`, 0.005); },
+    pcVar(r) { const A = r.int(4, 50) * 10, p = r.pick([-50, -40, -25, -20, -10, -5, 5, 10, 15, 20, 25, 30, 50, 60, 100]), B = A * (1 + p / 100);
+      return num(`Um valor passou de ${fmt(A)} para ${fmt(B)}. Qual foi a variação percentual? (use − se caiu)`, p, `(novo − antigo) ÷ antigo = (${fmt(B)} − ${fmt(A)}) ÷ ${fmt(A)} = ${fmt(B - A)} ÷ ${fmt(A)} = ${fmt(p / 100)} = ${p}%.`, 1e-6); },
+    pcJuros(r) { const C = r.int(2, 50) * 100, i = r.int(1, 5), t = r.int(2, 12), J = C * i * t / 100, k = r.int(0, 2);
+      if (k === 0) return num(`Capital de ${dinheiro(C)} a juros simples de ${i}% ao mês, por ${t} meses. Quanto rende de juros?`, J, `J = C · i · t = ${fmt(C)} × ${fmt(i / 100)} × ${t} = ${dinheiro(J)}.`, 0.005);
+      if (k === 1) return num(`Capital de ${dinheiro(C)} a juros simples de ${i}% ao mês, por ${t} meses. Qual é o montante?`, C + J, `J = ${fmt(C)} × ${fmt(i / 100)} × ${t} = ${fmt(J)}. M = C + J = ${dinheiro(C + J)}.`, 0.005);
+      return num(`${dinheiro(C)} aplicados a juros simples de ${i}% ao mês renderam ${dinheiro(J)}. Por quantos meses?`, t, `J = C · i · t → ${fmt(J)} = ${fmt(C)} × ${fmt(i / 100)} × t = ${fmt(C * i / 100)} · t → t = ${t} meses.`); },
+
+    /* ================= Razão, escalas e gráficos ================= */
+    esEscala(r) { const N = r.pick([1000, 2000, 5000, 10000, 25000, 50000, 100000, 200000, 500000]), cm = r.int(2, 18);
+      if (r.f() < 0.6) { const km = cm * N / 100000; return num(`Num mapa de escala 1 : ${fmt(N)}, dois pontos estão a ${cm} cm. Qual é a distância real, em km?`, km, `Real = mapa × ${fmt(N)} = ${cm} × ${fmt(N)} = ${fmt(cm * N)} cm. Para km, divida por 100.000: ${fmt(km, 5)} km.`, 1e-9); }
+      const km = cm * N / 100000; return num(`Numa escala 1 : ${fmt(N)}, uma distância real de ${fmt(km, 5)} km aparece com quantos cm no mapa?`, cm, `${fmt(km, 5)} km = ${fmt(cm * N)} cm. Mapa = real ÷ ${fmt(N)} = ${cm} cm.`, 1e-9); },
+    esGrafico(r) { const v = MESES.slice(0, 5).map(() => r.int(6, 40) * 5), tab = MESES.slice(0, 5).map((m, i) => `${m}: ${v[i]}`).join(" · "), k = r.int(0, 2), mx = Math.max(...v);
+      if (k === 0 && v.filter(x => x === mx).length === 1) return alt(r, `Vendas de um produto (unidades) — ${tab}. Em que mês houve mais vendas?`, MESES[v.indexOf(mx)], MESES.slice(0, 5), `Procure o maior valor: ${mx}, em ${MESES[v.indexOf(mx)]}.`);
+      if (k === 1) return num(`Vendas de um produto (unidades) — ${tab}. Quantas unidades foram vendidas de Jan a Mar?`, v[0] + v[1] + v[2], `${v[0]} + ${v[1]} + ${v[2]} = ${v[0] + v[1] + v[2]}.`);
+      const i = r.int(1, 4); return num(`Vendas de um produto (unidades) — ${tab}. Quantas unidades a mais (ou a menos, com −) foram vendidas em ${MESES[i]} em relação a ${MESES[i - 1]}?`, v[i] - v[i - 1], `${v[i]} − ${v[i - 1]} = ${fmt(v[i] - v[i - 1])}.`); },
+    esVariacao(r) { const a = r.int(4, 40) * 25, p = r.pick([-20, -10, 10, 20, 25, 40, 50, -25]), b = a * (1 + p / 100), y = r.int(2015, 2022);
+      return r.f() < 0.5 ? num(`Uma tabela mostra ${fmt(a)} matrículas em ${y} e ${fmt(b)} em ${y + 1}. Qual foi a variação percentual? (use − se caiu)`, p, `(${fmt(b)} − ${fmt(a)}) ÷ ${fmt(a)} = ${fmt(p / 100)} = ${p}%.`, 1e-6)
+        : num(`Uma tabela mostra ${fmt(a)} matrículas em ${y} e ${fmt(b)} em ${y + 1}. Qual foi a variação absoluta (use − se caiu)?`, b - a, `Variação absoluta é só a diferença: ${fmt(b)} − ${fmt(a)} = ${fmt(b - a)}.`); },
+
+    /* ================= Equações do 1º grau ================= */
+    eqIsolar(r) { const x = r.nz(-12, 15), a = r.nz(2, 9), b = r.int(-20, 20), k = r.int(0, 2);
+      if (k === 0) { const c = a * x + b; return num(`${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${fmt(c)}. Quanto vale x?`, x, `Passe o ${fmt(b)} para o outro lado trocando o sinal: ${a}x = ${fmt(c)} ${b < 0 ? "+" : "−"} ${Math.abs(b)} = ${fmt(c - b)}. Divida por ${a}: x = ${fmt(x)}.`); }
+      if (k === 1) { const c = r.int(1, a - 1) || 1, d = (a - c) * x + b; return num(`${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${c}x ${d < 0 ? "−" : "+"} ${Math.abs(d)}. Quanto vale x?`, x, `Letras de um lado, números do outro: ${a}x − ${c}x = ${fmt(d)} − ${par(b)} → ${a - c}x = ${fmt(d - b)} → x = ${fmt(x)}.`); }
+      const m = r.int(2, 5), c = a * (x - m); return num(`${a}(x − ${m}) = ${fmt(c)}. Quanto vale x?`, x, `Divida os dois lados por ${a}: x − ${m} = ${fmt(c / a)}. Então x = ${fmt(x)}.`); },
+    eqTraduzir(r) { const k = r.int(0, 3);
+      if (k === 0) { const x = r.int(3, 40), b = r.int(2, 30); return num(`O dobro de um número, mais ${b}, é igual a ${2 * x + b}. Qual é o número?`, x, `2x + ${b} = ${2 * x + b} → 2x = ${2 * x} → x = ${x}.`); }
+      if (k === 1) { const x = r.int(2, 30) * 2; return num(`Um número somado com a sua metade dá ${x * 1.5}. Qual é o número?`, x, `x + x/2 = ${x * 1.5} → 3x/2 = ${x * 1.5} → x = ${x * 1.5} × 2 ÷ 3 = ${x}.`); }
+      if (k === 2) { const f = r.int(4, 8), u = r.pick([2, 2.5, 3, 3.5]), km = r.int(3, 25), t = f + u * km; return num(`Um táxi cobra R$ ${f} fixos mais ${dinheiro(u)} por km. Uma corrida custou ${dinheiro(t)}. Quantos km foram rodados?`, km, `${f} + ${fmt(u)}x = ${fmt(t)} → ${fmt(u)}x = ${fmt(t - f)} → x = ${km} km.`); }
+      const a = r.int(8, 20), d = r.int(2, 9); return num(`Pedro tem ${d} anos a mais que Ana. Juntos, somam ${2 * a + d} anos. Quantos anos tem Ana?`, a, `Ana = x, Pedro = x + ${d}. x + x + ${d} = ${2 * a + d} → 2x = ${2 * a} → x = ${a}.`); },
+    eqSistema(r) { const k = r.int(0, 2);
+      if (k === 0) { const c = r.int(3, 20), g = r.int(3, 25), cab = c + g, pes = 4 * c + 2 * g; return num(`Num sítio há galinhas e coelhos: ${cab} cabeças e ${pes} pés. Quantos coelhos há?`, c, `g + c = ${cab} e 2g + 4c = ${pes}. Multiplique a primeira por 2: 2g + 2c = ${2 * cab}. Subtraia: 2c = ${pes - 2 * cab} → c = ${c}.`); }
+      if (k === 1) { const x = r.int(-5, 20), y = r.int(-5, 20); return num(`x + y = ${x + y} e x − y = ${x - y}. Quanto vale x?`, x, `Some as duas equações (método da adição): 2x = ${2 * x} → x = ${x}. (E y = ${y}.)`); }
+      const a = r.int(2, 8), b = r.int(3, 12), p = r.int(2, 6), q = r.int(2, 9); return num(`${p} cadernos e ${q} canetas custaram R$ ${a * q + b * p} no total. Cada caneta custa R$ ${a}. Quanto custa cada caderno, em reais?`, b, `${p}c + ${q} × ${a} = ${a * q + b * p} → ${p}c = ${a * q + b * p} − ${a * q} = ${b * p} → c = ${b}.`); },
+    eqProdNot(r) { const a = r.int(1, 9), k = r.int(0, 2), sq = a * a;
+      if (k === 0) return alt(r, `(x + ${a})${sup(2)} = ?`, `x² + ${2 * a}x + ${sq}`, [`x² + ${sq}`, `x² + ${a}x + ${sq}`, `x² + ${2 * a}x + ${2 * a}`, `2x + ${2 * a}`], `Quadrado do primeiro + 2 · primeiro · segundo + quadrado do segundo: x² + 2 · x · ${a} + ${sq}. Não é só x² + ${sq}!`);
+      if (k === 1) return alt(r, `(x − ${a})${sup(2)} = ?`, `x² − ${2 * a}x + ${sq}`, [`x² − ${sq}`, `x² + ${2 * a}x − ${sq}`, `x² − ${2 * a}x − ${sq}`, `x² − ${a}x + ${sq}`], `Quadrado da diferença: x² − 2 · x · ${a} + ${sq}. O último termo é sempre positivo.`);
+      return alt(r, `(x + ${a})(x − ${a}) = ?`, `x² − ${sq}`, [`x² + ${sq}`, `x² − ${2 * a}x − ${sq}`, `x² + ${2 * a}x − ${sq}`, `2x − ${sq}`], `Produto da soma pela diferença: quadrado do primeiro menos quadrado do segundo: x² − ${sq}.`); },
+
+    /* ================= Conjuntos ================= */
+    cjSoA(r) { const k = r.int(2, 20), a = k + r.int(3, 30), b = k + r.int(3, 30);
+      return r.f() < 0.5 ? num(`n(A) = ${a}, n(B) = ${b} e n(A ∩ B) = ${k}. No diagrama de Venn, quantos elementos ficam só em A?`, a - k, `Comece pelo meio: a interseção tem ${k}. Só A = ${a} − ${k} = ${a - k}.`)
+        : num(`n(A) = ${a}, n(B) = ${b} e n(A ∩ B) = ${k}. Quanto é n(A ∪ B)?`, a + b - k, `n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = ${a} + ${b} − ${k} = ${a + b - k}. Tira a interseção porque ela foi contada duas vezes.`); },
+    cjOper(r) { const U = [1, 2, 3, 4, 5, 6, 7, 8, 9], A = r.emb(U).slice(0, 4).sort((x, y) => x - y), B = r.emb(U).slice(0, 4).sort((x, y) => x - y), k = r.int(0, 2);
+      const s = l => "{" + (l.length ? l.join(", ") : " ") + "}", I = A.filter(x => B.includes(x)), Un = [...new Set(A.concat(B))].sort((x, y) => x - y), D = A.filter(x => !B.includes(x)), DB = B.filter(x => !A.includes(x));
+      const op = [["A ∩ B", I, "interseção: só o que está nos dois"], ["A ∪ B", Un, "união: tudo o que está em pelo menos um, sem repetir"], ["A − B", D, "diferença: o que está em A e NÃO está em B"]][k];
+      return alt(r, `A = ${s(A)} e B = ${s(B)}. Quanto é ${op[0]}?`, s(op[1]), [s(I), s(Un), s(D), s(DB), s(A)], `${op[0]} é a ${op[2]}: ${s(op[1])}.`); },
+    cjPesquisa(r) { const k = r.int(5, 40), a = k + r.int(10, 60), b = k + r.int(10, 60), n = r.int(5, 40), N = a + b - k + n, X = r.pick(["futebol", "música", "série"]), Y = r.pick(["vôlei", "dança", "filme"]);
+      return r.f() < 0.5 ? num(`Numa pesquisa com ${N} pessoas, ${a} gostam de ${X}, ${b} gostam de ${Y} e ${k} gostam dos dois. Quantas não gostam de nenhum?`, n, `Pelo meio: ${k} nos dois. Só ${X}: ${a - k}; só ${Y}: ${b - k}. Gostam de algum: ${a - k} + ${b - k} + ${k} = ${a + b - k}. Nenhum: ${N} − ${a + b - k} = ${n}.`)
+        : num(`Numa pesquisa com ${N} pessoas, ${a} gostam de ${X}, ${b} gostam de ${Y} e ${n} não gostam de nenhum dos dois. Quantas gostam dos dois?`, k, `Gostam de pelo menos um: ${N} − ${n} = ${N - n}. Se somar ${a} + ${b} = ${a + b}, a interseção foi contada duas vezes: ${a + b} − ${N - n} = ${k}.`); },
+    cjSimb(r) { const A = r.emb([1, 2, 3, 4, 5, 6, 7]).slice(0, 4).sort(), fora = [1, 2, 3, 4, 5, 6, 7, 8, 9].find(x => !A.includes(x)), k = r.int(0, 3), s = "{" + A.join(", ") + "}", O = ["∈", "∉", "⊂", "⊄"];
+      if (k === 0) return alt(r, `${A[1]} __ ${s}`, "∈", O, `Elemento com conjunto usa ∈ (pertence) ou ∉. ${A[1]} está no conjunto: ∈.`);
+      if (k === 1) return alt(r, `${fora} __ ${s}`, "∉", O, `Elemento com conjunto: ∈ ou ∉. ${fora} não está lá: ∉.`);
+      if (k === 2) return alt(r, `{${A[0]}, ${A[2]}} __ ${s}`, "⊂", O, `Conjunto com conjunto usa ⊂ (está contido) ou ⊄. Todos os elementos de {${A[0]}, ${A[2]}} estão no outro: ⊂.`);
+      return alt(r, `{${A[0]}, ${fora}} __ ${s}`, "⊄", O, `Conjunto com conjunto: ⊂ ou ⊄. O ${fora} não está no segundo, então ⊄.`); },
+
+    /* ================= Equação do 2º grau e inequações ================= */
+    q2Bhaskara(r) { const x1 = r.int(-9, 9), x2 = r.int(-9, 9), a = r.f() < 0.75 ? 1 : r.pick([2, -1]), b = -a * (x1 + x2), c = a * x1 * x2, D = b * b - 4 * a * c;
+      const eq = `${a === 1 ? "" : a === -1 ? "−" : a}x² ${b < 0 ? "−" : "+"} ${Math.abs(b)}x ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0`.replace(/ \+ 0x/, "").replace(/ [+−] 0 = 0/, " = 0");
+      if (x1 === x2) return G.q2Bhaskara(r);
+      return num(`${eq}. Qual é a maior raiz?`, Math.max(x1, x2), `a = ${a}, b = ${b}, c = ${c}. Δ = b² − 4ac = ${b * b} − ${4 * a * c} = ${D}. √Δ = ${Math.sqrt(D)}. x = (−b ± √Δ)/2a = (${-b} ± ${Math.sqrt(D)})/${2 * a} → ${Math.min(x1, x2)} e ${Math.max(x1, x2)}. Maior: ${Math.max(x1, x2)}.`); },
+    q2SomaProd(r) { const x1 = r.int(-8, 9), x2 = r.int(-8, 9), S = x1 + x2, P = x1 * x2, soma = r.f() < 0.5;
+      const eq = `x² ${S > 0 ? "−" : "+"} ${Math.abs(S)}x ${P < 0 ? "−" : "+"} ${Math.abs(P)} = 0`;
+      if (r.f() < 0.35 && x1 > 0 && x2 > 0 && x1 !== x2) return num(`Dois números têm soma ${S} e produto ${P}. Qual é o maior deles?`, Math.max(x1, x2), `Procure dois números que somam ${S} e multiplicam ${P}: ${x1} e ${x2}. Maior: ${Math.max(x1, x2)}.`);
+      return num(`Na equação ${eq}, qual é ${soma ? "a soma" : "o produto"} das raízes?`, soma ? S : P, `Com a = 1: soma = −b/a = ${S} e produto = c/a = ${P}.`); },
+    q2Delta(r) { const a = r.nz(-3, 4), b = r.nz(-8, 8), c = r.nz(-9, 9), D = b * b - 4 * a * c, O = ["Duas raízes reais diferentes", "Uma raiz real (duas iguais)", "Nenhuma raiz real"];
+      const eq = `${a === 1 ? "" : a === -1 ? "−" : a}x² ${b < 0 ? "−" : "+"} ${Math.abs(b)}x ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0`;
+      const k = D > 0 ? 0 : D === 0 ? 1 : 2;
+      if (r.f() < 0.25 && k === 0) { const m = r.int(1, 6); return alt(r, `x² ${m % 2 ? "−" : "+"} ${2 * m}x + ${m * m} = 0. Quantas raízes reais?`, O[1], O, `Δ = ${4 * m * m} − ${4 * m * m} = 0: uma raiz (duas iguais).`); }
+      return alt(r, `${eq}. Quantas raízes reais?`, O[k], O, `Δ = b² − 4ac = ${b * b} − (${4 * a * c}) = ${D}. ${["Δ > 0: duas raízes", "Δ = 0: uma raiz", "Δ < 0: nenhuma raiz real"][k]}.`); },
+    q2Ineq(r) { if (r.f() < 0.4) { const fa = r.int(20, 50), ua = r.pick([0.5, 1, 1.5]), fb = r.int(0, 10), ub = ua + r.pick([0.5, 1, 1.5, 2]), lim = (fa - fb) / (ub - ua), n = Math.floor(lim) + 1;
+        return num(`Plano A: R$ ${fa} fixos + ${dinheiro(ua)} por minuto. Plano B: R$ ${fb} fixos + ${dinheiro(ub)} por minuto. A partir de quantos minutos inteiros o plano A fica mais barato?`, n,
+          `A mais barato: ${fa} + ${fmt(ua)}x < ${fb} + ${fmt(ub)}x → ${fa - fb} < ${fmt(ub - ua)}x → x > ${fmt(lim, 3)}. Primeiro inteiro: ${n}.`); }
+      const a = r.nz(-6, 6), b = r.nz(-15, 15), c = r.int(-20, 20), maior = r.f() < 0.5, lim = (c - b) / a, viraSinal = a < 0, x_maior = maior !== viraSinal;
+      const resp = x_maior ? Math.floor(lim) + 1 : Math.ceil(lim) - 1;
+      return num(`${fmt(a)}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} ${maior ? ">" : "<"} ${fmt(c)}. Qual é o ${x_maior ? "menor" : "maior"} número inteiro que satisfaz?`, resp,
+        `${a}x ${maior ? ">" : "<"} ${c - b}. Dividindo por ${a}${viraSinal ? " (negativo: o sinal da desigualdade VIRA)" : ""}: x ${x_maior ? ">" : "<"} ${fmt(lim, 3)}. ${x_maior ? "Menor" : "Maior"} inteiro: ${resp}.`); },
+    q2Area(r) { const x = r.int(3, 20), k = r.int(1, 8), A = x * (x + k);
+      return num(`Um terreno retangular tem comprimento ${k} m maior que a largura e área de ${A} m². Quanto mede a largura, em m?`, x, `x(x + ${k}) = ${A} → x² + ${k}x − ${A} = 0. Δ = ${k * k} + ${4 * A} = ${k * k + 4 * A} (√ = ${Math.sqrt(k * k + 4 * A)}). x = (−${k} + ${Math.sqrt(k * k + 4 * A)})/2 = ${x}. A raiz negativa não serve para medida.`); },
+
+    /* ================= Funções ================= */
+    fnAfimLei(r) { const a = r.pick([3.5, 4, 4.5, 5, 6]), b = r.pick([2, 2.5, 3, 1.8, 2.2]), [o, u] = r.pick([["Um táxi cobra", "por km rodado"], ["Uma academia cobra matrícula de", "por aula"], ["Um encanador cobra a visita de", "por hora de serviço"]]), F = v => fmt(v, 2);
+      return alt(r, `${o} R$ ${F(a)} mais R$ ${F(b)} ${u}. Qual lei dá o valor V em função de x?`, `V(x) = ${F(a)} + ${F(b)}x`, [`V(x) = ${F(a)}x + ${F(b)}`, `V(x) = ${F(a + b)}x`, `V(x) = ${F(a * b)}x`, `V(x) = ${F(b)} + x`], `Valor fixo é o termo independente (b); o que se paga por unidade multiplica o x (a). V(x) = ${F(a)} + ${F(b)}x.`); },
+    fnCoef(r) { const a = r.nz(-30, 40), b = r.int(50, 500), x1 = r.int(1, 4), x2 = x1 + r.int(1, 5), y1 = a * x1 + b, y2 = a * x2 + b, pedeA = r.f() < 0.6;
+      return num(`Um reservatório segue uma função afim: após ${x1} h tinha ${y1} L e após ${x2} h tinha ${y2} L. ${pedeA ? "Qual é a taxa de variação, em L por hora? (use − se diminui)" : "Quantos litros havia no início (t = 0)?"}`, pedeA ? a : b,
+        `Taxa (coeficiente angular) = Δy/Δx = (${y2} − ${y1})/(${x2} − ${x1}) = ${a}. ${pedeA ? "" : "Valor inicial (coeficiente linear): b = y − a·x = " + y1 + " − (" + a + "×" + x1 + ") = " + b + " L."}`); },
+    fnVertice(r) { const xv = r.int(2, 40), m = r.f() < 0.7 ? -1 : 1, c = r.int(-300, 100), b = -2 * m * xv, yv = m * xv * xv + b * xv + c, pedeX = r.f() < 0.5;
+      const lei = `${m < 0 ? "−" : ""}x² ${b < 0 ? "−" : "+"} ${Math.abs(b)}x ${c < 0 ? "−" : "+"} ${Math.abs(c)}`;
+      return num(`${m < 0 ? "O lucro de uma loja é L(x) = " : "O custo é C(x) = "}${lei}, em que x é a quantidade vendida. ${pedeX ? "Para qual x " + (m < 0 ? "o lucro é máximo" : "o custo é mínimo") + "?" : "Qual é o " + (m < 0 ? "lucro máximo" : "custo mínimo") + "?"}`, pedeX ? xv : yv,
+        `x do vértice = −b/2a = ${-b}/${2 * m} = ${xv}. ${pedeX ? "" : "Valor: substitua x = " + xv + " na função: " + fmt(yv) + ". "}${m < 0 ? "a < 0: concavidade para baixo, o vértice é ponto de máximo." : "a > 0: concavidade para cima, o vértice é mínimo."}`); },
+    fnExpo(r) { const N = r.pick([100, 200, 500, 1000, 3000]), h = r.pick([1, 2, 3, 5]), n = r.int(2, 5), dobra = r.f() < 0.6, t = h * n, v = dobra ? N * 2 ** n : N / 2 ** n;
+      return dobra ? num(`Uma colônia de bactérias começa com ${fmt(N)} e dobra a cada ${h} hora${h > 1 ? "s" : ""}. Quantas bactérias haverá após ${t} horas?`, v, `Em ${t} h cabem ${n} períodos de ${h} h. N = ${fmt(N)} · 2${sup(n)} = ${fmt(N)} × ${2 ** n} = ${fmt(v)}. Crescimento exponencial: multiplica pelo mesmo fator a cada período.`)
+        : num(`Uma substância tem meia-vida de ${h} ano${h > 1 ? "s" : ""}. Partindo de ${fmt(N)} g, quantos gramas restam após ${t} anos?`, v, `${n} meias-vidas: ${fmt(N)} ÷ 2${sup(n)} = ${fmt(N)} ÷ ${2 ** n} = ${fmt(v)} g.`, 1e-6); },
+    fnLog(r) { const k = r.int(0, 2);
+      if (k === 0) { const b = r.pick([2, 3, 5, 10]), e = r.int(2, b === 2 ? 10 : b === 10 ? 6 : 4); return num(`log${["₂", "₃", "₅"][[2, 3, 5].indexOf(b)] || ""} ${fmt(b ** e)} = ?`, e, `Logaritmo é o expoente: ${b} elevado a quanto dá ${fmt(b ** e)}? ${b}${sup(e)} = ${fmt(b ** e)}, então ${e}.`); }
+      if (k === 1) { const b = r.pick([2, 3]), e = r.int(3, 8), N = r.pick([10, 50, 100]); return num(`Uma população de ${N} indivíduos ${b === 2 ? "dobra" : "triplica"} a cada ano: P(t) = ${N} · ${b}^t. Em quantos anos chega a ${fmt(N * b ** e)}?`, e, `${N} · ${b}^t = ${fmt(N * b ** e)} → ${b}^t = ${fmt(b ** e)} → t = ${e} (porque ${b}${sup(e)} = ${fmt(b ** e)}).`); }
+      const [i, lg] = r.pick([[0.1, 0.04], [0.25, 0.1], [0.6, 0.2]]), t = 0.3 / lg;
+      return num(`Um investimento cresce ${fmt(i * 100)}% ao ano: M = C · ${fmt(1 + i)}^t. Use log 2 = 0,3 e log ${fmt(1 + i)} = ${fmt(lg)}. Em quantos anos o valor dobra?`, t, `${fmt(1 + i)}^t = 2 → aplique log dos dois lados: t · log ${fmt(1 + i)} = log 2 → t = 0,3 ÷ ${fmt(lg)} = ${fmt(t)} anos.`, 0.01); },
+    fnTipo(r) { const B = [["Uma reta que sobe", "Afim"], ["f(x) = 3x − 7", "Afim"], ["Uma reta horizontal", "Constante"], ["f(x) = 5", "Constante"], ["Uma parábola", "Quadrática"], ["f(x) = −2x² + 8x", "Quadrática"],
+        ["Curva que cresce cada vez mais rápido e corta o eixo y em 1", "Exponencial"], ["f(x) = 3 · 2^x", "Exponencial"], ["Curva que cresce cada vez mais devagar e só existe para x > 0", "Logarítmica"], ["f(x) = log₂ x", "Logarítmica"],
+        ["Valor de uma conta de luz: taxa fixa + preço por kWh", "Afim"], ["Altura de uma bola chutada para cima, ao longo do tempo", "Quadrática"], ["Dívida no cartão com juros compostos ao longo dos meses", "Exponencial"], ["Massa de material radioativo ao longo do tempo (cai pela metade a cada período)", "Exponencial"]];
+      const [d, t] = r.pick(B);
+      return alt(r, `${d}: que tipo de função é?`, t, ["Afim", "Constante", "Quadrática", "Exponencial", "Logarítmica"], `Afim: reta (taxa constante). Quadrática: parábola (x²). Exponencial: multiplica pelo mesmo fator a cada passo (x no expoente). Logarítmica: inverso da exponencial. Resposta: ${t}.`); },
+
+    /* ================= Juros compostos ================= */
+    jcMontante(r) { const C = r.int(1, 50) * 1000, i = r.pick([5, 10, 20]), t = r.int(2, 3), M = r2(C * (1 + i / 100) ** t);
+      return num(`${dinheiro(C)} aplicados a juros compostos de ${i}% ao mês por ${t} meses. Qual é o montante, em reais?`, M, `M = C · (1 + i)^t = ${fmt(C)} · ${fmt(1 + i / 100)}${sup(t)} = ${fmt(C)} × ${fmt((1 + i / 100) ** t, 4)} = ${dinheiro(M)}.`, 0.01); },
+    jcVsSimples(r) { const C = r.int(1, 20) * 1000, i = r.pick([10, 20]), t = r.int(2, 3), Mc = C * (1 + i / 100) ** t, Ms = C * (1 + i * t / 100);
+      return num(`${dinheiro(C)} a ${i}% ao mês por ${t} meses. Quantos reais a mais rende a juros compostos do que a juros simples?`, r2(Mc - Ms), `Simples: ${fmt(C)} × (1 + ${fmt(i * t / 100)}) = ${dinheiro(Ms)}. Compostos: ${fmt(C)} × ${fmt(1 + i / 100)}${sup(t)} = ${dinheiro(Mc)}. Diferença: ${dinheiro(Mc - Ms)}. Nos compostos, o juro rende juro.`, 0.01); },
+    jcAvistaPrazo(r) { if (r.f() < 0.5) { const P = r.int(10, 80) * 50, d = r.pick([5, 8, 10, 15]), n = r.pick([2, 3, 4, 5]), q = Math.ceil(P / n), av = r2(P * (1 - d / 100));
+        return num(`Um produto custa ${dinheiro(av)} à vista (com ${d}% de desconto sobre ${dinheiro(P)}) ou ${n} parcelas de ${dinheiro(q)}. Quantos reais a mais se paga no parcelado?`, r2(n * q - av), `Parcelado: ${n} × ${fmt(q)} = ${dinheiro(n * q)}. Diferença: ${fmt(n * q)} − ${fmt(av)} = ${dinheiro(n * q - av)}.`, 0.01); }
+      const v = r.int(10, 60) * 10, j = r.pick([2, 4, 5, 8, 10]), p = v * (1 + j / 100);
+      return num(`Uma loja vende por ${dinheiro(v)} à vista ou ${dinheiro(p)} para pagar em 30 dias. Qual é a taxa de juros embutida, em %?`, j, `Juros = ${fmt(p)} − ${fmt(v)} = ${fmt(p - v)}. Taxa = ${fmt(p - v)} ÷ ${fmt(v)} = ${fmt(j / 100)} = ${j}% (sempre sobre o valor à vista).`, 0.01); },
+    jcEquiv(r) { const i = r.pick([2, 5, 10, 20, 50]), t = r.int(2, 3), e = Math.round(((1 + i / 100) ** t - 1) * 10000) / 100;
+      return num(`Uma taxa de ${i}% ao mês, em juros compostos, equivale a quantos % em ${t} meses?`, e, `(1 + ${fmt(i / 100)})${sup(t)} − 1 = ${fmt((1 + i / 100) ** t, 4)} − 1 = ${fmt(e / 100, 4)} = ${fmt(e)}%. Não é ${i * t}%: nos compostos não se soma.`, 0.01); },
+
+    /* ================= Estatística ================= */
+    stMedia(r) { if (r.f() < 0.6) { const n = r.int(4, 7), v = Array.from({ length: n }, () => r.int(2, 20)), s = v.reduce((a, b) => a + b, 0);
+        return num(`Calcule a média aritmética de: ${v.join("; ")}. (até 2 casas)`, r2(s / n), `Some e divida pela quantidade: ${s} ÷ ${n} = ${fmt(s / n, 2)}.`, 0.011); }
+      const ns = [r.int(4, 10), r.int(4, 10), r.int(4, 10)], ps = [1, 2, r.int(3, 4)].sort(() => r.f() - 0.5), sp = ps.reduce((a, b) => a + b), sn = ns.reduce((a, x, i) => a + x * ps[i], 0);
+      return num(`Notas ${ns.join(", ")} com pesos ${ps.join(", ")}. Qual é a média ponderada? (até 2 casas)`, r2(sn / sp), `Multiplique cada nota pelo peso: ${ns.map((x, i) => x + "×" + ps[i]).join(" + ")} = ${sn}. Divida pela soma dos pesos (${sp}): ${fmt(sn / sp, 2)}.`, 0.011); },
+    stMediana(r) { const n = r.int(5, 8), v = Array.from({ length: n }, () => r.int(1, 30)), o = v.slice().sort((a, b) => a - b), med = n % 2 ? o[(n - 1) / 2] : (o[n / 2 - 1] + o[n / 2]) / 2;
+      if (r.f() < 0.35) { const mo = r.int(1, 30), l = r.emb(v.slice(0, n - 2).filter(x => x !== mo).concat([mo, mo, mo])), cnt = {}; l.forEach(x => (cnt[x] = (cnt[x] || 0) + 1));
+        if (Object.values(cnt).filter(c => c >= 3).length > 1) return G.stMediana(r);
+        return num(`Qual é a moda de: ${l.join("; ")}?`, mo, `Moda é o valor que mais aparece: ${mo} (${cnt[mo]} vezes).`); }
+      return num(`Qual é a mediana de: ${v.join("; ")}?`, med, `Ordene primeiro: ${o.join("; ")}. ${n % 2 ? "Quantidade ímpar: o do meio, " + med : "Quantidade par: média dos dois do meio, (" + o[n / 2 - 1] + " + " + o[n / 2] + ")/2 = " + fmt(med)}.`, 1e-9); },
+    stFreq(r) { const f = [r.int(1, 9), r.int(2, 12), r.int(1, 9), r.int(0, 6)], tot = f.reduce((a, b) => a + b), s = f.reduce((a, x, i) => a + x * i, 0), tab = f.map((x, i) => `${i} filho${i === 1 ? "" : "s"}: ${x} famílias`).join(" · "), k = r.int(0, 1);
+      if (k === 0) return num(`Tabela — ${tab}. Qual é a média de filhos por família? (até 2 casas)`, r2(s / tot), `Some valor × frequência: ${f.map((x, i) => i + "×" + x).join(" + ")} = ${s}. Total de famílias: ${tot}. Média = ${s} ÷ ${tot} = ${fmt(s / tot, 2)}.`, 0.011);
+      return num(`Tabela — ${tab}. Quantas famílias têm pelo menos 2 filhos?`, f[2] + f[3], `"Pelo menos 2" = 2 ou mais: ${f[2]} + ${f[3]} = ${f[2] + f[3]}.`); },
+    stDesvio(r) { if (r.f() < 0.5) { const m = r.int(5, 8), a = [m, m, m + 1, m - 1, m], b = [m - 4, m + 4, m + 3, m - 3, m], nA = r.pick(["A", "B"]);
+        const regular = nA === "A" ? a : b, outro = nA === "A" ? b : a;
+        return alt(r, `Notas de dois alunos com a mesma média ${m}. ${nA === "A" ? "A" : "B"}: ${regular.join(", ")} · ${nA === "A" ? "B" : "A"}: ${outro.join(", ")}. Qual tem menor desvio padrão (é mais regular)?`, `Aluno ${nA}`, ["Aluno A", "Aluno B", "Os dois têm o mesmo"], `Desvio padrão mede o quanto os valores se espalham em torno da média. As notas de ${nA} ficam coladas na média: menor desvio, mais regular.`); }
+      const B = [["Se somarmos 2 pontos à nota de todos os alunos, o desvio padrão", "Não muda"], ["Se todos os valores de um conjunto forem iguais, o desvio padrão é", "Zero"], ["Um time A tem DP de gols 0,8 e um time B, 2,5, com a mesma média. O mais regular é", "O time A"]];
+      const [p, c] = r.pick(B);
+      return alt(r, p + ":", c, ["Não muda", "Zero", "O time A", "Aumenta 2", "O time B", "Dobra"], `Desvio padrão: quanto menor, mais regular. Somar o mesmo valor a todos desloca tudo junto, sem mudar o espalhamento; valores iguais não se espalham (DP = 0).`); },
+    stMedida(r) { const B = [["Salários de uma empresa: vários de R$ 2 mil e o do dono, de R$ 80 mil. Qual medida representa melhor o salário típico?", "Mediana"], ["Uma loja quer saber qual número de sapato mais vende para fazer o estoque.", "Moda"],
+        ["Notas de uma turma bem parecidas, sem valores extremos. Qual medida usar para o desempenho geral?", "Média"], ["Preços de imóveis numa rua com uma mansão muito cara. Qual medida resiste ao valor extremo?", "Mediana"], ["Cor de camiseta preferida pelos alunos (dados não numéricos).", "Moda"], ["Tempo médio de entrega em dias parecidos, sem atrasos fora do comum.", "Média"]];
+      const [p, c] = r.pick(B);
+      return alt(r, p, c, ["Média", "Mediana", "Moda"], `Média é puxada por valores extremos; a mediana não. Moda serve para o mais frequente (até com dados não numéricos). Resposta: ${c}.`); },
+
+    /* ================= Geometria plana: ângulos ================= */
+    gaComp(r) { const k = r.int(0, 2), x = r.int(10, 80);
+      if (k === 0) return num(`Qual é o complemento de um ângulo de ${x}°?`, 90 - x, `Complementares somam 90°: 90 − ${x} = ${90 - x}°.`);
+      if (k === 1) { const y = r.int(20, 160); return num(`Qual é o suplemento de um ângulo de ${y}°?`, 180 - y, `Suplementares somam 180°: 180 − ${y} = ${180 - y}°.`); }
+      const a = r.int(2, 5), b = r.int(5, 40), x2 = r.int(15, 40), c = a * x2 + b - x2; return num(`Dois ângulos opostos pelo vértice medem ${a}x + ${b} e x + ${c}. Quanto vale x?`, x2, `Opostos pelo vértice são iguais: ${a}x + ${b} = x + ${c} → ${a - 1}x = ${c - b} → x = ${x2}.`); },
+    gaParalelas(r) { const x = r.int(35, 145), k = r.int(0, 2), tipos = [["alternos internos", "são iguais", x], ["correspondentes", "são iguais", x], ["colaterais internos", "somam 180°", 180 - x]];
+      if (r.f() < 0.3) { const t = r.int(20, 40), a = r.int(2, 4), b = r.int(1, 30); const c = a * t + b - t; return num(`Duas retas paralelas são cortadas por uma transversal. Dois ângulos alternos internos medem ${a}x + ${b} e x + ${c}. Quanto vale x?`, t, `Alternos internos são iguais: ${a}x + ${b} = x + ${c} → ${a - 1}x = ${c - b} → x = ${t}.`); }
+      const [n, regra, v] = tipos[k]; return num(`Duas retas paralelas são cortadas por uma transversal. Um ângulo mede ${x}°. Quanto mede o ângulo ${n.replace(/s\b/g, "")} a ele?`, v, `Ângulos ${n} ${regra}: ${v}°.`); },
+    gaSomaInt(r) { const n = r.int(3, 20);
+      return r.f() < 0.6 ? num(`Qual é a soma dos ângulos internos de um polígono de ${n} lados?`, (n - 2) * 180, `S = (n − 2) · 180° = ${n - 2} × 180 = ${fmt((n - 2) * 180)}°.`)
+        : num(`A soma dos ângulos internos de um polígono é ${fmt((n - 2) * 180)}°. Quantos lados ele tem?`, n, `(n − 2) · 180 = ${fmt((n - 2) * 180)} → n − 2 = ${n - 2} → n = ${n}.`); },
+    gaRegular(r) { const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]), i = (n - 2) * 180 / n, k = r.int(0, 2);
+      if (k === 0) return num(`Quanto mede cada ângulo interno de um polígono regular de ${n} lados?`, i, `Soma: (${n} − 2) × 180 = ${fmt((n - 2) * 180)}°. Dividido por ${n}: ${fmt(i)}°.`, 1e-9);
+      if (k === 1) return num(`Quanto mede cada ângulo externo de um polígono regular de ${n} lados?`, 360 / n, `A soma dos externos é sempre 360°: 360 ÷ ${n} = ${fmt(360 / n)}°.`, 1e-9);
+      return num(`Cada ângulo interno de um polígono regular mede ${fmt(i)}°. Quantos lados ele tem?`, n, `Externo = 180 − ${fmt(i)} = ${fmt(180 - i)}°. Lados = 360 ÷ ${fmt(180 - i)} = ${n}.`); },
+
+    /* ================= Triângulos ================= */
+    trClassif(r) { if (r.f() < 0.5) { const t = r.int(0, 2), a = r.int(3, 12), L = [[a, a, a], [a, a, a + r.int(1, a - 1)], [a, a + 1, a + 2]][t].sort(() => r.f() - 0.5), O = ["Equilátero", "Isósceles", "Escaleno"];
+        return alt(r, `Um triângulo tem lados ${L.join(" cm, ")} cm. Pelos lados, ele é:`, O[t], O, `Equilátero: 3 lados iguais. Isósceles: 2 iguais. Escaleno: todos diferentes.`); }
+      const a = r.int(20, 80), b = r.int(20, 160 - a), c = 180 - a - b, O = ["Acutângulo", "Retângulo", "Obtusângulo"], k = Math.max(a, b, c) < 90 ? 0 : Math.max(a, b, c) === 90 ? 1 : 2;
+      return alt(r, `Um triângulo tem ângulos de ${a}° e ${b}°. Pelos ângulos, ele é:`, O[k], O, `O terceiro ângulo: 180 − ${a} − ${b} = ${c}°. ${["Todos menores que 90°: acutângulo", "Tem um de 90°: retângulo", "Tem um maior que 90°: obtusângulo"][k]}.`); },
+    trSoma(r) { if (r.f() < 0.6) { const a = r.int(20, 100), b = r.int(20, 160 - a - 1); return num(`Dois ângulos de um triângulo medem ${a}° e ${b}°. Quanto mede o terceiro?`, 180 - a - b, `A soma dos ângulos internos é 180°: 180 − ${a} − ${b} = ${180 - a - b}°.`); }
+      const v = r.int(10, 80) * 2; return num(`Num triângulo isósceles, o ângulo entre os lados iguais mede ${v}°. Quanto mede cada ângulo da base?`, (180 - v) / 2, `Os ângulos da base são iguais: (180 − ${v}) ÷ 2 = ${(180 - v) / 2}°.`); },
+    trPitag(r) { const [a, b, c] = r.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [20, 21, 29]]), k = r.pick([1, 1, 2, 3]), A = a * k, B = b * k, C = c * k;
+      if (r.f() < 0.5) return num(`Os catetos de um triângulo retângulo medem ${A} e ${B}. Quanto mede a hipotenusa?`, C, `a² = b² + c² = ${A * A} + ${B * B} = ${C * C}. a = √${C * C} = ${C}.`);
+      return num(`Uma escada de ${C} m está apoiada num muro, com o pé a ${A} m do muro. A que altura ela toca o muro, em m?`, B, `A escada é a hipotenusa: ${C}² = ${A}² + h² → h² = ${C * C} − ${A * A} = ${B * B} → h = ${B} m.`); },
+    trSemel(r) { const a = r.int(2, 9), b = r.int(3, 12), k = r.pick([2, 3, 4, 1.5, 2.5]);
+      return num(`Dois triângulos são semelhantes. No menor, dois lados correspondentes medem ${a} cm e ${b} cm. No maior, o lado correspondente a ${a} cm mede ${fmt(a * k)} cm. Quanto mede o correspondente a ${b} cm?`, b * k, `Razão de semelhança: ${fmt(a * k)} ÷ ${a} = ${fmt(k)}. Lado: ${b} × ${fmt(k)} = ${fmt(b * k)} cm.`, 1e-9); },
+    trSombra(r) { const h = r.pick([1.5, 1.6, 1.8, 2]), s = r.pick([0.5, 0.6, 0.8, 1, 1.2]), k = r.int(3, 12), S = s * k, P = h * k;
+      return num(`Uma pessoa de ${fmt(h)} m projeta uma sombra de ${fmt(s)} m. No mesmo instante, um poste projeta sombra de ${fmt(S)} m. Qual é a altura do poste, em m?`, P, `Os raios de sol formam triângulos semelhantes: H/${fmt(S)} = ${fmt(h)}/${fmt(s)} → H = ${fmt(S)} × ${fmt(h)} ÷ ${fmt(s)} = ${fmt(P)} m.`, 1e-6); },
+
+    /* ================= Teorema de Tales ================= */
+    taProp(r) { const a = r.int(2, 9), b = r.int(2, 9), k = r.pick([2, 3, 1.5, 4]);
+      return num(`Um feixe de retas paralelas corta duas transversais. Na primeira, os segmentos medem ${a} e ${b}; na segunda, o segmento correspondente a ${a} mede ${fmt(a * k)}. Quanto mede o correspondente a ${b}?`, b * k, `Tales: os segmentos são proporcionais. ${a}/${b} = ${fmt(a * k)}/x → x = ${b} × ${fmt(a * k)} ÷ ${a} = ${fmt(b * k)}.`, 1e-9); },
+    taTerreno(r) { const f = [r.int(10, 30), r.int(10, 30), r.int(10, 30)], s = f[0] + f[1] + f[2], k = r.pick([1.2, 1.5, 2]), T = s * k, i = r.int(0, 2);
+      return num(`Três terrenos ficam entre duas ruas paralelas, com divisas paralelas entre si. As frentes para a rua A medem ${f.join(" m, ")} m. A frente total para a rua B mede ${fmt(T)} m. Quanto mede a frente do terreno ${i + 1} para a rua B?`, f[i] * k, `Pelo Teorema de Tales, cada frente na rua B é proporcional à frente na rua A. Razão: ${fmt(T)} ÷ ${s} = ${fmt(k)}. Terreno ${i + 1}: ${f[i]} × ${fmt(k)} = ${fmt(f[i] * k)} m.`, 1e-6); },
+
+    /* ================= Áreas e perímetros ================= */
+    arFig(r) { const k = r.int(0, 6), a = r.int(2, 20), b = r.int(2, 20), c = r.int(2, 20);
+      const F = [[`Área de um quadrado de lado ${a} cm (em cm²)`, a * a, `A = lado² = ${a}² = ${a * a} cm².`], [`Perímetro de um retângulo de ${a} cm por ${b} cm`, 2 * (a + b), `Perímetro = soma dos lados = 2 × (${a} + ${b}) = ${2 * (a + b)} cm.`],
+        [`Área de um retângulo de ${a} m por ${b} m (em m²)`, a * b, `A = base × altura = ${a * b} m².`], [`Área de um triângulo de base ${a * 2} cm e altura ${b} cm`, a * b, `A = base × altura ÷ 2 = ${a * 2} × ${b} ÷ 2 = ${a * b} cm².`],
+        [`Área de um paralelogramo de base ${a} cm e altura ${b} cm`, a * b, `A = base × altura = ${a * b} cm² (a altura é perpendicular à base, não o lado inclinado).`],
+        [`Área de um trapézio de bases ${a + c} m e ${a} m e altura ${b * 2} m`, (2 * a + c) * b, `A = (B + b) × h ÷ 2 = (${a + c} + ${a}) × ${b * 2} ÷ 2 = ${(2 * a + c) * b} m².`],
+        [`Área de um losango de diagonais ${a * 2} cm e ${b} cm`, a * b, `A = D × d ÷ 2 = ${a * 2} × ${b} ÷ 2 = ${a * b} cm².`]][k];
+      return num(F[0] + "?", F[1], F[2]); },
+    arCirc(r) { const rr = r.int(2, 20), pi = r.pick([3, 3.14]), area = r.f() < 0.5, v = area ? pi * rr * rr : 2 * pi * rr;
+      return num(`Use π = ${fmt(pi)}. ${area ? "Qual é a área de um círculo" : "Qual é o comprimento de uma circunferência"} de raio ${rr} cm?`, r2(v), area ? `A = π · r² = ${fmt(pi)} × ${rr * rr} = ${fmt(v)} cm².` : `C = 2 · π · r = 2 × ${fmt(pi)} × ${rr} = ${fmt(v)} cm.`, 0.011); },
+    arComp(r) { if (r.f() < 0.5) { const a = r.int(8, 20), b = r.int(6, 15), c = r.int(2, a - 3), d = r.int(2, b - 3);
+        return num(`Um terreno em L é um retângulo de ${a} m por ${b} m do qual foi tirado um canto retangular de ${c} m por ${d} m. Qual é a área, em m²?`, a * b - c * d, `Retângulo inteiro menos o pedaço tirado: ${a * b} − ${c * d} = ${a * b - c * d} m².`); }
+      const l = r.int(4, 12) * 2, h = r.int(2, 8); return num(`A fachada de uma casa é um quadrado de lado ${l} m com um telhado triangular em cima, de base ${l} m e altura ${h} m. Qual é a área total da fachada, em m²?`, l * l + l * h / 2, `Quadrado: ${l * l}. Triângulo: ${l} × ${h} ÷ 2 = ${l * h / 2}. Total: ${l * l + l * h / 2} m².`); },
+    arConv(r) { const k = r.int(0, 3), v = r.int(2, 90) / (r.f() < 0.5 ? 1 : 10);
+      if (k === 0) return num(`${fmt(v)} m² = quantos cm²?`, Math.round(v * 10000), `1 m = 100 cm, então 1 m² = 100 × 100 = 10.000 cm². ${fmt(v)} × 10.000 = ${fmt(v * 10000)} cm².`);
+      if (k === 1) return num(`${fmt(v)} hectares = quantos m²?`, Math.round(v * 10000), `1 hectare = 10.000 m² (um quadrado de 100 m × 100 m). ${fmt(v * 10000)} m².`);
+      if (k === 2) { const m = r.int(2, 90) * 1000; return num(`${fmt(m)} cm² = quantos m²?`, m / 10000, `Divida por 10.000: ${fmt(m / 10000)} m².`, 1e-9); }
+      return num(`${fmt(v)} km² = quantos hectares?`, Math.round(v * 100), `1 km² = 1.000.000 m² = 100 hectares. ${fmt(v)} × 100 = ${fmt(v * 100)} ha.`); },
+    arAmpl(r) { if (r.f() < 0.5) { const k = r.pick([2, 3, 4, 5]); return num(`Uma foto foi ampliada e cada medida ficou ${k} vezes maior. A área ficou quantas vezes maior?`, k * k, `A área cresce com o quadrado da razão: ${k}² = ${k * k} vezes.`); }
+      const p = r.pick([10, 20, 30, 50]), f = (1 + p / 100) ** 2; return num(`Se o lado de um quadrado aumenta ${p}%, a área aumenta quantos %?`, Math.round((f - 1) * 10000) / 100, `Fator do lado: ${fmt(1 + p / 100)}. Fator da área: ${fmt(1 + p / 100)}² = ${fmt(f)}. Aumento: ${fmt((f - 1) * 100)}% (e não ${p}%).`, 0.01); },
+
+    /* ================= Geometria espacial ================= */
+    spSolido(r) { const B = [["Duas bases circulares paralelas e uma superfície lateral curva", "Cilindro"], ["Uma base circular e um vértice", "Cone"], ["Planificação: um retângulo e dois círculos", "Cilindro"], ["Planificação: um setor circular e um círculo", "Cone"],
+        ["Todos os pontos da superfície à mesma distância do centro", "Esfera"], ["Base quadrada e quatro faces triangulares que se encontram num vértice", "Pirâmide"], ["Duas bases poligonais iguais e paralelas e faces laterais retangulares", "Prisma"], ["Planificação com seis quadrados iguais", "Cubo"], ["Formato de uma lata de refrigerante", "Cilindro"], ["Formato de uma casquinha de sorvete", "Cone"], ["Formato de uma caixa de sapato com 2 bases hexagonais (lápis sem ponta)", "Prisma"]];
+      const [d, s] = r.pick(B); return alt(r, `${d}: que sólido é?`, s, ["Cilindro", "Cone", "Esfera", "Pirâmide", "Prisma", "Cubo"], `Prismas e cilindros têm 2 bases iguais (volume = base × altura). Pirâmides e cones têm 1 base e um vértice (volume = base × altura ÷ 3). Resposta: ${s}.`); },
+    spPrisma(r) { const k = r.int(0, 2), a = r.int(2, 15), b = r.int(2, 12), c = r.int(2, 10);
+      if (k === 0) return num(`Volume de um paralelepípedo de ${a} cm × ${b} cm × ${c} cm (em cm³)?`, a * b * c, `V = comprimento × largura × altura = ${fmt(a * b * c)} cm³.`);
+      if (k === 1) return num(`Volume de um cubo de aresta ${a} cm (em cm³)?`, a ** 3, `V = a³ = ${a}³ = ${fmt(a ** 3)} cm³.`);
+      return num(`Use π = 3. Volume de um cilindro de raio ${b} cm e altura ${c} cm (em cm³)?`, 3 * b * b * c, `V = área da base × altura = π r² h = 3 × ${b * b} × ${c} = ${fmt(3 * b * b * c)} cm³.`); },
+    spPiram(r) { if (r.f() < 0.5) { const l = r.int(2, 12), h = r.int(1, 10) * 3; return num(`Volume de uma pirâmide de base quadrada de lado ${l} m e altura ${h} m (em m³)?`, l * l * h / 3, `V = área da base × altura ÷ 3 = ${l * l} × ${h} ÷ 3 = ${l * l * h / 3} m³.`); }
+      const rr = r.int(1, 10), h = r.int(1, 12); return num(`Use π = 3. Volume de um cone de raio ${rr} cm e altura ${h} cm (em cm³)?`, rr * rr * h, `V = π r² h ÷ 3 = 3 × ${rr * rr} × ${h} ÷ 3 = ${rr * rr * h} cm³.`); },
+    spCap(r) { const k = r.int(0, 2);
+      if (k === 0) { const a = r.pick([1, 1.5, 2, 2.5, 3]), b = r.pick([1, 1.2, 1.5, 2]), c = r.pick([0.5, 1, 1.2, 1.5]); const v = Math.round(a * b * c * 1000); return num(`Uma caixa-d'água tem ${fmt(a)} m × ${fmt(b)} m × ${fmt(c)} m. Quantos litros cabem nela?`, v, `V = ${fmt(a)} × ${fmt(b)} × ${fmt(c)} = ${fmt(a * b * c)} m³. 1 m³ = 1.000 L → ${fmt(v)} L.`); }
+      if (k === 1) { const a = r.int(5, 30), b = r.int(5, 20), c = r.int(5, 20); return num(`Um aquário de ${a} cm × ${b} cm × ${c} cm comporta quantos litros?`, a * b * c / 1000, `V = ${a * b * c} cm³. 1.000 cm³ = 1 dm³ = 1 L → ${fmt(a * b * c / 1000)} L.`, 1e-9); }
+      const L = r.int(2, 90) * 100; return num(`${fmt(L)} L correspondem a quantos m³?`, L / 1000, `Divida por 1.000: ${fmt(L / 1000)} m³.`, 1e-9); },
+    spEuler(r) { const [V, A, F] = r.pick([[8, 12, 6], [4, 6, 4], [6, 12, 8], [12, 30, 20], [20, 30, 12], [5, 8, 5], [6, 9, 5], [10, 15, 7], [12, 18, 8]]), k = r.int(0, 2);
+      if (k === 0) return num(`Um poliedro convexo tem ${A} arestas e ${F} faces. Quantos vértices?`, V, `Euler: V − A + F = 2 → V = 2 + ${A} − ${F} = ${V}.`);
+      if (k === 1) return num(`Um poliedro convexo tem ${V} vértices e ${F} faces. Quantas arestas?`, A, `V − A + F = 2 → A = ${V} + ${F} − 2 = ${A}.`);
+      return num(`Um poliedro convexo tem ${V} vértices e ${A} arestas. Quantas faces?`, F, `V − A + F = 2 → F = 2 − ${V} + ${A} = ${F}.`); },
+
+    /* ================= Trigonometria ================= */
+    tgDef(r) { const [a, b, c] = r.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10]]), k = r.int(0, 2), nome = ["seno", "cosseno", "tangente"][k], v = [[a, c], [b, c], [a, b]][k];
+      return frac(v[0], v[1], `Em relação ao ângulo α: oposto = ${a}, adjacente = ${b}, hipotenusa = ${c}. ${["sen = oposto/hipotenusa", "cos = adjacente/hipotenusa", "tg = oposto/adjacente"][k]} = ${v[0]}/${v[1]}${mdc(v[0], v[1]) > 1 ? " = " + fracStr(v[0], v[1]) : ""}.`,
+        `Num triângulo retângulo, o cateto oposto ao ângulo α mede ${a}, o adjacente mede ${b} e a hipotenusa mede ${c}. Quanto vale o ${nome} de α? (fração ou decimal)`); },
+    tgNotaveis(r) { const T = { "sen 30°": "1/2", "cos 30°": "√3/2", "tg 30°": "√3/3", "sen 45°": "√2/2", "cos 45°": "√2/2", "tg 45°": "1", "sen 60°": "√3/2", "cos 60°": "1/2", "tg 60°": "√3" }, k = r.pick(Object.keys(T));
+      return alt(r, `Quanto vale ${k}?`, T[k], ["1/2", "√2/2", "√3/2", "√3/3", "√3", "1", "2"], `Tabela: 30° → sen 1/2, cos √3/2, tg √3/3 · 45° → sen e cos √2/2, tg 1 · 60° → sen √3/2, cos 1/2, tg √3. Dica: o seno cresce (1, √2, √3 sobre 2) e o cosseno faz o caminho contrário.`); },
+    tgAltura(r) { if (r.f() < 0.5) { const L = r.int(2, 30) * 2; return num(`Uma rampa de ${L} m de comprimento forma 30° com o chão. Qual é a altura que ela atinge, em m?`, L / 2, `A rampa é a hipotenusa e a altura é o oposto a 30°: sen 30° = h/${L} → h = ${L} × 1/2 = ${L / 2} m.`); }
+      const [ang, s, c, t] = r.pick([[37, 0.6, 0.8, 0.75], [53, 0.8, 0.6, 4 / 3]]), d = r.int(2, 20) * 3; return num(`Do chão, a ${d} m de um prédio, uma pessoa vê o topo sob um ângulo de ${ang}°. Use tg ${ang}° = ${fmt(t, 2)}. Qual é a altura do prédio, em m?`, r2(d * t), `tg = oposto/adjacente → h = ${d} × ${fmt(t, 2)} = ${fmt(d * t, 2)} m.`, 0.011); },
+    tgRad(r) { const P = [[30, "π/6"], [45, "π/4"], [60, "π/3"], [90, "π/2"], [120, "2π/3"], [135, "3π/4"], [150, "5π/6"], [180, "π"], [270, "3π/2"], [360, "2π"]], [g, rad] = r.pick(P);
+      return r.f() < 0.5 ? alt(r, `${g}° em radianos é:`, rad, P.map(x => x[1]), `180° = π rad. ${g}° = ${g}/180 · π = ${rad}.`) : num(`${rad} rad = quantos graus?`, g, `Troque π por 180°: ${rad.replace("π", "180")} = ${g}°.`); },
+
+    /* ================= Análise combinatória ================= */
+    coPFC(r) { const k = r.int(0, 2);
+      if (k === 0) { const a = r.int(2, 6), b = r.int(2, 6), c = r.int(2, 5); return num(`Você tem ${a} camisetas, ${b} calças e ${c} tênis. Quantos looks diferentes dá para montar?`, a * b * c, `Princípio multiplicativo: cada escolha se combina com todas as outras. ${a} × ${b} × ${c} = ${a * b * c}.`); }
+      if (k === 1) { const n = r.int(3, 5), rep = r.f() < 0.5, v = rep ? 10 ** n : Array.from({ length: n }, (_, i) => 10 - i).reduce((x, y) => x * y); return num(`Quantas senhas de ${n} dígitos (0 a 9) existem ${rep ? "podendo repetir" : "sem repetir dígito"}?`, v, rep ? `10 opções para cada posição: 10${sup(n)} = ${fmt(v)}.` : `${Array.from({ length: n }, (_, i) => 10 - i).join(" × ")} = ${fmt(v)} (a cada posição, uma opção a menos).`); }
+      const c = r.int(2, 5), e = r.int(2, 4); return num(`Um restaurante tem ${c} entradas, ${c + 2} pratos principais e ${e} sobremesas. Quantas refeições completas (uma de cada) são possíveis?`, c * (c + 2) * e, `${c} × ${c + 2} × ${e} = ${c * (c + 2) * e}.`); },
+    coPerm(r) { const W = [["AMOR", 24, "4! = 24"], ["LIVRO", 120, "5! = 120"], ["BRASIL", 720, "6! = 720"], ["ARARA", 10, "5!/(3! · 2!) = 120/12 = 10 (A repete 3 vezes, R 2)"], ["BANANA", 60, "6!/(3! · 2!) = 720/12 = 60 (A 3 vezes, N 2)"], ["CASA", 12, "4!/2! = 24/2 = 12 (A repete 2)"], ["OVO", 3, "3!/2! = 3 (O repete 2)"], ["ESCOLA", 720, "6! = 720"], ["PAPA", 6, "4!/(2! · 2!) = 6"]];
+      if (r.f() < 0.25) { const n = r.int(3, 7); return num(`De quantas maneiras ${n} pessoas podem se sentar em fila em ${n} cadeiras?`, fat(n), `Permutação: ${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(" × ")} = ${fmt(fat(n))}.`); }
+      const [w, v, s] = r.pick(W); return num(`Quantos anagramas tem a palavra ${w}?`, v, `Permutação das letras${/repete|vezes/.test(s) ? ", dividindo pelas repetições" : ""}: ${s}.`); },
+    coArrComb(r) { const B = [["Escolher 3 alunos para uma comissão", 1], ["Escolher presidente, vice e tesoureiro entre 10 pessoas", 0], ["Formar o pódio (1º, 2º e 3º) de uma corrida", 0], ["Escolher 2 sabores de sorvete para uma casquinha (a ordem não muda nada)", 1],
+        ["Quantidade de apertos de mão entre 8 pessoas", 1], ["Criar senhas de 4 dígitos distintos", 0], ["Escolher 5 jogadores entre 12 para um time, sem posições", 1], ["Sortear 6 números da Mega-Sena", 1], ["Formar números de 3 algarismos distintos", 0], ["Escolher um representante e um suplente da turma", 0]];
+      const [d, k] = r.pick(B), O = ["Arranjo (a ordem importa)", "Combinação (a ordem não importa)"];
+      return alt(r, `${d}: é arranjo ou combinação?`, O[k], O, `Teste trocando a ordem: se vira outra coisa (presidente/vice, senha, pódio), é arranjo. Se continua igual (comissão, grupo, sorteio), é combinação.`); },
+    coProb(r) { const k = r.int(0, 2), n = r.int(5, 12);
+      if (k === 0) { const p = r.int(2, 3); return num(`Quantas comissões de ${p} pessoas podem ser formadas com ${n} pessoas?`, comb(n, p), `Comissão: a ordem não importa → C(${n},${p}) = ${n}!/(${p}! · ${n - p}!) = ${fmt(comb(n, p))}.`); }
+      if (k === 1) return num(`De quantas maneiras podemos escolher presidente e vice entre ${n} pessoas?`, n * (n - 1), `A ordem importa (arranjo): ${n} × ${n - 1} = ${n * (n - 1)}.`);
+      return num(`Numa reunião com ${n} pessoas, cada uma aperta a mão de todas as outras uma vez. Quantos apertos de mão?`, comb(n, 2), `Cada aperto é um par sem ordem: C(${n},2) = ${n} × ${n - 1} ÷ 2 = ${comb(n, 2)}.`); },
+
+    /* ================= Probabilidade ================= */
+    prSimples(r) { const k = r.int(0, 2);
+      if (k === 0) { const a = r.int(2, 9), v = r.int(2, 9), b = r.int(1, 8), t = a + v + b; return frac(a, t, `Favoráveis ÷ possíveis: ${a} azuis em ${t} bolas = ${a}/${t}${mdc(a, t) > 1 ? " = " + fracStr(a, t) : ""}.`, `Uma urna tem ${a} bolas azuis, ${v} vermelhas e ${b} brancas. Qual é a probabilidade de sortear uma azul? (fração)`); }
+      if (k === 1) { const [d, f] = r.pick([["um número par", 3], ["um número maior que 4", 2], ["um múltiplo de 3", 2], ["um número primo", 3], ["o número 6", 1]]); return frac(f, 6, `Num dado há 6 resultados. Favoráveis: ${f}. P = ${f}/6${f > 1 ? " = " + fracStr(f, 6) : ""}.`, `Lançando um dado comum, qual é a probabilidade de sair ${d}? (fração)`); }
+      const [d, f] = r.pick([["um rei", 4], ["uma carta de copas", 13], ["uma figura (valete, dama ou rei)", 12], ["um ás vermelho", 2]]); return frac(f, 52, `O baralho tem 52 cartas. Favoráveis: ${f}. P = ${f}/52 = ${fracStr(f, 52)}.`, `De um baralho de 52 cartas, qual é a probabilidade de tirar ${d}? (fração)`); },
+    prComp(r) { if (r.f() < 0.5) { const p = r.pick([5, 10, 12, 15, 20, 30, 35]); return num(`A probabilidade de chover amanhã é ${p}%. Qual é a probabilidade de NÃO chover, em %?`, 100 - p, `Evento complementar: 100% − ${p}% = ${100 - p}%.`); }
+      const n = r.int(2, 4); return frac(2 ** n - 1, 2 ** n, `Calcule o contrário: nenhuma cara = todas coroas = (1/2)${sup(n)} = 1/${2 ** n}. Pelo menos uma: 1 − 1/${2 ** n} = ${2 ** n - 1}/${2 ** n}.`, `Lançando uma moeda ${n} vezes, qual é a probabilidade de sair pelo menos uma cara? (fração)`); },
+    prIndep(r) { const k = r.int(0, 2);
+      if (k === 0) return frac(1, 12, `Independentes: multiplique. P(cara) × P(6) = 1/2 × 1/6 = 1/12.`, `Lançam-se uma moeda e um dado. Qual é a probabilidade de sair cara e 6? (fração)`);
+      if (k === 1) { const a = r.int(2, 6), b = r.int(2, 6), t = a + b; return frac(a * a, t * t, `Com reposição, as retiradas são independentes: ${a}/${t} × ${a}/${t} = ${a * a}/${t * t}${mdc(a * a, t * t) > 1 ? " = " + fracStr(a * a, t * t) : ""}.`, `Uma caixa tem ${a} bolas pretas e ${b} brancas. Tira-se uma, devolve-se e tira-se outra. Qual é a probabilidade de as duas serem pretas? (fração)`); }
+      const [d, f, s] = r.pick([["sair um número par ou maior que 4", 4, "pares: 3 (2, 4, 6); maiores que 4: 2 (5, 6); o 6 está nos dois. 3 + 2 − 1 = 4"], ["sair um número ímpar ou o 2", 4, "ímpares: 3; o 2: 1; sem interseção. 3 + 1 = 4"], ["sair múltiplo de 2 ou de 3", 4, "múltiplos de 2: 3; de 3: 2; o 6 está nos dois. 3 + 2 − 1 = 4"]]);
+      return frac(f, 6, `União: P(A ou B) = P(A) + P(B) − P(A e B). Num dado: ${s} casos. P = ${f}/6 = ${fracStr(f, 6)}.`, `Num dado comum, qual é a probabilidade de ${d}? (fração)`); },
+    prCond(r) { const a = r.int(5, 40), b = r.int(5, 40), c = r.int(5, 40), d = r.int(5, 40), k = r.int(0, 1);
+      const tab = `Pesquisa — Homens: ${a} sim, ${b} não · Mulheres: ${c} sim, ${d} não.`;
+      return k === 0 ? frac(c, c + d, `Probabilidade condicional: o universo vira só as mulheres (${c} + ${d} = ${c + d}). Favoráveis: ${c}. P = ${c}/${c + d}${mdc(c, c + d) > 1 ? " = " + fracStr(c, c + d) : ""}.`, `${tab} Sorteando uma mulher, qual é a probabilidade de ela ter respondido sim? (fração)`)
+        : frac(a, a + c, `Dado que respondeu sim, o universo são os ${a + c} que disseram sim. Homens entre eles: ${a}. P = ${a}/${a + c}${mdc(a, a + c) > 1 ? " = " + fracStr(a, a + c) : ""}.`, `${tab} Sabendo que a pessoa sorteada respondeu sim, qual é a probabilidade de ser homem? (fração)`);
+    }
+  };
+  E.registrar(G);
+  if (typeof module !== "undefined" && module.exports) module.exports = G;
+})(typeof window !== "undefined" ? window : this);
