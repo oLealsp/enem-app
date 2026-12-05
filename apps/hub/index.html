@@ -252,6 +252,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--
 .voz .lic{border-left:3px solid var(--brand);padding-left:10px;font-weight:600}
 .motto{font-family:var(--fd);font-weight:700;font-size:17px;line-height:1.3;text-align:center}
 .chipq{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;text-align:left}
+.corte{flex:none;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.corte p{margin:0}
+.sugbox{flex:none;border:1.5px solid var(--brand);border-radius:14px;padding:12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.sugbox p{margin:0}
 .chipq[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bar .btn.lime{min-height:36px}
 .bar .ibtn{width:44px;height:44px}
@@ -555,13 +559,22 @@ function subRow(g,s,R){
   const p=L.progSub(s,R);
   return '<button class="subr" data-a="sub-open" data-g="'+g.id+'" data-id="'+s.id+'"><span class="l"><span>'+esc(s.t||"Submeta")+'</span><span>'+pctTxt(p)+'</span></span><span class="mbar"><i style="width:'+pctTxt(p)+'"></i></span></button>';
 }
+/* quanto falta para o corte de Economia escolhido no Sugerir (só aparece com referência salva na meta) */
+function corteHtml(g,R){
+  const d=L.distanciaCorte(g,R); if(!d) return "";
+  let o='<div class="corte"><p class="kick">Corte · '+esc(d.corte.nome)+'</p><div class="grid2"><div class="stat"><span class="kick">Corte</span><b>'+d.corte.corte+'</b></div><div class="stat"><span class="kick">Sua média</span><b>'+(d.media==null?'—':d.media)+'</b></div></div>';
+  o+='<div class="mbar" aria-hidden="true"><i style="width:'+pctTxt(d.pct)+'"></i></div>';
+  o+='<p class="xs muted">'+(d.media==null?'Sem notas ainda: faça questões na Trilha (8 por área) e anote a nota da redação.':(d.faltam?'Faltam '+d.faltam+' pontos na média':'Média no corte ou acima')+' · com '+d.n+' de 5 notas')+'</p>';
+  o+='<p class="xs muted">'+d.provas.map(p=>esc(p.n)+' '+(p.atual==null?'—':p.atual)+'/'+p.alvo).join(' · ')+'</p>';
+  return o+'</div>';
+}
 function heroMeta(g,R){
   const pm=L.progMeta(g,R), d=L.diasAte(g.data,today());
   let o='<section class="mhero">'+imgMeta(g,190)+'<div class="bd"><p class="kick" style="color:#7CC49A">Meta principal'+(g.data?' · '+fmtShort(g.data)+'/'+g.data.slice(0,4):'')+'</p><h1>'+esc(g.t||"Meta")+'</h1>';
   if(g.why) o+='<p class="mwhy">'+esc(g.why)+'</p>';
   o+='<div class="grid2">'+(d!=null?'<div class="stat"><span class="kick">'+(d>=0?'Faltam':'Passou há')+'</span><b>'+L.plural(Math.abs(d),"dia","dias")+'</b></div>':'')+'<div class="stat"><span class="kick">Progresso</span><b>'+(pm==null?'—':pctTxt(pm))+'</b></div></div>';
   if(pm!=null) o+='<div class="mbar" aria-hidden="true"><i style="width:'+pctTxt(pm)+'"></i></div>';
-  o+=g.subs.map(s=>subRow(g,s,R)).join("");
+  o+=corteHtml(g,R)+g.subs.map(s=>subRow(g,s,R)).join("");
   return o+'<div class="row"><button class="btn lime sm" data-a="sub-new" data-g="'+g.id+'">+ Submeta</button><button class="btn ghost sm" data-a="g-edit" data-id="'+g.id+'">Editar</button></div></div></section>';
 }
 function muralCard(g){
@@ -602,6 +615,7 @@ function goalCard(g,full){
   const R=resumoTrilha(), pm=L.progMeta(g,R), dd=L.diasAte(g.data,today());
   let h='<div class="goal"><div class="head"><span class="tag" style="background:var(--card)">'+(g.lista?LISTA_NOME[g.lista]:{mes:"Este mês",ano:"Este ano",sonho:"Sonho"}[g.hz])+(g.a?' · '+esc(g.a):'')+(dd!=null&&dd>=0?' · faltam '+L.plural(dd,"dia","dias"):'')+'</span>'+(full?'<button class="btn ghost sm" data-a="g-edit" data-id="'+g.id+'">Editar</button>':'')+'</div><p class="gt">'+esc(g.t||"Meta")+'</p>'+(g.why?'<p class="sm muted">'+esc(g.why)+'</p>':'');
   if(pm!=null) h+='<div class="prog" aria-hidden="true"><i style="width:'+pctTxt(pm)+'"></i></div><p class="xs muted">'+pctTxt(pm)+(n?' · '+k+' de '+n+' passos':'')+'</p>';
+  h+=corteHtml(g,R);
   if(g.subs.length) h+='<div>'+g.subs.map(s=>subRow(g,s,R)).join("")+'</div>';
   if(full){
     h+='<div class="list">'+g.steps.map(s=>'<div class="it'+(s.done?' done':'')+'"><button class="ck'+(s.done?' on':'')+'" data-a="g-step" data-g="'+g.id+'" data-id="'+s.id+'" aria-label="Passo">'+(s.done?ICON.check:'')+'</button><span class="tt" style="cursor:default">'+esc(s.t)+'</span><button class="ibtn" data-a="g-sdel" data-g="'+g.id+'" data-id="'+s.id+'" aria-label="Excluir passo">'+ICON.trash+'</button></div>').join("")+'</div>';
@@ -831,6 +845,7 @@ var AJUDA_ABAS={
 "p": [
 "<b>+ Novo</b> cria uma meta, um lugar (Ir) ou algo para fazer. Em <b>Editar</b>, marque <b>meta principal</b> para ela ficar em destaque no topo, com gravura ou foto.",
 "Divida a meta grande em submetas: <b>+ Submeta com números</b> ou um modelo pronto (ex.: <b>Matemática afiada</b>), que já vem com 5 números e alvos.",
+"Para Economia: em <b>+ Submeta</b>, toque <b>Sugerir</b>, escolha a universidade (USP, Unifesp ou UFSCar), confira e <b>Salvar</b>. A meta passa a mostrar o corte e a sua média prevista. A nota da redação você digita em <b>Redação afiada</b> › <b>Anotar</b>.",
 "Conteúdos, questões, acerto, nota e simulados vêm sozinhos da Trilha: estude lá e o progresso sobe aqui. \"Outro\" você conta à mão com + e −.",
 "<b>Ir</b> e <b>Fazer</b> são um mural com imagem. <b>Comprar</b> leva para a fila de compras do Financeiro."
 ]
@@ -921,7 +936,7 @@ function sheetSubView(gid,sid){
     const g=S.goals.find(x=>x.id===gid), s=g&&g.subs.find(x=>x.id===sid); if(!s) return "";
     const R=resumoTrilha();
     let h='<h2>'+esc(s.t||"Submeta")+'</h2><p class="sm muted">'+esc(g.t)+' · '+pctTxt(L.progSub(s,R))+'</p>';
-    h+=s.inds.map(i=>{const v=L.valorInd(i,R); return '<div class="indr"><div class="l"><b>'+esc(nomeInd(i))+'</b><span>'+esc(v.txt)+'</span></div><div class="mbar" aria-hidden="true"><i style="width:'+pctTxt(v.pct)+'"></i></div>'+(i.k==="manual"?'<div class="row"><button class="btn sm" data-a="ind-step" data-g="'+gid+'" data-s="'+sid+'" data-id="'+i.id+'" data-k="-1" aria-label="Menos um">−</button><button class="btn sm" data-a="ind-step" data-g="'+gid+'" data-s="'+sid+'" data-id="'+i.id+'" data-k="1" aria-label="Mais um">+</button></div>':'')+'</div>'}).join("")||'<p class="empty">Nenhum indicador ainda.</p>';
+    h+=s.inds.map(i=>{const v=L.valorInd(i,R); return '<div class="indr"><div class="l"><b>'+esc(nomeInd(i))+'</b><span>'+esc(v.txt)+'</span></div><div class="mbar" aria-hidden="true"><i style="width:'+pctTxt(v.pct)+'"></i></div>'+(i.k==="manual"?'<div class="row"><button class="btn sm" data-a="ind-step" data-g="'+gid+'" data-s="'+sid+'" data-id="'+i.id+'" data-k="-1" aria-label="Menos um">−</button><button class="btn sm" data-a="ind-step" data-g="'+gid+'" data-s="'+sid+'" data-id="'+i.id+'" data-k="1" aria-label="Mais um">+</button></div><form class="quick" data-f="ind-val" data-g="'+gid+'" data-s="'+sid+'" data-id="'+i.id+'"><input class="in" name="v" inputmode="numeric" placeholder="Ou digite o valor (ex.: nota 880)" aria-label="Valor de '+esc(nomeInd(i))+'"><button class="btn sm" type="submit">Anotar</button></form>':'')+'</div>'}).join("")||'<p class="empty">Nenhum indicador ainda.</p>';
     h+='<p class="xs muted">'+(R?'Números da Trilha de '+new Date(R.em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'. Atualizam sozinhos quando você estuda lá.':'A Trilha ainda não mandou números. Abra a Trilha uma vez neste aparelho.')+'</p>';
     return h+'<div class="grid2"><button class="btn" data-a="sub-edit" data-g="'+gid+'" data-id="'+sid+'">Editar</button><button class="btn" data-a="close">Fechar</button></div>';
   };
@@ -933,6 +948,7 @@ function sheetSubEdit(gid,sid,rasc){
   const R=resumoTrilha(), discs=L.DISCIPLINAS.concat(Object.keys(R?R.disc:{}).filter(d=>!L.DISCIPLINAS.includes(d)&&!L.FONTES_AREA.some(a=>a[1]===d)));
   const fontes=[["","—"]].concat(L.FONTES_AREA).concat(discs.map(d=>[d,d]));
   let h='<h2>'+(sid?"Editar submeta":"Nova submeta")+'</h2>';
+  if(!sid&&!rasc) h+='<div class="sugbox"><b>Passar em Economia</b><p class="sm muted">Sugere as 5 submetas (4 áreas e redação) com as notas de corte das melhores públicas de SP.</p><button class="btn pri" data-a="sub-sugerir" data-g="'+gid+'">Sugerir</button></div>';
   if(!sid&&!rasc) h+='<p class="sm muted">Comece por um modelo e ajuste os alvos, ou preencha do zero.</p><div class="row">'+L.FONTES_AREA.concat([["Física","Física"],["Química","Química"],["Biologia","Biologia"]]).map(a=>'<button class="btn sm" data-a="sub-modelo" data-g="'+gid+'" data-f="'+a[0]+'">'+esc(a[1])+' afiada</button>').join("")+'</div>';
   h+='<form data-f="sub" data-g="'+gid+'" data-id="'+(sid||"")+'" class="pick"><label class="f">Nome<input class="in" name="t" value="'+esc(s.t)+'" maxlength="120" required placeholder="Ex.: Matemática afiada"></label>';
   for(let k=0;k<5;k++){const i=s.inds[k]||{k:"",f:"",alvo:0,n:""};
@@ -940,6 +956,23 @@ function sheetSubEdit(gid,sid,rasc){
   }
   h+='<p class="xs muted">Conteúdos sem alvo = todos da área. Acerto em %. Nota na escala do ENEM. "Outro" você mesmo conta, com + e −.</p>';
   h+='<div class="grid2"><button class="btn pri" type="submit">Salvar</button>'+(sid?delBtn("sub-del",sid,' data-g="'+gid+'"'):'<button class="btn" type="button" data-a="close">Cancelar</button>')+'</div></form>';
+  openSheet(h,false);
+}
+/* Sugerir: escolhe a universidade, mostra os alvos ao lado das notas atuais da Trilha e salva tudo de uma vez */
+function sheetSugestao(gid,ref){
+  const g=S.goals.find(x=>x.id===gid); if(!g) return;
+  const sg=L.sugerirEconomia(ref||g.ref||"fea-usp"), c=sg.corte, R=resumoTrilha();
+  let h='<h2>Metas para Economia</h2><p class="sm muted">Escolha o alvo. Os números da sua Trilha aparecem do lado.</p>';
+  h+='<div class="seg" style="flex:none;padding:2px 0" role="group" aria-label="Universidade">'+L.CORTES_ECONOMIA.map(x=>'<button type="button" data-a="sug-ref" data-g="'+gid+'" data-r="'+x.id+'" aria-pressed="'+(x.id===c.id)+'">'+esc(x.nome.split(" · ")[0])+'</button>').join("")+'</div>';
+  h+='<div class="corte"><p class="kick">'+esc(c.nome)+'</p><p class="sm">Nota de corte <b>'+c.corte+'</b> (média das 5 provas)</p><p class="xs muted">'+esc(c.via)+'. Ampla concorrência.</p></div>';
+  h+=sg.subs.map(s=>{
+    const nota=s.inds.find(i=>i.k==="nota"), f=nota?nota.f:"", a=R&&f?R.areas[f]:null;
+    const tem=g.subs.some(x=>x.t.trim().toLowerCase()===s.t.toLowerCase());
+    const hoje=f?(a&&typeof a.nota==="number"?'hoje '+a.nota+' · faltam '+Math.max(0,nota.alvo-a.nota):'sem nota na Trilha ainda'):'você anota a nota de cada redação';
+    return '<div class="indr"><div class="l"><b>'+esc(s.t)+(tem?' <small class="muted">(troca só os alvos)</small>':'')+'</b><span>'+(f?'nota '+nota.alvo:'nota '+s.inds[0].alvo)+'</span></div><p class="xs muted">'+esc(hoje)+'</p><p class="xs muted">'+s.inds.filter(i=>i.k!=="nota").map(i=>esc(nomeInd(i).split(" · ")[0])+' '+(i.k==="conteudos"?'todos':i.alvo+(i.k==="acerto"?'%':''))).join(' · ')+'</p></div>';
+  }).join("");
+  h+='<p class="xs muted">A média é simples; cada universidade usa pesos um pouco diferentes (confira o edital). Unicamp, FGV e Insper têm vestibular próprio, por isso não entram aqui.</p>';
+  h+='<div class="grid2"><button class="btn pri" data-a="sug-salvar" data-g="'+gid+'" data-r="'+c.id+'">Salvar</button><button class="btn" data-a="close">Cancelar</button></div>';
   openSheet(h,false);
 }
 function sheetHabitType(){
@@ -1212,6 +1245,9 @@ function onClick(e){
     case "g-new": sheetGoal(null,goalTab==="ir"||goalTab==="fazer"?goalTab:""); break;
     case "g-open": sheetGoalOpen(id); break;
     case "sub-new": sheetSubEdit(b.dataset.g,null,null); break;
+    case "sub-sugerir": sheetSugestao(b.dataset.g); break;
+    case "sug-ref": sheetSugestao(b.dataset.g,b.dataset.r); break;
+    case "sug-salvar": {const g=S.goals.find(x=>x.id===b.dataset.g); if(!g) break; const sg=L.sugerirEconomia(b.dataset.r), r=L.aplicarSugestao(g,sg.subs); g.ref=sg.corte.id; closeSheet(); commit(); toast("Metas de "+sg.corte.nome.split(" · ")[0]+" salvas: "+L.plural(r.novas,"submeta nova","submetas novas")+(r.atualizadas?", "+r.atualizadas+" com alvo novo":""),null)} break;
     case "sub-modelo": sheetSubEdit(b.dataset.g,null,L.modeloSub(b.dataset.f)); break;
     case "sub-open": sheetSubView(b.dataset.g,id); break;
     case "sub-edit": sheetSubEdit(b.dataset.g,id,null); break;
@@ -1313,6 +1349,7 @@ function onSubmit(e){
       S.impulso={nome:v("imp").slice(0,40),dicas:linhas("impd").slice(0,10).map(x=>x.slice(0,120)),ajuda:v("impa").slice(0,300)};
       closeSheet(); toast("Ajustes salvos",null); commit()} break;
     case "sy": {const t=v("tk"); if(!SY.tokenValido(t)){toast("Isso não parece uma chave do GitHub. Ela começa com github_pat_.",null); return} SY.definirToken(t); closeSheet(); sincronizar(true)} break;
+    case "ind-val": {const G=S.goals.find(x=>x.id===f.dataset.g), su=G&&G.subs.find(x=>x.id===f.dataset.s), i=su&&su.inds.find(x=>x.id===f.dataset.id), n=parseFloat(v("v").replace(",",".")); if(!i) return; if(!(n>=0&&n<=1e6)){toast("Digite um número.",null); return} i.atual=n; commit(); toast("Anotado: "+n,null)} break;
     case "step": {const G=S.goals.find(x=>x.id===f.dataset.g), t=v("t"); if(G&&t){G.steps.push({id:uid(),t:t.slice(0,120),done:false}); commit()}} break;
   }
 }
