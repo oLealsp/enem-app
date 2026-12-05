@@ -6,7 +6,9 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - **Início**: bloco "Agora" (uma tarefa em foco e o próximo compromisso), Reset e Refoco da noite, **Meus apps** (abrem dentro do ATLAS), Hoje, Hábitos, uma meta "Para sonhar" e **Projetos** (links que abrem fora do ATLAS).
 - **Agenda**: mês, semana e dia; compromissos com repetição (diária, dias úteis, semanal, mensal, anual), exceções e categorias.
 - **Tarefas**: caixa de entrada, Hoje (até 3), Depois e Feito; estrela marca o foco.
-- **Metas**: metas do mês, do ano e sonhos, com o porquê e os passos.
+- **Metas** (refeita em 05/12/2026): no topo a **meta principal** em destaque (gravura ou foto, porquê, dias até a data alvo, progresso e submetas). Abas **Metas · Ir · Comprar · Fazer**: Metas são as outras metas (mês, ano, sonho) com passos; Ir e Fazer são um mural de cartões com imagem; Comprar aponta para o Financeiro (a lista de compras mora lá).
+  - **Submetas com números**: até 5 indicadores com alvo. Automáticos, lidos da Trilha: conteúdos vistos, questões feitas, acerto (%), nota prevista (TRI) e simulados, por área ou disciplina. "Outro" é contado à mão com + e −. Modelos prontos ("Matemática afiada", "Física afiada"…) preenchem os 5 com alvos sugeridos.
+  - Progresso da meta = média das submetas e dos passos (`progMeta` em `logica.js`).
 - **Rotina**: hábitos sim/não e mensuráveis (estabilidade, histórico, calendário, sequências, anotações), revisão da semana e modo recomeço.
 - **Reset** (ansiedade, 2 min) e **Refoco da noite** (7 min): respiração, aterramento e "ordem da noite".
 - **Ajustes** (botão de engrenagem): nome, itens da revisão, o que evitar no Refoco, impulso para segurar no Reset, sincronização, exportar e importar.
@@ -36,6 +38,8 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 ## Onde ficam os dados
 - Cópias automáticas em `atlas:hub:copias` (Ajustes › Cópias automáticas); cópia antes de importar.
 - **localStorage** `atlas:hub`: todo o estado (tarefas, agenda, metas, hábitos, ajustes). `atlas:hub:sync`: versão da última sincronização.
+- **IndexedDB** `atlas-hub`, store `fotos`: as fotos das metas (chave = id da meta), reduzidas para 900 px. Não vão na sincronização (são grandes): em outro aparelho a meta mostra a gravura. Vão no arquivo exportado (`fotos`) e voltam na importação.
+- Lê (só lê) `atlas:trilha:resumo`, que a Trilha grava: números agregados por área e disciplina para os indicadores das submetas.
 - **Sincronização**: arquivo `atlas/hub.json` no repositório privado `oLealsp/enem-dados`. Usa a chave colada no ATLAS (`atlas:sync-token`) ou, se não houver, a que já foi colada na Trilha (`sync-token`, mesmo domínio). Ao abrir, ao voltar para o app e 4 s depois de cada mudança.
   Se os dois aparelhos mudaram, junta pelo id: o mais novo vence em conflito, os registros dos hábitos se somam dia a dia e o que foi apagado (`apagados`) não volta.
 - **Exportar/Importar** nos Ajustes: arquivo `atlas-hub-AAAA-MM-DD.json` (`{tipo:"atlas-hub", dados}`). A importação também aceita o formato do artefato antigo.
@@ -43,7 +47,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## Testes
 - Lógica: `node --test` na raiz do repositório (roda `apps/hub/testes/*.test.js` e `shared/testes/*.test.js`).
-- Navegador: `node apps/hub/testes/navegador.js` (tela de celular, dados fictícios, GitHub simulado). Testa abrir, tarefas, Ajustes, importar, exportar, abrir a Trilha e voltar, modo offline e a sincronização entre dois aparelhos.
+- Navegador: `node apps/hub/testes/navegador.js` (tela de celular, dados fictícios, GitHub simulado). Testa abrir, tarefas, Ajustes, importar, metas (destaque com foto, submeta pelo modelo com números da Trilha, mural Ir, recarregar), exportar (com fotos), abrir a Trilha e voltar, modo offline e a sincronização entre dois aparelhos.
 
 ## O que não existe fora do claude.ai
 - "Organizar com IA" (precisa do claude.ai): os botões não aparecem.

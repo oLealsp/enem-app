@@ -37,6 +37,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## Onde ficam os dados
 - **IndexedDB** `enem-questoes`, store `kv`: `estado` (todo o progresso: tentativas, revisões, favoritas, notas, simulados, estudo, mapa da trilha, lacunas, preferências), `ses` (sessão em andamento), `pack:<id>` (provas importadas) e `foto:<id>` (fotos do caderno).
+- **localStorage** `atlas:trilha:resumo` (desde 05/12/2026): a cada salvamento, `resumoAtlas()` grava números agregados (por área e disciplina: conteúdos finalizados/total, questões, acertos, nota TRI; e o total de simulados) para as submetas do ATLAS. Só leitura do lado do hub; o progresso continua só no IndexedDB.
 - **localStorage**: o hub reaproveita a `sync-token` daqui para sincronizar. `quem` (pessoa escolhida), `fatima-rel` (área da Fátima), `sync-token`, `sync-repo` e `sync-ult` (sincronização).
 - **Progresso da Fátima**: IndexedDB `fatima` no aparelho dela (+ `copias-fatima`, uma por dia). Com a chave do Everton colada em Ajustes de leitura (fica em `atlas:sync-token`), cada lição vai sozinha para `atlas/fatima.json` (estado completo + resumo); a junção (`fatima-logica.js`, `mesclarF`) une sessões e nunca apaga nada, e um celular novo recupera tudo. A aba Progresso › Fátima do Everton busca esse arquivo sozinha. O envio pelo WhatsApp continua como alternativa.
 - **Sincronização**: com uma chave do GitHub colada no app, o progresso é juntado no repositório privado `oLealsp/enem-dados` (`progresso.json`). A chave fica só no localStorage do aparelho.
