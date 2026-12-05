@@ -311,6 +311,7 @@ h1,h2,h3{font-variation-settings:"SOFT" 100}
 .ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
 .ajuda ol b,.ajuda .aj-d b{font-weight:700}
 .ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+.btn-cartao{width:100%;min-height:48px;margin-top:12px;border-radius:99px;border:1.5px solid var(--g-acc,#E8804A);background:transparent;color:var(--g-ink,#EDE6D6);font:600 15px var(--g-fb,Figtree,system-ui,sans-serif);cursor:pointer}
 </style>
 </head>
 <body>
@@ -362,6 +363,7 @@ h1,h2,h3{font-variation-settings:"SOFT" 100}
 <script src="../../shared/sync.js"></script>
 <script src="../../shared/seguranca.js"></script>
 <script src="../../shared/movimento.js"></script>
+<script src="../../shared/cartao.js"></script>
 <script src="logica.js"></script>
 <script>
 (function(){
@@ -1115,7 +1117,8 @@ var AJUDA_ABAS={
 "Siga os blocos na ordem: aquecimento, força, sombra de boxe, circuito e alongamento. As setas ‹ › do topo mudam o dia.",
 "Toque no ▶ do bloco para o cronômetro guiar o tempo. Na força, digite as repetições e toque em ✓: o descanso começa sozinho.",
 "Toque no nome do exercício (ou no <b>i</b>) para ver o passo a passo animado.",
-"No fim, anote <b>Como foi</b>. Se o app fechar no meio, o cronômetro volta de onde estava."
+"No fim, anote <b>Como foi</b>. Se o app fechar no meio, o cronômetro volta de onde estava.",
+"Marcou <b>Completa</b>? Abre o cartão para o story do Instagram com o resumo do treino ou da semana. Também dá para abrir em <b>Compartilhar no story</b>."
 ]
 },
 "lib": {
@@ -1273,7 +1276,16 @@ function logHTML(s,d){
     '<label class="fld"><span>Energia antes (1–10)</span><input type="number" inputmode="numeric" min="1" max="10" data-f="energy" value="'+esc(d.energy)+'"></label>'+
     '<label class="fld"><span>Execução (1–10)</span><input type="number" inputmode="numeric" min="1" max="10" data-f="quality" value="'+esc(d.quality)+'"></label></div>'+
     '<div class="seg" role="group" aria-label="Status do treino">'+['completa:Completa','parcial:Parcial','nao:Não fiz'].map(function(x){var p=x.split(':');return '<button data-status="'+p[0]+'" class="'+(d.status===p[0]?'on':'')+'">'+p[1]+'</button>'}).join('')+'</div>'+
-    '<label class="fld"><span>Anotações</span><textarea data-f="notes" placeholder="Sensações, dores, o que mudar na próxima vez">'+esc(d.notes)+'</textarea></label></section>';
+    '<label class="fld"><span>Anotações</span><textarea data-f="notes" placeholder="Sensações, dores, o que mudar na próxima vez">'+esc(d.notes)+'</textarea></label>'+
+    '<button class="btn-cartao" data-act="cartao">Compartilhar no story</button></section>';
+}
+/* cartão do story (shared/cartao.js): resumo do treino e da semana, com a lógica em logica.js (resumoCartao) */
+function abrirCartao(n){
+  if(!window.AtlasCartao||!slot(n))return;
+  var unid={},tipos={};Object.keys(EX).forEach(function(k){if(EX[k].u==='s')unid[k]='s'});Object.keys(TYPES).forEach(function(k){tipos[k]=TYPES[k].n});
+  var seq=totals().streak;
+  AtlasCartao.abrir({app:'treino',data:slot(n).iso,periodos:[['dia','Este treino'],['semana','Semana']],
+    gerar:function(p){var c=TL.resumoCartao(SLOTS,S.sessions,n,p,{tipos:tipos,unid:unid,seq:seq});c.cor='#E8804A';return c}});
 }
 function refreshProgress(){var p=$('#prog');if(p&&SES){var pr=sessProgress(S.sel,SES);p.textContent=pr.ok+' de '+pr.tot+' feitos'}}
 
@@ -1389,9 +1401,10 @@ document.addEventListener('click',function(e){
   if(b.classList.contains('rd')){var rk=b.getAttribute('data-bk')+'#'+b.getAttribute('data-r');d.rounds[rk]=!d.rounds[rk];b.classList.toggle('on',!!d.rounds[rk]);if(d.rounds[rk])MV.pop(b);touch(S.sel);refreshProgress();return}
   if(b.hasAttribute('data-status')){d.status=d.status===b.getAttribute('data-status')?'':b.getAttribute('data-status');
     $$('.seg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-status')===d.status)});
-    if(d.status==='completa'){if(SW.run&&SW.day===S.sel)swToggle();toast('Treino concluído. +'+xpOf(S.sel)+' XP');MV.celebrar(CORES_TREINO)}touch(S.sel);checkBadges();return}
+    if(d.status==='completa'){if(SW.run&&SW.day===S.sel)swToggle();toast('Treino concluído. +'+xpOf(S.sel)+' XP');MV.celebrar(CORES_TREINO);var nc=S.sel;touch(S.sel);checkBadges();setTimeout(function(){abrirCartao(nc)},1400);return}touch(S.sel);checkBadges();return}
   if(b.hasAttribute('data-rest')){S.rest=Math.min(300,Math.max(15,S.rest+(+b.getAttribute('data-rest'))));touch(0);updateDock();return}
   if(b.hasAttribute('data-pvo')){var t=b.getAttribute('data-pvo');d.prova[t]=b.getAttribute('data-v');$$('[data-pvo="'+t+'"]').forEach(function(x){x.classList.toggle('on',x===b)});touch(S.sel);paintCats();return}
+  if(a==='cartao'){abrirCartao(S.sel);return}
   if(a==='sw')swToggle();
   else if(a==='rest'){R.run?restStop():restStart(S.rest)}
   else if(a==='rgo'){var bk=b.getAttribute('data-bk');if(RUN&&RUN.bk===bk&&RUN.slot===S.sel){if(RUN.fin){rStart(bk,RUN.b)}else if(RUN.run)rPause();else rResume()}else{var el=$('#run-'+bk);if(el&&el._b){rStart(bk,el._b);var svg=el.querySelector('svg.fig');RUN.fig=svg?svg._fig:null;if(RUN.fig)RUN.fig.start()}}}
