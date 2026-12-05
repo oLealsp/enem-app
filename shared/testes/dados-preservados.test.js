@@ -29,13 +29,16 @@ test("Inglês: unidades, questões, revisões, textos, dias, calibração e prov
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
 });
 
-test("Financeiro: valores, listas, meses, confirmações e extrato sobrevivem", () => {
+test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba e compras sobrevivem", () => {
   const F = require("../../apps/financeiro/logica.js");
   const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
     renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [{ id: "f1", n: "Fatura", min: 90000, max: 100000, nota: "" }],
     fixos: [{ id: "x1", n: "TIM", v: 8650, on: false, nota: "dia 15" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
     conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true } } },
-    extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12" };
+    extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
+    cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },
+    verba: [{ id: "v1", n: "Investir", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
+    compras: [{ id: "k1", n: "Relógio", preco: 30000, link: "https://loja.exemplo/relogio", cat: "v2", feito: "" }, { id: "k2", n: "Creme", preco: 4000, link: "", cat: "v2", feito: "2026-12-05" }] };
   const o = F.limpar(x);
   assert.deepEqual(ida(F, "limpar", x), o);
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);

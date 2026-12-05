@@ -61,3 +61,48 @@ test("limpar descarta lixo; mesclar junta pagamentos e extratos", () => {
   const m = F.mesclar(a, b);
   assert.equal(m.saldo, 500); assert.deepEqual(m.meses["2026-12"].pago, { tim: true, claro: true }); assert.equal(m.extrato.length, 2); assert.equal(m.atualizado, 9);
 });
+
+test("cenários: conservador com margem pequena (880 → 850; 170 → 190), pessimista forte, previsto pela média", () => {
+  const S = F.limpar({ renda: [{ n: "Salário", v: 88000 }], fixos: [{ n: "Conta", v: 17000 }] });
+  assert.deepEqual(F.cenario(S, "conservador"), { cen: "conservador", nome: "Conservador", renda: 85000, contas: 19000, livre: 66000 });
+  assert.equal(F.cenario(S, "previsto").livre, 71000);
+  const p = F.cenario(S, "pessimista"); assert.equal(p.renda, 66000); assert.equal(p.contas, 26000);
+  assert.equal(F.cenario(S, "qualquer").cen, "conservador", "padrão é o conservador");
+  const T = F.limpar({ renda: [{ v: 100000 }], faixas: [{ min: 10000, max: 30000 }], dia: 5000, cenCfg: { cons: { r: 0, c: 0 } } });
+  assert.equal(F.cenario(T, "previsto").contas, 25000, "faixa pela média + dia a dia");
+  assert.equal(F.cenario(T, "conservador").contas, 25000, "percentuais ajustáveis");
+  assert.equal(F.cenario(T, "pessimista").contas, Math.ceil((30000 + 5000) * 1.5 / 1000) * 1000, "pessimista usa o máximo");
+});
+
+test("verba em ordem: valor fixo ou %, quem vem depois fica sem quando o dinheiro acaba", () => {
+  const v = [{ id: "a", n: "Investir", modo: "pct", v: 10 }, { id: "b", n: "Aparência", modo: "valor", v: 10000, compra: true }, { id: "c", n: "Quarto", modo: "valor", v: 5000, compra: true }];
+  const d = F.distribuirVerba(50000, v);
+  assert.deepEqual(d.itens.map(i => i.recebe), [5000, 10000, 5000]); assert.equal(d.sobra, 30000);
+  const e = F.distribuirVerba(12000, v);
+  assert.deepEqual(e.itens.map(i => [i.recebe, i.falta]), [[1200, 0], [10000, 0], [800, 4200]]); assert.equal(e.sobra, 0);
+  const n = F.distribuirVerba(-3000, v);
+  assert.equal(n.negativo, 3000); assert.ok(n.itens.every(i => i.recebe === 0));
+});
+
+test("fila de compras: mês em que cada item cabe, na ordem, por categoria", () => {
+  const dist = { itens: [{ id: "ap", recebe: 10000 }, { id: "zero", recebe: 0 }] };
+  const f = F.filaCompras([
+    { id: "1", n: "Creme", preco: 4000, cat: "ap" }, { id: "2", n: "Navalha", preco: 9000, cat: "ap" },
+    { id: "3", n: "Relógio", preco: 30000, cat: "ap" }, { id: "4", n: "Feito", preco: 100, cat: "ap", feito: "2026-12-01" },
+    { id: "5", n: "Sem preço", preco: 0, cat: "ap" }, { id: "6", n: "Sem verba", preco: 100, cat: "zero" }, { id: "7", n: "Sem cat", preco: 100, cat: "" }
+  ], dist, "2026-12");
+  assert.deepEqual(f.map(x => x.mes || x.motivo), ["2026-12", "2027-01", "2027-04", "preço a definir", "sem verba nesse cenário", "escolha a categoria"]);
+});
+
+test("dados novos (cenário, verba, compras) sobrevivem e formatos velhos continuam válidos", () => {
+  const S = F.limpar({ cen: "pessimista", cenCfg: { cons: { r: 5, c: 15 }, pess: { r: 30, c: 60 } },
+    verba: [{ id: "a", n: "Investir", modo: "pct", v: 10 }, { id: "b", n: "Quarto", modo: "valor", v: 5000, compra: true }],
+    compras: [{ id: "c", n: "Relógio", preco: 30000, link: "https://loja.exemplo/x", cat: "b", feito: "" }, { id: "d", n: "Ruim", link: "javascript:alert(1)", feito: "2026-12-05" }] });
+  assert.equal(S.cen, "pessimista"); assert.deepEqual(S.cenCfg, { cons: { r: 5, c: 15 }, pess: { r: 30, c: 60 } });
+  assert.deepEqual(S.verba[1], { id: "b", n: "Quarto", modo: "valor", v: 5000, compra: true });
+  assert.deepEqual(S.compras[0], { id: "c", n: "Relógio", preco: 30000, link: "https://loja.exemplo/x", cat: "b", feito: "" });
+  assert.equal(S.compras[1].link, "", "só aceita link http/https"); assert.equal(S.compras[1].feito, "2026-12-05");
+  assert.deepEqual(F.limpar(JSON.parse(JSON.stringify(S))), S, "validar de novo não muda nada");
+  const V = F.limpar({ renda: [{ n: "x", v: 1 }] });
+  assert.equal(V.cen, "conservador"); assert.deepEqual(V.verba, []); assert.deepEqual(V.compras, []);
+});
