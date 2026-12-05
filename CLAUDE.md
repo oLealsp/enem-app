@@ -12,6 +12,17 @@ Vale para toda atualização, edição, migração ou refatoração, antes de qu
 - Service worker só mexe no cache dele; nunca apaga localStorage, IndexedDB nem caches de outros apps.
 - Antes de concluir uma mudança que toca dados: rodar `node --test` e o teste de navegador do app.
 
+## Metas de vida e filtro de projetos
+Ordem das metas do dono: 1. ENEM (principal) · 2. Saúde (treino e sono) · 3. Inglês · 4. Leitura · 5. Projetos (Claude, ATLAS e o resto). Finanças e trabalho (horário normal, sem hora extra) são manutenção, fora da fila.
+
+Toda ideia, pergunta ou projeto novo passa por este filtro antes de virar trabalho, e a resposta começa por ele:
+1. Tira tempo do ENEM ou da saúde?
+2. Cabe no tempo livre (fim de semana), ou é correção rápida pedida no almoço?
+3. Já tem algo ativo nessa área?
+4. Veredito: **Agora** / **Fila** (com a posição) / **Não**.
+
+Fila atual: 1. hub e trilha (ativo) · 2. lista de compras com verba no financeiro (categorias com prioridade e verba mensal, itens em ordem).
+
 ## Regras
 - Cada app fica em apps/<nome>/ e tem o próprio CLAUDE.md. Altere só o app citado na tarefa. Para mudar shared/, avise antes.
 - Tecnologia: HTML, CSS e JavaScript puros, sem etapa de build e sem frameworks pesados. Tem que funcionar aberto direto no navegador e no GitHub Pages.
