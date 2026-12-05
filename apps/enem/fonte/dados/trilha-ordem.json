@@ -2,6 +2,36 @@
  "nota": "Ordem pedagógica (do mais básico ao mais avançado) por disciplina. 'termo' = palavras usadas para buscar texto e videoaula.",
  "areas": {
   "Matemática": {
+   "Matemática básica": [
+    [
+     "Adição e subtração",
+     "adição e subtração com reserva matemática básica"
+    ],
+    [
+     "Multiplicação e tabuada",
+     "tabuada e multiplicação por dois algarismos"
+    ],
+    [
+     "Divisão",
+     "divisão com resto e divisão por dois algarismos"
+    ],
+    [
+     "Expressões numéricas",
+     "expressões numéricas ordem das operações"
+    ],
+    [
+     "Números primos, MMC e MDC",
+     "MMC e MDC números primos fatoração"
+    ],
+    [
+     "Números decimais",
+     "números decimais operações com vírgula"
+    ],
+    [
+     "Unidades de medida",
+     "conversão de unidades de medida comprimento massa capacidade"
+    ]
+   ],
    "Matemática": [
     [
      "Números inteiros, racionais, irracionais",
