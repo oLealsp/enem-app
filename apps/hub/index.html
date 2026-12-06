@@ -265,10 +265,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--
 :root,:root:not([data-theme=light]){color-scheme:dark;
   --bg:#1A1917;--card:#23211F;--ink:#EDE6D6;--muted:#A39D92;--line:#36332F;--soft:#2C2A27;
   --brand:#7CC49A;--brand2:#123B22;--on:#10241A;--lime:#D9D3C7;--bad:#E8806F;--good:#7CC49A;
-  --iv:#E9DFC4;--deep:#123B22;--pill:#D9D3C7;--pill-ink:#1A1917;--acc-a:#4FC9C4;--acc-b:#E8804A;
+  --iv:#E9DFC4;--deep:#123B22;--pill:#D9D3C7;--pill-ink:#1A1917;--acc-a:#4FC9C4;--acc-b:#E8804A;--acc-c:#E3B95B;
   --fd:"Fraunces",Georgia,serif;--fb:"Figtree",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light;--bg:#F4F0E8;--card:#FFFDF8;--ink:#1E1C19;--muted:#6A6358;--line:#DCD4C5;--soft:#EDE7DB;
-  --brand:#1F6B40;--on:#FFFFFF;--lime:#1E1C19;--bad:#B23A2B;--good:#1F6B40;--pill:#1E1C19;--pill-ink:#FFFDF8;--acc-a:#0C6B6A;--acc-b:#A8481C}
+  --brand:#1F6B40;--on:#FFFFFF;--lime:#1E1C19;--bad:#B23A2B;--good:#1F6B40;--pill:#1E1C19;--pill-ink:#FFFDF8;--acc-a:#0C6B6A;--acc-b:#A8481C;--acc-c:#8A6414}
 body{background:var(--bg);padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.hello,.nowT,.big,.goal .gt,.motto,.bcue,.sosb b,.reset h2,.typecards b,.time,.day b,.numrow .in,.ov .n{font-family:var(--fd);font-variation-settings:"SOFT" 100;letter-spacing:-.01em}
 h2{font-size:24px;font-weight:650} h3{font-size:18px;font-weight:600}
@@ -297,6 +297,10 @@ h2{font-size:24px;font-weight:650} h3{font-size:18px;font-weight:600}
 .sosb b{font-size:22px;font-weight:650}
 .sosb span{opacity:1;color:var(--muted)}
 .sosb.a b{color:var(--acc-a)}.sosb.b b{color:var(--acc-b)}
+.sosb.c{grid-column:1/-1;min-height:78px}.sosb.c b{color:var(--acc-c)}
+.resb{border-left:3px solid var(--acc-c)}.resl{margin:2px 0 4px}.resl .revi span{display:flex;flex-direction:column;gap:2px}.resl .revi small{color:var(--muted);font-size:13px;line-height:1.35;text-decoration:none}
+#resBar{background:var(--acc-c)}.prog:has(#resBar){flex:none;margin:10px 0 4px}
+.alerta{border:1px solid var(--bad);border-radius:14px;padding:12px 14px}.alerta p{margin:0}
 .reset{background:var(--deep);color:var(--iv);border-radius:24px;padding:20px;position:relative;overflow:hidden}
 .reset::after{content:none}
 .reset h2{font-size:26px}
@@ -684,7 +688,7 @@ function vInicio(){
   o+='<div class="now"><span class="chip">Agora</span>'+(f?'<p class="nowT">'+esc(f.t)+'</p><div class="row"><button class="btn lime" data-a="t-done" data-id="'+f.id+'">'+ICON.check.replace('<svg','<svg width="18" height="18"')+' Feito</button><button class="btn ghost" data-a="go" data-v="tarefas">Trocar foco</button></div>':'<p class="nowT">Escolha uma coisa só para fazer agora.</p><div class="row"><button class="btn lime" data-a="pick-foco">Escolher foco</button></div>')+'</div>';
   o+=nx?'<p class="nextL"><span>Próximo:</span><b>'+(nx.d===t?(nx.e.h||"hoje"):fmtShort(nx.d)+(nx.e.h?" "+nx.e.h:""))+'</b><span>'+esc(nx.e.t)+'</span></p>':'<p class="nextL">Nada marcado na agenda.</p>';
   o+='</section>';
-  o+='<section class="sos"><button class="sosb a" data-a="sos"><span>Ansiedade bateu</span><b>Reset</b><span>2 minutos</span></button><button class="sosb b" data-a="refoco"><span>Saí do plano</span><b>Refoco da noite</b><span>7 minutos</span></button></section>';
+  o+='<section class="sos"><button class="sosb a" data-a="sos"><span>Ansiedade bateu</span><b>Reset</b><span>2 minutos</span></button><button class="sosb b" data-a="refoco"><span>Saí do plano</span><b>Refoco da noite</b><span>7 minutos</span></button><button class="sosb c" data-a="ressaca"><span>Acordei mal</span><b>Ressaca</b><span>o que fazer para melhorar</span></button></section>';
   o+='<section class="card"><div class="head"><h2>Meus apps</h2><button class="btn ghost sm" data-a="apps-edit">'+(editApps?"Pronto":"Editar")+'</button></div><div class="apps">'+
     S.apps.filter(a=>a.k!=="proj").map(appTile).join("")+
     '<button class="app addapp" data-a="app-add" style="border:0;background:none;cursor:pointer"><span class="ico">'+ICON.plus+'</span>Adicionar</button></div></section>';
@@ -817,7 +821,7 @@ var AJUDA_ABAS={
 "<b>Agora</b> mostra a tarefa em foco (a da estrela, em Tarefas) e o próximo compromisso. Toque em <b>Feito</b> quando terminar.",
 "<b>Meus apps</b> abre a Trilha, o Financeiro, o Treino e o Inglês aqui dentro. O <b>← ATLAS</b> no topo de cada um volta para cá.",
 "<b>Hoje</b> junta a agenda e as tarefas do dia. Em <b>Hábitos</b>, toque no dia para marcar.",
-"Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min).",
+"Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min). Acordou de ressaca: <b>Ressaca</b> traz a lista do que fazer para melhorar.",
 "O <b>+</b> na barra de baixo anota rápido uma tarefa ou um compromisso."
 ],
 "d": "A engrenagem (Ajustes) tem seu nome, a sincronização com o notebook, exportar, importar e as cópias automáticas."
@@ -1174,6 +1178,45 @@ function endRefoco(){
   closeSheet(); go("inicio"); toast("Missão aceita. Está no Agora.",null); commit();
 }
 
+/* ---------- ressaca: lista do que fazer para melhorar ----------
+   O que foi marcado fica em localStorage "atlas:ressaca" só até o fim do dia (não entra no estado nem na sincronização). */
+const RESSACA=[
+  ["Agora, 5 minutos",[
+    ["agua","Um copo grande de água","Enjoado? Goles pequenos a cada poucos minutos."],
+    ["soro","Soro de reidratação, água de coco ou isotônico","Repõe a água e o sal que o álcool tirou."],
+    ["comer","Comer algo leve","Torrada, banana, arroz, ovo, caldo ou sopa. Estômago vazio piora tudo."],
+    ["remedio","Remédio, com cuidado","Dor de cabeça: evite paracetamol enquanto ainda tem álcool no corpo (pesa no fígado). Se precisar de outro remédio, tome com comida; na dúvida, pergunte na farmácia."]]],
+  ["Corpo, nas próximas horas",[
+    ["banho","Banho morno",""],
+    ["ar","Ar livre: 10 a 20 minutos de caminhada leve","Treino pesado hoje não: o corpo está desidratado. A caminhada já conta."],
+    ["cochilo","Cochilo de no máximo 30 minutos","Mais que isso bagunça o sono da noite."],
+    ["cafe","Café só se você já costuma, uma xícara","Não conta como água."],
+    ["nada","Nada de beber de novo para curar","Só empurra a ressaca para mais tarde."]]],
+  ["Dia leve, sem culpa",[
+    ["garrafa","Garrafa de água do lado o dia todo",""],
+    ["enem","Mínimo leve do ENEM quando melhorar","Flashcards ou 10 questões. Matéria pesada fica para amanhã."],
+    ["dormir","Dormir no horário de sempre","É o que reseta de verdade."]]]];
+const RES_N=RESSACA.reduce((a,g)=>a+g[1].length,0);
+function resLer(){try{const o=JSON.parse(localStorage.getItem("atlas:ressaca")||"null");if(o&&o.d===today()&&o.ok&&typeof o.ok==="object")return o}catch(e){}return {d:today(),ok:{}}}
+function resGravar(o){try{localStorage.setItem("atlas:ressaca",JSON.stringify(o))}catch(e){}}
+function resRender(){
+  const o=resLer(),n=Object.keys(o.ok).filter(k=>o.ok[k]).length;
+  let h='<h2>Ressaca</h2><p class="sm muted">Não existe cura rápida: o que ajuda é água, comida, descanso e tempo. Vai marcando conforme fizer; a lista fica salva até o fim do dia.</p>'+
+    '<div class="prog" aria-hidden="true"><i id="resBar" style="width:'+Math.round(100*n/RES_N)+'%"></i></div><p class="xs muted" id="resN">'+n+' de '+RES_N+' feitos</p>';
+  RESSACA.forEach(g=>{h+='<h3>'+g[0]+'</h3><div class="resl">'+g[1].map(it=>'<label class="revi"><input type="checkbox" data-r="'+it[0]+'"'+(o.ok[it[0]]?' checked':'')+'><span>'+esc(it[1])+(it[2]?'<small>'+esc(it[2])+'</small>':'')+'</span></label>').join("")+'</div>'});
+  h+='<div class="voz resb"><p class="k">Cabeça</p><p class="sm">Ansiedade e culpa no dia seguinte são comuns: é a química do álcool saindo do corpo, não a verdade sobre você. O dia ainda conta.</p><button class="btn" data-a="sos">Fazer o Reset (2 min)</button></div>'+
+    '<div class="alerta"><p class="sm"><b>Procure atendimento (SAMU 192) se:</b> vômito que não para ou com sangue, não consegue segurar nem água, confusão ou sonolência muito forte, respiração lenta ou irregular, convulsão, pele fria ou azulada, dor no peito. E não dirija enquanto ainda sente efeito.</p></div>'+
+    '<details class="voz"><summary><b>Da próxima vez</b></summary><p class="sm">Um copo de água entre uma dose e outra. Comer antes e durante. Decidir o limite antes de sair. Deixar água e soro do lado da cama.</p></details>'+
+    '<button class="btn lime" data-a="close">Melhorei, voltar</button>';
+  $("panel").innerHTML=h; $("panel").scrollTop=0;
+  $("panel").querySelectorAll("[data-r]").forEach(x=>x.addEventListener("change",()=>{
+    const o2=resLer(); if(x.checked) o2.ok[x.dataset.r]=1; else delete o2.ok[x.dataset.r]; resGravar(o2);
+    const k=Object.keys(o2.ok).length, bn=$("resN"), bb=$("resBar"); if(bn) bn.textContent=k+" de "+RES_N+" feitos"; if(bb) bb.style.width=Math.round(100*k/RES_N)+"%";
+    if(x.checked&&window.AtlasMovimento) AtlasMovimento.vibrar(12);
+  }));
+}
+function startRessaca(){stopQ(); Q=null; $("sheet").hidden=false; resRender()}
+
 /* ---------- IA ---------- */
 let AI=null, DICT=null;
 /* A organização por IA só existia dentro do claude.ai; no ATLAS os botões não aparecem (AI fica null). */
@@ -1272,6 +1315,7 @@ function onClick(e){
     case "num-step": {const el=$("dayV"); const v=parseFloat(String(el.value).replace(",","."))||0; el.value=fmtNum(Math.max(0,v+(+b.dataset.k)))} break;
     case "sos": startSos(); break;
     case "refoco": startRefoco(); break;
+    case "ressaca": startRessaca(); break;
     case "q-go": if(Q){Q.step=b.dataset.k; Q.i=0; sosRender()} break;
     case "q-next": if(Q){const L=Q.step==="ground"?GROUND.length:BODY.length; Q.i++; if(Q.i>=L){Q.step="menu"; Q.i=0} sosRender()} break;
     case "q-timer": {let n=+b.dataset.k; const el0=b.dataset.el; b.disabled=true; const iv=setInterval(()=>{n--; const el=$(el0); if(!el||n<=0){clearInterval(iv); if(el) el.textContent="Pronto"; return} el.textContent="0:"+pad(n)},1000); if(Q) Q.tm.push(iv)} break;
