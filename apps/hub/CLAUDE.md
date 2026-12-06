@@ -13,7 +13,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
   - Indicador "Outro" aceita digitar o valor (Anotar), além de + e −.
 - **Rotina**: hábitos sim/não e mensuráveis (estabilidade, histórico, calendário, sequências, anotações), revisão da semana e modo recomeço.
 - **Reset** (ansiedade, 2 min) e **Refoco da noite** (7 min): respiração, aterramento e "ordem da noite".
-- **Ressaca** (desde 06/12/2026): botão abaixo do Reset e do Refoco. Lista do que fazer para melhorar (água, soro, comida leve, cuidado com paracetamol, caminhada leve no lugar do treino, mínimo leve do ENEM, dormir no horário), atalho para o Reset, sinais de alerta (SAMU 192) e "da próxima vez". O que foi marcado fica em localStorage `atlas:ressaca` só até o fim do dia; não entra no estado nem na sincronização. Teste em `testes/navegador.js`.
+- **Ressaca** (desde 06/12/2026): botão abaixo do Reset e do Refoco, com o emblema do sol nascendo sobre o mar (âmbar `--acc-c`) e símbolos em traço fino (`RES_ICO`), sem emoji. Lista do que fazer para melhorar (água, soro, comida leve, cuidado com paracetamol, caminhada leve no lugar do treino, mínimo leve do ENEM, dormir no horário), atalho para o Reset, sinais de alerta (SAMU 192) e "da próxima vez". O que foi marcado fica em localStorage `atlas:ressaca` só até o fim do dia; não entra no estado nem na sincronização. Teste em `testes/navegador.js`.
 - **Ajustes** (botão de engrenagem): nome, itens da revisão, o que evitar no Refoco, impulso para segurar no Reset, sincronização, exportar e importar.
 - Botão + captura rápido; ditado por voz pelo próprio Chrome.
 
