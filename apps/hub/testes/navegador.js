@@ -156,6 +156,27 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.fill("#qAct", "Lavar a louça"); await pg.waitForTimeout(100);
   ok(!(await pg.isDisabled("#qNext")), "Refoco: escrever a missão libera o Próximo");
   await pg.evaluate(() => { document.querySelector("[data-a=close]") ? document.querySelector("[data-a=close]").click() : 0; });
+  // Ressaca: lista do que fazer, salva até o fim do dia, fora do estado
+  {
+    const antes = await pg.evaluate(() => localStorage.getItem("atlas:hub"));
+    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ressaca");
+    const t = await pg.textContent("#panel");
+    ok(t.includes("Um copo grande de água") && t.includes("SAMU 192") && t.includes("paracetamol"), "Ressaca: lista, sinais de alerta e cuidado com remédio");
+    await pg.click("#panel [data-r=agua]"); await pg.click("#panel [data-r=comer]"); await pg.waitForTimeout(80);
+    ok((await pg.textContent("#resN")).startsWith("2 de "), "Ressaca: marcar conta o progresso");
+    await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
+    await pg.reload(); await pg.waitForTimeout(900);
+    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150);
+    ok(await pg.isChecked("#panel [data-r=agua]") && await pg.isChecked("#panel [data-r=comer]"), "Ressaca: o que foi marcado volta depois de fechar o app");
+    await pg.click("#panel [data-a=sos]"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#panel")).includes("Suspiro duplo"), "Ressaca: atalho para o Reset");
+    await pg.click("[data-a=q-end]"); await pg.waitForTimeout(100);
+    await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem("atlas:ressaca")); o.d = "2000-01-01"; localStorage.setItem("atlas:ressaca", JSON.stringify(o)); });
+    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150);
+    ok(!(await pg.isChecked("#panel [data-r=agua]")), "Ressaca: lista de outro dia começa vazia");
+    await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
+    ok(antes !== null, "dados do ATLAS continuam guardados");
+  }
 
   // 3. ajustes
   await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ajustes");
