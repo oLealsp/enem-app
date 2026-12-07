@@ -269,3 +269,24 @@ test("sugestão: o dia do campo é o daquele mês e o campo do extra só pega o 
   assert.equal(r.mapa.sam, "cx"); assert.equal(r.mapa.res, "cx");
   assert.ok(r.campos.every(c => c.sobra >= 0), JSON.stringify(r.campos));
 });
+
+test("valor de verdade do mês (✎): vale só naquele mês, na previsão, nos campos e na sugestão", () => {
+  const S = F.limpar({ renda: [{ id: "r", v: 100000 }], meta: { v: 0, mes: "2027-02" },
+    campos: [{ id: "c", tipo: "dia", d: 5, renda: "r" }],
+    fixos: [desp({ id: "tim", v: 8650, venc: 15, campo: "c" }), desp({ id: "luz", tipo: "variavel", v: 10000, max: 20000, campo: "c" })],
+    meses: { "2027-01": { rec: {}, pago: {}, val: { tim: 9230, luz: 15000 } }, "2027-02": { rec: {}, pago: {}, val: { tim: null } } } });
+  assert.equal(F.valMes(S, S.fixos[0], "2027-01"), 9230); assert.equal(F.valMes(S, S.fixos[0], "2027-02"), null, "null = previsto");
+  assert.deepEqual(F.custoMes(S, "2027-01"), { fix: 9230, lo: 15000, hi: 15000, med: 15000 });
+  assert.deepEqual(F.custoMes(S, "2027-02"), { fix: 8650, lo: 10000, hi: 20000, med: 15000 });
+  assert.equal(F.porCampo(S, "2027-01").grupos[0].hi, 24230);
+  const c = F.calcular(S, "2026-12");
+  assert.equal(c.P.acc[1] - c.P.acc[0], 100000 - 24230, "janeiro usa os valores de verdade");
+  assert.equal(c.P.acc[2] - c.P.acc[1], 100000 - 28650, "fevereiro volta ao previsto");
+});
+
+test("junção dos aparelhos: valor e observação do mês somam, e o apagado (null, vazio) do mais novo vence", () => {
+  const a = F.limpar({ atualizado: 1, meses: { "2026-12": { rec: {}, pago: {}, val: { tim: 9230 }, obs: { fer: "conta da sobrinha", tim: "veio mais" } } } });
+  const b = F.limpar({ atualizado: 2, meses: { "2026-12": { rec: {}, pago: { fer: true }, val: { tim: null, luz: 5000 }, obs: { tim: "" } } } });
+  const m = F.mesclar(a, b).meses["2026-12"];
+  assert.deepEqual(m.val, { tim: null, luz: 5000 }); assert.deepEqual(m.obs, { fer: "conta da sobrinha", tim: "" }); assert.equal(m.pago.fer, true);
+});

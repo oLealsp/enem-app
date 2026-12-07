@@ -54,11 +54,18 @@
   const vMin = f => (f.tipo === "variavel" && f.max ? Math.min(f.v, f.max) : f.v);
   const vMax = f => (f.tipo === "variavel" && f.max ? Math.max(f.v, f.max) : f.v);
   const fixosDoMes = (S, ym) => S.fixos.filter(f => ativoNoMes(f, ym));
+  /* valor de verdade naquele mês (aba Mês, ✎): substitui o previsto só naquele mês; null ou ausente = o previsto (desde 07/12/2026) */
+  const valMes = (S, f, ym) => { const m = S.meses && S.meses[ym], x = m && m.val ? m.val[f.id] : null; return num(x) ? x : null; };
+  const loNoMes = (S, f, ym) => { const x = valMes(S, f, ym); return x === null ? vMin(f) : x; };
+  const hiNoMes = (S, f, ym) => { const x = valMes(S, f, ym); return x === null ? vMax(f) : x; };
   /* quanto sai no mês: fix (fixas, parceladas e únicas), lo e hi (variáveis no mínimo e no máximo), med (variáveis pela média).
      pagos: ids já pagos, que ficam de fora. Gastos que variam do formato antigo (faixas) também contam. */
   function custoMes(S, ym, pagos) {
     let fix = 0, lo = 0, hi = 0, med = 0; pagos = pagos || {};
-    fixosDoMes(S, ym).forEach(f => { if (pagos[f.id]) return; if (f.tipo === "variavel") { lo += vMin(f); hi += vMax(f); med += Math.round((vMin(f) + vMax(f)) / 2); } else fix += f.v; });
+    fixosDoMes(S, ym).forEach(f => {
+      if (pagos[f.id]) return; const a = loNoMes(S, f, ym), b = hiNoMes(S, f, ym);
+      if (f.tipo === "variavel") { lo += a; hi += b; med += Math.round((a + b) / 2); } else fix += b;
+    });
     (S.faixas || []).forEach(f => { if (pagos[f.id]) return; lo += Math.min(f.min, f.max); hi += Math.max(f.min, f.max); med += Math.round((f.min + f.max) / 2); });
     return { fix, lo, hi, med };
   }
@@ -104,7 +111,7 @@
     S.fixos.forEach(f => (grupos.find(g => g.campo.id === f.campo) || sem).itens.push(f));
     grupos.concat([sem]).forEach(g => {
       g.itens.sort(porVenc); const at = g.itens.filter(f => ativoNoMes(f, ym));
-      g.lo = at.reduce((a, f) => a + vMin(f), 0); g.hi = at.reduce((a, f) => a + vMax(f), 0); g.sobra = g.entra - g.hi;
+      g.lo = at.reduce((a, f) => a + loNoMes(S, f, ym), 0); g.hi = at.reduce((a, f) => a + hiNoMes(S, f, ym), 0); g.sobra = g.entra - g.hi;
     });
     return { grupos, sem };
   }
@@ -119,26 +126,26 @@
     if (!S.campos.length) return null;
     const cs = S.campos.map(c => ({ id: c.id, n: c.n, dia: diaDoCampo(c, ym), entra: entraCampo(S, c, ym, hoje), tem: temRenda(S, c), extra: c.renda === "extra" }))
       .sort((a, b) => a.dia - b.dia), N = cs.length;
-    const idx = {}, sobra = cs.map(x => x.entra), at = f => ativoNoMes(f, ym);
+    const hi = f => hiNoMes(S, f, ym), idx = {}, sobra = cs.map(x => x.entra), at = f => ativoNoMes(f, ym);
     const pode = (f, i) => !cs[i].extra || (at(f) && fimDe(f) === ym);
     const alvo = f => { const ok = cs.map((x, i) => i).filter(i => pode(f, i)); if (!ok.length) return 0; let k = -1; ok.forEach(i => { if (cs[i].dia <= f.venc) k = i; }); return k < 0 ? ok[ok.length - 1] : k; };
     const semDia = [];
-    S.fixos.forEach(f => { if (!f.venc) { semDia.push(f); return; } const k = alvo(f); idx[f.id] = k; if (at(f)) sobra[k] -= vMax(f); });
-    semDia.slice().sort((a, b) => vMax(b) - vMax(a)).forEach(f => {
+    S.fixos.forEach(f => { if (!f.venc) { semDia.push(f); return; } const k = alvo(f); idx[f.id] = k; if (at(f)) sobra[k] -= hi(f); });
+    semDia.slice().sort((a, b) => hi(b) - hi(a)).forEach(f => {
       let k = -1; sobra.forEach((v, i) => { if (pode(f, i) && (k < 0 || v > sobra[k])) k = i; }); if (k < 0) k = 0;
       if (!at(f)) { const atual = cs.findIndex(x => x.id === f.campo); if (atual > -1) k = atual; }
-      idx[f.id] = k; if (at(f)) sobra[k] -= vMax(f);
+      idx[f.id] = k; if (at(f)) sobra[k] -= hi(f);
     });
     for (let volta = 0; volta < 200 && N > 1; volta++) {
       const k = sobra.findIndex((v, i) => cs[i].tem && v < 0); if (k < 0) break;
       const falta = -sobra[k]; let feito = false;
       for (let passo = 1; passo < N && !feito; passo++) {
         const p = (k - passo + N) % N, cabe = sobra[p];
-        const cand = S.fixos.filter(f => idx[f.id] === k && at(f) && pode(f, p) && vMax(f) > 0 && vMax(f) <= cabe);
+        const cand = S.fixos.filter(f => idx[f.id] === k && at(f) && pode(f, p) && hi(f) > 0 && hi(f) <= cabe);
         if (!cand.length) continue;
-        const resolve = cand.filter(f => vMax(f) >= falta).sort((a, b) => vMax(a) - vMax(b))[0];
-        const f = resolve || cand.sort((a, b) => vMax(b) - vMax(a))[0];
-        idx[f.id] = p; sobra[k] += vMax(f); sobra[p] -= vMax(f); feito = true;
+        const resolve = cand.filter(f => hi(f) >= falta).sort((a, b) => hi(a) - hi(b))[0];
+        const f = resolve || cand.sort((a, b) => hi(b) - hi(a))[0];
+        idx[f.id] = p; sobra[k] += hi(f); sobra[p] -= hi(f); feito = true;
       }
       if (!feito) break;
     }
@@ -316,10 +323,14 @@
     o.conf = lista(src.conf, r => ({ id: str(r.id, 20) || uid(), t: str(r.t, 200), ok: r.ok === true }));
     const ms = src.meses && typeof src.meses === "object" ? src.meses : {};
     Object.keys(ms).filter(okMes).sort().slice(-120).forEach(k => {
-      const m = ms[k] || {}, rec = {}, pago = {};
+      const m = ms[k] || {}, rec = {}, pago = {}, val = {}, obs = {};
       Object.keys(m.rec || {}).slice(0, 2000).forEach(i => { if (typeof m.rec[i] === "string") rec[i.slice(0, 20)] = m.rec[i].slice(0, 20); });
       Object.keys(m.pago || {}).slice(0, 2000).forEach(i => { if (m.pago[i] === true) pago[i.slice(0, 20)] = true; });
-      o.meses[k] = { rec, pago };
+      /* val: valor de verdade da conta naquele mês (null = voltou ao previsto); obs: observação ("" = apagada). Guardam o vazio
+         para a junção com o outro aparelho não trazer de volta o que foi apagado */
+      Object.keys(m.val || {}).slice(0, 2000).forEach(i => { const x = m.val[i]; if (x === null || num(x)) val[i.slice(0, 20)] = x === null ? null : Math.max(0, Math.round(x)); });
+      Object.keys(m.obs || {}).slice(0, 2000).forEach(i => { if (typeof m.obs[i] === "string") obs[i.slice(0, 20)] = m.obs[i].slice(0, 200); });
+      o.meses[k] = { rec, pago, val, obs };
     });
     o.extrato = (Array.isArray(src.extrato) ? src.extrato : []).filter(t => t && okData(t.d) && num(t.v)).slice(-3000).map(t => ({ d: t.d, n: str(t.n, 80), v: Math.round(t.v), c: str(t.c, 30) || "outros" }));
     o.tab = okMes(src.tab) ? src.tab : "";
@@ -336,13 +347,13 @@
     const o = JSON.parse(JSON.stringify(novo));
     Object.keys(velho.meses || {}).forEach(k => {
       const v = velho.meses[k], n = o.meses[k];
-      o.meses[k] = n ? { rec: Object.assign({}, v.rec, n.rec), pago: Object.assign({}, v.pago, n.pago) } : JSON.parse(JSON.stringify(v));
+      o.meses[k] = n ? { rec: Object.assign({}, v.rec, n.rec), pago: Object.assign({}, v.pago, n.pago), val: Object.assign({}, v.val, n.val), obs: Object.assign({}, v.obs, n.obs) } : JSON.parse(JSON.stringify(v));
     });
     o.extrato = juntarExtrato(velho.extrato || [], o.extrato || []);
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
   }
 
-  const F = { TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);

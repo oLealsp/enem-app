@@ -39,7 +39,7 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
       { id: "x4", n: "Parcela", v: 34700, on: true, nota: "faltam 4", desde: "2027-01", tipo: "parcelada", max: 0, venc: 25, ate: "", parc: 4, campo: "c20" },
       { id: "x5", n: "Irmã", v: 60000, on: true, nota: "", desde: "2026-12", tipo: "unica", max: 0, venc: 7, ate: "", parc: 0, campo: "" }],
     campos: [{ id: "c5", n: "Salário", tipo: "util", d: 5, renda: "r1" }, { id: "c20", n: "Adiantamento", tipo: "dia", d: 20, renda: "" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
-    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true } } },
+    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true }, val: { x1: 9230, x2: null }, obs: { x1: "paguei na conta da sobrinha", x3: "" } } },
     extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
     cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },
     verba: [{ id: "v1", n: "Investir", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
@@ -58,6 +58,12 @@ test("Financeiro: gastos que variam do formato antigo viram despesas variáveis 
   assert.deepEqual(o.fixos[1], { id: "f1", n: "Fatura", v: 90000, on: true, nota: "cartão", desde: "", tipo: "variavel", max: 100000, venc: 0, ate: "", parc: 0, campo: "" });
   assert.equal(o.meses["2026-12"].pago.f1, true);
   assert.deepEqual(F.limpar(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
+});
+
+test("Financeiro: mês do formato antigo (só rec e pago) continua igual e ganha valor e observação vazios", () => {
+  const F = require("../../apps/financeiro/logica.js");
+  const o = F.limpar({ meses: { "2026-11": { rec: { r: "840,00" }, pago: { tim: true } } } });
+  assert.deepEqual(o.meses["2026-11"], { rec: { r: "840,00" }, pago: { tim: true }, val: {}, obs: {} });
 });
 
 test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem", () => {
