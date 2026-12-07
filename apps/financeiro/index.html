@@ -220,6 +220,12 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
 .sugbox{border:1.5px solid var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .sugbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
 .sugbox .bad{color:var(--bad)}
+.mitem{display:flex;flex-direction:column;gap:6px}
+.chk .ed{flex:none;width:40px;height:40px;font-size:18px;color:var(--accent)}
+.chk small.obs{color:var(--ink);opacity:.85;font-style:italic}
+.chk:has(input:checked) small.obs{text-decoration:none}
+.med{border:1.5px solid var(--accent);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;margin-bottom:4px}
+.med .fields{grid-template-columns:minmax(0,1fr)}
 .mgrp{font-family:var(--fb);font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
 #nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
 /* Como usar: tutorial curto de cada aba */
@@ -635,9 +641,11 @@ $("sugDesp").addEventListener("click",()=>{
 /* ---------- acompanhamento do mês ---------- */
 let builtTab=null;
 function mesesAcomp(c){return [hojeYM()].concat(c.meses)}
-function mesDe(ym){return S.meses[ym]||(S.meses[ym]={rec:{},pago:{}})}
-function checks(ym){ym=ym||hojeYM();return F.fixosDoMes(S,ym).slice().sort(F.porVenc).map(f=>({id:f.id,n:f.n||"Sem nome",campo:f.campo,
-  s:(f.venc?"dia "+f.venc+" · ":"")+(f.tipo==="variavel"?F.fmt(F.vMin(f))+" a "+F.fmt(F.vMax(f)):F.fmt(f.v))+(f.tipo==="parcelada"&&f.parc?" · parcela "+F.parcelaNoMes(f,ym)+" de "+f.parc:"")}))}
+function mesDe(ym){return S.meses[ym]||(S.meses[ym]={rec:{},pago:{},val:{},obs:{}})}
+function checks(ym){ym=ym||hojeYM();return F.fixosDoMes(S,ym).slice().sort(F.porVenc).map(f=>{const vm=F.valMes(S,f,ym),prev=f.tipo==="variavel"?F.fmt(F.vMin(f))+" a "+F.fmt(F.vMax(f)):F.fmt(f.v);
+  return {id:f.id,n:f.n||"Sem nome",campo:f.campo,f,
+  s:(f.venc?"dia "+f.venc+" · ":"")+(vm===null?prev:F.fmt(vm)+" (previsto "+prev+")")+(f.tipo==="parcelada"&&f.parc?" · parcela "+F.parcelaNoMes(f,ym)+" de "+f.parc:"")}})}
+let mAbertos=new Set();
 function buildTabs(c){
   const ms=mesesAcomp(c);if(!ms.includes(S.tab))S.tab=ms[0];
   $("tabs").innerHTML="";
@@ -655,13 +663,35 @@ function buildMes(){
     const inp=w.querySelector("input");inp.value=d.rec[r.id]||"";
     inp.addEventListener("input",()=>{d.rec[r.id]=inp.value.slice(0,20);changed(true)});
     el.appendChild(w)};
+  /* cada conta: marcar paga; ✎ abre valor deste mês e observação (07/12/2026) */
   const checkRow=c=>{
+    const w=document.createElement("div");w.className="mitem";w.dataset.mid=c.id;
     const l=document.createElement("label");l.className="chk";
     const i=document.createElement("input");i.type="checkbox";i.checked=!!d.pago[c.id];
     const t=document.createElement("span");t.className="t";t.textContent=c.n+" paga";const sm=document.createElement("small");sm.textContent=c.s;t.appendChild(sm);
+    const ob=(d.obs&&d.obs[c.id])||"";if(ob){const o=document.createElement("small");o.className="obs";o.textContent="Obs.: "+ob;t.appendChild(o)}
+    const ed=document.createElement("button");ed.type="button";ed.className="x ed";ed.textContent="✎";ed.setAttribute("aria-label","Valor deste mês e observação de "+c.n);ed.setAttribute("aria-expanded",String(mAbertos.has(c.id)));
+    ed.addEventListener("click",e=>{e.preventDefault();if(mAbertos.has(c.id))mAbertos.delete(c.id);else mAbertos.add(c.id);buildMes()});
     i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed();
       if(i.checked){MV.pop(l);MV.vibrar(12);const ck=checks(ym);if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}});
-    l.append(i,t);el.appendChild(l)};
+    l.append(i,t,ed);w.appendChild(l);
+    if(mAbertos.has(c.id)){
+      const f=c.f,vm=F.valMes(S,f,ym),box=document.createElement("div");box.className="med";
+      box.innerHTML='<div class="fields"><div class="field"><label>Valor em '+esc(F.curtoMes(ym).toLowerCase())+'</label><div class="inp"><span>R$</span><input class="mv-v" inputmode="decimal" autocomplete="off"></div></div></div>'+
+        '<input class="txt mv-o" maxlength="200" placeholder="Observação (ex.: paguei na conta da sobrinha)" aria-label="Observação">'+
+        '<div class="btns"><button class="btn pri" type="button" data-mv="pago">'+(d.pago[c.id]?"Salvar":"Salvar e marcar pago")+'</button>'+(vm!==null?'<button class="btn" type="button" data-mv="prev">Voltar ao previsto</button>':'')+'</div>';
+      const vi=box.querySelector(".mv-v"),oi=box.querySelector(".mv-o");
+      vi.value=F.simples(vm===null?F.hiNoMes(S,f,ym):vm);vi.setAttribute("aria-label","Valor de "+c.n+" em "+F.nomeMes(ym));oi.value=ob;
+      box.querySelector('[data-mv="pago"]').addEventListener("click",()=>{
+        const v=Math.max(0,F.parseValor(vi.value));if(!d.val)d.val={};if(!d.obs)d.obs={};
+        if(vm!==null||v!==F.hiNoMes(S,f,ym)||f.tipo==="variavel")d.val[c.id]=v;   // igual ao previsto fixo: não guarda nada
+        const o=oi.value.trim().slice(0,200);if(o||d.obs[c.id])d.obs[c.id]=o;
+        const novoPago=!d.pago[c.id];d.pago[c.id]=true;mAbertos.delete(c.id);builtTab=null;changed();
+        if(novoPago){MV.vibrar(12)}aviso(c.n+": "+F.fmt(v)+(novoPago?" · paga":" · salvo"))});
+      if(vm!==null)box.querySelector('[data-mv="prev"]').addEventListener("click",()=>{d.val[c.id]=null;mAbertos.delete(c.id);builtTab=null;changed()});
+      w.appendChild(box);
+    }
+    el.appendChild(w)};
   /* com campos de pagamento: cada campo com a renda dele e, abaixo, o que paga com ela, em ordem de vencimento */
   if(S.campos.length){
     const ck=checks(ym),usadas=new Set(),pc=F.porCampo(S,ym,hojeYM());
@@ -951,6 +981,7 @@ var AJUDA_ABAS={
 "p": [
 "Escolha o mês nas abas do topo.",
 "Digite o que entrou de verdade em cada renda e marque cada conta quando pagar. A previsão conta o que ainda falta neste mês.",
+"Conta veio diferente (celular, luz)? Toque em <b>✎</b>, troque o valor daquele mês e toque em <b>Salvar e marcar pago</b>. Ali também vai uma <b>observação</b> (ex.: paguei na conta da sobrinha).",
 "Com campos de pagamento, as contas aparecem embaixo do pagamento que as paga (salário, adiantamento), em ordem de vencimento. Despesa com <b>a partir de</b>, parcelada ou única só aparece nos meses dela.",
 "<b>Para confirmar</b>: anote o que precisa conferir no banco (uma cobrança estranha, por exemplo) e marque quando resolver."
 ]

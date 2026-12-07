@@ -21,7 +21,7 @@ Toda ideia, pergunta ou projeto novo passa por este filtro antes de virar trabal
 3. Já tem algo ativo nessa área?
 4. Veredito: **Agora** / **Fila** (com a posição) / **Não**.
 
-Fila atual: 1. hub e trilha (ativo) · 2. lista de compras com verba no financeiro (categorias com prioridade e verba mensal, itens em ordem).
+Fila atual: 1. hub e trilha (ativo) · 2. lista de compras com verba no financeiro (categorias com prioridade e verba mensal, itens em ordem) · 3. saldo dia a dia até o próximo pagamento no financeiro (aba Mês: ponto mais baixo e aviso do limite do cheque especial; pedido em 07/12/2026).
 
 ## Regras
 - Cada app fica em apps/<nome>/ e tem o próprio CLAUDE.md. Altere só o app citado na tarefa. Para mudar shared/, avise antes.
