@@ -101,6 +101,19 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
   const grupos = await pg.$$eval("#mes .mgrp", e => e.map(x => x.textContent));
   ok(grupos.length === 2 && grupos[1].startsWith("Adiantamento"), "Mês separado por campo: " + grupos.join(" | "));
+  // ✎: valor deste mês e observação, e já marca paga (07/12/2026)
+  { const st = await est(pg), id = st.fixos[0].id, ym = st.tab, sel = '#mes [data-mid="' + id + '"]';
+    await pg.click(sel + " .ed"); await pg.waitForTimeout(150);
+    ok((await pg.inputValue(sel + " .mv-v")) === "800,00", "✎ abre com o valor previsto");
+    await pg.fill(sel + " .mv-v", "823,40"); await pg.fill(sel + " .mv-o", "paguei na conta da sobrinha");
+    await pg.click(sel + ' [data-mv="pago"]'); await pg.waitForTimeout(300);
+    const m = (await est(pg)).meses[ym];
+    ok(m.val[id] === 82340 && m.obs[id] === "paguei na conta da sobrinha" && m.pago[id] === true, "salvar guarda valor do mês, observação e marca paga");
+    ok((await pg.textContent(sel)).includes("Obs.: paguei na conta da sobrinha") && (await pg.textContent(sel)).includes("R$ 823,40 (previsto R$ 800,00)"), "a conta mostra o valor do mês e a observação");
+    ok((await pg.isChecked(sel + " input[type=checkbox]")), "fica marcada como paga");
+    await pg.click(sel + " .ed"); await pg.waitForTimeout(150); await pg.click(sel + ' [data-mv="prev"]'); await pg.waitForTimeout(250);
+    ok((await est(pg)).meses[ym].val[id] === null && !(await pg.textContent(sel)).includes("previsto"), "voltar ao previsto");
+    await pg.uncheck(sel + " input[type=checkbox]"); await pg.waitForTimeout(150); }
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
   { const id = (await est(pg)).fixos[2].id; await pg.click('[data-f="' + id + ':n"] ~ .acoes .perigo'); await pg.waitForTimeout(200); }
   ok((await est(pg)).fixos.length === 2, "remover o gasto de teste");
