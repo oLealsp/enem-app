@@ -358,7 +358,7 @@ test("contagem: validação guarda as datas, aceita estado antigo sem contagens 
   const D = L.padrao(); delete D.contagens;
   assert.deepEqual(L.clean(D).contagens, [], "estado de antes da contagem");
   const o = L.clean(Object.assign(L.padrao(), { contagens: [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true }, { id: "c2", t: "Viagem", d: "2027-07-10" }, { t: "quebrada", d: "ontem" }] }));
-  assert.deepEqual(o.contagens, [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true }, { id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: false }]);
+  assert.deepEqual(o.contagens, [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true, ini: "" }, { id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: false, ini: "" }]);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))).contagens, o.contagens, "validar de novo não muda nada");
 });
 
@@ -368,4 +368,14 @@ test("contagem: sincronização junta as datas dos dois aparelhos, respeita o ap
   const o = L.mesclar(a, b);
   assert.deepEqual(o.contagens.map(c => c.id).sort(), ["c1", "c2"]);
   assert.deepEqual(o.contagens.filter(c => c.p).map(c => c.id), ["c2"], "vale a principal do aparelho mais novo");
+});
+
+test("contagem: caminho percorrido desde o começo (areia da ampulheta)", () => {
+  const c = { d: "2027-01-11", h: "", ini: "2027-01-01" };
+  assert.equal(L.caminhoContagem(c, momentoLocal(2027, 1, 1)), 0);
+  assert.equal(L.caminhoContagem(c, momentoLocal(2027, 1, 6)), 0.5);
+  assert.equal(L.caminhoContagem(c, momentoLocal(2027, 2, 1)), 1, "depois da data fica cheio");
+  assert.equal(L.caminhoContagem({ d: "2027-01-11", h: "", ini: "" }, momentoLocal(2027, 1, 6)), null, "contagem antiga, sem começo");
+  assert.equal(L.caminhoContagem({ d: "2027-01-01", h: "", ini: "2027-01-01" }, momentoLocal(2026, 12, 1)), 1, "começo no próprio dia");
+  assert.equal(L.clean(Object.assign(L.padrao(), { contagens: [{ id: "c", t: "x", d: "2027-01-11", ini: "2027-01-01" }] })).contagens[0].ini, "2027-01-01", "o começo é guardado");
 });

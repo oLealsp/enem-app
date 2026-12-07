@@ -220,10 +220,11 @@
   }
 
   /* ---------- contagem regressiva (Início) ----------
-     Cada data: { id, t (nome), d (AAAA-MM-DD), h (HH:MM; vazio = começo do dia), p (principal: fica em destaque) }. */
+     Cada data: { id, t (nome), d (AAAA-MM-DD), h (HH:MM; vazio = começo do dia), p (principal: fica em destaque),
+     ini (AAAA-MM-DD em que a contagem começou; vazio nas antigas) }. */
   function cleanContagem(c) {
     if (!c || typeof c !== "object" || !okDate(c.d)) return null;
-    return { id: str(c.id, 20) || uid(), t: str(c.t, 80), d: c.d, h: okHM(c.h) ? c.h : "", p: c.p === true };
+    return { id: str(c.id, 20) || uid(), t: str(c.t, 80), d: c.d, h: okHM(c.h) ? c.h : "", p: c.p === true, ini: okDate(c.ini) ? c.ini : "" };
   }
   /* momento da data em milissegundos (hora local do aparelho) */
   const momento = c => { const [a, b, d] = c.d.split("-").map(Number); return new Date(a, b - 1, d, c.h ? +c.h.slice(0, 2) : 0, c.h ? +c.h.slice(3, 5) : 0).getTime(); };
@@ -234,6 +235,13 @@
     if (ms > 0) { const m = Math.ceil(ms / 6e4); return { dias: Math.floor(m / 1440), horas: Math.floor(m % 1440 / 60), min: m % 60, passou: false, hoje: false, diasPassados: 0 }; }
     const dp = diasAte(iso(new Date(agora)), c.d);
     return { dias: 0, horas: 0, min: 0, passou: true, hoje: dp === 0, diasPassados: dp };
+  }
+  /* quanto do caminho já passou, de 0 a 1, desde o dia em que a contagem começou (a areia da ampulheta); null sem começo */
+  function caminhoContagem(c, agora) {
+    if (!okDate(c.ini)) return null;
+    const ini = parseD(c.ini).getTime(), fim = momento(c);
+    if (fim <= ini) return 1;
+    return Math.max(0, Math.min(1, (agora - ini) / (fim - ini)));
   }
   /* a principal (a marcada; sem marca, a próxima que vem) e as outras: as que vêm por data, depois as que já passaram */
   function ordemContagens(lista, agora) {
@@ -407,7 +415,7 @@
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
     decidirSync, mesclar, juntarDatas,
-    cleanContagem, faltaPara, ordemContagens
+    cleanContagem, faltaPara, ordemContagens, caminhoContagem
   };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.HubLogica = L;
 })(typeof window !== "undefined" ? window : this);
