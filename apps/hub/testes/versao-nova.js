@@ -26,6 +26,9 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route("**/fonts.g*/**", r => r.abort());
+  /* GitHub falso: anota se o pedido chegou com a chave (bug de 07/12/2026: o modo offline da Trilha tirava a chave) */
+  let chaveGH = [];
+  await ctx.route("https://api.github.com/**", rt => { chaveGH.push(rt.request().headers().authorization || ""); rt.fulfill({ status: 404, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "{}" }); });
   for (const [app, nome, chave] of [["hub", "ATLAS", "atlas:hub"], ["financeiro", "Financeiro", "atlas:financeiro"], ["treino", "Treino", "atlas:treino"], ["ingles", "Inglês", "atlas:ingles"], ["enem", "Trilha", null]]) {
     const pg = await ctx.newPage(); pg.on("pageerror", e => erros.push(nome + ": " + e)); pg.on("dialog", d => d.accept());
     const url = BASE + "apps/" + app + "/";
@@ -33,6 +36,9 @@ const srv = http.createServer((q, r) => {
     await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(800);
     ok(await pg.evaluate(() => !!navigator.serviceWorker.controller), nome + ": modo offline ativo");
     ok(!(await pg.$("#nova-versao")), nome + ": sem versão nova, sem aviso");
+    chaveGH = [];
+    await pg.evaluate(() => fetch("https://api.github.com/repos/x/y/contents/teste.json", { headers: { Authorization: "Bearer teste" }, cache: "no-store" }).catch(() => { }));
+    ok(chaveGH.length > 0 && chaveGH.every(h => h === "Bearer teste"), nome + ": com o modo offline ativo, o pedido ao GitHub chega com a chave " + JSON.stringify(chaveGH));
     const antes = chave ? await pg.evaluate(k => localStorage.getItem(k), chave) : null;
     novaVersao = app + "-" + Date.now();
     await pg.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); // como voltar para o app

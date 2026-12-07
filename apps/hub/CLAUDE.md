@@ -51,7 +51,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## Testes
 - Lógica: `node --test` na raiz do repositório (roda `apps/hub/testes/*.test.js` e `shared/testes/*.test.js`).
-- Versão nova em todos os apps: `node apps/hub/testes/versao-nova.js` (serve um sw.js diferente e confere o aviso, que nada recarrega sozinho e que tocar atualiza).
+- Versão nova em todos os apps: `node apps/hub/testes/versao-nova.js` (serve um sw.js diferente e confere o aviso, que nada recarrega sozinho e que tocar atualiza; confere também que, com o modo offline ativo, o pedido ao GitHub chega com a chave).
 - Navegador: `node apps/hub/testes/navegador.js` (tela de celular, dados fictícios, GitHub simulado). Testa abrir, tarefas, Ajustes, importar, metas (destaque com foto, submeta pelo modelo com números da Trilha, mural Ir, recarregar), exportar (com fotos), abrir a Trilha e voltar, modo offline e a sincronização entre dois aparelhos.
 
 ## O que não existe fora do claude.ai
