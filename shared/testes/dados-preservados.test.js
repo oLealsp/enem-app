@@ -10,7 +10,8 @@ test("Treino: treinos, séries, provas, notas, conquistas e cronômetro em andam
   const x = { v: 1, start: "2026-12-01", rest: 75, pu: 5, atualizado: 9, tab: "treino", sel: 3, unlocked: { 2: true }, badges: { primeiro: "2026-12-01" },
     cron: { day: 3, t0: 1796300000000, base: 120 },
     sessions: { 1: { sets: { "flexao#0": "12", "flexao#1": 10 }, done: { "flexao#0": true }, chk: { "b0#1": true }, rounds: { "b2#0": true }, prova: { flexoes: "15", alcance: "pés" },
-      status: "completa", secs: 1800, rpe: "7", energy: "8", quality: "9", notes: "Joelho bem", u: 4 } } };
+      status: "completa", secs: 1800, rpe: "7", energy: "8", quality: "9", notes: "Joelho bem", u: 4,
+      extras: [{ id: "ab1", q: "depois", k: "serie", ex: "abdominal", s: 3, v: 15 }, { id: "al1", q: "antes", k: "guia", t: "Alongamento", it: [["crianca", 40]] }, { id: "rd1", q: "depois", k: "round", r: 2, len: 120, rest: 60 }] } } };
   const o = T.limpar(x);
   assert.deepEqual(ida(T, "limpar", x), o, "validar de novo não muda nada");
   assert.deepEqual(o.sessions[1], x.sessions[1]);

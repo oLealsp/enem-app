@@ -69,9 +69,43 @@
   const num = x => typeof x === "number" && isFinite(x);
   const mapa = (o, f, max) => { const r = {}; if (o && typeof o === "object") Object.keys(o).slice(0, max || 400).forEach(k => { const v = f(o[k]); if (v !== undefined) r[String(k).slice(0, 40)] = v; }); return r; };
   const valorSerie = v => (v === "" || v == null ? undefined : (num(v) ? v : (/^\d{1,4}$/.test(String(v)) ? String(v) : undefined)));
+  /* ---------- exercícios extras (antes ou depois do treino do dia) ----------
+     Cada extra: { id, q ("antes" | "depois"), k, ... }
+       k "serie": exercício com séries — ex, s (séries), v (alvo: repetições ou segundos)
+       k "guia":  movimentos guiados pelo cronômetro (alongamento, aquecimento) — t (nome), it: [[ex, segundos], ...]
+       k "round": rounds de sombra — r (rounds), len (segundos por round), rest (descanso)
+     Onde ficam os registros (chaves que não colidem com as do plano):
+       séries: sets/done["<ex>#x<id>.<série>"]; guiados: chk["x<id>#<i>"]; rounds: rounds["x<id>#<r>"]. */
+  const okEx = x => typeof x === "string" && /^[a-z0-9_]{1,30}$/.test(x);
+  const inteiro = (v, a, b, pad) => (num(v) ? Math.min(b, Math.max(a, Math.round(v))) : pad);
+  function limparExtra(x) {
+    if (!x || typeof x !== "object" || typeof x.id !== "string" || !/^[a-z0-9]{1,10}$/.test(x.id)) return null;
+    const base = { id: x.id, q: x.q === "antes" ? "antes" : "depois" };
+    if (x.k === "serie") return okEx(x.ex) ? Object.assign(base, { k: "serie", ex: x.ex, s: inteiro(x.s, 1, 10, 3), v: inteiro(x.v, 1, 600, 10) }) : null;
+    if (x.k === "guia") {
+      const it = (Array.isArray(x.it) ? x.it : []).filter(p => Array.isArray(p) && okEx(p[0])).slice(0, 12).map(p => [p[0], inteiro(p[1], 5, 600, 30)]);
+      return it.length ? Object.assign(base, { k: "guia", t: str(x.t, 40), it }) : null;
+    }
+    if (x.k === "round") return Object.assign(base, { k: "round", r: inteiro(x.r, 1, 12, 1), len: inteiro(x.len, 30, 600, 120), rest: inteiro(x.rest, 0, 300, 60) });
+    return null;
+  }
+  const chaveSerieExtra = (x, j) => x.ex + "#x" + x.id + "." + j;
+  /* tira um extra da sessão junto com o que foi anotado nele (o resto do treino fica como está) */
+  function tirarExtra(d, id) {
+    const x = (d.extras || []).find(e => e.id === id); if (!x) return d;
+    d.extras = d.extras.filter(e => e !== x);
+    const pre = x.k === "serie" ? x.ex + "#x" + x.id + "." : "x" + x.id + "#";
+    ["sets", "done", "chk", "rounds"].forEach(c => { if (d[c]) Object.keys(d[c]).forEach(k => { if (k.indexOf(pre) === 0) delete d[c][k]; }); });
+    return d;
+  }
+  /* série que está nos registros de uma chave: "flexao#2" → 2; "abdominal#xab12.1" → 1 (extra) */
+  const serieDaChave = k => { const p = String(k).split("#")[1] || ""; const m = p.match(/^x[a-z0-9]+\.(\d+)$/); return m ? +m[1] : +p; };
+  const chaveExtra = k => /^x[a-z0-9]+[.#]?/.test(String(k).split("#")[1] || "");
+
   function limparSessao(d) {
     if (!d || typeof d !== "object") return null;
-    return {
+    const extras = (Array.isArray(d.extras) ? d.extras : []).slice(0, 30).map(limparExtra).filter(Boolean);
+    const o = {
       sets: mapa(d.sets, valorSerie), done: mapa(d.done, v => (v ? true : undefined)), chk: mapa(d.chk, v => (v ? true : undefined)),
       rounds: mapa(d.rounds, v => (v ? true : undefined)), prova: mapa(d.prova, v => (v === "" || v == null ? undefined : String(v).slice(0, 20)), 20),
       status: ["completa", "parcial", "nao"].includes(d.status) ? d.status : "",
@@ -80,6 +114,8 @@
       quality: str(String(d.quality == null ? (d.execucao == null ? "" : d.execucao) : d.quality), 3), notes: str(d.notes != null ? d.notes : d.notas, 1000),
       u: num(d.u) ? d.u : 0
     };
+    if (extras.length) o.extras = extras;
+    return o;
   }
   const padrao = () => ({ v: 1, start: "", sessions: {}, rest: 60, unlocked: {}, badges: {}, pu: 0, tab: "trilha", atualizado: 0, cron: null });
   /* Valida um estado (do aparelho, de um arquivo importado ou da sincronização).
@@ -156,6 +192,6 @@
       selos: [x.status === "completa" ? "Treino completo" : x.status === "parcial" ? "Treino parcial" : "", seq > 1 ? seq + " treinos seguidos" : ""], barras };
   }
 
-  const T = { pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, numerosSessao, resumoCartao, faixaDatas };
+  const T = { pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, limparExtra, chaveSerieExtra, tirarExtra, serieDaChave, chaveExtra, numerosSessao, resumoCartao, faixaDatas };
   if (typeof module !== "undefined" && module.exports) module.exports = T; else raiz.TreinoLogica = T;
 })(typeof window !== "undefined" ? window : this);
