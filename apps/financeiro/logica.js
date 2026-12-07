@@ -33,18 +33,118 @@
     return out;
   }
 
-  /* ---------- gastos fixos por mês ----------
-     Um gasto fixo pode começar num mês (desde: "AAAA-MM"); antes disso ele não aparece nem conta (desde 07/12/2026). */
-  const ativoNoMes = (f, ym) => !!f.on && (!f.desde || !ym || f.desde <= ym);
+  /* ---------- despesas por mês (desde 07/12/2026) ----------
+     Cada despesa (lista "fixos", nome antigo mantido para não perder dados) tem um tipo:
+       fixa: todo mês · variavel: entre v (mínimo) e max (máximo) · parcelada: parc parcelas a partir de "desde" · unica: só no mês "desde".
+     "desde" e "ate" (AAAA-MM) limitam os meses; antes ou depois disso ela não aparece nem conta. "venc" é o dia do vencimento (0 = sem dia)
+     e "campo" diz com qual pagamento (salário, adiantamento...) ela é paga. */
+  const TIPOS = ["fixa", "variavel", "parcelada", "unica"];
+  const TIPO_NOMES = { fixa: "Fixa", variavel: "Variável", parcelada: "Parcelada", unica: "Única" };
+  const difMeses = (a, b) => { const [y1, m1] = a.split("-").map(Number), [y2, m2] = b.split("-").map(Number); return (y2 - y1) * 12 + m2 - m1; };
+  /* último mês em que a despesa vale ("" = sem fim) */
+  const fimDe = f => (f.tipo === "unica" ? f.desde || "" : f.tipo === "parcelada" && f.desde && f.parc > 0 ? somaMes(f.desde, f.parc - 1) : f.ate || "");
+  const ativoNoMes = (f, ym) => {
+    if (!f.on) return false; if (!ym) return true;
+    if (f.tipo === "unica" && !f.desde) return false;   // única sem mês: não conta em mês nenhum até escolher o mês
+    const fim = fimDe(f);
+    return (!f.desde || f.desde <= ym) && (!fim || ym <= fim);
+  };
+  /* número da parcela naquele mês (1 = primeira), 0 se não for parcelada */
+  const parcelaNoMes = (f, ym) => (f.tipo === "parcelada" && f.desde && ym >= f.desde ? difMeses(f.desde, ym) + 1 : 0);
+  const vMin = f => (f.tipo === "variavel" && f.max ? Math.min(f.v, f.max) : f.v);
+  const vMax = f => (f.tipo === "variavel" && f.max ? Math.max(f.v, f.max) : f.v);
   const fixosDoMes = (S, ym) => S.fixos.filter(f => ativoNoMes(f, ym));
-  const somaFixos = (S, ym) => fixosDoMes(S, ym).reduce((a, f) => a + f.v, 0);
-  /* o que ainda falta neste mês: renda sem valor recebido anotado e gastos (fixos e que variam) não marcados como pagos */
+  /* quanto sai no mês: fix (fixas, parceladas e únicas), lo e hi (variáveis no mínimo e no máximo), med (variáveis pela média).
+     pagos: ids já pagos, que ficam de fora. Gastos que variam do formato antigo (faixas) também contam. */
+  function custoMes(S, ym, pagos) {
+    let fix = 0, lo = 0, hi = 0, med = 0; pagos = pagos || {};
+    fixosDoMes(S, ym).forEach(f => { if (pagos[f.id]) return; if (f.tipo === "variavel") { lo += vMin(f); hi += vMax(f); med += Math.round((vMin(f) + vMax(f)) / 2); } else fix += f.v; });
+    (S.faixas || []).forEach(f => { if (pagos[f.id]) return; lo += Math.min(f.min, f.max); hi += Math.max(f.min, f.max); med += Math.round((f.min + f.max) / 2); });
+    return { fix, lo, hi, med };
+  }
+  const somaFixos = (S, ym) => custoMes(S, ym).fix;
+  /* o que ainda falta neste mês: renda sem valor recebido anotado e despesas não marcadas como pagas */
   function restoDoMes(S, ym) {
     const d = (S.meses && S.meses[ym]) || { rec: {}, pago: {} };
     const receber = S.renda.reduce((a, r) => a + (String(d.rec[r.id] || "").trim() ? 0 : r.v), 0);
-    const fix = fixosDoMes(S, ym).reduce((a, f) => a + (d.pago[f.id] ? 0 : f.v), 0);
-    const fx = S.faixas.filter(f => !d.pago[f.id]);
-    return { receber, fix, lo: fx.reduce((a, f) => a + Math.min(f.min, f.max), 0), hi: fx.reduce((a, f) => a + Math.max(f.min, f.max), 0) };
+    const c = custoMes(S, ym, d.pago);
+    return { receber, fix: c.fix, lo: c.lo, hi: c.hi };
+  }
+
+  /* ---------- campos de pagamento (salário, adiantamento...) ----------
+     Cada campo cai num dia: "util" = n-ésimo dia útil do mês (seg a sex, sem feriados nacionais), "dia" = dia fixo do mês.
+     O dinheiro do campo é o valor da renda ligada a ele. */
+  function feriados(ano) {
+    const f = ["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"];
+    // Sexta-feira Santa (2 dias antes da Páscoa; cálculo de Meeus)
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((b + 8) / 25), h = Math.floor((b - g + 1) / 3);
+    const i = (19 * a + b - d - h + 15) % 30, k = Math.floor(c / 4), l = c % 4, m = (32 + 2 * e + 2 * k - i - l) % 7, n = Math.floor((a + 11 * i + 22 * m) / 451);
+    const pm = Math.floor((i + m - 7 * n + 114) / 31), pd = ((i + m - 7 * n + 114) % 31) + 1, sx = new Date(ano, pm - 1, pd - 2);
+    f.push(pad(sx.getMonth() + 1) + "-" + pad(sx.getDate()));
+    return f;
+  }
+  function diaUtil(ym, n) {
+    const [a, m] = ym.split("-").map(Number), fer = feriados(a), ult = new Date(a, m, 0).getDate();
+    let k = 0, last = 1;
+    for (let d = 1; d <= ult; d++) { const w = new Date(a, m - 1, d).getDay(); if (w === 0 || w === 6 || fer.indexOf(pad(m) + "-" + pad(d)) > -1) continue; last = d; if (++k === n) return d; }
+    return last;
+  }
+  const diaDoCampo = (c, ym) => (c.tipo === "dia" ? Math.min(c.d, new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate()) : diaUtil(ym, c.d));
+  const descCampo = c => (c.tipo === "dia" ? "dia " + c.d : c.d + "º dia útil");
+  /* renda "extra" = o Extra a receber (férias, 13º): entra uma vez, só no mês atual (hoje); sem hoje, sempre */
+  const entraCampo = (S, c, ym, hoje) => { if (c.renda === "extra") return !hoje || ym === hoje ? S.extra : 0; const r = S.renda.find(x => x.id === c.renda); return r ? r.v : 0; };
+  const temRenda = (S, c) => c.renda === "extra" || S.renda.some(r => r.id === c.renda);
+  /* ordem de vencimento: com dia primeiro, do menor para o maior; empate pelo nome */
+  const porVenc = (a, b) => (a.venc || 99) - (b.venc || 99) || String(a.n).localeCompare(String(b.n), "pt-BR");
+  /* As despesas separadas por campo, cada grupo em ordem de vencimento, com quanto entra, quanto sai no mês e a sobra.
+     Despesas sem campo (ou com um campo que não existe mais) ficam no grupo "sem". Grupos em ordem do dia em que caem. */
+  function porCampo(S, ym, hoje) {
+    const grupos = S.campos.map(c => ({ campo: c, dia: diaDoCampo(c, ym), entra: entraCampo(S, c, ym, hoje), itens: [] })).sort((a, b) => a.dia - b.dia);
+    const sem = { campo: null, dia: 0, entra: 0, itens: [] };
+    S.fixos.forEach(f => (grupos.find(g => g.campo.id === f.campo) || sem).itens.push(f));
+    grupos.concat([sem]).forEach(g => {
+      g.itens.sort(porVenc); const at = g.itens.filter(f => ativoNoMes(f, ym));
+      g.lo = at.reduce((a, f) => a + vMin(f), 0); g.hi = at.reduce((a, f) => a + vMax(f), 0); g.sobra = g.entra - g.hi;
+    });
+    return { grupos, sem };
+  }
+  /* Sugere em qual campo pagar cada despesa, no mês ym:
+     1. pelo vencimento: o último campo que cai até o dia do vencimento naquele mês (o mais tarde possível sem atrasar); vencimento
+        antes do primeiro campo vai para o último (o do mês anterior); sem vencimento entra depois, onde sobrar mais;
+     2. pelos valores: se um campo não fecha (sai mais do que entra), passa despesas dele para um campo anterior (pagar antes nunca
+        atrasa; tenta do mais perto para o mais longe), enquanto couber lá. Variáveis contam no máximo.
+     Campo do Extra a receber (entra uma vez) só recebe despesas que terminam naquele mês (única, última parcela); campo sem renda
+     ligada não é equilibrado (não se sabe quanto entra). Não muda nada: devolve o mapa id → campo, as mudanças e como cada campo fica. */
+  function sugerirCampos(S, ym, hoje) {
+    if (!S.campos.length) return null;
+    const cs = S.campos.map(c => ({ id: c.id, n: c.n, dia: diaDoCampo(c, ym), entra: entraCampo(S, c, ym, hoje), tem: temRenda(S, c), extra: c.renda === "extra" }))
+      .sort((a, b) => a.dia - b.dia), N = cs.length;
+    const idx = {}, sobra = cs.map(x => x.entra), at = f => ativoNoMes(f, ym);
+    const pode = (f, i) => !cs[i].extra || (at(f) && fimDe(f) === ym);
+    const alvo = f => { const ok = cs.map((x, i) => i).filter(i => pode(f, i)); if (!ok.length) return 0; let k = -1; ok.forEach(i => { if (cs[i].dia <= f.venc) k = i; }); return k < 0 ? ok[ok.length - 1] : k; };
+    const semDia = [];
+    S.fixos.forEach(f => { if (!f.venc) { semDia.push(f); return; } const k = alvo(f); idx[f.id] = k; if (at(f)) sobra[k] -= vMax(f); });
+    semDia.slice().sort((a, b) => vMax(b) - vMax(a)).forEach(f => {
+      let k = -1; sobra.forEach((v, i) => { if (pode(f, i) && (k < 0 || v > sobra[k])) k = i; }); if (k < 0) k = 0;
+      if (!at(f)) { const atual = cs.findIndex(x => x.id === f.campo); if (atual > -1) k = atual; }
+      idx[f.id] = k; if (at(f)) sobra[k] -= vMax(f);
+    });
+    for (let volta = 0; volta < 200 && N > 1; volta++) {
+      const k = sobra.findIndex((v, i) => cs[i].tem && v < 0); if (k < 0) break;
+      const falta = -sobra[k]; let feito = false;
+      for (let passo = 1; passo < N && !feito; passo++) {
+        const p = (k - passo + N) % N, cabe = sobra[p];
+        const cand = S.fixos.filter(f => idx[f.id] === k && at(f) && pode(f, p) && vMax(f) > 0 && vMax(f) <= cabe);
+        if (!cand.length) continue;
+        const resolve = cand.filter(f => vMax(f) >= falta).sort((a, b) => vMax(a) - vMax(b))[0];
+        const f = resolve || cand.sort((a, b) => vMax(b) - vMax(a))[0];
+        idx[f.id] = p; sobra[k] += vMax(f); sobra[p] -= vMax(f); feito = true;
+      }
+      if (!feito) break;
+    }
+    const mapa = {}; S.fixos.forEach(f => { mapa[f.id] = cs[idx[f.id]].id; });
+    const mudancas = S.fixos.filter(f => mapa[f.id] !== f.campo).map(f => ({ id: f.id, n: f.n, de: f.campo, para: mapa[f.id] }));
+    return { mapa, mudancas, campos: cs.map((x, i) => ({ id: x.id, n: x.n, entra: x.entra, sobra: sobra[i] })) };
   }
 
   /* ---------- previsão ----------
@@ -54,18 +154,18 @@
   function calcular(S, hojeYM) {
     const meses = horizonte(S.meta && S.meta.mes, hojeYM), N = meses.length;
     const renda = S.renda.reduce((a, r) => a + r.v, 0);
-    const fix = somaFixos(S, meses[0]);
-    const lo = S.faixas.reduce((a, f) => a + Math.min(f.min, f.max), 0), hi = S.faixas.reduce((a, f) => a + Math.max(f.min, f.max), 0);
+    const c0 = custoMes(S, meses[0]), fix = c0.fix, lo = c0.lo, hi = c0.hi;
     const pend = S.pend.reduce((a, p) => a + (p.pago ? 0 : p.v), 0);
     const taxa = (S.juros || 0) / 100;
     const sobra = c => renda - fix - c - S.dia;
     const resto = restoDoMes(S, hojeYM);
-    function serie(c, cHoje) {
-      let a = S.saldo + S.extra + resto.receber - resto.fix - cHoje, j = 0; const acc = [a];
-      for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + renda - somaFixos(S, meses[i]) - c - S.dia - ji; acc.push(a); }
+    const custos = meses.map(m => custoMes(S, m));
+    function serie(pior) {
+      let a = S.saldo + S.extra + resto.receber - resto.fix - (pior ? resto.hi : resto.lo), j = 0; const acc = [a];
+      for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + renda - custos[i].fix - (pior ? custos[i].hi : custos[i].lo) - S.dia - ji; acc.push(a); }
       return { acc, fin: acc.map(v => v - pend), j };
     }
-    const P = serie(hi, resto.hi), M = serie(lo, resto.lo), meta = (S.meta && S.meta.v) || 0;
+    const P = serie(true), M = serie(false), meta = (S.meta && S.meta.v) || 0;
     const pior = P.fin[N], melhor = M.fin[N];
     const estado = pior >= meta ? "good" : melhor >= meta ? "warn" : "bad";
     const passaLimite = S.limite > 0 ? P.acc.findIndex(v => v < -S.limite) : -1;
@@ -139,9 +239,7 @@
     cen = CENARIOS.indexOf(cen) > -1 ? cen : "conservador";
     const cfg = S.cenCfg || cenPadrao();
     const renda = S.renda.reduce((a, r) => a + r.v, 0);
-    const fix = somaFixos(S, ym);
-    const media = S.faixas.reduce((a, f) => a + Math.round((f.min + f.max) / 2), 0);
-    const hi = S.faixas.reduce((a, f) => a + Math.max(f.min, f.max), 0);
+    const cm = custoMes(S, ym), fix = cm.fix, media = cm.med, hi = cm.hi;
     let r = renda, c = fix + media + (S.dia || 0);
     if (cen === "conservador") { r = abaixo10(renda * (100 - cfg.cons.r) / 100); c = acima10(c * (100 + cfg.cons.c) / 100); }
     if (cen === "pessimista") { r = abaixo10(renda * (100 - cfg.pess.r) / 100); c = acima10((fix + hi + (S.dia || 0)) * (100 + cfg.pess.c) / 100); }
@@ -192,7 +290,7 @@
   /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
      mais novo, que entra no fim (bug de 07/12/2026) */
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
     const o = padrao(); if (!src || typeof src !== "object") return o;
@@ -203,8 +301,17 @@
     const mt = src.meta && typeof src.meta === "object" ? src.meta : {};
     o.meta = { v: cent(mt.v), mes: okMes(mt.mes) ? mt.mes : "" };
     o.renda = lista(src.renda, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), nota: str(r.nota, 90) }));
-    o.faixas = lista(src.faixas, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), min: cent(r.min), max: cent(r.max), nota: str(r.nota, 90) }));
-    o.fixos = lista(src.fixos, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), on: r.on !== false, nota: str(r.nota, 90), desde: okMes(r.desde) ? r.desde : "" }));
+    const dia = x => (num(x) && x >= 1 && x <= 31 ? Math.round(x) : 0);
+    o.fixos = lista(src.fixos, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), on: r.on !== false, nota: str(r.nota, 90), desde: okMes(r.desde) ? r.desde : "",
+      tipo: TIPOS.indexOf(r.tipo) > -1 ? r.tipo : "fixa", max: Math.max(0, cent(r.max)), venc: dia(r.venc), ate: okMes(r.ate) ? r.ate : "",
+      parc: num(r.parc) ? Math.max(0, Math.min(600, Math.round(r.parc))) : 0, campo: str(r.campo, 20) }));
+    /* gastos que variam do formato antigo viram despesas variáveis, com o mesmo id (os pagamentos marcados continuam valendo) */
+    lista(src.faixas, r => r).forEach(r => {
+      const id = str(r.id, 20) || uid(); if (o.fixos.some(f => f.id === id)) return;
+      const a = cent(r.min), b = cent(r.max);
+      o.fixos.push({ id, n: str(r.n, 60), v: Math.min(a, b), on: true, nota: str(r.nota, 90), desde: "", tipo: "variavel", max: Math.max(a, b), venc: 0, ate: "", parc: 0, campo: "" });
+    });
+    o.campos = lista(src.campos, r => { const tipo = r.tipo === "dia" ? "dia" : "util"; return { id: str(r.id, 20) || uid(), n: str(r.n, 40), tipo, d: dia(r.d) || (tipo === "dia" ? 20 : 5), renda: str(r.renda, 20) }; }).slice(0, 12);
     o.pend = lista(src.pend, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), pago: r.pago === true, nota: str(r.nota, 90) }));
     o.conf = lista(src.conf, r => ({ id: str(r.id, 20) || uid(), t: str(r.t, 200), ok: r.ok === true }));
     const ms = src.meses && typeof src.meses === "object" ? src.meses : {};
@@ -236,6 +343,6 @@
     return o;
   }
 
-  const F = { ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
+  const F = { TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);

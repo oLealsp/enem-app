@@ -154,3 +154,118 @@ test("previsão: começa com o que falta receber e pagar neste mês, e cada mês
   S.meses["2026-12"].pago.tim = true;
   assert.equal(F.calcular(S, "2026-12").P.acc[0], 50000 + 100000 + 84000, "conta paga sai do que falta pagar");
 });
+
+/* ---------- despesas por tipo, campos de pagamento e sugestão (07/12/2026) ---------- */
+const desp = (o) => Object.assign({ id: F.uid(), n: "", v: 0, on: true, nota: "", desde: "", tipo: "fixa", max: 0, venc: 0, ate: "", parc: 0, campo: "" }, o);
+
+test("parcelada termina sozinha, única vale só no mês dela, 'até' encerra a fixa", () => {
+  const p = desp({ tipo: "parcelada", desde: "2027-01", parc: 4, v: 34700 });
+  assert.equal(F.fimDe(p), "2027-04");
+  assert.deepEqual(["2026-12", "2027-01", "2027-04", "2027-05"].map(m => F.ativoNoMes(p, m)), [false, true, true, false]);
+  assert.equal(F.parcelaNoMes(p, "2027-03"), 3);
+  const u = desp({ tipo: "unica", desde: "2026-12" });
+  assert.deepEqual(["2026-11", "2026-12", "2027-01"].map(m => F.ativoNoMes(u, m)), [false, true, false]);
+  assert.equal(F.ativoNoMes(desp({ tipo: "unica" }), "2026-12"), false, "única sem mês não conta");
+  const f = desp({ ate: "2027-02" });
+  assert.deepEqual(["2027-02", "2027-03"].map(m => F.ativoNoMes(f, m)), [true, false]);
+});
+
+test("custo do mês separa fixas e variáveis (mínimo, máximo e média) e tira as pagas", () => {
+  const S = F.limpar({ fixos: [desp({ id: "a", v: 10000 }), desp({ id: "b", tipo: "variavel", v: 20000, max: 30000 }), desp({ id: "c", tipo: "unica", desde: "2026-12", v: 5000 })] });
+  assert.deepEqual(F.custoMes(S, "2026-12"), { fix: 15000, lo: 20000, hi: 30000, med: 25000 });
+  assert.deepEqual(F.custoMes(S, "2027-01"), { fix: 10000, lo: 20000, hi: 30000, med: 25000 });
+  assert.deepEqual(F.custoMes(S, "2026-12", { a: true, b: true }), { fix: 5000, lo: 0, hi: 0, med: 0 });
+});
+
+test("previsão conta a parcelada só nos meses dela e a variável no pior e no melhor caso", () => {
+  const S = F.limpar({ renda: [{ id: "r", v: 100000 }], meta: { v: 0, mes: "2027-03" },
+    fixos: [desp({ id: "p", tipo: "parcelada", desde: "2027-01", parc: 2, v: 30000 }), desp({ id: "x", tipo: "variavel", v: 10000, max: 20000 })],
+    meses: { "2026-12": { rec: { r: "1.000,00" }, pago: { x: true } } } });
+  const c = F.calcular(S, "2026-12");
+  assert.deepEqual(c.meses, ["2027-01", "2027-02", "2027-03"]);
+  assert.deepEqual(c.P.acc, [0, 50000, 100000, 180000]);
+  assert.deepEqual(c.M.acc, [0, 60000, 120000, 210000]);
+});
+
+test("5º dia útil pula fim de semana e feriado; dia fixo respeita o fim do mês", () => {
+  assert.equal(F.diaUtil("2026-12", 5), 7);   // 1 ter ... 4 sex, 7 seg
+  assert.equal(F.diaUtil("2027-01", 5), 8);   // 1º é feriado
+  assert.equal(F.diaUtil("2027-03", 5), 5);   // 1 seg ... 5 sex
+  assert.ok(F.feriados(2027).includes("03-26"), "Sexta-feira Santa de 2027");
+  assert.equal(F.diaDoCampo({ tipo: "dia", d: 31 }, "2027-02"), 28);
+  assert.equal(F.diaDoCampo({ tipo: "util", d: 5 }, "2026-12"), 7);
+});
+
+test("despesas agrupadas por campo, em ordem de vencimento, com o que entra, sai e sobra", () => {
+  const S = F.limpar({ renda: [{ id: "r5", v: 95000 }, { id: "r20", v: 84000 }],
+    campos: [{ id: "c20", n: "Adiantamento", tipo: "dia", d: 20, renda: "r20" }, { id: "c5", n: "Salário", tipo: "util", d: 5, renda: "r5" }],
+    fixos: [desp({ id: "tim", n: "TIM", v: 8650, venc: 15, campo: "c5" }), desp({ id: "g", n: "Google", v: 4090, venc: 7, campo: "c5" }),
+      desp({ id: "cl", n: "Claro", v: 14329, venc: 20, campo: "c20" }), desp({ id: "lu", n: "Luis", v: 34700, venc: 25, campo: "c20", desde: "2027-01" }),
+      desp({ id: "z", n: "Solta", v: 1000, campo: "sumiu" })] });
+  const r = F.porCampo(S, "2026-12");
+  assert.deepEqual(r.grupos.map(g => g.campo.n), ["Salário", "Adiantamento"]);
+  assert.deepEqual(r.grupos[0].itens.map(f => f.id), ["g", "tim"]);
+  assert.equal(r.grupos[0].hi, 12740); assert.equal(r.grupos[0].sobra, 95000 - 12740);
+  assert.equal(r.grupos[1].hi, 14329, "Luis só conta a partir de janeiro");
+  assert.deepEqual(r.sem.itens.map(f => f.id), ["z"]);
+});
+
+test("sugestão: pelo vencimento e depois pelos valores para cada campo fechar", () => {
+  const S = F.limpar({ renda: [{ id: "r5", v: 95000 }, { id: "r20", v: 50000 }],
+    campos: [{ id: "c5", n: "Salário", tipo: "util", d: 5, renda: "r5" }, { id: "c20", n: "Adiantamento", tipo: "dia", d: 20, renda: "r20" }],
+    fixos: [desp({ id: "casa", v: 70000, venc: 10 }), desp({ id: "tim", v: 8650, venc: 15 }), desp({ id: "claro", v: 14329, venc: 20 }),
+      desp({ id: "claude", v: 11000, venc: 25 }), desp({ id: "dia3", v: 2000, venc: 3 }), desp({ id: "solto", v: 3000 }),
+      desp({ id: "luis", v: 34700, venc: 25, desde: "2027-01" })] });
+  /* dezembro: Adiantamento recebe Claro, Claude e o vencimento do dia 3 (pago no dia 20 do mês anterior) = 27.329; cabe nos 50.000.
+     O sem vencimento vai para onde sobra mais (Adiantamento: 22.671 contra 16.350) */
+  const dez = F.sugerirCampos(S, "2026-12");
+  assert.deepEqual(dez.mapa, { casa: "c5", tim: "c5", claro: "c20", claude: "c20", dia3: "c20", solto: "c20", luis: "c20" });
+  assert.ok(dez.campos.every(c => c.sobra >= 0));
+  /* janeiro: com o Luis o Adiantamento não fecha (falta 12.029); passam para o Salário (pagar antes nunca atrasa) o maior que cabe
+     (Claude, 11.000) e depois o menor que resolve o resto (dia 3, 2.000) */
+  const jan = F.sugerirCampos(S, "2027-01");
+  assert.ok(jan.campos.every(c => c.sobra >= 0), JSON.stringify(jan.campos));
+  assert.equal(jan.mapa.casa, "c5"); assert.equal(jan.mapa.luis, "c20");
+  assert.equal(jan.mapa.claude, "c5"); assert.equal(jan.mapa.dia3, "c5"); assert.equal(jan.mapa.claro, "c20");
+  assert.equal(jan.mudancas.length, 7, "nenhuma tinha campo");
+  assert.equal(F.sugerirCampos(F.limpar({}), "2026-12"), null);
+});
+
+test("sugestão não entra em laço quando não há como fechar", () => {
+  const S = F.limpar({ renda: [{ id: "a", v: 1000 }, { id: "b", v: 1000 }],
+    campos: [{ id: "c1", tipo: "dia", d: 5, renda: "a" }, { id: "c2", tipo: "dia", d: 20, renda: "b" }],
+    fixos: [desp({ id: "x", v: 50000, venc: 10 }), desp({ id: "y", v: 50000, venc: 25 })] });
+  const r = F.sugerirCampos(S, "2026-12");
+  assert.deepEqual(r.mapa, { x: "c1", y: "c2" });
+});
+
+test("sugestão: campo sem renda ligada fica só pelo vencimento", () => {
+  const S = F.limpar({ renda: [{ id: "a", v: 100000 }],
+    campos: [{ id: "c1", tipo: "util", d: 5, renda: "a" }, { id: "c2", tipo: "dia", d: 20, renda: "" }],
+    fixos: [desp({ id: "x", v: 80000, venc: 25 }), desp({ id: "y", v: 1000, venc: 10 })] });
+  assert.deepEqual(F.sugerirCampos(S, "2026-12").mapa, { x: "c2", y: "c1" });
+});
+
+test("campo com o Extra a receber: entra só no mês atual", () => {
+  const S = F.limpar({ extra: 118000, renda: [{ id: "a", v: 84000 }],
+    campos: [{ id: "c20", tipo: "dia", d: 20, renda: "a" }, { id: "cx", n: "Férias e 13º", tipo: "dia", d: 18, renda: "extra" }],
+    fixos: [desp({ id: "x", v: 60000, venc: 20, campo: "cx", tipo: "unica", desde: "2026-12" })] });
+  const dez = F.porCampo(S, "2026-12", "2026-12"), jan = F.porCampo(S, "2027-01", "2026-12");
+  assert.equal(dez.grupos[0].campo.id, "cx"); assert.equal(dez.grupos[0].entra, 118000); assert.equal(dez.grupos[0].sobra, 58000);
+  assert.equal(jan.grupos[0].entra, 0);
+  assert.equal(F.limpar(S).campos[1].renda, "extra", "limpar guarda a ligação com o extra");
+});
+
+test("sugestão: o dia do campo é o daquele mês e o campo do extra só pega o que termina no mês", () => {
+  const S = F.limpar({ extra: 118000, renda: [{ id: "r5", v: 95000 }, { id: "r20", v: 84000 }],
+    campos: [{ id: "c5", tipo: "util", d: 5, renda: "r5" }, { id: "cx", tipo: "dia", d: 18, renda: "extra" }, { id: "c20", tipo: "dia", d: 20, renda: "r20" }],
+    fixos: [desp({ id: "g", v: 4090, venc: 7 }), desp({ id: "claro", v: 14329, venc: 20 }), desp({ id: "claude", v: 11000, venc: 25 }),
+      desp({ id: "fer", v: 60000, venc: 7, tipo: "unica", desde: "2026-12" }), desp({ id: "sam", v: 30000, venc: 18, tipo: "unica", desde: "2026-12" }),
+      desp({ id: "res", v: 60000, venc: 18, tipo: "unica", desde: "2026-12" }), desp({ id: "ceia", v: 10000, venc: 24, tipo: "unica", desde: "2026-12" })] });
+  const r = F.sugerirCampos(S, "2026-12", "2026-12");
+  assert.equal(r.mapa.g, "c5", "dia 7 e o 5º dia útil de dezembro é dia 7: salário");
+  assert.equal(r.mapa.fer, "c5");
+  assert.equal(r.mapa.claro, "c20"); assert.equal(r.mapa.claude, "c20", "o que se repete nunca vai para o campo do extra");
+  assert.equal(r.mapa.sam, "cx"); assert.equal(r.mapa.res, "cx");
+  assert.ok(r.campos.every(c => c.sobra >= 0), JSON.stringify(r.campos));
+});
