@@ -29,8 +29,12 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const prox = await pg.evaluate(() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 2); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); });
   await pg.fill("#f-metames", prox); await pg.dispatchEvent("#f-metames", "change");
   await pg.click("[data-add=renda]"); await pg.keyboard.type("Salário"); await pg.fill("#lRenda .inp input", "2.000,00");
-  await pg.click("[data-add=fixos]"); await pg.keyboard.type("Aluguel"); await pg.fill("#lFixos .inp input", "800");
-  await pg.click("[data-add=faixas]"); await pg.keyboard.type("Cartão"); const fx = await pg.$$("#lFaixas .inp input"); await fx[0].fill("400"); await fx[1].fill("600");
+  // despesas (07/12/2026): adicionar abre os detalhes com o nome em foco
+  const campoD = async (i, k, v) => { const id = (await est(pg)).fixos[i].id, sel = '[data-f="' + id + ':' + k + '"]'; await pg.fill(sel, v); await pg.dispatchEvent(sel, "change"); await pg.waitForTimeout(150); };
+  const tipoD = async (i, t) => { const id = (await est(pg)).fixos[i].id; await pg.click('[data-f="' + id + ':n"] ~ .tipos >> text=' + t); await pg.waitForTimeout(250); };
+  await pg.click("#addDesp"); await pg.keyboard.type("Aluguel"); await pg.waitForTimeout(400); await campoD(0, "v", "800");
+  await pg.click("#addDesp"); await pg.keyboard.type("Cartão"); await pg.waitForTimeout(400);
+  await tipoD(1, "Variável"); await campoD(1, "v", "400"); await campoD(1, "max", "600");
   await pg.click("[data-add=pend]"); await pg.keyboard.type("Empréstimo"); await pg.fill("#lPend .inp input", "100");
   await pg.click("h1"); await pg.waitForTimeout(400);
   ok(await pg.isVisible("#t-planejar") && await pg.isHidden("#t-inicio"), "Começar leva para a aba Planejar");
@@ -50,8 +54,10 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const antes = await pg.textContent("#pendTot");
   await pg.click("#lPend .st"); await pg.waitForTimeout(200);
   ok(antes.includes("100,00") && (await pg.textContent("#pendTot")).includes("R$ 0,00"), "marcar Pago tira a pendência da previsão");
-  await pg.click("#lFixos .x"); await pg.waitForTimeout(150); await pg.click("#undoBtn"); await pg.waitForTimeout(150);
-  ok((await est(pg)).fixos.length === 1, "desfazer volta o gasto removido");
+  await pg.click("#lDesp .ddet .perigo"); await pg.waitForTimeout(150); ok((await est(pg)).fixos.length === 1, "remover a despesa");
+  await pg.click("#undoBtn"); await pg.waitForTimeout(150);
+  ok((await est(pg)).fixos.length === 2, "desfazer volta a despesa removida");
+  ok((await est(pg)).fixos[1].tipo === "variavel" && (await est(pg)).fixos[1].max === 60000, "despesa variável com mínimo e máximo");
   // acompanhamento do mês
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(200);
   await pg.check("#mes .chk input"); await pg.fill("#mes .rowin input", "1.900,00"); await pg.waitForTimeout(400);
@@ -60,19 +66,44 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const mesQueVem = await pg.evaluate(() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); });
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
   const sobraAntes = await pg.textContent("#sobra");
-  await pg.click("[data-add=fixos]"); await pg.keyboard.type("Parcela nova"); const vf = await pg.$$("#lFixos .inp input"); await vf[1].fill("50");
-  const mf = await pg.$$("#lFixos .desde input"); ok(mf.length === 2, "cada gasto fixo tem o campo a partir de");
-  await mf[1].fill(mesQueVem); await mf[1].dispatchEvent("change"); await pg.waitForTimeout(400);
-  ok((await est(pg)).fixos[1].desde === mesQueVem, "a partir de fica salvo (" + mesQueVem + ")");
+  await pg.click("#addDesp"); await pg.keyboard.type("Parcela nova"); await pg.waitForTimeout(400); await campoD(2, "v", "50");
+  await campoD(2, "desde", mesQueVem);
+  ok((await est(pg)).fixos[2].desde === mesQueVem, "a partir de fica salvo (" + mesQueVem + ")");
   ok((await pg.textContent("#sobra")) !== sobraAntes && (await pg.textContent("#sobra")).includes("R$ 250,00"), "a partir do mês que vem, a sobra por mês já desconta: " + await pg.textContent("#sobra"));
+  ok((await pg.textContent("#lDesp")).includes("começa em"), "no mês atual a despesa mostra quando começa");
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
   ok(!(await pg.textContent("#mes")).includes("Parcela nova"), "no mês atual o gasto que ainda não começou não aparece");
   await pg.click("#tabs button:nth-child(2)"); await pg.waitForTimeout(250);
   ok((await pg.textContent("#mes")).includes("Parcela nova paga"), "no mês que vem ele aparece para marcar");
   await pg.click("#tabs button:nth-child(1)"); await pg.waitForTimeout(150);
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
-  await pg.click("#lFixos .item:nth-child(2) .x"); await pg.waitForTimeout(200);
-  ok((await est(pg)).fixos.length === 1, "remover o gasto de teste");
+  // parcelada termina sozinha
+  await tipoD(2, "Parcelada"); await campoD(2, "parc", "1");
+  ok((await est(pg)).fixos[2].tipo === "parcelada" && (await est(pg)).fixos[2].parc === 1 && (await pg.textContent("#lDesp")).includes("Termina sozinha"), "parcelada com nº de parcelas e fim");
+  // campos de pagamento e sugestão
+  await pg.click("#criaCampos"); await pg.waitForTimeout(250);
+  ok((await est(pg)).campos.length === 1 && (await est(pg)).campos[0].renda === (await est(pg)).renda[0].id, "um campo por renda, ligado a ela");
+  await pg.click("#cfgCampos summary"); await pg.click("#addCampo"); await pg.keyboard.type("Adiantamento"); await pg.waitForTimeout(400);
+  ok((await est(pg)).campos[1].tipo === "dia" && (await est(pg)).campos[1].d === 20, "campo novo: dia 20 do mês");
+  await campoD(0, "venc", "25");
+  const antesSug = (await est(pg)).fixos.map(f => f.campo).join();
+  await pg.click("#sugDesp"); await pg.waitForTimeout(200);
+  ok(await pg.isVisible("#sugBox") && (await pg.textContent("#sugBox")).includes("Aluguel (dia 25)"), "sugestão mostra antes o que muda");
+  ok((await est(pg)).fixos.map(f => f.campo).join() === antesSug, "nada muda antes de Aplicar");
+  await pg.click("#sugOk"); await pg.waitForTimeout(250);
+  const ca = await est(pg);
+  ok(ca.fixos[0].campo === ca.campos[1].id, "aplicar: o aluguel do dia 25 vai para o campo do dia 20");
+  await pg.click("#sugVolta"); await pg.waitForTimeout(200);
+  ok((await est(pg)).fixos.map(f => f.campo).join() === antesSug, "desfazer a sugestão volta como estava");
+  await pg.click("#sugDesp"); await pg.waitForTimeout(150); await pg.click("#sugOk"); await pg.waitForTimeout(200); await pg.click("#sugNao");
+  ok((await pg.$$("#lDesp .mv")).length === 3, "cada despesa tem o botão → para trocar de campo");
+  await R.semRolagem(pg, "despesas por campo");
+  await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
+  const grupos = await pg.$$eval("#mes .mgrp", e => e.map(x => x.textContent));
+  ok(grupos.length === 2 && grupos[1].startsWith("Adiantamento"), "Mês separado por campo: " + grupos.join(" | "));
+  await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+  { const id = (await est(pg)).fixos[2].id; await pg.click('[data-f="' + id + ':n"] ~ .acoes .perigo'); await pg.waitForTimeout(200); }
+  ok((await est(pg)).fixos.length === 2, "remover o gasto de teste");
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(200);
   // para confirmar
   await pg.fill("#confIn", "Cobrança desconhecida de R$ 12"); await pg.click("#confForm button"); await pg.waitForTimeout(150);
@@ -80,7 +111,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.reload(); await pg.waitForTimeout(400);
   ok(await pg.isVisible("#t-mes"), "recarregar mantém a aba aberta");
   const e1 = await est(pg);
-  ok(e1.saldo === -20000 && e1.renda[0].v === 200000 && e1.faixas[0].max === 60000 && e1.conf.length === 1, "tudo continua depois de recarregar");
+  ok(e1.saldo === -20000 && e1.renda[0].v === 200000 && e1.fixos[1].max === 60000 && e1.conf.length === 1, "tudo continua depois de recarregar");
 
   // extrato CSV
   const csv = path.join(os.tmpdir(), "extrato-teste.csv");

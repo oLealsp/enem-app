@@ -188,6 +188,39 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
 .prox{font-size:14px;color:var(--muted)} .prox b{color:var(--ink)}
 .g-nav{grid-template-columns:repeat(6,1fr)}
 @media (max-width:420px){.g-nav a{font-size:11px}.g-nav a svg{width:20px;height:20px}}
+.grp{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.grp:first-child{border-top:0;margin-top:0;padding-top:0}
+.grp-h{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
+.grp-h h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp-h .gd{font-family:var(--fb);font-size:13px;color:var(--muted);font-weight:600}
+.grp-h .gs{font-size:13.5px;color:var(--muted)} .grp-h .gs b{color:var(--ink)} .grp-h .gs b.bad{color:var(--bad)} .grp-h .gs b.good{color:var(--good)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;border-top:1px solid var(--line)}
+.drow .dbt{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:52px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.drow .vc{font-size:12px;font-weight:700;color:var(--muted);text-align:center;border:1px solid var(--line);border-radius:10px;padding:4px 0;line-height:1.15}
+.drow .vc b{display:block;font-size:16px;color:var(--ink)}
+.drow .dn{display:flex;flex-direction:column;min-width:0} .drow .dn span{overflow-wrap:anywhere;font-size:15.5px}
+.drow .dn small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.drow .dv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.drow .mv{min-height:44px;max-width:96px;padding:2px 6px;border-radius:12px;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
+.drow .dbt{grid-template-columns:40px minmax(0,1fr) auto;gap:8px}
+.drow .dv{font-size:14.5px}
+.drow.fora .dn span,.drow.fora .dv{color:var(--muted)} .drow.fora .dv{text-decoration:line-through}
+.ddet{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:4px 0 14px}
+.ddet .tipos{display:flex;gap:6px;flex-wrap:wrap}
+.ddet .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ddet select,.crow select{min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+.ddet .acoes{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ddet .liga{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+.ddet .fim{font-size:13.5px;color:var(--muted)}
+.btn.perigo{color:var(--bad)}
+.crow{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.crow .l1{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:center}
+.crow .l2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crow .inp{width:84px}
+.sugbox{border:1.5px solid var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sugbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.sugbox .bad{color:var(--bad)}
+.mgrp{font-family:var(--fb);font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
 #nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
 /* Como usar: tutorial curto de cada aba */
 .ajuda{border:1px solid var(--g-line,#36332F);border-radius:16px;background:var(--g-card,#23211F);padding:0 14px;margin:0}
@@ -285,8 +318,15 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
       <p class="hint">Dia a dia: transporte, recargas, lanches, compras pequenas, saques.</p>
     </section>
     <section class="card"><div class="card-head"><h2>Renda do mês</h2><span class="hint" id="rendaTot"></span></div><div id="lRenda"></div><button class="ghost" type="button" data-add="renda">+ Adicionar renda</button></section>
-    <section class="card"><div class="card-head"><h2>Gastos fixos</h2><span class="hint" id="fixTot"></span></div><div id="lFixos"></div><button class="ghost" type="button" data-add="fixos">+ Adicionar gasto fixo</button><p class="hint">O botão liga e desliga o gasto na previsão.</p></section>
-    <section class="card"><div class="card-head"><h2>Gastos que variam</h2><span class="hint" id="faixaTot"></span></div><div id="lFaixas"></div><button class="ghost" type="button" data-add="faixas">+ Adicionar gasto que varia</button><p class="hint">Mínimo e máximo por mês (uma fatura, por exemplo). O máximo entra no pior caso.</p></section>
+    <section class="card" id="cDesp" aria-labelledby="h-desp"><div class="card-head"><h2 id="h-desp">Despesas</h2><span class="hint" id="fixTot"></span></div>
+      <div class="tabs" id="dTabs" role="tablist" aria-label="Mês das despesas"></div>
+      <div id="lDesp"></div>
+      <div class="btns"><button class="ghost" type="button" id="addDesp">+ Adicionar despesa</button><button class="btn" type="button" id="sugDesp">Sugerir ordem de pagamento</button></div>
+      <div class="sugbox" id="sugBox" hidden></div>
+      <details class="como" id="cfgCampos"><summary>Campos de pagamento</summary><div id="lCampos"></div><button class="ghost" type="button" id="addCampo">+ Adicionar campo</button>
+        <p class="hint">Cada campo é um dia em que entra dinheiro (salário no 5º dia útil, adiantamento no dia 20...). Mude quando o seu pagamento mudar.</p></details>
+      <p class="hint">Toque numa despesa para ver e mudar os detalhes. O botão <b>→</b> passa a despesa para o outro campo.</p>
+    </section>
     <section class="card"><div class="card-head"><h2>Pendências</h2><span class="hint" id="pendTotH"></span></div><div id="lPend"></div><button class="ghost" type="button" data-add="pend">+ Adicionar pendência</button><p class="hint">Toque em Devo/Pago para marcar. O que você deve sai do saldo logo no início da previsão.</p></section>
     <section class="card" id="cVerba" aria-labelledby="h-verba"><div class="card-head"><h2 id="h-verba">Verba em ordem</h2><span class="hint" id="verbaTot"></span></div>
       <p class="hint">Depois das contas, o que sobra vai para os envelopes nesta ordem. Se faltar dinheiro, os de baixo ficam sem primeiro. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.</p>
@@ -410,8 +450,6 @@ $("irSim").addEventListener("click",()=>{location.hash="planejar";setTimeout(()=
 /* ---------- listas editáveis ---------- */
 const LISTAS={
   renda:{box:"lRenda",novo:()=>({id:F.uid(),n:"",v:0,nota:""}),ph:"Ex.: Salário"},
-  fixos:{box:"lFixos",tg:"on",novo:()=>({id:F.uid(),n:"",v:0,on:true,nota:""}),ph:"Ex.: Aluguel"},
-  faixas:{box:"lFaixas",duo:true,novo:()=>({id:F.uid(),n:"",min:0,max:0,nota:""}),ph:"Ex.: Fatura do cartão"},
   pend:{box:"lPend",tg:"pago",novo:()=>({id:F.uid(),n:"",v:0,pago:false,nota:""}),ph:"Ex.: Empréstimo"}
 };
 let lastRemoved=null;
@@ -420,7 +458,7 @@ function valInp(it,campo,rot){
   const vl=document.createElement("input");vl.inputMode="decimal";vl.autocomplete="off";vl.value=F.simples(it[campo]);vl.setAttribute("aria-label",rot);
   if(campo!=="v")vl.placeholder=campo==="min"?"mín.":"máx.";
   vl.addEventListener("input",()=>{it[campo]=F.parseValor(vl.value);changed(true)});
-  vl.addEventListener("blur",()=>{vl.value=F.simples(it[campo]);builtTab=null;paint()});
+  vl.addEventListener("blur",()=>{vl.value=F.simples(it[campo]);builtTab=null;paint();if(S.renda.includes(it))refazDesp()});
   w.appendChild(vl);return w;
 }
 function buildList(kind){
@@ -451,21 +489,155 @@ function buildList(kind){
     else row.appendChild(valInp(it,"v","Valor"));
     const x=document.createElement("button");x.type="button";x.className="x";x.setAttribute("aria-label","Remover "+(it.n||"item"));x.textContent="×";
     x.addEventListener("click",()=>{const i=S[kind].indexOf(it);if(i<0)return;S[kind].splice(i,1);lastRemoved={kind,it,i};
-      $("undo").hidden=false;setText($("undoTxt"),"Removido: "+(it.n||"item sem nome")+".");buildList(kind);builtTab=null;changed()});
+      $("undo").hidden=false;setText($("undoTxt"),"Removido: "+(it.n||"item sem nome")+".");buildList(kind);if(kind==="renda")buildDesp();builtTab=null;changed()});
     row.appendChild(x);box.appendChild(row);
   });
 }
 document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{
-  const k=b.dataset.add;S[k].push(LISTAS[k].novo());buildList(k);builtTab=null;changed();
+  const k=b.dataset.add;S[k].push(LISTAS[k].novo());buildList(k);if(k==="renda")buildDesp();builtTab=null;changed();
   const ins=$(LISTAS[k].box).querySelectorAll(".nm");if(ins.length)ins[ins.length-1].focus();
 }));
-$("undoBtn").addEventListener("click",()=>{if(!lastRemoved)return;const r=lastRemoved;S[r.kind].splice(Math.min(r.i,S[r.kind].length),0,r.it);lastRemoved=null;$("undo").hidden=true;buildList(r.kind);builtTab=null;changed()});
+$("undoBtn").addEventListener("click",()=>{if(!lastRemoved)return;const r=lastRemoved;S[r.kind].splice(Math.min(r.i,S[r.kind].length),0,r.it);lastRemoved=null;$("undo").hidden=true;if(r.kind==="fixos")buildDesp();else{buildList(r.kind);if(r.kind==="renda")buildDesp()}builtTab=null;changed()});
+/* ---------- despesas separadas por campo de pagamento (desde 07/12/2026) ---------- */
+let dRef=null,abertos=new Set(),sugAtual=null,sugDesfaz=null;
+const curto=ym=>F.curtoMes(ym).toLowerCase()+(ym.slice(0,4)!==hojeYM().slice(0,4)?"/"+ym.slice(2,4):"");
+const nomeCampo=id=>{const c=S.campos.find(x=>x.id===id);return c?(c.n||"Sem nome"):"Sem campo"};
+function camposOrdem(ym){return S.campos.slice().sort((a,b)=>F.diaDoCampo(a,ym)-F.diaDoCampo(b,ym))}
+/* texto curto do tipo da despesa no mês ym */
+function descDesp(f,ym){
+  if(!F.ativoNoMes(f,ym)){if(!f.on)return "desligada";if(f.tipo==="unica"&&!f.desde)return "escolha o mês";if(f.desde&&f.desde>ym)return "começa em "+curto(f.desde);const fim=F.fimDe(f);return fim?"terminou em "+curto(fim):"fora deste mês"}
+  if(f.tipo==="variavel")return "varia: "+F.fmt(F.vMin(f))+" a "+F.fmt(F.vMax(f));
+  if(f.tipo==="parcelada")return f.parc?"parcela "+F.parcelaNoMes(f,ym)+" de "+f.parc:"parcelada";
+  if(f.tipo==="unica")return "só em "+curto(f.desde);
+  return f.ate?"fixa até "+curto(f.ate):"fixa";
+}
+function campoEntrada(rot,el){const w=document.createElement("div");w.className="field";const l=document.createElement("label");l.textContent=rot;w.append(l,el);return w}
+function inpValor(f,k,rot){const w=document.createElement("div");w.className="inp";w.innerHTML="<span>R$</span>";const i=document.createElement("input");i.inputMode="decimal";i.autocomplete="off";i.value=F.simples(f[k]);i.dataset.f=f.id+":"+k;i.setAttribute("aria-label",rot);
+  i.addEventListener("input",()=>{f[k]=Math.max(0,F.parseValor(i.value));changed(true)});i.addEventListener("change",()=>{i.value=F.simples(f[k]);suave()});w.appendChild(i);return campoEntrada(rot,w)}
+function inpMes(f,k,rot){const w=document.createElement("div");w.className="inp";const i=document.createElement("input");i.type="month";i.value=f[k]||"";i.dataset.f=f.id+":"+k;i.setAttribute("aria-label",rot);
+  i.addEventListener("change",()=>{f[k]=F.okMes(i.value)?i.value:"";redesenhar()});w.appendChild(i);return campoEntrada(rot,w)}
+function inpNum(f,k,rot,mx){const w=document.createElement("div");w.className="inp";const i=document.createElement("input");i.inputMode="numeric";i.autocomplete="off";i.value=f[k]||"";i.placeholder=k==="venc"?"sem dia":"";i.dataset.f=f.id+":"+k;i.setAttribute("aria-label",rot);
+  i.addEventListener("input",()=>{const n=parseInt(i.value,10);f[k]=isFinite(n)&&n>=1?Math.min(mx,n):0;changed(true)});i.addEventListener("change",()=>{i.value=f[k]||"";suave()});w.appendChild(i);return campoEntrada(rot,w)}
+/* campos de digitar (nome, valor, dia, parcelas) não redesenham enquanto o foco está na despesa: só quando ele sai da lista
+   (redesenhar no meio do toque engolia o que era digitado). Os outros (tipo, campo, mês, liga) redesenham na hora, guardando o foco. */
+let despSujo=false;
+function suave(){despSujo=true;builtTab=null;changed()}
+$("lDesp").addEventListener("focusout",e=>{if(!despSujo)return;const para=e.relatedTarget;if(para&&para.closest&&para.closest("#lDesp"))return;despSujo=false;setTimeout(()=>{buildDesp();builtTab=null;paint()},0)});
+/* quando algo fora da lista muda (renda, campo): redesenha, a não ser que o foco já esteja num campo de uma despesa */
+function refazDesp(){setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest("#lDesp")&&/INPUT|SELECT/.test(a.tagName)){despSujo=true;return}buildDesp();builtTab=null;paint()},0)}
+/* redesenha guardando o foco */
+function redesenhar(){despSujo=false;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.f;buildDesp();builtTab=null;changed();if(k){const n=document.querySelector('[data-f="'+k+'"]');if(n)n.focus()}},0)}
+function detalhes(f){
+  const d=document.createElement("div");d.className="ddet";
+  const nm=document.createElement("input");nm.className="txt";nm.maxLength=60;nm.value=f.n;nm.placeholder="O que é (ex.: Aluguel)";nm.dataset.f=f.id+":n";nm.setAttribute("aria-label","O que é");
+  nm.addEventListener("input",()=>{f.n=nm.value;changed(true)});nm.addEventListener("change",()=>suave());d.appendChild(nm);
+  const tp=document.createElement("div");tp.className="tipos";tp.setAttribute("role","group");tp.setAttribute("aria-label","Tipo");
+  F.TIPOS.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=F.TIPO_NOMES[t];b.setAttribute("aria-pressed",String(f.tipo===t));
+    b.addEventListener("click",()=>{if(f.tipo===t)return;f.tipo=t;if((t==="parcelada"||t==="unica")&&!f.desde)f.desde=dRef;if(t==="parcelada"&&!f.parc)f.parc=2;redesenhar()});tp.appendChild(b)});
+  d.appendChild(tp);
+  const fs=document.createElement("div");fs.className="fields";
+  if(f.tipo==="variavel"){fs.append(inpValor(f,"v","Mínimo"),inpValor(f,"max","Máximo"))}else fs.appendChild(inpValor(f,"v",f.tipo==="parcelada"?"Valor da parcela":"Valor"));
+  fs.appendChild(inpNum(f,"venc","Vence no dia",31));
+  const sel=document.createElement("select");sel.dataset.f=f.id+":campo";sel.setAttribute("aria-label","Paga com");
+  sel.innerHTML='<option value="">Sem campo</option>'+camposOrdem(dRef).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.n||"Sem nome")+' · '+esc(F.descCampo(c))+'</option>').join("");
+  sel.value=S.campos.some(c=>c.id===f.campo)?f.campo:"";sel.addEventListener("change",()=>{f.campo=sel.value;redesenhar()});fs.appendChild(campoEntrada("Paga com",sel));
+  if(f.tipo==="parcelada"){fs.append(inpNum(f,"parc","Nº de parcelas",600),inpMes(f,"desde","1ª parcela em"))}
+  else if(f.tipo==="unica")fs.appendChild(inpMes(f,"desde","Mês"));
+  else fs.append(inpMes(f,"desde","A partir de"),inpMes(f,"ate","Até (vazio = sem fim)"));
+  d.appendChild(fs);
+  const fim=F.fimDe(f);if(f.tipo==="parcelada"&&fim){const p=document.createElement("p");p.className="fim";p.textContent="Termina sozinha em "+F.nomeMes(fim).toLowerCase()+".";d.appendChild(p)}
+  if(f.nota){const p=document.createElement("p");p.className="fim";p.textContent=f.nota;d.appendChild(p)}
+  const ac=document.createElement("div");ac.className="acoes";
+  const lg=document.createElement("span");lg.className="liga";const tg=document.createElement("button");tg.type="button";tg.className="tg";tg.setAttribute("aria-pressed",String(f.on));tg.setAttribute("aria-label","Contar "+(f.n||"esta despesa")+" na previsão");tg.innerHTML='<span class="sw" aria-hidden="true"></span>';
+  tg.addEventListener("click",()=>{f.on=!f.on;redesenhar()});lg.append(tg,document.createTextNode("Conta na previsão"));
+  const rm=document.createElement("button");rm.type="button";rm.className="btn perigo";rm.textContent="Remover";
+  rm.addEventListener("click",()=>{const i=S.fixos.indexOf(f);if(i<0)return;S.fixos.splice(i,1);lastRemoved={kind:"fixos",it:f,i};$("undo").hidden=false;setText($("undoTxt"),"Removida: "+(f.n||"despesa sem nome")+".");buildDesp();builtTab=null;changed()});
+  ac.append(lg,rm);d.appendChild(ac);return d;
+}
+function linhaDesp(f,ordem){
+  const r=document.createElement("div");r.className="drow"+(F.ativoNoMes(f,dRef)?"":" fora");
+  const b=document.createElement("button");b.type="button";b.className="dbt";b.setAttribute("aria-expanded",String(abertos.has(f.id)));
+  b.innerHTML='<span class="vc">'+(f.venc?'dia<b>'+f.venc+'</b>':'sem<b>–</b>')+'</span><span class="dn"><span>'+esc(f.n||"Sem nome")+'</span><small>'+esc(descDesp(f,dRef))+'</small></span><span class="dv">'+(f.tipo==="variavel"?"até "+F.fmt(F.vMax(f)):F.fmt(f.v))+'</span>';
+  b.addEventListener("click",()=>{if(abertos.has(f.id))abertos.delete(f.id);else abertos.add(f.id);buildDesp()});
+  r.appendChild(b);
+  if(ordem.length){const k=ordem.findIndex(c=>c.id===f.campo),prox=ordem[(k+1)%ordem.length];
+    if(ordem.length>1||k<0){const m=document.createElement("button");m.type="button";m.className="mini mv";m.textContent="→ "+(prox.n||"Sem nome");m.setAttribute("aria-label","Pagar "+(f.n||"esta despesa")+" com "+(prox.n||"o próximo campo"));
+      m.addEventListener("click",()=>{f.campo=prox.id;MV.vibrar(10);buildDesp();builtTab=null;changed()});r.appendChild(m)}}
+  if(abertos.has(f.id))r.appendChild(detalhes(f));
+  return r;
+}
+function buildDesp(){
+  const ms=C?[hojeYM()].concat(C.meses):[hojeYM()];if(!dRef||!ms.includes(dRef))dRef=ms[0];
+  $("dTabs").innerHTML="";ms.forEach(ym=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(ym===dRef));b.textContent=F.curtoMes(ym)+(ym.slice(0,4)!==hojeYM().slice(0,4)?" "+ym.slice(2,4):"");
+    b.addEventListener("click",()=>{dRef=ym;sugAtual=null;$("sugBox").hidden=true;buildDesp();paint()});$("dTabs").appendChild(b)});
+  const box=$("lDesp");box.innerHTML="";const pc=F.porCampo(S,dRef,hojeYM()),ordem=camposOrdem(dRef);
+  if(!S.campos.length&&S.renda.length)box.insertAdjacentHTML("beforeend",'<div class="sugbox"><p>Separe as despesas por pagamento (salário, adiantamento...) para saber o que pagar com cada um.</p><div class="btns"><button class="btn pri" type="button" id="criaCampos">Criar campos a partir da renda</button></div></div>');
+  pc.grupos.concat(pc.sem.itens.length?[pc.sem]:[]).forEach(g=>{
+    const w=document.createElement("div");w.className="grp";
+    const h=document.createElement("div");h.className="grp-h";
+    if(g.campo){const so=g.entra?'<b class="'+(g.sobra<0?"bad":"good")+'">'+F.fmt(g.sobra)+'</b>':'<b>—</b>';
+      h.innerHTML='<h3><span>'+esc(g.campo.n||"Sem nome")+'</span><span class="gd">'+esc(F.descCampo(g.campo))+' · '+F.pad(g.dia)+'/'+dRef.slice(5)+'</span></h3><p class="gs">Entra <b>'+(g.entra?F.fmt(g.entra):"—")+'</b> · sai <b>'+(g.lo===g.hi?F.fmt(g.hi):F.fmt(g.lo)+" a "+F.fmt(g.hi))+'</b> · sobra '+so+'</p>'}
+    else h.innerHTML='<h3><span>'+(S.campos.length?"Sem campo":"Despesas")+'</span></h3><p class="gs">Sai <b>'+(g.lo===g.hi?F.fmt(g.hi):F.fmt(g.lo)+" a "+F.fmt(g.hi))+'</b> em '+F.nomeMes(dRef).toLowerCase()+'</p>';
+    w.appendChild(h);
+    if(!g.itens.length)w.insertAdjacentHTML("beforeend",'<p class="hint">Nada pago com este campo.</p>');
+    g.itens.forEach(f=>w.appendChild(linhaDesp(f,ordem)));box.appendChild(w)});
+  if(!S.fixos.length&&!pc.grupos.length)box.insertAdjacentHTML("beforeend",'<p class="hint">Nenhuma despesa ainda.</p>');
+  if($("criaCampos"))$("criaCampos").onclick=criarCampos;
+  buildCampos();
+}
+/* um campo por renda: "útil" no nome ou na nota vira dia útil; "dia N" vira dia fixo; senão 5º dia útil para a primeira e dia 20 para as outras */
+function criarCampos(){
+  S.campos=S.renda.map((r,i)=>{const t=(r.n+" "+r.nota).toLowerCase(),mu=t.match(/(\d+)\s*º?\s*dia\s*[uú]til/),md=t.match(/dia\s*(\d{1,2})/);
+    return mu?{id:F.uid(),n:r.n,tipo:"util",d:+mu[1],renda:r.id}:md?{id:F.uid(),n:r.n,tipo:"dia",d:Math.min(31,+md[1]),renda:r.id}:{id:F.uid(),n:r.n,tipo:i?"dia":"util",d:i?20:5,renda:r.id}});
+  buildDesp();changed();aviso("Campos criados. Toque em Sugerir ordem de pagamento.")}
+function buildCampos(){
+  const box=$("lCampos");box.innerHTML="";
+  if(!S.campos.length){box.innerHTML='<p class="hint">Nenhum campo ainda.</p>';return}
+  S.campos.forEach(c=>{
+    const r=document.createElement("div");r.className="crow";
+    r.innerHTML='<div class="l1"><input class="txt" maxlength="40" placeholder="Ex.: Salário" aria-label="Nome do campo"><button type="button" class="x" aria-label="Remover campo">×</button></div>'+
+      '<div class="l2"><button type="button" class="mini" data-ct="util">dia útil</button><button type="button" class="mini" data-ct="dia">dia do mês</button><div class="inp"><input inputmode="numeric" aria-label="Número do dia"></div><span class="hint"></span></div>'+
+      '<select aria-label="Dinheiro que entra neste campo"></select>';
+    const nm=r.querySelector(".txt"),n=r.querySelector(".inp input"),hint=r.querySelector(".l2 .hint"),sel=r.querySelector("select");
+    const mostra=()=>{r.querySelectorAll("[data-ct]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ct===c.tipo)));if(document.activeElement!==n)n.value=c.d;
+      hint.textContent=(c.tipo==="util"?c.d+"º dia útil":"todo dia "+c.d)+" · em "+F.curtoMes(dRef).toLowerCase()+" cai dia "+F.diaDoCampo(c,dRef)};
+    nm.value=c.n;nm.addEventListener("input",()=>{c.n=nm.value.slice(0,40);changed(true)});nm.addEventListener("change",refazDesp);
+    n.addEventListener("input",()=>{const v=parseInt(n.value,10);if(isFinite(v)&&v>=1){c.d=Math.min(c.tipo==="util"?23:31,v);mostra();changed(true)}});n.addEventListener("change",()=>{n.value=c.d;refazDesp()});
+    r.querySelectorAll("[data-ct]").forEach(b=>b.addEventListener("click",()=>{c.tipo=b.dataset.ct;if(c.tipo==="util"&&c.d>23)c.d=5;buildDesp();builtTab=null;changed()}));
+    sel.innerHTML='<option value="">Dinheiro: nenhum</option>'+S.renda.map(x=>'<option value="'+esc(x.id)+'">Dinheiro: '+esc(x.n||"Renda")+' ('+F.fmt(x.v)+')</option>').join("")+'<option value="extra">Dinheiro: Extra a receber ('+F.fmt(S.extra)+', só neste mês)</option>';sel.value=F.temRenda(S,c)?c.renda:"";
+    sel.addEventListener("change",()=>{c.renda=sel.value;buildDesp();changed()});
+    r.querySelector(".x").addEventListener("click",()=>{const usa=S.fixos.filter(f=>f.campo===c.id).length;if(!confirm("Remover o campo "+(c.n||"sem nome")+"?"+(usa?" "+usa+" despesa(s) ficam sem campo.":"")))return;
+      S.campos.splice(S.campos.indexOf(c),1);S.fixos.forEach(f=>{if(f.campo===c.id)f.campo=""});buildDesp();builtTab=null;changed()});
+    mostra();box.appendChild(r)});
+}
+$("addCampo").addEventListener("click",()=>{S.campos.push({id:F.uid(),n:"",tipo:"dia",d:20,renda:""});buildDesp();changed();const ns=$("lCampos").querySelectorAll(".txt");ns[ns.length-1].focus()});
+$("addDesp").addEventListener("click",()=>{const f={id:F.uid(),n:"",v:0,on:true,nota:"",desde:"",tipo:"fixa",max:0,venc:0,ate:"",parc:0,campo:(camposOrdem(dRef)[0]||{}).id||""};
+  S.fixos.push(f);abertos.add(f.id);buildDesp();builtTab=null;changed();const n=document.querySelector('[data-f="'+f.id+':n"]');if(n)n.focus()});
+/* sugestão: mostra antes o que muda; só aplica quando tocar em Aplicar */
+$("sugDesp").addEventListener("click",()=>{
+  const r=F.sugerirCampos(S,dRef,hojeYM()),box=$("sugBox");sugDesfaz=null;
+  if(!r){aviso(S.renda.length?"Crie os campos de pagamento primeiro.":"Cadastre a renda primeiro.");return}
+  sugAtual=r;box.hidden=false;
+  const fecha=r.campos.map(c=>esc(c.n||"Sem nome")+': '+(c.entra?'sobra <b class="'+(c.sobra<0?"bad":"")+'">'+F.fmt(c.sobra)+'</b>':"sem renda ligada")).join(" · ");
+  box.innerHTML='<p><b>Sugestão para '+F.nomeMes(dRef).toLowerCase()+'</b>, pelo vencimento e depois pelos valores:</p>'+
+    (r.mudancas.length?'<ul>'+r.mudancas.map(m=>{const f=S.fixos.find(x=>x.id===m.id);return '<li>'+esc(m.n||"Sem nome")+(f&&f.venc?' (dia '+f.venc+')':'')+': '+esc(nomeCampo(m.de))+' → <b>'+esc(nomeCampo(m.para))+'</b></li>'}).join("")+'</ul>':'<p>Já está tudo no campo sugerido.</p>')+
+    '<p class="hint">Depois: '+fecha+'.'+(r.campos.some(c=>c.sobra<0)?' Mesmo assim um campo não fecha: falta dinheiro ou dá para adiar algo.':'')+'</p>'+
+    '<div class="btns">'+(r.mudancas.length?'<button class="btn pri" type="button" id="sugOk">Aplicar</button>':'')+'<button class="btn" type="button" id="sugNao">'+(r.mudancas.length?"Cancelar":"Fechar")+'</button></div>';
+  if($("sugOk"))$("sugOk").onclick=()=>{try{AtlasSeguranca.copiaAntes(KEY,S,"antes de aplicar a ordem de pagamento")}catch(e){}
+    sugDesfaz={};S.fixos.forEach(f=>{sugDesfaz[f.id]=f.campo;f.campo=sugAtual.mapa[f.id]});sugAtual=null;buildDesp();builtTab=null;changed();
+    box.innerHTML='<p>Ordem aplicada. Toque em → numa despesa para mudar só ela.</p><div class="btns"><button class="btn" type="button" id="sugVolta">Desfazer</button><button class="btn" type="button" id="sugNao">Fechar</button></div>';
+    $("sugVolta").onclick=()=>{S.fixos.forEach(f=>{if(f.id in sugDesfaz)f.campo=sugDesfaz[f.id]});sugDesfaz=null;box.hidden=true;buildDesp();builtTab=null;changed();aviso("Voltou como estava.")};
+    $("sugNao").onclick=()=>{box.hidden=true}};
+  $("sugNao").onclick=()=>{box.hidden=true;sugAtual=null};
+});
+
 
 /* ---------- acompanhamento do mês ---------- */
 let builtTab=null;
 function mesesAcomp(c){return [hojeYM()].concat(c.meses)}
 function mesDe(ym){return S.meses[ym]||(S.meses[ym]={rec:{},pago:{}})}
-function checks(ym){return F.fixosDoMes(S,ym||hojeYM()).map(f=>({id:f.id,n:f.n||"Sem nome",s:F.fmt(f.v)})).concat(S.faixas.map(f=>({id:f.id,n:f.n||"Sem nome",s:F.fmt(Math.min(f.min,f.max))+" a "+F.fmt(Math.max(f.min,f.max))})))}
+function checks(ym){ym=ym||hojeYM();return F.fixosDoMes(S,ym).slice().sort(F.porVenc).map(f=>({id:f.id,n:f.n||"Sem nome",campo:f.campo,
+  s:(f.venc?"dia "+f.venc+" · ":"")+(f.tipo==="variavel"?F.fmt(F.vMin(f))+" a "+F.fmt(F.vMax(f)):F.fmt(f.v))+(f.tipo==="parcelada"&&f.parc?" · parcela "+F.parcelaNoMes(f,ym)+" de "+f.parc:"")}))}
 function buildTabs(c){
   const ms=mesesAcomp(c);if(!ms.includes(S.tab))S.tab=ms[0];
   $("tabs").innerHTML="";
@@ -477,19 +649,29 @@ function buildMes(){
   const ym=S.tab,d=mesDe(ym),el=$("mes");builtTab=ym;el.innerHTML="";
   const h=document.createElement("h3");h.textContent=F.nomeMes(ym);el.appendChild(h);
   if(!S.renda.length&&!checks(ym).length){el.insertAdjacentHTML("beforeend",'<p class="hint">Cadastre a renda e os gastos em Simular para acompanhar o mês aqui.</p>');return}
-  S.renda.forEach(r=>{
+  const rendaRow=r=>{
     const w=document.createElement("div");w.className="rowin";
     w.innerHTML='<label class="lab" for="m-'+esc(r.id)+'"><span>'+esc(r.n||"Renda")+'</span><small>previsto '+F.fmt(r.v)+'</small></label><div class="inp"><span>R$</span><input id="m-'+esc(r.id)+'" inputmode="decimal" autocomplete="off" placeholder="realizado"></div>';
     const inp=w.querySelector("input");inp.value=d.rec[r.id]||"";
     inp.addEventListener("input",()=>{d.rec[r.id]=inp.value.slice(0,20);changed(true)});
-    el.appendChild(w)});
-  checks(ym).forEach(c=>{
+    el.appendChild(w)};
+  const checkRow=c=>{
     const l=document.createElement("label");l.className="chk";
     const i=document.createElement("input");i.type="checkbox";i.checked=!!d.pago[c.id];
     const t=document.createElement("span");t.className="t";t.textContent=c.n+" paga";const sm=document.createElement("small");sm.textContent=c.s;t.appendChild(sm);
     i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed();
       if(i.checked){MV.pop(l);MV.vibrar(12);const ck=checks(ym);if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}});
-    l.append(i,t);el.appendChild(l)});
+    l.append(i,t);el.appendChild(l)};
+  /* com campos de pagamento: cada campo com a renda dele e, abaixo, o que paga com ela, em ordem de vencimento */
+  if(S.campos.length){
+    const ck=checks(ym),usadas=new Set(),pc=F.porCampo(S,ym,hojeYM());
+    pc.grupos.forEach(g=>{const r=S.renda.find(x=>x.id===g.campo.renda),its=ck.filter(c=>c.campo===g.campo.id);
+      if(!r&&!its.length)return;   // campo sem nada neste mês (o do extra, depois que ele entrou) não aparece
+      el.insertAdjacentHTML("beforeend",'<p class="mgrp"><span>'+esc(g.campo.n||"Sem nome")+'</span><span>'+F.pad(g.dia)+'/'+ym.slice(5)+' · sai '+F.fmt(g.hi)+'</span></p>');
+      if(r){usadas.add(r.id);rendaRow(r)}else if(g.entra)el.insertAdjacentHTML("beforeend",'<p class="hint">Entra '+F.fmt(g.entra)+' (extra a receber)</p>');its.forEach(checkRow)});
+    const ids=new Set(pc.grupos.map(g=>g.campo.id)),resto=ck.filter(c=>!ids.has(c.campo)),rr=S.renda.filter(r=>!usadas.has(r.id));
+    if(resto.length||rr.length){el.insertAdjacentHTML("beforeend",'<p class="mgrp"><span>Sem campo</span></p>');rr.forEach(rendaRow);resto.forEach(checkRow)}
+  }else{S.renda.forEach(rendaRow);checks(ym).forEach(checkRow)}
   el.insertAdjacentHTML("beforeend",'<div class="prog" aria-hidden="true"><i id="mBar"></i></div><div class="sum"><span>Pagos: <b id="mPag"></b></span><span>Recebido: <b id="mRec" class="num"></b></span><span id="mDif"></span></div>');
 }
 
@@ -686,8 +868,7 @@ function paint(){
   setText($("needSub"),c.falta>0?"Cerca de "+F.fmt(Math.ceil(c.falta/c.N))+" por mês até "+F.nomeMes(fim).toLowerCase()+(c.meta-c.melhor>0?"; no melhor caso, "+F.fmt(c.meta-c.melhor)+" no total.":"; no melhor caso não falta nada."):(c.meta?"Sobra "+F.fmt(c.pior-c.meta)+" acima da meta no pior caso.":"Defina uma meta em Simular para ver quanto falta."));
   const sb=$("sobra");setText(sb,c.lo===c.hi?F.fmt(c.sobraPior):F.fmt(c.sobraPior)+" a "+F.fmt(c.sobraMelhor));sb.className="n "+(c.sobraMelhor<0?"bad":c.sobraPior<0?"warn":"good");
   const sai=c.fix+S.dia;setText($("saidas"),c.lo===c.hi?F.fmt(sai+c.hi):F.fmt(sai+c.lo)+" a "+F.fmt(sai+c.hi));
-  setText($("pendTot"),F.fmt(c.pend));setText($("pendTotH"),F.fmt(c.pend)+" em aberto");setText($("fixTot"),F.fmt(c.fix)+" por mês");setText($("rendaTot"),F.fmt(c.renda)+" por mês");
-  setText($("faixaTot"),c.lo===c.hi?F.fmt(c.hi)+" por mês":F.fmt(c.lo)+" a "+F.fmt(c.hi)+" por mês");
+  setText($("pendTot"),F.fmt(c.pend));setText($("pendTotH"),F.fmt(c.pend)+" em aberto");if(dRef){const cm=F.custoMes(S,dRef);setText($("fixTot"),(cm.lo===cm.hi?F.fmt(cm.fix+cm.hi):F.fmt(cm.fix+cm.lo)+" a "+F.fmt(cm.fix+cm.hi))+" em "+F.curtoMes(dRef).toLowerCase())}setText($("rendaTot"),F.fmt(c.renda)+" por mês");
   CAMPOS.forEach(k=>{const el=$("f-"+k);if(document.activeElement!==el)el.value=F.simples(val(k))});
   if(document.activeElement!==$("f-juros"))$("f-juros").value=String(S.juros).replace(".",",");
   if(document.activeElement!==$("f-metames"))$("f-metames").value=S.meta.mes||"";
@@ -711,7 +892,7 @@ function changed(typing){
   paint();if(!typing&&RX)renderExtrato();
   clearTimeout(syT);if(SY.token()){status("Salvando…");syT=setTimeout(()=>sincronizar(),typing?4000:2500)}else status("Salvo neste aparelho");
 }
-function tudo(){renderCopias();buildVerba();buildList("renda");buildList("fixos");buildList("faixas");buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
+function tudo(){renderCopias();buildVerba();buildList("renda");C=F.calcular(S,hojeYM());buildDesp();buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
 async function sincronizar(manual){
   if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Seus dados.");return}
   if(syB)return;syB=true;status("Sincronizando…");
@@ -770,7 +951,7 @@ var AJUDA_ABAS={
 "p": [
 "Escolha o mês nas abas do topo.",
 "Digite o que entrou de verdade em cada renda e marque cada conta quando pagar. A previsão conta o que ainda falta neste mês.",
-"Gasto fixo com <b>a partir de</b> só aparece do mês dele em diante.",
+"Com campos de pagamento, as contas aparecem embaixo do pagamento que as paga (salário, adiantamento), em ordem de vencimento. Despesa com <b>a partir de</b>, parcelada ou única só aparece nos meses dela.",
 "<b>Para confirmar</b>: anote o que precisa conferir no banco (uma cobrança estranha, por exemplo) e marque quando resolver."
 ]
 },
@@ -778,7 +959,9 @@ var AJUDA_ABAS={
 "t": "o Planejar",
 "p": [
 "<b>Hoje e a meta</b>: saldo de hoje, extra a receber, o saldo que quer ter e quando, e o gasto do dia a dia por mês.",
-"Cadastre a <b>renda</b>, os <b>gastos fixos</b> (o botão liga e desliga; <b>a partir de</b> diz o mês em que o gasto começa), os <b>gastos que variam</b> (mínimo e máximo) e as <b>pendências</b> (dívidas paradas).",
+"Cadastre a <b>renda</b> e as <b>despesas</b>. Toque numa despesa para mudar o que é, o valor, o tipo (<b>fixa</b>, <b>variável</b> com mínimo e máximo, <b>parcelada</b> com nº de parcelas, <b>única</b> de um mês só), o vencimento, os meses e com qual pagamento ela é paga. <b>→</b> passa para o outro campo.",
+"<b>Sugerir ordem de pagamento</b> distribui as despesas pelos campos pelo vencimento e pelos valores, para cada campo fechar. Mostra antes o que muda; só vale se tocar em Aplicar. Os campos (dia útil ou dia do mês) mudam em <b>Campos de pagamento</b>.",
+"<b>Pendências</b>: dívidas sem data. Dívida com data entra como despesa única.",
 "<b>Verba em ordem</b>: os envelopes recebem o que sobra, de cima para baixo. Cada um pede um valor (R$) ou uma porcentagem (%), e ↑ ↓ mudam a prioridade. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.",
 "<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
 ],
