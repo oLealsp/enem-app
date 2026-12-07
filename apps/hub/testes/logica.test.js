@@ -299,3 +299,25 @@ test("distância do corte: média com as notas que existem e quanto falta", () =
   R.areas = { MT: { nota: 950 }, CH: { nota: 900 }, CN: { nota: 900 }, LC: { nota: 900 } };
   assert.equal(L.distanciaCorte(g, R).faltam, 0); assert.equal(L.distanciaCorte(g, R).pct, 1);
 });
+
+/* bug de 07/12/2026: a validação cortava a lista em 500 tarefas, 500 eventos e 60 metas, e o que se perdia era o mais novo */
+test("clean não corta tarefas, eventos e metas novas de listas grandes", () => {
+  const tasks = Array.from({ length: 800 }, (_, i) => ({ id: "t" + i, t: "tarefa " + i, l: "hoje", done: i < 700 }));
+  const events = Array.from({ length: 700 }, (_, i) => ({ id: "e" + i, t: "evento " + i, d: "2026-01-01" }));
+  const goals = Array.from({ length: 90 }, (_, i) => ({ id: "g" + i, t: "meta " + i, lista: i % 2 ? "ir" : "" }));
+  const s = L.clean({ v: 3, tasks, events, goals });
+  assert.equal(s.tasks.length, 800); assert.equal(s.tasks[799].id, "t799", "a tarefa mais nova fica");
+  assert.equal(s.events.length, 700); assert.equal(s.events[699].id, "e699");
+  assert.equal(s.goals.length, 90); assert.equal(s.goals[89].id, "g89");
+});
+
+/* bug de 07/12/2026: na sincronização, Resets, Refocos e recomeços feitos no aparelho mais antigo sumiam */
+test("mesclar junta Resets, Refocos e recomeços dos dois aparelhos", () => {
+  const a = L.clean({ v: 3, atualizado: 100, resets: ["2026-12-01", "2026-12-03"], refocos: ["2026-12-02"], restarts: ["2026-11-30"] });
+  const b = L.clean({ v: 3, atualizado: 200, resets: ["2026-12-03", "2026-12-03", "2026-12-05"], refocos: [], restarts: ["2026-12-04"] });
+  const m = L.mesclar(a, b);
+  assert.deepEqual(m.resets, ["2026-12-01", "2026-12-03", "2026-12-03", "2026-12-05"], "no mesmo dia vale a maior contagem");
+  assert.deepEqual(m.refocos, ["2026-12-02"]);
+  assert.deepEqual(m.restarts, ["2026-11-30", "2026-12-04"]);
+  assert.deepEqual(L.mesclar(m, m).resets, m.resets, "juntar de novo não duplica");
+});
