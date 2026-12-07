@@ -72,7 +72,7 @@
       revisao: REVISAO_PADRAO.map(r => r.slice()),
       evitar: EVITAR_PADRAO.slice(),
       impulso: { nome: "", dicas: [], ajuda: "" },
-      restarts: [], mission: "", resets: [], refocos: [],
+      restarts: [], mission: "", resets: [], refocos: [], contagens: [],
       apagados: {}, atualizado: 0
     };
   }
@@ -219,6 +219,31 @@
     return { corte: c, provas, media: mediaP, n: tem.length, faltam: mediaP == null ? null : Math.max(0, c.corte - mediaP), pct: mediaP == null ? 0 : Math.min(1, mediaP / c.corte) };
   }
 
+  /* ---------- contagem regressiva (Início) ----------
+     Cada data: { id, t (nome), d (AAAA-MM-DD), h (HH:MM; vazio = começo do dia), p (principal: fica em destaque) }. */
+  function cleanContagem(c) {
+    if (!c || typeof c !== "object" || !okDate(c.d)) return null;
+    return { id: str(c.id, 20) || uid(), t: str(c.t, 80), d: c.d, h: okHM(c.h) ? c.h : "", p: c.p === true };
+  }
+  /* momento da data em milissegundos (hora local do aparelho) */
+  const momento = c => { const [a, b, d] = c.d.split("-").map(Number); return new Date(a, b - 1, d, c.h ? +c.h.slice(0, 2) : 0, c.h ? +c.h.slice(3, 5) : 0).getTime(); };
+  /* quanto falta de agora (ms) até a data. Os minutos arredondam para cima: zera só na hora exata.
+     { dias, horas, min, passou, hoje (passou, mas ainda é o dia), diasPassados } */
+  function faltaPara(c, agora) {
+    const ms = momento(c) - agora;
+    if (ms > 0) { const m = Math.ceil(ms / 6e4); return { dias: Math.floor(m / 1440), horas: Math.floor(m % 1440 / 60), min: m % 60, passou: false, hoje: false, diasPassados: 0 }; }
+    const dp = diasAte(iso(new Date(agora)), c.d);
+    return { dias: 0, horas: 0, min: 0, passou: true, hoje: dp === 0, diasPassados: dp };
+  }
+  /* a principal (a marcada; sem marca, a próxima que vem) e as outras: as que vêm por data, depois as que já passaram */
+  function ordemContagens(lista, agora) {
+    const vem = lista.filter(c => momento(c) > agora).sort((a, b) => momento(a) - momento(b));
+    const foi = lista.filter(c => momento(c) <= agora).sort((a, b) => momento(b) - momento(a));
+    const todas = vem.concat(foi);
+    const principal = todas.find(c => c.p) || todas[0] || null;
+    return { principal, outras: todas.filter(c => c !== principal) };
+  }
+
   /* Limites altos de propósito: só protegem contra arquivo quebrado. Os antigos (500 tarefas, 500 eventos, 60 metas…)
      cortavam o que era criado por último, porque item novo entra no fim da lista (bug de 07/12/2026). */
   /* Aceita o estado salvo (v3), o do artefato antigo (v2) e o arquivo exportado ({tipo, dados} ou {s}). */
@@ -246,6 +271,7 @@
     o.mission = str(src.mission, 300);
     o.resets = Array.isArray(src.resets) ? src.resets.filter(okDate).slice(-5000) : [];
     o.refocos = Array.isArray(src.refocos) ? src.refocos.filter(okDate).slice(-5000) : [];
+    const ct = arr(src.contagens, 200); o.contagens = ct ? ct.map(cleanContagem).filter(Boolean) : [];
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
     o.atualizado = num(src.atualizado) ? src.atualizado : 0;
@@ -344,7 +370,7 @@
     const apagados = Object.assign({}, velho.apagados, novo.apagados);
     const lista = (n, v) => { const m = new Map(); v.forEach(x => m.set(x.id, x)); n.forEach(x => m.set(x.id, x)); return [...m.values()].filter(x => !apagados[x.id]); };
     const o = JSON.parse(JSON.stringify(novo));
-    ["apps", "tasks", "events", "goals"].forEach(k => { o[k] = JSON.parse(JSON.stringify(lista(novo[k] || [], velho[k] || []))); });
+    ["apps", "tasks", "events", "goals", "contagens"].forEach(k => { o[k] = JSON.parse(JSON.stringify(lista(novo[k] || [], velho[k] || []))); });
     const hv = new Map((velho.habits || []).map(h => [h.id, h]));
     o.habits = lista(novo.habits || [], velho.habits || []).map(h => {
       const x = JSON.parse(JSON.stringify(h)), y = hv.get(h.id);
@@ -355,6 +381,9 @@
     });
     /* Reset, Refoco e recomeço: registros de datas dos dois aparelhos (no mesmo dia, vale a maior contagem) */
     ["restarts", "resets", "refocos"].forEach(k => { o[k] = juntarDatas(a[k], b[k]); });
+    /* só uma principal: vale a do aparelho que mudou por último */
+    const pNovo = (novo.contagens || []).find(c => c.p);
+    if (pNovo) o.contagens.forEach(c => { if (c.id !== pNovo.id) c.p = false; });
     o.apagados = apagados;
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
@@ -377,7 +406,8 @@
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
-    decidirSync, mesclar, juntarDatas
+    decidirSync, mesclar, juntarDatas,
+    cleanContagem, faltaPara, ordemContagens
   };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.HubLogica = L;
 })(typeof window !== "undefined" ? window : this);

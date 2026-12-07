@@ -76,7 +76,8 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
       lista: "", destaque: true, arte: "relogio", foto: true, data: "2027-11-07",
       subs: [{ id: "u1", t: "Matemática afiada", inds: [{ id: "i1", k: "questoes", f: "MT", n: "", alvo: 300, atual: 0 }, { id: "i2", k: "manual", f: "", n: "Redações", alvo: 20, atual: 4 }] }], ref: "fea-usp" },
       { id: "g2", t: "Lugar", why: "", hz: "sonho", a: "", steps: [], lista: "ir", destaque: false, arte: "mar", foto: false, data: "", subs: [], ref: "" }],
-    habits: [L.newHabit({ id: "h1", n: "Ler", type: "num", unit: "folhas", target: 10, created: "2026-11-01", log: { "2026-12-01": 12 }, notes: { "2026-12-01": "bom" } })] });
+    habits: [L.newHabit({ id: "h1", n: "Ler", type: "num", unit: "folhas", target: 10, created: "2026-11-01", log: { "2026-12-01": 12 }, notes: { "2026-12-01": "bom" } })],
+    contagens: [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true }, { id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: false }] });
   const o = L.clean(x);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
   assert.equal(o.nome, "Pessoa");
@@ -84,4 +85,5 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.equal(o.events[0].t, "Evento"); assert.equal(o.events[0].r, "weekly");
   assert.deepEqual(o.goals, x.goals, "metas, mural, submetas e indicadores");
   assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
+  assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
 });

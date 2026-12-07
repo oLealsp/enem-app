@@ -321,3 +321,51 @@ test("mesclar junta Resets, Refocos e recomeços dos dois aparelhos", () => {
   assert.deepEqual(m.restarts, ["2026-11-30", "2026-12-04"]);
   assert.deepEqual(L.mesclar(m, m).resets, m.resets, "juntar de novo não duplica");
 });
+
+/* ---------- contagem regressiva ---------- */
+const momentoLocal = (a, m, d, h, mi) => new Date(a, m - 1, d, h || 0, mi || 0).getTime();
+
+test("contagem: dias, horas e minutos até a data (minutos arredondam para cima)", () => {
+  const c = { id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true };
+  const f = L.faltaPara(c, momentoLocal(2027, 11, 5, 10, 0));
+  assert.deepEqual([f.dias, f.horas, f.min, f.passou], [2, 3, 30, false]);
+  const g = L.faltaPara(c, momentoLocal(2027, 11, 7, 13, 29) + 1000);
+  assert.deepEqual([g.dias, g.horas, g.min, g.passou], [0, 0, 1, false], "faltando 59 s ainda mostra 1 min");
+  const sem = L.faltaPara({ d: "2027-01-01", h: "" }, momentoLocal(2026, 12, 31, 23, 0));
+  assert.deepEqual([sem.dias, sem.horas, sem.min], [0, 1, 0], "sem hora conta até o começo do dia");
+});
+
+test("contagem: data que passou diz se é hoje e há quantos dias foi", () => {
+  const c = { d: "2027-11-07", h: "13:30" };
+  const hoje = L.faltaPara(c, momentoLocal(2027, 11, 7, 18, 0));
+  assert.equal(hoje.passou, true); assert.equal(hoje.hoje, true);
+  const depois = L.faltaPara(c, momentoLocal(2027, 11, 10, 9, 0));
+  assert.equal(depois.hoje, false); assert.equal(depois.diasPassados, 3);
+});
+
+test("contagem: a principal é a marcada; sem marca, a mais próxima; as passadas vão para o fim", () => {
+  const agora = momentoLocal(2027, 1, 1);
+  const a = { id: "a", t: "A", d: "2027-06-01", h: "", p: false }, b = { id: "b", t: "B", d: "2027-02-01", h: "", p: false };
+  const foi = { id: "f", t: "Foi", d: "2026-12-01", h: "", p: false }, m = { id: "m", t: "M", d: "2027-11-07", h: "13:30", p: true };
+  let r = L.ordemContagens([a, foi, m, b], agora);
+  assert.equal(r.principal.id, "m"); assert.deepEqual(r.outras.map(x => x.id), ["b", "a", "f"]);
+  r = L.ordemContagens([a, foi, b], agora);
+  assert.equal(r.principal.id, "b", "sem principal marcada, vale a próxima");
+  assert.equal(L.ordemContagens([], agora).principal, null);
+});
+
+test("contagem: validação guarda as datas, aceita estado antigo sem contagens e descarta só o que não tem data", () => {
+  const D = L.padrao(); delete D.contagens;
+  assert.deepEqual(L.clean(D).contagens, [], "estado de antes da contagem");
+  const o = L.clean(Object.assign(L.padrao(), { contagens: [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true }, { id: "c2", t: "Viagem", d: "2027-07-10" }, { t: "quebrada", d: "ontem" }] }));
+  assert.deepEqual(o.contagens, [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true }, { id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: false }]);
+  assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))).contagens, o.contagens, "validar de novo não muda nada");
+});
+
+test("contagem: sincronização junta as datas dos dois aparelhos, respeita o apagado e mantém uma principal", () => {
+  const a = Object.assign(L.padrao(), { atualizado: 10, contagens: [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "", p: true }, { id: "c3", t: "Apagar", d: "2027-03-01", h: "", p: false }] });
+  const b = Object.assign(L.padrao(), { atualizado: 20, apagados: { c3: 15 }, contagens: [{ id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: true }] });
+  const o = L.mesclar(a, b);
+  assert.deepEqual(o.contagens.map(c => c.id).sort(), ["c1", "c2"]);
+  assert.deepEqual(o.contagens.filter(c => c.p).map(c => c.id), ["c2"], "vale a principal do aparelho mais novo");
+});
