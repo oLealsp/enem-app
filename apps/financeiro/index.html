@@ -82,6 +82,8 @@ th:first-child,td:first-child{text-align:left} th{font-size:12.5px;color:var(--m
 .item .duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .item.faixa{grid-template-columns:minmax(0,1fr) 210px 36px}
 .item .nmw{display:flex;flex-direction:column}
+.item .desde{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:4px}
+.item .desde input{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:32px;color-scheme:dark}
 .item .nm{width:100%;border:0;border-bottom:1.5px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:6px 0}
 .item .nm:focus{outline:none;border-bottom-color:var(--accent)}
 .item small{color:var(--muted);font-size:12.5px;line-height:1.3}
@@ -439,6 +441,11 @@ function buildList(kind){
     nm.addEventListener("blur",()=>{builtTab=null;paint()});
     nmw.appendChild(nm);
     if(it.nota){const sm=document.createElement("small");sm.textContent=it.nota;nmw.appendChild(sm)}
+    if(kind==="fixos"){ /* mês em que o gasto começa (vazio = já vale); antes dele não aparece no Mês nem conta na previsão */
+      const lb=document.createElement("label");lb.className="desde";lb.textContent="a partir de";
+      const mi=document.createElement("input");mi.type="month";mi.value=it.desde||"";mi.setAttribute("aria-label","A partir de qual mês "+(it.n||"este gasto")+" conta");
+      mi.addEventListener("change",()=>{it.desde=F.okMes(mi.value)?mi.value:"";mi.value=it.desde;builtTab=null;changed()});
+      lb.appendChild(mi);nmw.appendChild(lb)}
     row.appendChild(nmw);
     if(L.duo){const d=document.createElement("div");d.className="duo";d.append(valInp(it,"min","Mínimo"),valInp(it,"max","Máximo"));row.appendChild(d)}
     else row.appendChild(valInp(it,"v","Valor"));
@@ -458,30 +465,30 @@ $("undoBtn").addEventListener("click",()=>{if(!lastRemoved)return;const r=lastRe
 let builtTab=null;
 function mesesAcomp(c){return [hojeYM()].concat(c.meses)}
 function mesDe(ym){return S.meses[ym]||(S.meses[ym]={rec:{},pago:{}})}
-function checks(){return S.fixos.filter(f=>f.on).map(f=>({id:f.id,n:f.n||"Sem nome",s:F.fmt(f.v)})).concat(S.faixas.map(f=>({id:f.id,n:f.n||"Sem nome",s:F.fmt(Math.min(f.min,f.max))+" a "+F.fmt(Math.max(f.min,f.max))})))}
+function checks(ym){return F.fixosDoMes(S,ym||hojeYM()).map(f=>({id:f.id,n:f.n||"Sem nome",s:F.fmt(f.v)})).concat(S.faixas.map(f=>({id:f.id,n:f.n||"Sem nome",s:F.fmt(Math.min(f.min,f.max))+" a "+F.fmt(Math.max(f.min,f.max))})))}
 function buildTabs(c){
   const ms=mesesAcomp(c);if(!ms.includes(S.tab))S.tab=ms[0];
   $("tabs").innerHTML="";
   ms.forEach(ym=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.ym=ym;b.setAttribute("aria-selected",String(S.tab===ym));
-    const d=S.meses[ym],ck=checks();b.textContent=F.curtoMes(ym)+(ym.slice(0,4)!==hojeYM().slice(0,4)?" "+ym.slice(2,4):"")+(d&&ck.length&&ck.every(x=>d.pago[x.id])?" ✓":"");
+    const d=S.meses[ym],ck=checks(ym);b.textContent=F.curtoMes(ym)+(ym.slice(0,4)!==hojeYM().slice(0,4)?" "+ym.slice(2,4):"")+(d&&ck.length&&ck.every(x=>d.pago[x.id])?" ✓":"");
     b.addEventListener("click",()=>{S.tab=ym;builtTab=null;changed()});$("tabs").appendChild(b)});
 }
 function buildMes(){
   const ym=S.tab,d=mesDe(ym),el=$("mes");builtTab=ym;el.innerHTML="";
   const h=document.createElement("h3");h.textContent=F.nomeMes(ym);el.appendChild(h);
-  if(!S.renda.length&&!checks().length){el.insertAdjacentHTML("beforeend",'<p class="hint">Cadastre a renda e os gastos em Simular para acompanhar o mês aqui.</p>');return}
+  if(!S.renda.length&&!checks(ym).length){el.insertAdjacentHTML("beforeend",'<p class="hint">Cadastre a renda e os gastos em Simular para acompanhar o mês aqui.</p>');return}
   S.renda.forEach(r=>{
     const w=document.createElement("div");w.className="rowin";
     w.innerHTML='<label class="lab" for="m-'+esc(r.id)+'"><span>'+esc(r.n||"Renda")+'</span><small>previsto '+F.fmt(r.v)+'</small></label><div class="inp"><span>R$</span><input id="m-'+esc(r.id)+'" inputmode="decimal" autocomplete="off" placeholder="realizado"></div>';
     const inp=w.querySelector("input");inp.value=d.rec[r.id]||"";
     inp.addEventListener("input",()=>{d.rec[r.id]=inp.value.slice(0,20);changed(true)});
     el.appendChild(w)});
-  checks().forEach(c=>{
+  checks(ym).forEach(c=>{
     const l=document.createElement("label");l.className="chk";
     const i=document.createElement("input");i.type="checkbox";i.checked=!!d.pago[c.id];
     const t=document.createElement("span");t.className="t";t.textContent=c.n+" paga";const sm=document.createElement("small");sm.textContent=c.s;t.appendChild(sm);
     i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed();
-      if(i.checked){MV.pop(l);MV.vibrar(12);const ck=checks();if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}});
+      if(i.checked){MV.pop(l);MV.vibrar(12);const ck=checks(ym);if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}});
     l.append(i,t);el.appendChild(l)});
   el.insertAdjacentHTML("beforeend",'<div class="prog" aria-hidden="true"><i id="mBar"></i></div><div class="sum"><span>Pagos: <b id="mPag"></b></span><span>Recebido: <b id="mRec" class="num"></b></span><span id="mDif"></span></div>');
 }
@@ -572,10 +579,10 @@ function paintCen(){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cen-k]");if(!b||b.dataset.cenK===S.cen)return;S.cen=b.dataset.cenK;MV.vibrar(10);changed()});
 function paintVerba(){
-  const c=F.cenario(S,S.cen),d=F.distribuirVerba(c.livre,S.verba),fila=F.filaCompras(S.compras,d,hojeYM());V={c,d,fila};
+  const ref=C&&C.meses[0]||F.somaMes(hojeYM(),1),c=F.cenario(S,S.cen,ref),d=F.distribuirVerba(c.livre,S.verba),fila=F.filaCompras(S.compras,d,hojeYM());V={c,d,fila};
   paintCen();
   const vl=$("vLivre");setText(vl,F.fmt(c.livre));vl.className="vl num "+(c.livre<0?"bad":"");
-  setText($("vConta"),S.renda.length?"Renda "+F.fmt(c.renda)+" − contas "+F.fmt(c.contas)+" · "+c.nome.toLowerCase():"Cadastre a renda e as contas em Planejar.");
+  setText($("vConta"),S.renda.length?"Renda "+F.fmt(c.renda)+" − contas "+F.fmt(c.contas)+" · "+c.nome.toLowerCase()+(F.somaFixos(S,ref)!==F.somaFixos(S,hojeYM())?" · a partir de "+F.nomeMes(ref).toLowerCase():""):"Cadastre a renda e as contas em Planejar.");
   const env=['<div class="env contas"><span>Contas <span class="hint">· primeiro</span></span><span class="ev num">'+F.fmt(c.contas)+'</span><span class="bar"><i style="width:100%"></i></span></div>']
     .concat(d.itens.map(i=>'<div class="env'+(i.falta>0?" falta":"")+'"><span>'+esc(i.n||"Sem nome")+(i.compra?' <span class="hint">· compras</span>':'')+'</span><span class="ev num">'+F.fmt(i.recebe)+'</span><span class="bar"><i style="width:'+(i.quer?Math.min(100,i.recebe/i.quer*100):0).toFixed(1)+'%"></i></span>'+(i.falta>0?'<small>Não cabe: faltam '+F.fmt(i.falta)+'</small>':'')+'</div>'));
   if(d.itens.length&&d.sobra>0)env.push('<div class="env"><span>Sobra solta</span><span class="ev num">'+F.fmt(d.sobra)+'</span></div>');
@@ -686,9 +693,9 @@ function paint(){
   if(document.activeElement!==$("f-metames"))$("f-metames").value=S.meta.mes||"";
   const w=$("limWarn");
   if(c.passaLimite>-1){w.hidden=false;setText(w,"No pior caso a conta passa do limite de "+F.fmt(S.limite)+" "+(c.passaLimite===0?"já hoje":"em "+F.nomeMes(c.meses[c.passaLimite-1]).toLowerCase())+", mesmo sem contar as pendências. Abaixo do limite o banco pode recusar pagamentos e cobra juros de excesso.")}else w.hidden=true;
-  setText($("projHint"),"Linha cheia: pior caso"+(c.lo!==c.hi?" (gastos que variam no máximo, "+F.fmt(c.hi)+")":"")+". Tracejada: melhor caso"+(c.lo!==c.hi?" ("+F.fmt(c.lo)+")":"")+". As pendências que você deve saem no início; cada mês soma a renda e tira gastos fixos, gastos que variam, dia a dia"+(S.juros?" e juros do limite (cerca de "+String(S.juros).replace(".",",")+"% ao mês sobre o que estiver negativo: "+F.fmt(c.P.j)+" no pior caso)":"")+".");
+  setText($("projHint"),"Linha cheia: pior caso"+(c.lo!==c.hi?" (gastos que variam no máximo, "+F.fmt(c.hi)+")":"")+". Tracejada: melhor caso"+(c.lo!==c.hi?" ("+F.fmt(c.lo)+")":"")+". Começa no saldo de hoje com o extra a receber, o que falta receber neste mês e menos o que falta pagar (aba Mês); as pendências que você deve saem no início; cada mês soma a renda e tira os gastos fixos daquele mês, gastos que variam, dia a dia"+(S.juros?" e juros do limite (cerca de "+String(S.juros).replace(".",",")+"% ao mês sobre o que estiver negativo: "+F.fmt(c.P.j)+" no pior caso)":"")+".");
   buildTabs(c);if(builtTab!==S.tab)buildMes();
-  const d=mesDe(S.tab),ck=checks(),n=ck.filter(x=>d.pago[x.id]).length,rec=S.renda.reduce((a,r)=>a+F.parseValor(d.rec[r.id]||""),0),prev=c.renda;
+  const d=mesDe(S.tab),ck=checks(S.tab),n=ck.filter(x=>d.pago[x.id]).length,rec=S.renda.reduce((a,r)=>a+F.parseValor(d.rec[r.id]||""),0),prev=c.renda;
   if($("mBar")){$("mBar").style.width=(ck.length?n*100/ck.length:0)+"%";setText($("mPag"),n+" de "+ck.length);setText($("mRec"),F.fmt(rec)+" de "+F.fmt(prev));
     const algum=S.renda.some(r=>d.rec[r.id]);setText($("mDif"),!algum?"":(rec>=prev?"Acima do previsto em "+F.fmt(rec-prev):"Abaixo do previsto em "+F.fmt(prev-rec)))}
   const k=S.conf.filter(x=>x.ok).length;$("confBar").style.width=(S.conf.length?k*100/S.conf.length:0)+"%";setText($("confTxt"),S.conf.length?k+" de "+S.conf.length+" confirmados":"");
@@ -762,7 +769,8 @@ var AJUDA_ABAS={
 "t": "o Mês",
 "p": [
 "Escolha o mês nas abas do topo.",
-"Digite o que entrou de verdade em cada renda e marque cada conta quando pagar.",
+"Digite o que entrou de verdade em cada renda e marque cada conta quando pagar. A previsão conta o que ainda falta neste mês.",
+"Gasto fixo com <b>a partir de</b> só aparece do mês dele em diante.",
 "<b>Para confirmar</b>: anote o que precisa conferir no banco (uma cobrança estranha, por exemplo) e marque quando resolver."
 ]
 },
@@ -770,7 +778,7 @@ var AJUDA_ABAS={
 "t": "o Planejar",
 "p": [
 "<b>Hoje e a meta</b>: saldo de hoje, extra a receber, o saldo que quer ter e quando, e o gasto do dia a dia por mês.",
-"Cadastre a <b>renda</b>, os <b>gastos fixos</b> (o botão liga e desliga), os <b>gastos que variam</b> (mínimo e máximo) e as <b>pendências</b> (dívidas paradas).",
+"Cadastre a <b>renda</b>, os <b>gastos fixos</b> (o botão liga e desliga; <b>a partir de</b> diz o mês em que o gasto começa), os <b>gastos que variam</b> (mínimo e máximo) e as <b>pendências</b> (dívidas paradas).",
 "<b>Verba em ordem</b>: os envelopes recebem o que sobra, de cima para baixo. Cada um pede um valor (R$) ou uma porcentagem (%), e ↑ ↓ mudam a prioridade. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.",
 "<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
 ],

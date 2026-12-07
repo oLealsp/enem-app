@@ -67,7 +67,8 @@
     o.review = arr(src.review).filter(r => r && typeof r.q === "string" && okData(r.due)).slice(0, 3000);
     o.gen = arr(src.gen).filter(t => t && typeof t.id === "string" && Array.isArray(t.p) && Array.isArray(t.q)).slice(-12);
     o.evals = arr(src.evals).filter(e => e && okData(e.d)).slice(-60);
-    Object.keys(obj(src.days)).filter(okData).sort().slice(-150).forEach(k => { o.days[k] = limparDia(obj(src.days[k])); if (o.days[k].kind === undefined) delete o.days[k].kind; });
+    Object.keys(obj(src.days)).filter(okData).sort().slice(-5000)   /* eram 150 dias: o histórico mais antigo sumia (bug de 07/12/2026) */
+      .forEach(k => { o.days[k] = limparDia(obj(src.days[k])); if (o.days[k].kind === undefined) delete o.days[k].kind; });
     ["c", "d", "g"].forEach(k => { const c = obj(obj(src.cal)[k]); o.cal[k] = { ok: num(c.ok) ? c.ok : 0, n: num(c.n) ? c.n : 0 }; });
     return o;
   }

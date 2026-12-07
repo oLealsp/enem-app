@@ -33,27 +33,43 @@
     return out;
   }
 
+  /* ---------- gastos fixos por mês ----------
+     Um gasto fixo pode começar num mês (desde: "AAAA-MM"); antes disso ele não aparece nem conta (desde 07/12/2026). */
+  const ativoNoMes = (f, ym) => !!f.on && (!f.desde || !ym || f.desde <= ym);
+  const fixosDoMes = (S, ym) => S.fixos.filter(f => ativoNoMes(f, ym));
+  const somaFixos = (S, ym) => fixosDoMes(S, ym).reduce((a, f) => a + f.v, 0);
+  /* o que ainda falta neste mês: renda sem valor recebido anotado e gastos (fixos e que variam) não marcados como pagos */
+  function restoDoMes(S, ym) {
+    const d = (S.meses && S.meses[ym]) || { rec: {}, pago: {} };
+    const receber = S.renda.reduce((a, r) => a + (String(d.rec[r.id] || "").trim() ? 0 : r.v), 0);
+    const fix = fixosDoMes(S, ym).reduce((a, f) => a + (d.pago[f.id] ? 0 : f.v), 0);
+    const fx = S.faixas.filter(f => !d.pago[f.id]);
+    return { receber, fix, lo: fx.reduce((a, f) => a + Math.min(f.min, f.max), 0), hi: fx.reduce((a, f) => a + Math.max(f.min, f.max), 0) };
+  }
+
   /* ---------- previsão ----------
-     Cada mês: soma a renda e tira gastos fixos ligados, gastos de faixa (mínimo no melhor caso, máximo no pior),
-     dia a dia e juros do cheque especial (sobre o que estiver negativo, até o limite). Pendências que você deve saem no início. */
+     Começa no saldo de hoje + extra a receber + o que falta receber neste mês − o que falta pagar neste mês (aba Mês).
+     Cada mês seguinte: soma a renda e tira os gastos fixos ligados daquele mês, gastos de faixa (mínimo no melhor caso,
+     máximo no pior), dia a dia e juros do cheque especial (sobre o que estiver negativo, até o limite). Pendências que você deve saem no início. */
   function calcular(S, hojeYM) {
     const meses = horizonte(S.meta && S.meta.mes, hojeYM), N = meses.length;
     const renda = S.renda.reduce((a, r) => a + r.v, 0);
-    const fix = S.fixos.reduce((a, f) => a + (f.on ? f.v : 0), 0);
+    const fix = somaFixos(S, meses[0]);
     const lo = S.faixas.reduce((a, f) => a + Math.min(f.min, f.max), 0), hi = S.faixas.reduce((a, f) => a + Math.max(f.min, f.max), 0);
     const pend = S.pend.reduce((a, p) => a + (p.pago ? 0 : p.v), 0);
     const taxa = (S.juros || 0) / 100;
     const sobra = c => renda - fix - c - S.dia;
-    function serie(c) {
-      let a = S.saldo + S.extra, j = 0; const acc = [a];
-      for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + sobra(c) - ji; acc.push(a); }
+    const resto = restoDoMes(S, hojeYM);
+    function serie(c, cHoje) {
+      let a = S.saldo + S.extra + resto.receber - resto.fix - cHoje, j = 0; const acc = [a];
+      for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + renda - somaFixos(S, meses[i]) - c - S.dia - ji; acc.push(a); }
       return { acc, fin: acc.map(v => v - pend), j };
     }
-    const P = serie(hi), M = serie(lo), meta = (S.meta && S.meta.v) || 0;
+    const P = serie(hi, resto.hi), M = serie(lo, resto.lo), meta = (S.meta && S.meta.v) || 0;
     const pior = P.fin[N], melhor = M.fin[N];
     const estado = pior >= meta ? "good" : melhor >= meta ? "warn" : "bad";
     const passaLimite = S.limite > 0 ? P.acc.findIndex(v => v < -S.limite) : -1;
-    return { meses, N, renda, fix, lo, hi, pend, sobraPior: sobra(hi), sobraMelhor: sobra(lo), P, M, pior, melhor, meta, estado, falta: Math.max(0, meta - pior), passaLimite };
+    return { meses, N, renda, fix, lo, hi, pend, resto, sobraPior: sobra(hi), sobraMelhor: sobra(lo), P, M, pior, melhor, meta, estado, falta: Math.max(0, meta - pior), passaLimite };
   }
 
   /* ---------- extrato ---------- */
@@ -119,11 +135,11 @@
   const cenPadrao = () => ({ cons: { r: 3, c: 10 }, pess: { r: 25, c: 50 } });
   const abaixo10 = c => Math.floor(Math.round(c) / 1000) * 1000;
   const acima10 = c => Math.ceil(Math.round(c) / 1000) * 1000;
-  function cenario(S, cen) {
+  function cenario(S, cen, ym) {   // ym: mês de referência (só conta os gastos fixos que já começaram)
     cen = CENARIOS.indexOf(cen) > -1 ? cen : "conservador";
     const cfg = S.cenCfg || cenPadrao();
     const renda = S.renda.reduce((a, r) => a + r.v, 0);
-    const fix = S.fixos.reduce((a, f) => a + (f.on ? f.v : 0), 0);
+    const fix = somaFixos(S, ym);
     const media = S.faixas.reduce((a, f) => a + Math.round((f.min + f.max) / 2), 0);
     const hi = S.faixas.reduce((a, f) => a + Math.max(f.min, f.max), 0);
     let r = renda, c = fix + media + (S.dia || 0);
@@ -173,7 +189,9 @@
   const cent = x => (num(x) ? Math.round(x) : 0);
   const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
   const uid = () => "i" + Math.random().toString(36).slice(2, 9);
-  const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 60).map(f) : []);
+  /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
+     mais novo, que entra no fim (bug de 07/12/2026) */
+  const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
   const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
@@ -186,14 +204,14 @@
     o.meta = { v: cent(mt.v), mes: okMes(mt.mes) ? mt.mes : "" };
     o.renda = lista(src.renda, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), nota: str(r.nota, 90) }));
     o.faixas = lista(src.faixas, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), min: cent(r.min), max: cent(r.max), nota: str(r.nota, 90) }));
-    o.fixos = lista(src.fixos, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), on: r.on !== false, nota: str(r.nota, 90) }));
+    o.fixos = lista(src.fixos, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), on: r.on !== false, nota: str(r.nota, 90), desde: okMes(r.desde) ? r.desde : "" }));
     o.pend = lista(src.pend, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 60), v: cent(r.v), pago: r.pago === true, nota: str(r.nota, 90) }));
     o.conf = lista(src.conf, r => ({ id: str(r.id, 20) || uid(), t: str(r.t, 200), ok: r.ok === true }));
     const ms = src.meses && typeof src.meses === "object" ? src.meses : {};
-    Object.keys(ms).filter(okMes).slice(-36).forEach(k => {
+    Object.keys(ms).filter(okMes).sort().slice(-120).forEach(k => {
       const m = ms[k] || {}, rec = {}, pago = {};
-      Object.keys(m.rec || {}).slice(0, 30).forEach(i => { if (typeof m.rec[i] === "string") rec[i.slice(0, 20)] = m.rec[i].slice(0, 20); });
-      Object.keys(m.pago || {}).slice(0, 80).forEach(i => { if (m.pago[i] === true) pago[i.slice(0, 20)] = true; });
+      Object.keys(m.rec || {}).slice(0, 2000).forEach(i => { if (typeof m.rec[i] === "string") rec[i.slice(0, 20)] = m.rec[i].slice(0, 20); });
+      Object.keys(m.pago || {}).slice(0, 2000).forEach(i => { if (m.pago[i] === true) pago[i.slice(0, 20)] = true; });
       o.meses[k] = { rec, pago };
     });
     o.extrato = (Array.isArray(src.extrato) ? src.extrato : []).filter(t => t && okData(t.d) && num(t.v)).slice(-3000).map(t => ({ d: t.d, n: str(t.n, 80), v: Math.round(t.v), c: str(t.c, 30) || "outros" }));
@@ -202,7 +220,7 @@
     const cc = src.cenCfg && typeof src.cenCfg === "object" ? src.cenCfg : {}, pc = (x, d, mx) => (num(x) ? Math.max(0, Math.min(mx, Math.round(x))) : d);
     o.cenCfg = { cons: { r: pc((cc.cons || {}).r, 3, 90), c: pc((cc.cons || {}).c, 10, 300) }, pess: { r: pc((cc.pess || {}).r, 25, 90), c: pc((cc.pess || {}).c, 50, 300) } };
     o.verba = lista(src.verba, r => { const modo = r.modo === "pct" ? "pct" : "valor"; return { id: str(r.id, 20) || uid(), n: str(r.n, 40), modo, v: modo === "pct" ? pc(r.v, 0, 100) : Math.max(0, cent(r.v)), compra: r.compra === true }; });
-    o.compras = (Array.isArray(src.compras) ? src.compras : []).filter(r => r && typeof r === "object").slice(0, 300).map(r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 80), preco: Math.max(0, cent(r.preco)), link: okLink(r.link), cat: str(r.cat, 20), feito: okData(r.feito) ? r.feito : "" }));
+    o.compras = (Array.isArray(src.compras) ? src.compras : []).filter(r => r && typeof r === "object").slice(0, 5000).map(r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 80), preco: Math.max(0, cent(r.preco)), link: okLink(r.link), cat: str(r.cat, 20), feito: okData(r.feito) ? r.feito : "" }));
     return o;
   }
   /* Junta dois aparelhos: valores e listas do mais recente; meses juntam os pagamentos marcados; extratos se somam sem repetir. */
@@ -218,6 +236,6 @@
     return o;
   }
 
-  const F = { parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
+  const F = { ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);

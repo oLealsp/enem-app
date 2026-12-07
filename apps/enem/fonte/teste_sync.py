@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8776'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://localhost:8776/index.html';f=[];err=[]
 TOK='github_pat_'+'A'*40
-REPO={}
+REPO={};CONFLITO=[False]  # CONFLITO[0]=True: todo envio responde 409, como se outro aparelho gravasse sempre antes
 def ok(c,m):
     print(('OK   ' if c else 'FALHA ')+m)
     if not c:f.append(m)
@@ -20,7 +20,7 @@ def gh(route):
         return route.fulfill(status=200,body=json.dumps({'sha':sha,'content':c,'encoding':'base64'}),headers=h)
     if req.method=='PUT':
         b=json.loads(req.post_data);cur=REPO.get(path)
-        if cur and b.get('sha')!=cur[1]:return route.fulfill(status=409,body='{}',headers=h)
+        if CONFLITO[0] or (cur and b.get('sha')!=cur[1]):return route.fulfill(status=409,body='{}',headers=h)
         sha=hashlib.sha1((b['content']+str(time.time())).encode()).hexdigest();REPO[path]=(b['content'],sha)
         return route.fulfill(status=201 if not cur else 200,body=json.dumps({'content':{'sha':sha}}),headers=h)
 def novo(b):
@@ -64,5 +64,10 @@ try:
     ok(any(k.startswith('fotos/') for k in REPO),'foto do caderno enviada ao repositório')
     sync(B);B.evaluate("__t.S().trSel='Probabilidade'");B.evaluate('location.hash="#conteudo"');B.wait_for_timeout(1500)
     ok(B.evaluate("(document.querySelector('img[data-foto]')||{}).src||''").startswith('data:image/jpeg'),'foto aparece no notebook')
+    # bug de 07/12/2026: três conflitos seguidos deixavam "Sincronizando…" parado na tela, sem aviso
+    antes=REPO['progresso.json'];CONFLITO[0]=True;sync(A);CONFLITO[0]=False
+    st=A.text_content('#sy-st');ok('Sincronizando' not in st and 'outro aparelho' in st,'conflito seguido: avisa em vez de ficar parado ('+st+')')
+    ok(REPO['progresso.json']==antes,'conflito seguido: nada é gravado por cima')
+    sync(A);ok('Última sincronização' in A.text_content('#sy-st'),'tocar de novo sincroniza')
     print('ERROS',err,'FALHAS',len(f))
 finally: srv.terminate()

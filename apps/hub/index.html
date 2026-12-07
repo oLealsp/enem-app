@@ -1175,14 +1175,14 @@ function refRender(){
 }
 function startSos(){Q={k:"sos",step:"breath",i:0,tm:[]}; $("sheet").hidden=false; sosRender()}
 function startRefoco(){Q={k:"ref",step:0,tm:[],mission:S.mission||"",act:"",avoid:[],urge:false}; $("sheet").hidden=false; refRender()}
-function endSos(){S.resets.push(today()); if(S.resets.length>500) S.resets.shift(); closeSheet(); toast("Reset feito. Volta pro Agora, uma coisa só.",null); commit()}
+function endSos(){S.resets.push(today()); if(S.resets.length>5000) S.resets.shift(); closeSheet(); toast("Reset feito. Volta pro Agora, uma coisa só.",null); commit()}
 function endRefoco(){
   if(!Q||!Q.act.trim()) return;
   const act=Q.act.trim().slice(0,140); S.mission=String(Q.mission||"").trim().slice(0,300);
   let t=S.tasks.find(x=>!x.done&&x.t===act);
   if(!t){t={id:uid(),t:act,l:"hoje",a:"",done:false,doneAt:"",foco:false}; S.tasks.push(t)}
   t.l="hoje"; S.tasks.forEach(x=>x.foco=x===t);
-  S.refocos.push(today()); if(S.refocos.length>500) S.refocos.shift();
+  S.refocos.push(today()); if(S.refocos.length>5000) S.refocos.shift();
   closeSheet(); go("inicio"); toast("Missão aceita. Está no Agora.",null); commit();
 }
 

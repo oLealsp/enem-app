@@ -85,8 +85,8 @@
       c: okHex(h.c) ? h.c : HCOL[0], imp: okDate(h.imp) ? h.imp : "", arch: h.arch === true, created: okDate(h.created) ? h.created : hoje()
     });
     if (o.fn > o.fp) o.fn = o.fp;
-    if (h.log && typeof h.log === "object") Object.keys(h.log).filter(okDate).slice(-1500).forEach(k => { const v = h.log[k]; if (v === true) o.log[k] = 1; else if (num(v)) o.log[k] = v; });
-    if (h.notes && typeof h.notes === "object") Object.keys(h.notes).filter(okDate).slice(-1000).forEach(k => { const v = str(h.notes[k], 300); if (v) o.notes[k] = v; });
+    if (h.log && typeof h.log === "object") Object.keys(h.log).filter(okDate).sort().slice(-20000).forEach(k => { const v = h.log[k]; if (v === true) o.log[k] = 1; else if (num(v)) o.log[k] = v; });
+    if (h.notes && typeof h.notes === "object") Object.keys(h.notes).filter(okDate).sort().slice(-20000).forEach(k => { const v = str(h.notes[k], 300); if (v) o.notes[k] = v; });
     if (h.hist && typeof h.hist === "object") Object.keys(h.hist).filter(k => /^\d{4}-\d{2}$/.test(k)).forEach(k => { if (num(h.hist[k]) && h.hist[k] >= 0) o.hist[k] = h.hist[k]; });
     return o;
   }
@@ -219,6 +219,8 @@
     return { corte: c, provas, media: mediaP, n: tem.length, faltam: mediaP == null ? null : Math.max(0, c.corte - mediaP), pct: mediaP == null ? 0 : Math.min(1, mediaP / c.corte) };
   }
 
+  /* Limites altos de propósito: só protegem contra arquivo quebrado. Os antigos (500 tarefas, 500 eventos, 60 metas…)
+     cortavam o que era criado por último, porque item novo entra no fim da lista (bug de 07/12/2026). */
   /* Aceita o estado salvo (v3), o do artefato antigo (v2) e o arquivo exportado ({tipo, dados} ou {s}). */
   function clean(src) {
     const D = padrao();
@@ -227,12 +229,12 @@
     if (!src || typeof src !== "object" || (src.v !== 2 && src.v !== 3)) return D;
     const o = { v: 3 };
     o.nome = str(src.nome, 40);
-    const ap = arr(src.apps, 40);
+    const ap = arr(src.apps, 200);
     o.apps = ap ? ap.map(a => Object.assign({}, a, { u: linkApp(a) })).filter(a => okLink(a.u)).map(a => ({ id: str(a.id, 20) || uid(), n: str(a.n, 40), u: str(a.u, 500), i: ICONES_APP.includes(a.i) ? a.i : "link", c: okHex(a.c) ? a.c : "#334155", k: a.k === "proj" || a.p === true ? "proj" : "app" })) : D.apps;
-    const ts = arr(src.tasks, 500); o.tasks = ts ? ts.map(t => ({ id: str(t.id, 20) || uid(), t: str(t.t, 140), l: ["inbox", "hoje", "depois"].includes(t.l) ? t.l : "inbox", a: AREAS.includes(t.a) ? t.a : "", done: t.done === true, doneAt: okDate(t.doneAt) ? t.doneAt : "", foco: t.foco === true })) : D.tasks;
-    const ev = arr(src.events, 500); o.events = ev ? ev.map(cleanEvent).filter(Boolean) : D.events;
-    const gs = arr(src.goals, 60); o.goals = gs ? gs.map(cleanGoal) : D.goals;
-    const hb = arr(src.habits, 40); o.habits = hb ? hb.map(cleanHabit) : D.habits;
+    const ts = arr(src.tasks, 20000); o.tasks = ts ? ts.map(t => ({ id: str(t.id, 20) || uid(), t: str(t.t, 140), l: ["inbox", "hoje", "depois"].includes(t.l) ? t.l : "inbox", a: AREAS.includes(t.a) ? t.a : "", done: t.done === true, doneAt: okDate(t.doneAt) ? t.doneAt : "", foco: t.foco === true })) : D.tasks;
+    const ev = arr(src.events, 20000); o.events = ev ? ev.map(cleanEvent).filter(Boolean) : D.events;
+    const gs = arr(src.goals, 2000); o.goals = gs ? gs.map(cleanGoal) : D.goals;
+    const hb = arr(src.habits, 500); o.habits = hb ? hb.map(cleanHabit) : D.habits;
     const rv = Array.isArray(src.revisao) ? src.revisao.filter(r => Array.isArray(r) && typeof r[0] === "string" && typeof r[1] === "string" && r[0] && r[1].trim()).slice(0, 15).map(r => [r[0].slice(0, 20), r[1].trim().slice(0, 120)]) : null;
     o.revisao = rv && rv.length ? rv : D.revisao;
     o.review = { week: okDate(src.review && src.review.week) ? src.review.week : "", done: {} };
@@ -240,10 +242,10 @@
     o.evitar = strs(src.evitar, 12, 40) || D.evitar;
     const im = src.impulso && typeof src.impulso === "object" ? src.impulso : {};
     o.impulso = { nome: str(im.nome, 40).trim(), dicas: strs(im.dicas, 10, 120) || [], ajuda: str(im.ajuda, 300).trim() };
-    o.restarts = Array.isArray(src.restarts) ? src.restarts.filter(okDate).slice(-200) : [];
+    o.restarts = Array.isArray(src.restarts) ? src.restarts.filter(okDate).slice(-5000) : [];
     o.mission = str(src.mission, 300);
-    o.resets = Array.isArray(src.resets) ? src.resets.filter(okDate).slice(-500) : [];
-    o.refocos = Array.isArray(src.refocos) ? src.refocos.filter(okDate).slice(-500) : [];
+    o.resets = Array.isArray(src.resets) ? src.resets.filter(okDate).slice(-5000) : [];
+    o.refocos = Array.isArray(src.refocos) ? src.refocos.filter(okDate).slice(-5000) : [];
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
     o.atualizado = num(src.atualizado) ? src.atualizado : 0;
@@ -331,6 +333,12 @@
   }
   /* Junta dois estados: listas pelo id (o mais novo vence em conflito), registros dos hábitos dia a dia.
      Itens apagados em qualquer aparelho continuam apagados. */
+  function juntarDatas(x, y) {
+    const conta = l => { const m = {}; (Array.isArray(l) ? l : []).forEach(d => { m[d] = (m[d] || 0) + 1; }); return m; };
+    const cx = conta(x), cy = conta(y), out = [];
+    Object.keys(Object.assign({}, cx, cy)).sort().forEach(d => { for (let i = Math.max(cx[d] || 0, cy[d] || 0); i > 0; i--) out.push(d); });
+    return out;
+  }
   function mesclar(a, b) {
     const novo = (b.atualizado || 0) > (a.atualizado || 0) ? b : a, velho = novo === a ? b : a;
     const apagados = Object.assign({}, velho.apagados, novo.apagados);
@@ -345,6 +353,8 @@
       }
       return x;
     });
+    /* Reset, Refoco e recomeço: registros de datas dos dois aparelhos (no mesmo dia, vale a maior contagem) */
+    ["restarts", "resets", "refocos"].forEach(k => { o[k] = juntarDatas(a[k], b[k]); });
     o.apagados = apagados;
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
@@ -367,7 +377,7 @@
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
-    decidirSync, mesclar
+    decidirSync, mesclar, juntarDatas
   };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.HubLogica = L;
 })(typeof window !== "undefined" ? window : this);

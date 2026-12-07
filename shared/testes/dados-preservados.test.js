@@ -33,7 +33,7 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
   const F = require("../../apps/financeiro/logica.js");
   const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
     renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [{ id: "f1", n: "Fatura", min: 90000, max: 100000, nota: "" }],
-    fixos: [{ id: "x1", n: "TIM", v: 8650, on: false, nota: "dia 15" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
+    fixos: [{ id: "x1", n: "TIM", v: 8650, on: false, nota: "dia 15", desde: "" }, { id: "x2", n: "Aluguel", v: 70000, on: true, nota: "", desde: "2027-01" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
     conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true } } },
     extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
     cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },

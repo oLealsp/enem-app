@@ -115,7 +115,7 @@
     const fr = s.match(/^(-?)(\d+(?:[.,]\d+)?)\/(-?\d+(?:[.,]\d+)?)$/);
     if (fr) { const a = ler(fr[2]), b = ler(fr[3]); return b ? (fr[1] ? -1 : 1) * a / b : NaN; }
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");   // 1.200 é milhar; 0.125 é decimal (bug de 07/12/2026)
     if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
     return parseFloat(s);
   }

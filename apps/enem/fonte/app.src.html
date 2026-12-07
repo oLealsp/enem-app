@@ -517,6 +517,7 @@ const CAMPOS_SYNC=['incom','tent','rev','fav','nota','risc','motivo','sims','rep
 async function sincronizar(manual){
   if(!SY.tok()||SY.busy||!navigator.onLine)return;SY.busy=true;SY.st='Sincronizando…';pintaSync();
   try{
+    let feito=false;
     for(let tent=0;tent<3;tent++){
       let r=await ghReq('progresso.json'),sha=null,rem=null;
       if(r.status===200){const j=await r.json();sha=j.sha;if(j.content)rem=JSON.parse(b64d(j.content));else{const rr=await ghReq('progresso.json',{raw:true});rem=await rr.json()}}
@@ -530,8 +531,10 @@ async function sincronizar(manual){
       if(put.status===409||put.status===422){continue}
       if(!put.ok)throw new Error('Não consegui salvar no GitHub ('+put.status+').');
       await enviaFotos();
-      SY.ult=new Date().toISOString();LSX.set('sync-ult',SY.ult);SY.st='';idb.put('estado',S);break;
+      SY.ult=new Date().toISOString();LSX.set('sync-ult',SY.ult);SY.st='';idb.put('estado',S);feito=true;break;
     }
+    // três conflitos seguidos: avisa em vez de ficar parado em "Sincronizando…" (bug de 07/12/2026); nada foi enviado por cima
+    if(!feito)throw new Error('O arquivo mudou em outro aparelho enquanto eu enviava. Toque em Sincronizar de novo.');
     if(manual)toast('Sincronizado.');
   }catch(e){SY.st=String(e.message||e);if(manual)toast(SY.st)}
   SY.busy=false;pintaSync();if(rota()!=='questao')render();

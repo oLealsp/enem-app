@@ -71,3 +71,12 @@ test("cartão do inglês: minutos do dia (trilha + Duolingo + Gemini), dias segu
   assert.equal(I.diasSeguidos(S.days, "2026-12-06"), 3, "hoje ainda vazio não quebra a sequência");
   assert.equal(I.resumoCartao({ days: {} }, "2026-12-05", "dia").titulo, "Inglês de hoje");
 });
+
+/* bug de 07/12/2026: a validação guardava só os últimos 150 dias de estudo */
+test("limpar guarda o histórico de dias inteiro", () => {
+  const days = {};
+  for (let i = 0; i < 400; i++) { const d = new Date(2025, 0, 1 + i); days[d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")] = { app: 600, done: true }; }
+  const s = I.limpar({ days });
+  assert.equal(Object.keys(s.days).length, 400);
+  assert.ok(s.days["2025-01-01"].done, "o dia mais antigo continua");
+});
