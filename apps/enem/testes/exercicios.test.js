@@ -16,6 +16,11 @@ test("lê respostas digitadas no celular", () => {
   assert.equal(E.ler("-2/3"), -2 / 3);
   assert.equal(E.ler("1.200"), 1200, "ponto de milhar");
   assert.equal(E.ler("1.234,56"), 1234.56);
+  // bug de 07/12/2026: "0.125" (teclado com ponto) virava 125, como se o ponto fosse de milhar
+  assert.equal(E.ler("0.125"), 0.125);
+  assert.equal(E.ler("-0.250"), -0.25);
+  assert.equal(E.ler("12.500"), 12500, "milhar continua valendo");
+  assert.ok(E.conferir({ t: "num", r: 0.125 }, "0.125").ok);
   assert.equal(E.ler("R$ 12,50"), 12.5);
   assert.equal(E.ler("15%"), 15);
   assert.equal(E.ler("x = 3"), 3);
