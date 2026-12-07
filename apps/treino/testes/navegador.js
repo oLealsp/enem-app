@@ -132,6 +132,39 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await qc.close();
   }
 
+  // exercícios extras antes e depois do treino: entram no treino do dia sem mexer no que já foi anotado no plano
+  {
+    const xc = await b.newContext({ viewport: { width: 390, height: 844 } }); await xc.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    const x = await xc.newPage(); x.on("pageerror", e => R.erros.push(String(e))); x.on("dialog", d => d.accept());
+    await xc.addInitScript(() => { if (!localStorage.getItem("atlas:treino")) localStorage.setItem("atlas:treino", JSON.stringify({ v: 1, start: "2026-11-30", tab: "treino", sel: 2, sessions: { 2: { sets: { "flexao#0": "11" }, done: { "flexao#0": true }, chk: { "b0#0": true }, u: 1 } } })); });
+    await x.goto(URL); await x.waitForTimeout(500);
+    const tot0 = +(await x.textContent("#prog")).split(" de ")[1].split(" ")[0];
+    await x.click(".gas [data-at=abd]"); await x.waitForTimeout(150);
+    await x.click(".gas [data-at=round]"); await x.waitForTimeout(150); await x.click(".gas [data-at=round]"); await x.waitForTimeout(150);
+    await x.click("[data-act=xnovo][data-q=antes]"); await x.waitForTimeout(150);
+    await x.fill("#xbusca", "cobra"); await x.waitForTimeout(100);
+    ok((await x.$$("#xlib .xli")).length === 1, "Extras: a busca da folha filtra a biblioteca");
+    await x.click("#xlib .xli"); await x.waitForTimeout(150); await R.semRolagem(x, "treino com extras");
+    const sec = await x.$$eval("section.blk", s => s.map(e => (e.classList.contains("extra") ? "x:" : "") + e.querySelector("h3").textContent));
+    ok(sec[0] === "x:Cobra" && sec[sec.length - 2] === "x:Abdominal" && sec[sec.length - 1] === "x:Rounds extras de sombra", "Extras: o de antes fica no topo e os de depois no fim (" + sec.join(" | ") + ")");
+    const tot1 = +(await x.textContent("#prog")).split(" de ")[1].split(" ")[0];
+    ok(tot1 === tot0 + 1 + 3 + 2, "Extras: entram na contagem do treino (" + tot0 + " → " + tot1 + ")");
+    const ab = await x.$("section.extra:has(h3:text-is('Abdominal'))");
+    await (await ab.$("input[data-k]")).fill("15"); await (await ab.$("[data-chk]")).click(); await x.waitForTimeout(300);
+    await (await ab.$("[data-act=xmais]")).click(); await x.waitForTimeout(150);
+    ok((await x.textContent("section.extra:has(h3:text-is('Abdominal')) .xstep span")) === "4 séries", "Extras: + põe mais uma série");
+    await x.reload(); await x.waitForTimeout(500);
+    let e = JSON.parse(await x.evaluate(() => localStorage.getItem("atlas:treino"))).sessions[2];
+    const kab = Object.keys(e.sets).find(k => k.startsWith("abdominal#x"));
+    ok(e.extras.length === 3 && e.extras.find(y => y.k === "round").r === 2 && kab && e.sets[kab] === "15" && e.done[kab], "Extras: ficam salvos com o que foi anotado depois de recarregar");
+    ok(e.sets["flexao#0"] === "11" && e.done["flexao#0"] && e.chk["b0#0"], "Extras: o que já estava anotado no plano continua no lugar");
+    ok(await x.isVisible("section.extra:has(h3:text-is('Abdominal')) [data-chk].on"), "Extras: a série marcada aparece marcada depois de recarregar");
+    await x.click("section.extra:has(h3:text-is('Abdominal')) [data-act=xdel]"); await x.waitForTimeout(200);
+    e = JSON.parse(await x.evaluate(() => localStorage.getItem("atlas:treino"))).sessions[2];
+    ok(e.extras.length === 2 && !Object.keys(e.sets).some(k => k.startsWith("abdominal#x")) && e.sets["flexao#0"] === "11", "Extras: Tirar apaga só o extra e o que foi anotado nele");
+    await xc.close();
+  }
+
   // offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(URL).catch(() => { }); await p2.waitForTimeout(600);
