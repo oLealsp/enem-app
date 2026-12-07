@@ -185,6 +185,9 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     await pg.fill("#panel [name=t]", "Prova fictícia"); await pg.fill("#panel [name=d]", ano + "-11-07"); await pg.fill("#panel [name=h]", "13:30");
     await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
     ok((await pg.$$("#cdBox .cd-n b")).length === 3 && (await pg.textContent("#cdBox .cd-t")) === "Prova fictícia", "Contagem: principal com dias, horas e minutos");
+    ok(!!(await pg.$("#cdBox .cd-p .cd-amp")) && (await pg.textContent("#cdBox .cd-c")).includes("Começou hoje"), "Contagem: ampulheta e caminho desde o dia em que começou");
+    const sobrepoe = await pg.evaluate(() => { const a = document.querySelector("#cdBox .cd-amp").getBoundingClientRect(), n = document.querySelector("#cdBox .cd-n").getBoundingClientRect(); return a.bottom > n.top + 1; });
+    ok(!sobrepoe, "Contagem: a ampulheta não cobre os números");
     await pg.click("[data-a=cd-new]"); await pg.waitForTimeout(120);
     ok(!(await pg.isChecked("#panel [name=p]")), "Contagem: a segunda data não vem como principal");
     await pg.fill("#panel [name=t]", "Viagem fictícia"); await pg.fill("#panel [name=d]", ano + "-07-10");
