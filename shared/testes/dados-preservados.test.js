@@ -32,8 +32,13 @@ test("Inglês: unidades, questões, revisões, textos, dias, calibração e prov
 test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba e compras sobrevivem", () => {
   const F = require("../../apps/financeiro/logica.js");
   const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
-    renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [{ id: "f1", n: "Fatura", min: 90000, max: 100000, nota: "" }],
-    fixos: [{ id: "x1", n: "TIM", v: 8650, on: false, nota: "dia 15", desde: "" }, { id: "x2", n: "Aluguel", v: 70000, on: true, nota: "", desde: "2027-01" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
+    renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [],
+    fixos: [{ id: "x1", n: "TIM", v: 8650, on: false, nota: "dia 15", desde: "", tipo: "fixa", max: 0, venc: 15, ate: "", parc: 0, campo: "c5" },
+      { id: "x2", n: "Aluguel", v: 70000, on: true, nota: "", desde: "2027-01", tipo: "fixa", max: 0, venc: 10, ate: "2027-12", parc: 0, campo: "c5" },
+      { id: "x3", n: "Fatura", v: 90000, on: true, nota: "", desde: "", tipo: "variavel", max: 100000, venc: 0, ate: "", parc: 0, campo: "c20" },
+      { id: "x4", n: "Parcela", v: 34700, on: true, nota: "faltam 4", desde: "2027-01", tipo: "parcelada", max: 0, venc: 25, ate: "", parc: 4, campo: "c20" },
+      { id: "x5", n: "Irmã", v: 60000, on: true, nota: "", desde: "2026-12", tipo: "unica", max: 0, venc: 7, ate: "", parc: 0, campo: "" }],
+    campos: [{ id: "c5", n: "Salário", tipo: "util", d: 5, renda: "r1" }, { id: "c20", n: "Adiantamento", tipo: "dia", d: 20, renda: "" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
     conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true } } },
     extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
     cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },
@@ -42,6 +47,17 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
   const o = F.limpar(x);
   assert.deepEqual(ida(F, "limpar", x), o);
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+});
+
+test("Financeiro: gastos que variam do formato antigo viram despesas variáveis sem perder nada", () => {
+  const F = require("../../apps/financeiro/logica.js");
+  const o = F.limpar({ fixos: [{ id: "x1", n: "TIM", v: 8650, on: true, nota: "", desde: "" }], faixas: [{ id: "f1", n: "Fatura", min: 100000, max: 90000, nota: "cartão" }],
+    meses: { "2026-12": { rec: {}, pago: { f1: true } } } });
+  assert.deepEqual(o.faixas, []);
+  assert.deepEqual(o.fixos[0], { id: "x1", n: "TIM", v: 8650, on: true, nota: "", desde: "", tipo: "fixa", max: 0, venc: 0, ate: "", parc: 0, campo: "" });
+  assert.deepEqual(o.fixos[1], { id: "f1", n: "Fatura", v: 90000, on: true, nota: "cartão", desde: "", tipo: "variavel", max: 100000, venc: 0, ate: "", parc: 0, campo: "" });
+  assert.equal(o.meses["2026-12"].pago.f1, true);
+  assert.deepEqual(F.limpar(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
 });
 
 test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem", () => {
