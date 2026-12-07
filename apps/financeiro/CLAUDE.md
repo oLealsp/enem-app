@@ -33,6 +33,14 @@ Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026
 - **Exportar/Importar**: `atlas-financeiro-AAAA-MM-DD.json` (`{tipo:"atlas-financeiro", dados}`).
 - O código começa vazio. Os dados que estavam no artefato viraram um arquivo de importação entregue ao dono fora do repositório.
 
+## Atualização dos dados do dono (padrão desde 07/12/2026)
+Quando o dono pedir para atualizar o Financeiro (atualização semanal), siga sempre:
+- Gastos fixos e pendências **em ordem de vencimento**, do começo ao fim do mês.
+- A nota de cada item começa dizendo de qual pagamento ele sai: **Salário (5º dia útil)** ou **Adiantamento (dia 20)**, seguido do dia do vencimento (ex.: `Adiantamento (dia 20) · dia 25`). Se o pagamento mudar de data no mês (feriado, fim de semana), a nota diz a data certa.
+- Conta que vence entre o salário e o dia 19 sai do salário; do dia 20 até o próximo salário, sai do adiantamento.
+- Gastos da casa só entram como do dono quando ele disser; os valores ficam só nos dados dele (`atlas/financeiro.json` no `enem-dados`), nunca neste repositório.
+- Antes de enviar: ler o arquivo atual do `enem-dados`, mudar só o que foi pedido, conferir com `limpar` que nada se perde e com `calcular` que as contas batem.
+
 ## Testes
 - Lógica: `node --test` na raiz.
 - Navegador: `node apps/financeiro/testes/navegador.js` (abas, preencher, cenários, verba, fila de compras, previsão, pendência paga, desfazer, mês, extrato CSV sem duplicar, cópias, animações e reduzir movimento, exportar/importar, sincronização, offline). Só dados fictícios.
