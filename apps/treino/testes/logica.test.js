@@ -79,3 +79,41 @@ test("cartão do treino: no dia de prova mostra a categoria em vez de séries", 
   assert.deepEqual(c.stats.map(x => x.k), ["Geral", "Força", "Flexibilidade", "Cardio"]); assert.equal(c.selos[0], "Prova concluída");
   assert.equal(T.resumoCartao(sl, {}, 1, "dia", {}).titulo, "Prova de nível", "sem resultados ainda");
 });
+
+/* ---------- exercícios extras ---------- */
+test("extras: validação guarda os três tipos e descarta só o que está quebrado", () => {
+  const d = T.limparSessao({ extras: [
+    { id: "ab1", q: "depois", k: "serie", ex: "abdominal", s: 3, v: 15 },
+    { id: "al1", q: "antes", k: "guia", t: "Alongamento", it: [["crianca", 40], ["cobra", 30]] },
+    { id: "rd1", q: "depois", k: "round", r: 2, len: 120, rest: 60 },
+    { id: "ruim", k: "serie", ex: "<script>" }, { k: "round" }, { id: "g0", k: "guia", it: [] }] });
+  assert.deepEqual(d.extras.map(x => x.id), ["ab1", "al1", "rd1"]);
+  assert.deepEqual(d.extras[1].it, [["crianca", 40], ["cobra", 30]]);
+  assert.equal(d.extras[0].q, "depois"); assert.equal(d.extras[1].q, "antes");
+  assert.deepEqual(T.limparSessao(JSON.parse(JSON.stringify(d))), d, "validar de novo não muda nada");
+  assert.equal("extras" in T.limparSessao({ sets: {} }), false, "sessão sem extras continua igual a antes");
+  assert.equal(T.limparExtra({ id: "x1", k: "serie", ex: "flexao", s: 99, v: -3 }).s, 10, "séries entre 1 e 10");
+});
+
+test("extras: chaves das séries não colidem com as do plano e o número da série é lido certo", () => {
+  const x = { id: "ab1", k: "serie", ex: "abdominal" };
+  assert.equal(T.chaveSerieExtra(x, 0), "abdominal#xab1.0");
+  assert.equal("abdominal#xab1.0".split("#")[0], "abdominal", "a evolução por exercício conta o extra");
+  assert.equal(T.serieDaChave("abdominal#xab1.2"), 2); assert.equal(T.serieDaChave("flexao#1"), 1);
+  assert.equal(T.chaveExtra("abdominal#xab1.2"), true); assert.equal(T.chaveExtra("abdominal#1"), false);
+});
+
+test("extras: tirar um extra apaga só o que foi anotado nele", () => {
+  const d = { sets: { "abdominal#0": "12", "abdominal#xab1.0": "15", "abdominal#xab1.1": "14" }, done: { "abdominal#xab1.0": true, "abdominal#0": true },
+    chk: { "b0#1": true, "xal1#0": true }, rounds: { "b2#0": true, "xrd1#0": true },
+    extras: [{ id: "ab1", q: "depois", k: "serie", ex: "abdominal", s: 3, v: 15 }, { id: "al1", q: "antes", k: "guia", t: "", it: [["cobra", 30]] }, { id: "rd1", q: "depois", k: "round", r: 1, len: 120, rest: 60 }] };
+  T.tirarExtra(d, "ab1");
+  assert.deepEqual(d.sets, { "abdominal#0": "12" }); assert.deepEqual(d.done, { "abdominal#0": true });
+  T.tirarExtra(d, "al1"); T.tirarExtra(d, "rd1");
+  assert.deepEqual(d.chk, { "b0#1": true }); assert.deepEqual(d.rounds, { "b2#0": true }); assert.deepEqual(d.extras, []);
+});
+
+test("extras: numerosSessao conta as séries e os rounds extras no cartão", () => {
+  const n = T.numerosSessao({ sets: { "flexao#0": "10", "abdominal#xab1.0": "15" }, done: { "flexao#0": true, "abdominal#xab1.0": true }, rounds: { "xrd1#0": true } }, {});
+  assert.equal(n.series, 2); assert.equal(n.reps, 25); assert.equal(n.rounds, 1);
+});
