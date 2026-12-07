@@ -106,3 +106,23 @@ test("dados novos (cenário, verba, compras) sobrevivem e formatos velhos contin
   const V = F.limpar({ renda: [{ n: "x", v: 1 }] });
   assert.equal(V.cen, "conservador"); assert.deepEqual(V.verba, []); assert.deepEqual(V.compras, []);
 });
+
+/* bug de 07/12/2026: a validação cortava cada lista em 60 itens, as compras em 300 e as marcas de pago em 80 por mês,
+   e o que se perdia era o mais novo (entra no fim) */
+test("limpar não corta itens novos de listas grandes", () => {
+  const compras = Array.from({ length: 400 }, (_, i) => ({ id: "c" + i, n: "item " + i, preco: 1000, feito: i < 350 ? "2026-01-01" : "" }));
+  const fixos = Array.from({ length: 70 }, (_, i) => ({ id: "f" + i, n: "fixo " + i, v: 100 }));
+  const pend = Array.from({ length: 70 }, (_, i) => ({ id: "p" + i, n: "pend " + i, v: 100 }));
+  const pago = {}; fixos.concat(pend).forEach(x => { pago[x.id] = true; });
+  const s = F.limpar({ compras, fixos, pend, meses: { "2026-12": { rec: {}, pago } } });
+  assert.equal(s.compras.length, 400); assert.equal(s.compras[399].id, "c399");
+  assert.equal(s.fixos.length, 70); assert.equal(s.pend.length, 70);
+  assert.equal(Object.keys(s.meses["2026-12"].pago).length, 140, "nenhuma marca de pago some");
+});
+
+test("limpar guarda os meses mais recentes mesmo fora de ordem", () => {
+  const meses = { "2026-12": { rec: {}, pago: { x: true } } };   // o mês atual foi gravado antes dos antigos
+  for (let a = 2010; a <= 2019; a++) for (let m = 1; m <= 12; m++) meses[a + "-" + (m < 10 ? "0" : "") + m] = { rec: {}, pago: {} };
+  const s = F.limpar({ meses });
+  assert.ok(s.meses["2026-12"] && s.meses["2026-12"].pago.x, "o mês mais recente fica");
+});
