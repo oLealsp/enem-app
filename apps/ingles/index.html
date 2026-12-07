@@ -1326,7 +1326,8 @@ function day(k=dk()){return S.days[k]||(S.days[k]={app:0,duo:0,gem:0,done:false}
 function setSync(t){document.getElementById("sync").textContent=t}
 function save(){
   S.updated=Date.now();S.atualizado=S.updated;
-  const ks=Object.keys(S.days).sort();if(ks.length>150)for(const k of ks.slice(0,ks.length-150))delete S.days[k];
+  /* o histórico de dias fica todo (antes só os últimos 150; bug de 07/12/2026). O limite alto é só proteção. */
+  const ks=Object.keys(S.days).sort();if(ks.length>5000)for(const k of ks.slice(0,ks.length-5000))delete S.days[k];
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   agendarSync();
 }
