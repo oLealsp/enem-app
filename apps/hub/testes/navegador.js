@@ -177,6 +177,35 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
     ok(antes !== null, "dados do ATLAS continuam guardados");
   }
+  // Contagem regressiva no Início: a principal grande, as outras menores; salva, volta ao recarregar e exclui
+  {
+    const ano = new Date().getFullYear() + 1;
+    await pg.click("[data-a=cd-new]"); await pg.waitForTimeout(120);
+    ok(await pg.isChecked("#panel [name=p]"), "Contagem: a primeira data já vem como principal");
+    await pg.fill("#panel [name=t]", "Prova fictícia"); await pg.fill("#panel [name=d]", ano + "-11-07"); await pg.fill("#panel [name=h]", "13:30");
+    await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
+    ok((await pg.$$("#cdBox .cd-n b")).length === 3 && (await pg.textContent("#cdBox .cd-t")) === "Prova fictícia", "Contagem: principal com dias, horas e minutos");
+    ok(!!(await pg.$("#cdBox .cd-p .cd-amp")) && (await pg.textContent("#cdBox .cd-c")).includes("Começou hoje"), "Contagem: ampulheta e caminho desde o dia em que começou");
+    const sobrepoe = await pg.evaluate(() => { const a = document.querySelector("#cdBox .cd-amp").getBoundingClientRect(), n = document.querySelector("#cdBox .cd-n").getBoundingClientRect(); return a.bottom > n.top + 1; });
+    ok(!sobrepoe, "Contagem: a ampulheta não cobre os números");
+    await pg.click("[data-a=cd-new]"); await pg.waitForTimeout(120);
+    ok(!(await pg.isChecked("#panel [name=p]")), "Contagem: a segunda data não vem como principal");
+    await pg.fill("#panel [name=t]", "Viagem fictícia"); await pg.fill("#panel [name=d]", ano + "-07-10");
+    await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
+    const op = await pg.evaluate(() => { const r = document.querySelector("#cdBox .cd-r"); return r ? +getComputedStyle(r).opacity : 1; });
+    ok((await pg.textContent("#cdBox .cd-t")) === "Prova fictícia" && op < 1, "Contagem: a outra data fica menor e apagada embaixo");
+    await semRolagem(pg, "Contagem regressiva");
+    if (process.env.FOTO_CONTAGEM) await (await pg.$("#cdBox")).screenshot({ path: process.env.FOTO_CONTAGEM });
+    await pg.reload(); await pg.waitForTimeout(900);
+    ok((await pg.textContent("#cdBox")).includes("Viagem fictícia"), "Contagem: as datas voltam depois de fechar o app");
+    await pg.click("#cdBox .cd-r"); await pg.waitForTimeout(120); await pg.check("#panel [name=p]");
+    await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
+    const st = await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")).contagens);
+    ok((await pg.textContent("#cdBox .cd-t")) === "Viagem fictícia" && st.filter(c => c.p).length === 1, "Contagem: marcar outra como principal troca o destaque (só uma principal)");
+    await pg.click("#cdBox .cd-r"); await pg.waitForTimeout(120); await pg.click("#panel [data-a=cd-del]"); await pg.waitForTimeout(150);
+    const st2 = await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")));
+    ok(st2.contagens.length === 1 && !(await pg.$("#cdBox .cd-r")) && Object.keys(st2.apagados).length > 0, "Contagem: excluir tira a data e marca como apagada (não volta na sincronização)");
+  }
 
   // 3. ajustes
   await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ajustes");
