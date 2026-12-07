@@ -4,6 +4,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## O que faz
 - **Início**: bloco "Agora" (uma tarefa em foco e o próximo compromisso), Reset e Refoco da noite, **Meus apps** (abrem dentro do ATLAS), Hoje, Hábitos, uma meta "Para sonhar" e **Projetos** (links que abrem fora do ATLAS).
+- **Contagem regressiva** (desde 07/12/2026): cartão no Início, logo abaixo do "Agora". A data **principal** fica grande (dias, horas e minutos, com o nome e a data); as outras ficam menores e apagadas embaixo (as que vêm por data, depois as que já passaram). Sem principal marcada, vale a próxima. Data com hora opcional (sem hora = começo do dia). Toque abre editar/excluir; + Data cria (a primeira já vem com a meta principal, se ela tiver data alvo). Atualiza sozinha a cada 15 s, só o cartão. Lógica em `logica.js` (`cleanContagem`, `faltaPara`, `ordemContagens`).
 - **Agenda**: mês, semana e dia; compromissos com repetição (diária, dias úteis, semanal, mensal, anual), exceções e categorias.
 - **Tarefas**: caixa de entrada, Hoje (até 3), Depois e Feito; estrela marca o foco.
 - **Metas** (refeita em 05/12/2026): no topo a **meta principal** em destaque (gravura ou foto, porquê, dias até a data alvo, progresso e submetas). Abas **Metas · Ir · Comprar · Fazer**: Metas são as outras metas (mês, ano, sonho) com passos; Ir e Fazer são um mural de cartões com imagem; Comprar aponta para o Financeiro (a lista de compras mora lá).
@@ -41,7 +42,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## Onde ficam os dados
 - Cópias automáticas em `atlas:hub:copias` (Ajustes › Cópias automáticas); cópia antes de importar.
-- **localStorage** `atlas:hub`: todo o estado (tarefas, agenda, metas, hábitos, ajustes). `atlas:hub:sync`: versão da última sincronização.
+- **localStorage** `atlas:hub`: todo o estado (tarefas, agenda, metas, hábitos, contagens, ajustes). As datas da contagem ficam em `contagens` (`{id, t, d, h, p}`), vão na sincronização (juntam pelo id; só uma principal, a do aparelho que mudou por último) e no arquivo exportado. `atlas:hub:sync`: versão da última sincronização.
 - **IndexedDB** `atlas-hub`, store `fotos`: as fotos das metas (chave = id da meta), reduzidas para 900 px. Não vão na sincronização (são grandes): em outro aparelho a meta mostra a gravura. Vão no arquivo exportado (`fotos`) e voltam na importação.
 - Lê (só lê) `atlas:trilha:resumo`, que a Trilha grava: números agregados por área e disciplina para os indicadores das submetas.
 - **Sincronização**: arquivo `atlas/hub.json` no repositório privado `oLealsp/enem-dados`. Usa a chave colada no ATLAS (`atlas:sync-token`) ou, se não houver, a que já foi colada na Trilha (`sync-token`, mesmo domínio). Ao abrir, ao voltar para o app e 4 s depois de cada mudança.
