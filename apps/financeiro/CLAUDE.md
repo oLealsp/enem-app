@@ -4,9 +4,9 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/financeiro/`. Abre pelo ATLAS; o 
 
 ## O que faz
 Cinco abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026):
-- **Início**: cartão principal na cor da moeda com o saldo de hoje e o uso do cheque especial (atalhos para Contas do mês e Ajustar valores); cartão do fim do período (pior e melhor caso, quanto falta); previsão mês a mês até o mês da meta (ou 3 meses), com juros do limite e aviso quando passa do limite.
+- **Início**: cartão principal na cor da moeda com o saldo de hoje e o uso do cheque especial (atalhos para Contas do mês e Ajustar valores); cartão do fim do período (pior e melhor caso, quanto falta); previsão mês a mês até o mês da meta (ou 3 meses), com juros do limite e aviso quando passa do limite. A previsão começa no saldo de hoje + extra a receber + a renda deste mês ainda sem valor recebido na aba Mês − os gastos deste mês ainda não marcados como pagos (desde 07/12/2026); cada mês seguinte usa os gastos fixos que valem nele. "Pode gastar" usa os gastos fixos do primeiro mês da previsão e diz o mês quando ele é diferente do atual.
 - **Mês**: contas do mês (previsto x realizado da renda e contas pagas) e "Para confirmar" (o que conferir no banco).
-- **Planejar**: sobra, saídas e pendências no topo; saldo, extra, meta (valor e mês), dia a dia, limite e juros; listas de renda, gastos fixos (liga e desliga), gastos que variam (mínimo e máximo) e pendências (Devo/Pago), com desfazer.
+- **Planejar**: sobra, saídas e pendências no topo; saldo, extra, meta (valor e mês), dia a dia, limite e juros; listas de renda, gastos fixos (liga e desliga; **a partir de** um mês, desde 07/12/2026: antes dele o gasto não aparece no Mês nem conta na previsão), gastos que variam (mínimo e máximo) e pendências (Devo/Pago), com desfazer.
 - **Extrato**: importado em CSV (data;descrição;valor;categoria). Saldo dia a dia, entradas, dias no vermelho, juros e tarifas, gastos por categoria e mês a mês.
 - **Dados**: sincronização, exportar/importar JSON, cópias automáticas com restauração, apagar.
 
@@ -39,6 +39,8 @@ Quando o dono pedir para atualizar o Financeiro (atualização semanal), siga se
 - A nota de cada item começa dizendo de qual pagamento ele sai: **Salário (5º dia útil)** ou **Adiantamento (dia 20)**, seguido do dia do vencimento (ex.: `Adiantamento (dia 20) · dia 25`). Se o pagamento mudar de data no mês (feriado, fim de semana), a nota diz a data certa.
 - Conta que vence entre o salário e o dia 19 sai do salário; do dia 20 até o próximo salário, sai do adiantamento.
 - Gastos da casa só entram como do dono quando ele disser; os valores ficam só nos dados dele (`atlas/financeiro.json` no `enem-dados`), nunca neste repositório.
+- Mês atual: anotar na aba Mês (`meses[AAAA-MM].rec`) o que já entrou e marcar (`pago`) o que já foi pago, porque a previsão conta o resto do mês. "Extra a receber" é só o dinheiro fora da renda normal (férias, 13º).
+- Gasto que começa num mês futuro: gasto fixo com `desde`, nunca pendência repetida.
 - Antes de enviar: ler o arquivo atual do `enem-dados`, mudar só o que foi pedido, conferir com `limpar` que nada se perde e com `calcular` que as contas batem.
 
 ## Testes

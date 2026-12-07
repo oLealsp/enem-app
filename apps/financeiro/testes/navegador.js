@@ -56,6 +56,24 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(200);
   await pg.check("#mes .chk input"); await pg.fill("#mes .rowin input", "1.900,00"); await pg.waitForTimeout(400);
   ok((await pg.textContent("#mDif")).includes("Abaixo do previsto em R$ 100,00"), "previsto x realizado do mês");
+  // gasto fixo "a partir de" (07/12/2026): não aparece no mês atual, aparece do mês dele em diante e entra na previsão só a partir dele
+  const mesQueVem = await pg.evaluate(() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); });
+  await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+  const sobraAntes = await pg.textContent("#sobra");
+  await pg.click("[data-add=fixos]"); await pg.keyboard.type("Parcela nova"); const vf = await pg.$$("#lFixos .inp input"); await vf[1].fill("50");
+  const mf = await pg.$$("#lFixos .desde input"); ok(mf.length === 2, "cada gasto fixo tem o campo a partir de");
+  await mf[1].fill(mesQueVem); await mf[1].dispatchEvent("change"); await pg.waitForTimeout(400);
+  ok((await est(pg)).fixos[1].desde === mesQueVem, "a partir de fica salvo (" + mesQueVem + ")");
+  ok((await pg.textContent("#sobra")) !== sobraAntes && (await pg.textContent("#sobra")).includes("R$ 250,00"), "a partir do mês que vem, a sobra por mês já desconta: " + await pg.textContent("#sobra"));
+  await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
+  ok(!(await pg.textContent("#mes")).includes("Parcela nova"), "no mês atual o gasto que ainda não começou não aparece");
+  await pg.click("#tabs button:nth-child(2)"); await pg.waitForTimeout(250);
+  ok((await pg.textContent("#mes")).includes("Parcela nova paga"), "no mês que vem ele aparece para marcar");
+  await pg.click("#tabs button:nth-child(1)"); await pg.waitForTimeout(150);
+  await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+  await pg.click("#lFixos .item:nth-child(2) .x"); await pg.waitForTimeout(200);
+  ok((await est(pg)).fixos.length === 1, "remover o gasto de teste");
+  await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(200);
   // para confirmar
   await pg.fill("#confIn", "Cobrança desconhecida de R$ 12"); await pg.click("#confForm button"); await pg.waitForTimeout(150);
   ok((await pg.textContent("#conf")).includes("Cobrança desconhecida"), "anota item para confirmar");

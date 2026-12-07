@@ -18,8 +18,9 @@ test("meses da previsão: até o mês da meta, ou 3 meses; vira o ano", () => {
 
 test("previsão: renda menos gastos, faixa no pior e no melhor caso, juros só no negativo até o limite, pendências no início", () => {
   const S = F.limpar({ saldo: -20000, limite: 30000, juros: 10, dia: 30000, meta: { v: 0, mes: "2027-01" },
-    renda: [{ n: "Salário", v: 200000 }], fixos: [{ n: "Aluguel", v: 80000 }, { n: "Desligado", v: 99999, on: false }],
-    faixas: [{ n: "Cartão", min: 40000, max: 60000 }], pend: [{ n: "Dívida", v: 10000 }, { n: "Paga", v: 5000, pago: true }] });
+    renda: [{ id: "sal", n: "Salário", v: 200000 }], fixos: [{ id: "alu", n: "Aluguel", v: 80000 }, { n: "Desligado", v: 99999, on: false }],
+    faixas: [{ id: "car", n: "Cartão", min: 40000, max: 60000 }], pend: [{ n: "Dívida", v: 10000 }, { n: "Paga", v: 5000, pago: true }],
+    meses: { "2026-12": { rec: { sal: "2.000,00" }, pago: { alu: true, car: true } } } });   // dezembro já recebido e pago
   const c = F.calcular(S, "2026-12");
   assert.deepEqual(c.meses, ["2027-01"]);
   assert.equal(c.fix, 80000); assert.equal(c.pend, 10000);
@@ -125,4 +126,31 @@ test("limpar guarda os meses mais recentes mesmo fora de ordem", () => {
   for (let a = 2010; a <= 2019; a++) for (let m = 1; m <= 12; m++) meses[a + "-" + (m < 10 ? "0" : "") + m] = { rec: {}, pago: {} };
   const s = F.limpar({ meses });
   assert.ok(s.meses["2026-12"] && s.meses["2026-12"].pago.x, "o mês mais recente fica");
+});
+
+/* desde 07/12/2026: gasto fixo que começa num mês ("a partir de") e o que ainda falta receber e pagar no mês atual */
+test("gasto fixo com 'a partir de' só conta e só aparece do mês dele em diante", () => {
+  const S = F.limpar({ renda: [{ id: "s", v: 100000 }], fixos: [{ id: "tim", n: "TIM", v: 10000 }, { id: "alu", n: "Aluguel", v: 70000, desde: "2027-01" }, { id: "x", v: 5000, desde: "lixo" }] });
+  assert.equal(S.fixos[1].desde, "2027-01"); assert.equal(S.fixos[2].desde, "", "mês inválido vira vazio");
+  assert.deepEqual(F.fixosDoMes(S, "2026-12").map(f => f.id), ["tim", "x"], "em dezembro o aluguel não aparece");
+  assert.deepEqual(F.fixosDoMes(S, "2027-01").map(f => f.id), ["tim", "alu", "x"]);
+  assert.equal(F.somaFixos(S, "2027-02"), 85000);
+  assert.equal(F.cenario(S, "previsto", "2026-12").contas, 15000);
+  assert.equal(F.cenario(S, "previsto", "2027-01").contas, 85000);
+});
+
+test("previsão: começa com o que falta receber e pagar neste mês, e cada mês usa os gastos fixos dele", () => {
+  const S = F.limpar({ saldo: 50000, extra: 100000, meta: { v: 0, mes: "2027-02" },
+    renda: [{ id: "sal", v: 95000 }, { id: "adi", v: 84000 }],
+    fixos: [{ id: "tim", v: 8650 }, { id: "alu", v: 70000, desde: "2027-01" }, { id: "luis", v: 34700, desde: "2027-02" }],
+    pend: [{ v: 60000 }],
+    meses: { "2026-12": { rec: { sal: "1.114,30" }, pago: {} } } });
+  const c = F.calcular(S, "2026-12");
+  assert.deepEqual(c.resto, { receber: 84000, fix: 8650, lo: 0, hi: 0 }, "falta o adiantamento e a TIM; o aluguel ainda não começou");
+  assert.equal(c.P.acc[0], 50000 + 100000 + 84000 - 8650);
+  assert.equal(c.P.acc[1] - c.P.acc[0], 179000 - 8650 - 70000, "janeiro: com aluguel, sem Luis");
+  assert.equal(c.P.acc[2] - c.P.acc[1], 179000 - 8650 - 70000 - 34700, "fevereiro: com os dois");
+  assert.equal(c.fix, 78650, "gastos fixos por mês: os do primeiro mês da previsão");
+  S.meses["2026-12"].pago.tim = true;
+  assert.equal(F.calcular(S, "2026-12").P.acc[0], 50000 + 100000 + 84000, "conta paga sai do que falta pagar");
 });
