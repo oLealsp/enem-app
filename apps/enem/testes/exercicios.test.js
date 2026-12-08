@@ -454,7 +454,18 @@ test("Juros compostos: casos conhecidos", () => {
   assert.equal(acha("jcVsSimples", 2, /R\$ 4\.000,00 a 5% ao mês por 3 meses/).r, 30.5);
   assert.equal(acha("jcAvistaPrazo", 3, /R\$ 1\.750,00 à vista, ou R\$ 875,00 de entrada mais R\$ 910,00/).r, 4, "juros só sobre o que ficou devendo");
   assert.equal(E.resposta(acha("jcAvistaPrazo", 3, /3% de desconto à vista\. Seu dinheiro rende 1% ao mês/)), "Pagar à vista com desconto");
-  assert.equal(acha("jcEquiv", 3, /virou .* em 2 meses/).r * 0 + 1, 1);
   assert.equal(acha("jcEquiv", 3, /R\$ 1\.000,00 virou R\$ 1\.690,00 em 2 meses/).r, 30, "raiz, não metade");
   assert.equal(acha("jcEquiv", 1, /cresce 10% ao mês, .* depois de 2 meses/).r, 21);
+});
+
+test("Estatística: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("stMediana", 3, /nota 5: 8 alunos · nota 6: 3 alunos · nota 7: 2 alunos · nota 8: 1 aluno · nota 9: 2 alunos/).r, 5.5);
+  assert.equal(acha("stMediana", 2, /^Qual é a mediana de: 10; 7; 3; 8; 16; 3; 30; 19\?/).r, 9, "ordena antes");
+  assert.equal(acha("stDesvio", 2, /^Os valores 34, 36, 40, 42 têm média 38\. Qual é a variância/).r, 10);
+  assert.equal(acha("stDesvio", 3, /desvio padrão das notas de uma turma é 3\. O professor somou 2 pontos/).r, 3, "somar não muda o desvio");
+  assert.equal(E.resposta(acha("stMedida", 3, /todos receberem um aumento/)), "As duas mudam");
+  assert.equal(acha("stMedia", 3, /média de idade de 6 pessoas é 24 anos\. Uma pessoa de 37 anos sai/).r, 21.4);
+  assert.equal(acha("stFreq", 2, /0 filhos: 2 famílias · 1 filho: 11 famílias · 2 filhos: 2 famílias · 3 filhos: 5 famílias\. Qual é a média/).r, 1.5);
+  const respostas = new Set(); for (let s = 1; s < 60; s++) respostas.add(E.resposta(E.gerar("stMedida", s, 3))); assert.ok(respostas.size >= 3, "a resposta do nível 3 varia");
 });
