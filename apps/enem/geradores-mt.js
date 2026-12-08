@@ -23,6 +23,9 @@
   const frac = (n, d, sol, p, extra) => Object.assign({ p, t: "frac", r: [n, d], sol }, extra || {});
   const num = (p, r, sol, tol) => (tol == null ? { p, r, sol } : { p, r, sol, tol });
   const alt = (r, p, certa, erradas, sol) => Object.assign({ p, sol }, alternativas(r, certa, erradas));
+  /* com níveis: enunciado, resposta e o resto (dica, como, passos, porque, vis) num objeto */
+  const nx = (p, resp, extra, tol) => Object.assign(num(p, resp, "", tol), extra);
+  const ax = (r, p, certa, erradas, extra) => Object.assign(alt(r, p, certa, erradas, ""), extra);
   const fatores = n => { const o = []; for (let p = 2; n > 1; p++) while (n % p === 0) { o.push(p); n /= p; } return o; };
   const fatStr = n => { const f = fatores(n), c = {}; f.forEach(p => (c[p] = (c[p] || 0) + 1)); return Object.keys(c).map(p => p + (c[p] > 1 ? sup(c[p]) : "")).join(" × "); };
   const ehPrimo = n => n > 1 && fatores(n).length === 1;
@@ -30,22 +33,47 @@
 
   const G = {
     /* ================= Matemática básica ================= */
-    soma(r) { const a = r.int(150, 9899), b = r.int(150, 9899);
-      return num(`${fmt(a)} + ${fmt(b)}`, a + b, `Arme a conta com unidade embaixo de unidade. Some da direita para a esquerda; quando passar de 9, escreva a unidade e "vai um" para a próxima casa. ${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}.`); },
-    subtracao(r) { const a = r.int(1000, 9999), b = r.int(120, a - 50);
-      return num(`${fmt(a)} − ${fmt(b)}`, a - b, `Arme a conta. Quando o algarismo de cima for menor, pegue 1 emprestado da casa da esquerda (vale 10). Confira somando: ${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}.`); },
-    somaMental(r) { const base = r.pick([100, 200, 300, 400, 500, 1000]), d = r.int(1, 4), a = base - d, b = r.int(13, 89), mais = r.f() < 0.6;
-      return mais ? num(`Faça de cabeça: ${fmt(a)} + ${b}`, a + b, `Arredonde ${fmt(a)} para ${fmt(base)} e compense: ${fmt(base)} + ${b} = ${fmt(base + b)}; tire os ${d} que você somou a mais: ${fmt(a + b)}.`)
-        : num(`Faça de cabeça: ${fmt(base + b)} − ${fmt(a)}`, base + b - a, `Pense em ${fmt(base + b)} − ${fmt(base)} = ${b}. Como você tirou ${d} a mais, devolva: ${b} + ${d} = ${b + d}.`); },
-    probSomaSub(r) {
-      const k = r.int(0, 2);
-      if (k === 0) { const a = r.int(12, 60), b = r.int(8, 35), n = a + b < 50 ? 50 : 100;
-        return num(`Você compra um lanche de R$ ${a} e um suco de R$ ${b} e paga com uma nota de R$ ${n}. Qual é o troco, em reais?`, n - a - b, `Total gasto: ${a} + ${b} = ${a + b}. Troco: ${n} − ${a + b} = ${n - a - b} reais.`); }
-      if (k === 1) { const s = r.int(300, 900), e = r.int(100, 600), g = r.int(200, 900);
-        return num(`Sua conta tinha R$ ${s}. Entraram R$ ${e} e você pagou um boleto de R$ ${g}. Qual é o saldo agora? (use − se ficar negativo)`, s + e - g, `${s} + ${e} − ${g} = ${fmt(s + e - g)}.${s + e - g < 0 ? " Gastou mais do que tinha: o saldo fica negativo." : ""}`); }
-      const a = r.int(1200, 2900), b = r.int(300, 1100);
-      return num(`Uma cidade tem altitude de ${fmt(a)} m e outra de ${fmt(b)} m. Quantos metros a primeira está acima da segunda?`, a - b, `Diferença é subtração: ${fmt(a)} − ${fmt(b)} = ${fmt(a - b)} m.`);
-    },
+    /* ================= Matemática básica: adição e subtração (3 níveis) ================= */
+    soma: comNiveis((r, h, nv) => {
+      const como = ["Arme a conta com unidade embaixo de unidade, dezena embaixo de dezena.", "Some da direita para a esquerda; passou de 9, escreva a unidade e \"vai um\" para a casa seguinte.", "Confira estimando: arredonde as parcelas e veja se o resultado bate."];
+      if (nv === 3) { const c = r.int(30, 99) * 100 + r.pick([0, 0, 50]), b = r.int(1100, c - 500), a = c - b;
+        return nx(`Que número somado com ${fmt(b)} dá ${fmt(c)}?`, a, { dica: "A parte que falta numa soma se acha com subtração.", como: como.concat(["Parcela desconhecida = total − parcela conhecida."]), passos: [`? + ${fmt(b)} = ${fmt(c)} → ? = ${fmt(c)} − ${fmt(b)}.`, `${fmt(c)} − ${fmt(b)} = ${fmt(a)}.`, `Confere: ${fmt(a)} + ${fmt(b)} = ${fmt(c)}.`], vis: [{ t: "conta", a: c, b, op: "−", r: a }] }); }
+      const tres = nv === 2 && r.f() < 0.4, lo = nv === 1 ? 105 : 1050, hi = nv === 1 ? 989 : 9899, a = r.int(lo, hi), b = r.int(lo, hi), c = tres ? r.int(100, 999) : 0, s = a + b + c;
+      return nx(tres ? `${fmt(a)} + ${fmt(b)} + ${fmt(c)}` : `${fmt(a)} + ${fmt(b)}`, s, { dica: "Comece pelas unidades e não esqueça o \"vai um\".", como,
+        passos: tres ? [`${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}.`, `${fmt(a + b)} + ${fmt(c)} = ${fmt(s)}.`] : [`Unidades: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}${a % 10 + b % 10 > 9 ? " (vai 1)" : ""}.`, `Seguindo casa por casa: ${fmt(s)}.`, `Estimativa: ${fmt(Math.round(a / 100) * 100)} + ${fmt(Math.round(b / 100) * 100)} = ${fmt(Math.round(a / 100) * 100 + Math.round(b / 100) * 100)}, perto do resultado.`],
+        vis: tres ? [] : [{ t: "conta", a, b, op: "+", r: s }] });
+    }),
+    subtracao: comNiveis((r, h, nv) => {
+      const como = ["Arme a conta com o maior em cima.", "Se o algarismo de cima for menor, pegue 1 emprestado da casa da esquerda (vale 10 na casa da direita).", "Confira somando: resultado + o que tirou = número de cima."];
+      if (nv === 3) { const a = r.int(20, 99) * 100 + r.int(0, 99), c = r.int(300, a - 300), b = a - c;
+        return nx(`${fmt(a)} − ? = ${fmt(c)}. Qual é o número que falta?`, b, { dica: "Quanto foi tirado de " + fmt(a) + " para sobrar " + fmt(c) + "?", como: como.concat(["Número tirado = número de cima − resultado."]), passos: [`? = ${fmt(a)} − ${fmt(c)} = ${fmt(b)}.`, `Confere: ${fmt(a)} − ${fmt(b)} = ${fmt(c)}.`], vis: [{ t: "conta", a, b: c, op: "−", r: b }] }); }
+      const a = nv === 1 ? r.int(200, 999) : r.pick([r.int(11, 90) * 100 + r.int(0, 9), r.int(1100, 9999)]), b = nv === 1 ? r.int(101, a - 10) : r.int(1001, a - 50), d = a - b;
+      const zeros = /0/.test(String(a).slice(1));
+      return nx(`${fmt(a)} − ${fmt(b)}`, d, { dica: zeros ? "Com zeros em cima, o empréstimo vem de mais longe: o 0 vira 9 e passa adiante." : "Comece pelas unidades e empreste quando precisar.", como,
+        passos: [`Unidades: ${a % 10} ${a % 10 < b % 10 ? `< ${b % 10}: empresta, ${a % 10 + 10} − ${b % 10} = ${a % 10 + 10 - b % 10}` : `− ${b % 10} = ${a % 10 - b % 10}`}.`, `Seguindo casa por casa: ${fmt(d)}.`, `Prova: ${fmt(d)} + ${fmt(b)} = ${fmt(a)}.`], vis: [{ t: "conta", a, b, op: "−", r: d }] });
+    }),
+    somaMental: comNiveis((r, h, nv) => {
+      const como = ["Arredonde um número para a dezena ou centena cheia e depois compense o que mudou.", "Some ou subtraia por partes: primeiro as centenas, depois as dezenas, depois as unidades.", "Junte os que formam números redondos (38 + 62 = 100)."];
+      if (nv === 3) { const p = [r.int(11, 49), r.int(11, 49)].map(x => [x, 100 - x]).flat(), l = r.emb(p.slice()), s = l.reduce((a, b) => a + b, 0);
+        return nx(`Faça de cabeça: ${l.join(" + ")}`, s, { dica: "Procure pares que fecham 100.", como, passos: [`Pares: ${p[0]} + ${p[1]} = 100 e ${p[2]} + ${p[3]} = 100.`, `100 + 100 = ${s}.`], vis: [] }); }
+      const base = r.pick([100, 200, 300, 400, 500, 1000]), d = r.int(1, 4), a = base - d, b = r.int(13, 89);
+      if (nv === 1) return nx(`Faça de cabeça: ${fmt(a)} + ${b}`, a + b, { dica: `${fmt(a)} está a ${d} de ${fmt(base)}.`, como, passos: [`Troque ${fmt(a)} por ${fmt(base)}: ${fmt(base)} + ${b} = ${fmt(base + b)}.`, `Você somou ${d} a mais; tire: ${fmt(base + b)} − ${d} = ${fmt(a + b)}.`], vis: [{ t: "reta", min: a - 5, max: base + b + 5, pts: [{ x: base, rot: fmt(base) }, { x: a + b, rot: fmt(a + b), cor: "b" }], saltos: [{ de: base, passo: b, n: 1, rot: "+" + b }, { de: base + b, passo: -d, n: 1, rot: "−" + d, cor: "b" }], leg: `Pula ${b} a partir de ${fmt(base)} e volta ${d}.` }] });
+      return nx(`Faça de cabeça: ${fmt(base + b)} − ${fmt(a)}`, base + b - a, { dica: `Tire ${fmt(base)} em vez de ${fmt(a)} e depois devolva.`, como, passos: [`${fmt(base + b)} − ${fmt(base)} = ${b}.`, `Você tirou ${d} a mais; devolva: ${b} + ${d} = ${b + d}.`], vis: [] });
+    }),
+    probSomaSub: comNiveis((r, h, nv) => {
+      const como = ["Leia e decida: juntar ou ganhar é somar; tirar, gastar ou comparar (quanto a mais, diferença) é subtrair.", "Em problemas de vários passos, faça um de cada vez e anote o resultado parcial.", "Confira se a resposta faz sentido (troco não pode ser maior que a nota)."];
+      if (nv === 1) { const k = r.int(0, 1);
+        if (k === 0) { const a = r.int(12, 60), b = r.int(8, 35), n = a + b < 50 ? 50 : 100; return nx(`Você compra um lanche de R$ ${a} e um suco de R$ ${b} e paga com uma nota de R$ ${n}. Qual é o troco, em reais?`, n - a - b, { dica: "Some o que gastou e tire da nota.", como, passos: [`Gasto: ${a} + ${b} = ${a + b}.`, `Troco: ${n} − ${a + b} = ${n - a - b} reais.`], vis: [] }); }
+        const a = r.int(1200, 2900), b = r.int(300, 1100); return nx(`Uma cidade tem altitude de ${fmt(a)} m e outra de ${fmt(b)} m. Quantos metros a primeira está acima da segunda?`, a - b, { dica: "\"Quanto a mais\" é diferença: subtração.", como, passos: [`${fmt(a)} − ${fmt(b)} = ${fmt(a - b)} m.`], vis: [] }); }
+      if (nv === 2) { const s = r.int(300, 900), mov = [["salário", r.int(14, 30) * 100], ["aluguel", -r.int(6, 12) * 100], ["mercado", -r.int(25, 70) * 10], ["pix recebido", r.int(5, 30) * 10], ["luz", -r.int(9, 25) * 10]], tot = mov.reduce((a, m) => a + m[1], s);
+        return nx(`Sua conta tinha R$ ${s}. Depois: ${mov.map(([n, v]) => `${n} ${v > 0 ? "+" : "−"}R$ ${fmt(Math.abs(v))}`).join("; ")}. Qual é o saldo final, em reais? (use − se ficar negativo)`, tot, { dica: "Some todas as entradas, some todas as saídas e faça a diferença.", como,
+          passos: [`Entradas: ${s} + ${mov.filter(m => m[1] > 0).map(m => fmt(m[1])).join(" + ")} = ${fmt(s + mov.filter(m => m[1] > 0).reduce((a, m) => a + m[1], 0))}.`, `Saídas: ${mov.filter(m => m[1] < 0).map(m => fmt(-m[1])).join(" + ")} = ${fmt(-mov.filter(m => m[1] < 0).reduce((a, m) => a + m[1], 0))}.`, `Saldo: ${fmt(tot)} reais.`],
+          vis: [{ t: "tabela", cab: ["movimento", "valor"], lin: [["saldo inicial", fmt(s)]].concat(mov.map(([n, v]) => [n, (v > 0 ? "+" : "−") + fmt(Math.abs(v))]), [["saldo final", fmt(tot)]]), foco: 6 }] }); }
+      if (r.f() < 0.5) { const n = r.int(1975, 2008), ano = 2026, faz = r.f() < 0.5;
+        return nx(`Uma pessoa nasceu em ${n}${faz ? "" : " e ainda não fez aniversário este ano"}. Que idade ela ${faz ? "completa" : "tem"} em ${ano}?`, ano - n - (faz ? 0 : 1), { dica: "Faça ano atual − ano de nascimento; se o aniversário ainda não chegou, tire 1.", como, passos: [`${ano} − ${n} = ${ano - n}.`, faz ? `Completa ${ano - n} anos em ${ano}.` : `Ainda não fez aniversário: ${ano - n} − 1 = ${ano - n - 1} anos.`], vis: [] }); }
+      const sal = r.int(18, 40) * 100, gastos = [["aluguel", r.int(6, 14) * 100], ["mercado", r.int(40, 90) * 10], ["transporte", r.int(15, 40) * 10], ["contas", r.int(20, 45) * 10]], tg = gastos.reduce((a, g) => a + g[1], 0), meta = r.int(2, 8) * 100, sobra = sal - tg - meta;
+      return nx(`Com salário de R$ ${fmt(sal)}, uma pessoa gasta: ${gastos.map(([n, v]) => `${n} R$ ${fmt(v)}`).join(", ")}. Ela quer guardar R$ ${meta}. Quanto sobra para lazer? (use − se faltar dinheiro)`, sobra, { dica: "Some os gastos e a meta; depois tire do salário.", como, passos: [`Gastos: ${gastos.map(g => fmt(g[1])).join(" + ")} = ${fmt(tg)}.`, `Gastos + meta: ${fmt(tg)} + ${meta} = ${fmt(tg + meta)}.`, `Sobra: ${fmt(sal)} − ${fmt(tg + meta)} = ${fmt(sobra)}${sobra < 0 ? " (falta dinheiro: a meta não cabe)" : ""}.`], vis: [{ t: "colunas", rot: gastos.map(g => g[0]).concat(["guardar"]), val: gastos.map(g => g[1]).concat([meta]) }] });
+    }),
     tabuada(r) { const a = r.int(2, 10), b = r.int(2, 10);
       return r.f() < 0.7 ? num(`${a} × ${b}`, a * b, `${a} × ${b} = ${a * b}. Se travou, use um fato vizinho: ${a} × ${b - 1} = ${a * (b - 1)}, mais ${a} dá ${a * b}.`)
         : num(`? × ${b} = ${a * b}`, a, `Pergunte "quantas vezes ${b} cabe em ${a * b}": ${a * b} ÷ ${b} = ${a}.`); },

@@ -242,7 +242,8 @@ test("ajustar troca o próximo exercício pelo do nível certo, sem repetir", ()
   const novo = E.ajustar(l, 1, 3, 5);
   assert.equal(novo.nv, 3); assert.equal(novo.hi, 2); assert.equal(novo.g, "nSinais");
   assert.ok(!l.slice(0, 1).some(x => E.plano(x.p) === E.plano(novo.p)));
-  assert.equal(E.ajustar(E.sessao([{ i: 0, g: "soma" }], 5, 1), 1, 3, 5), null, "gerador sem níveis não muda");
+  const semNivel = Object.keys(E.GEN).find(g => !E.temNiveis(g));
+  if (semNivel) assert.equal(E.ajustar(E.sessao([{ i: 0, g: semNivel }], 5, 1), 1, 3, 5), null, "gerador sem níveis não muda");
 });
 
 test("erros da auditoria de 08/12/2026", () => {
