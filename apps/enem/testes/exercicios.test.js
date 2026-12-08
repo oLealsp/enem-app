@@ -362,3 +362,13 @@ test("Potenciação e radiciação: casos conhecidos", () => {
   assert.equal(E.resposta(acha("pNotCient", 3, /^\(4 × 10⁵\) · \(4 × 10⁻¹\)/)), "1,6 × 10⁵", "16 × 10⁴ ajustado");
   const z = acha("pZeroNeg", 2, /^\(1\/7\)⁻¹/); assert.equal(z.passos.at(-1), "= 7.", "resultado final 7, não 7/1");
 });
+
+test("Razão e proporção: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  for (let s = 1; s < 400; s++) { const ex = E.gerar("rPropFund", s, 2), [, a, b, c] = E.plano(ex.p).match(/^(\d+)\/([\d.]+) = (\d+)\/x/); assert.equal(+a * ex.r, +b.replace(".", "") * +c, "a/b = c/x confere: " + E.plano(ex.p)); }
+  assert.equal(acha("rDivProp", 3, /inversamente .* Ana 4, Bruno 6\. Quanto recebe Bruno/).r * 5, acha("rDivProp", 3, /inversamente .* Ana 4, Bruno 6\. Quanto recebe Bruno/).p.match(/R\$ ([\d.]+)/)[1].replace(".", "") * 2, "1/4 e 1/6 → 3 e 2");
+  assert.equal(E.resposta(acha("rDirInv", 3, /x = 2, 4, 6, y = 28, 24, 20/)), "Não são proporcionais (uma diminui, mas o produto não é constante)");
+  assert.equal(E.resposta(acha("rDirInv", 1, /táxi/)), "Muda, mas não na mesma proporção (não são proporcionais)", "bandeirada: não é proporcional");
+  assert.equal(acha("r3Simples", 3, /fez 5\/8 de uma obra em 10 dias/).r, 6, "pergunta o que falta");
+  assert.equal(acha("rRazao", 3, /razão entre meninos e meninas é de 3 para 2\. Se há 20 alunos, quantos são as meninas/).r, 8);
+});
