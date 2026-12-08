@@ -342,3 +342,13 @@ test("Operações básicas: casos conhecidos", () => {
   assert.equal(acha("mult2", 3, /84 × 101/).r, 8484);
   for (let s = 1; s < 300; s++) { const ex = E.gerar("probMult", s, 3); if (/atacado/.test(ex.p)) assert.ok(ex.r > 0, "atacado sempre mais barato"); }
 });
+
+test("Expressões, decimais e unidades: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("quadCubo", 2, /^−7²$/).r, -49, "sem parênteses o expoente pega só o 7");
+  assert.equal(acha("quadCubo", 2, /^\(−7\)²$/).r, 49);
+  assert.equal(acha("uTempo", 2, /^1,2 h = quantos minutos/).r, 72, "1,2 h = 72 min, não 1 h 20 min");
+  assert.equal(E.resposta(acha("uTempo", 3, /começa às 9h45 e dura 1 h 50 min/)), "11h35");
+  assert.equal(acha("decSoma", 2, /^14 − 12,03$/).r, 1.97);
+  assert.equal(acha("uCap", 3, /2 m × 0,8 m × 0,5 m/).r, 800);
+});

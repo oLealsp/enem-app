@@ -306,25 +306,51 @@
       const x = nv === 1 ? r.int(11, 999) / 10 : r.int(1, 99) / r.pick([1, 10]), p = nv === 1 ? r.pick([10, 100]) : r.pick([100, 1000]), vezes = nv === 1 ? r.f() < 0.5 : r.f() < 0.3, z = String(p).length - 1, v = Math.round((vezes ? x * p : x / p) * 1e8) / 1e8;
       return nx(`${fmt(x)} ${vezes ? "×" : "÷"} ${fmt(p)}`, v, { dica: `A vírgula anda ${z} casa${z > 1 ? "s" : ""} para a ${vezes ? "direita" : "esquerda"}.`, como, passos: [`${vezes ? "Direita" : "Esquerda"}, ${z} casa${z > 1 ? "s" : ""}: ${fmt(x)} → ${fmt(v, 8)}.`, vezes ? "Faltou algarismo? Complete com zero." : "Faltou algarismo à esquerda? Complete com zeros e ponha 0, na frente."], vis: [] }, 1e-12);
     }),
-    uComp(r) { const U = [["km", 1000], ["m", 1], ["cm", 0.01], ["mm", 0.001]]; let i = r.int(0, 3), j = r.int(0, 3); while (j === i) j = r.int(0, 3);
-      const v = r.f() < 0.5 ? r.int(2, 95) : r.int(12, 950) / 10, res = Math.round(v * U[i][1] / U[j][1] * 1e6) / 1e6;
-      return num(`${fmt(v)} ${U[i][0]} = quantos ${U[j][0]}?`, res, `Escada km → hm → dam → m → dm → cm → mm: cada degrau vale × 10 descendo e ÷ 10 subindo. ${fmt(v)} ${U[i][0]} = ${fmt(res, 6)} ${U[j][0]}.`, 1e-9); },
-    uMassa(r) { const U = [["t", 1e6], ["kg", 1000], ["g", 1], ["mg", 0.001]]; let i = r.int(0, 3), j = r.int(0, 3); while (Math.abs(i - j) !== 1) { i = r.int(0, 3); j = r.int(0, 3); }
-      const v = r.f() < 0.5 ? r.int(2, 95) : r.int(12, 950) / 10, res = Math.round(v * U[i][1] / U[j][1] * 1e6) / 1e6;
-      return num(`${fmt(v)} ${U[i][0]} = quantos ${U[j][0]}?`, res, `1 t = 1.000 kg · 1 kg = 1.000 g · 1 g = 1.000 mg. ${fmt(v)} ${U[i][0]} = ${fmt(res, 6)} ${U[j][0]}.`, 1e-9); },
-    uCap(r) { const k = r.int(0, 3), v = r.int(2, 95) / (r.f() < 0.5 ? 1 : 10);
-      if (k === 0) return num(`${fmt(v)} L = quantos mL?`, Math.round(v * 1000), `1 L = 1.000 mL: ${fmt(v)} × 1.000 = ${fmt(v * 1000)} mL.`);
-      if (k === 1) { const m = r.int(15, 3500); return num(`${fmt(m)} mL = quantos litros?`, m / 1000, `Divida por 1.000: ${fmt(m / 1000)} L.`, 1e-9); }
-      if (k === 2) return num(`${fmt(v)} m³ = quantos litros?`, Math.round(v * 1000), `1 m³ = 1.000 L: ${fmt(v * 1000)} L.`);
-      const c = r.int(50, 3000); return num(`${fmt(c)} cm³ = quantos mL?`, c, `1 cm³ = 1 mL (e 1 dm³ = 1 L). Então ${fmt(c)} cm³ = ${fmt(c)} mL.`);
-    },
-    uTempo(r) { const k = r.int(0, 3);
-      if (k === 0) { const h = r.int(1, 5), m = r.int(5, 55); return num(`${h} h ${m} min = quantos minutos?`, h * 60 + m, `1 h = 60 min: ${h} × 60 + ${m} = ${h * 60 + m} min.`); }
-      if (k === 1) { const h = r.pick([0.5, 1.5, 2.5, 0.25, 1.25, 0.75, 2.75]); return num(`${fmt(h)} h = quantos minutos?`, h * 60, `Hora decimal: ${fmt(h)} × 60 = ${h * 60} min. Cuidado: ${fmt(h)} h NÃO é ${Math.floor(h)} h ${Math.round((h % 1) * 100)} min.`); }
-      if (k === 2) { const m = r.pick([90, 150, 45, 75, 105, 210, 135]); return num(`${m} min = quantas horas? (resposta em número decimal)`, m / 60, `Divida por 60: ${m} ÷ 60 = ${fmt(m / 60)} h.`, 1e-9); }
-      const m = r.int(2, 15); return num(`${m} min = quantos segundos?`, m * 60, `1 min = 60 s: ${m} × 60 = ${m * 60} s.`);
-    },
-
+    uComp: comNiveis((r, h, nv) => {
+      const como = ["Escada: km → hm → dam → m → dm → cm → mm. Cada degrau vale 10.", "Descendo (para uma unidade menor) multiplica por 10 a cada degrau; subindo, divide.", "No quadro de unidades, a vírgula fica logo depois da casa da unidade pedida."];
+      const U = ["km", "hm", "dam", "m", "dm", "cm", "mm"], VAL = [1000, 100, 10, 1, 0.1, 0.01, 0.001];
+      const conv = (v, i, j) => Math.round(v * VAL[i] / VAL[j] * 1e6) / 1e6;
+      if (nv === 3) { if (r.f() < 0.5) { const voltas = r.int(3, 25), pista = r.pick([400, 250, 800]), km = voltas * pista / 1000;
+          return nx(`Uma pessoa deu ${voltas} voltas numa pista de ${pista} m. Quantos quilômetros percorreu?`, km, { dica: "Calcule em metros e depois passe para km (÷ 1.000).", como, passos: [`${voltas} × ${pista} = ${fmt(voltas * pista)} m.`, `${fmt(voltas * pista)} ÷ 1.000 = ${fmt(km)} km.`], vis: [] }, 1e-9); }
+        const passo = r.pick([60, 70, 75, 80]), km = r.pick([1, 1.5, 2, 3, 4.5, 6]), n = km * 100000 / passo;
+        if (!Number.isInteger(n)) return G.uComp(r, h, nv);
+        return nx(`O passo de uma pessoa mede ${passo} cm. Quantos passos ela dá para andar ${fmt(km)} km?`, n, { dica: "Passe km para cm (1 km = 100.000 cm) e divida pelo passo.", como, passos: [`${fmt(km)} km = ${fmt(km * 100000)} cm.`, `${fmt(km * 100000)} ÷ ${passo} = ${fmt(n)} passos.`], vis: [] }); }
+      let i, j; do { i = r.pick([0, 3, 5, 6, 4]); j = r.pick([0, 3, 5, 6, 4]); } while (i === j || (nv === 1 && Math.abs(i - j) > 3) || (nv === 1 && ![3, 5, 0].includes(i) && ![3, 5, 0].includes(j)));
+      const v = nv === 1 ? r.int(2, 95) : r.int(12, 950) / 10, res = conv(v, i, j), deg = j - i;
+      return nx(`${fmt(v)} ${U[i]} = quantos ${U[j]}?`, res, { dica: `De ${U[i]} para ${U[j]} são ${Math.abs(deg)} degrau${Math.abs(deg) > 1 ? "s" : ""} ${deg > 0 ? "descendo (× 10 cada)" : "subindo (÷ 10 cada)"}.`, como,
+        passos: [`${Math.abs(deg)} degrau${Math.abs(deg) > 1 ? "s" : ""} ${deg > 0 ? "para baixo: × " + fmt(10 ** deg) : "para cima: ÷ " + fmt(10 ** -deg)}.`, `${fmt(v)} ${deg > 0 ? "×" : "÷"} ${fmt(10 ** Math.abs(deg))} = ${fmt(res, 6)} ${U[j]}.`],
+        vis: [{ t: "tabela", lin: [U, U.map((_, k) => k === i ? "início" : k === j ? "chegada" : "")], foco: 1, leg: `${Math.abs(deg)} casa${Math.abs(deg) > 1 ? "s" : ""} para a ${deg > 0 ? "direita: a vírgula anda para a direita" : "esquerda: a vírgula anda para a esquerda"}.` }] }, 1e-9);
+    }),
+    uMassa: comNiveis((r, h, nv) => {
+      const como = ["1 t = 1.000 kg; 1 kg = 1.000 g; 1 g = 1.000 mg.", "Para a unidade menor, multiplique por 1.000; para a maior, divida.", "Em problemas, deixe tudo na mesma unidade antes de calcular."];
+      const U = [["t", 1e6], ["kg", 1000], ["g", 1], ["mg", 0.001]];
+      if (nv === 3) { if (r.f() < 0.5) { const kg = r.int(12, 40), d = r.pick([5, 10, 15]), cp = r.pick([50, 100, 150, 200, 250]), mg = kg * d, n = mg / cp;
+          return nx(`A dose de um remédio é ${d} mg por kg de peso. Uma criança tem ${kg} kg e o comprimido tem ${cp} mg. Quantos comprimidos ela toma por dose? (pode dar fração, responda em decimal)`, Math.round(n * 1e4) / 1e4, { dica: "Primeiro a dose em mg, depois divida pelo comprimido.", como, passos: [`Dose: ${kg} × ${d} = ${fmt(mg)} mg.`, `${fmt(mg)} ÷ ${cp} = ${fmt(n, 4)} comprimido(s).`], vis: [] }, 1e-3); }
+        const t = r.pick([1.2, 2.4, 3.6, 4.8, 6]), cx = r.pick([20, 30, 40, 60]), n = t * 1000 / cx;
+        return nx(`Um caminhão leva ${fmt(t)} t de carga em caixas de ${cx} kg. Quantas caixas são?`, n, { dica: "Passe toneladas para kg (× 1.000).", como, passos: [`${fmt(t)} t = ${fmt(t * 1000)} kg.`, `${fmt(t * 1000)} ÷ ${cx} = ${fmt(n)} caixas.`], vis: [] }, 1e-9); }
+      let i, j; do { i = r.int(0, 3); j = r.int(0, 3); } while (Math.abs(i - j) !== 1 || (nv === 1 && (i === 0 || j === 0 || i === 3 || j === 3) && !(i + j === 3)));
+      const v = nv === 1 ? r.int(2, 95) : r.int(12, 950) / 10, res = Math.round(v * U[i][1] / U[j][1] * 1e6) / 1e6, desce = j > i;
+      return nx(`${fmt(v)} ${U[i][0]} = quantos ${U[j][0]}?`, res, { dica: desce ? "Unidade menor: o número aumenta (× 1.000)." : "Unidade maior: o número diminui (÷ 1.000).", como, passos: [`1 ${U[desce ? i : j][0]} = 1.000 ${U[desce ? j : i][0]}.`, `${fmt(v)} ${desce ? "×" : "÷"} 1.000 = ${fmt(res, 6)} ${U[j][0]}.`], vis: [] }, 1e-9);
+    }),
+    uCap: comNiveis((r, h, nv) => {
+      const como = ["1 L = 1.000 mL.", "Volume e capacidade: 1 dm³ = 1 L; 1 m³ = 1.000 L; 1 cm³ = 1 mL.", "Caixa (bloco): volume = comprimento × largura × altura; em metros dá m³ (× 1.000 para litros)."];
+      if (nv === 1) { if (r.f() < 0.5) { const v = r.int(2, 95) / (r.f() < 0.5 ? 1 : 10); return nx(`${fmt(v)} L = quantos mL?`, Math.round(v * 1000), { dica: "× 1.000.", como, passos: [`${fmt(v)} × 1.000 = ${fmt(v * 1000)} mL.`], vis: [] }); }
+        const m = r.int(15, 3500); return nx(`${fmt(m)} mL = quantos litros?`, m / 1000, { dica: "÷ 1.000.", como, passos: [`${fmt(m)} ÷ 1.000 = ${fmt(m / 1000)} L.`], vis: [] }, 1e-9); }
+      if (nv === 2) { if (r.f() < 0.5) { const v = r.int(2, 95) / (r.f() < 0.5 ? 1 : 10); return nx(`${fmt(v)} m³ = quantos litros?`, Math.round(v * 1000), { dica: "1 m³ = 1.000 L.", como, passos: [`${fmt(v)} × 1.000 = ${fmt(v * 1000)} L.`], vis: [] }); }
+        const c = r.int(50, 3000); return nx(`${fmt(c)} cm³ = quantos litros?`, c / 1000, { dica: "1 cm³ = 1 mL; depois ÷ 1.000.", como, passos: [`${fmt(c)} cm³ = ${fmt(c)} mL.`, `${fmt(c)} ÷ 1.000 = ${fmt(c / 1000)} L.`], vis: [] }, 1e-9); }
+      const a = r.pick([1, 1.2, 1.5, 2]), b = r.pick([0.8, 1, 1.5]), c = r.pick([0.5, 0.8, 1, 1.2]), V = Math.round(a * b * c * 1e6) / 1e6;
+      return nx(`Uma caixa-d'água tem formato de bloco com ${fmt(a)} m × ${fmt(b)} m × ${fmt(c)} m. Quantos litros cabem nela?`, Math.round(V * 1000), { dica: "Volume em m³ e depois × 1.000.", como, passos: [`V = ${fmt(a)} × ${fmt(b)} × ${fmt(c)} = ${fmt(V)} m³.`, `${fmt(V)} × 1.000 = ${fmt(V * 1000)} L.`], vis: [{ t: "caixa", ra: fmt(a) + " m", rb: fmt(c) + " m", rc: fmt(b) + " m" }] });
+    }),
+    uTempo: comNiveis((r, h, nv) => {
+      const como = ["1 h = 60 min; 1 min = 60 s; 1 dia = 24 h.", "Hora decimal ≠ hora e minutos: 1,5 h = 1 h 30 min (0,5 × 60), não 1 h 50 min.", "Para somar horários, some minutos com minutos; passou de 60, vira mais 1 hora."];
+      if (nv === 1) { if (r.f() < 0.5) { const hh = r.int(1, 5), m = r.int(5, 55); return nx(`${hh} h ${m} min = quantos minutos?`, hh * 60 + m, { dica: "Cada hora vale 60 minutos.", como, passos: [`${hh} × 60 = ${hh * 60}.`, `${hh * 60} + ${m} = ${hh * 60 + m} min.`], vis: [] }); }
+        const m = r.int(2, 15); return nx(`${m} min = quantos segundos?`, m * 60, { dica: "1 min = 60 s.", como, passos: [`${m} × 60 = ${m * 60} s.`], vis: [] }); }
+      if (nv === 2) { if (r.f() < 0.5) { const hh = r.pick([0.5, 1.5, 2.5, 0.25, 1.25, 0.75, 2.75, 0.1, 1.2, 3.4, 0.4, 2.2, 1.75, 0.6, 4.3]); return nx(`${fmt(hh)} h = quantos minutos?`, Math.round(hh * 60), { dica: "Multiplique a parte decimal por 60.", como, passos: [`${fmt(hh)} × 60 = ${fmt(hh * 60)} min.`, `Cuidado: ${fmt(hh)} h NÃO é ${Math.floor(hh)} h ${Math.round((hh % 1) * 100)} min.`], vis: [] }); }
+        const m = r.pick([90, 150, 45, 75, 105, 210, 135, 18, 36, 252, 54, 84, 99, 126, 330]); return nx(`${m} min = quantas horas? (em número decimal)`, m / 60, { dica: "÷ 60.", como, passos: [`${m} ÷ 60 = ${fmt(m / 60)} h.`], vis: [] }, 1e-9); }
+      const hi = r.int(6, 21), mi = r.pick([5, 10, 15, 20, 30, 40, 45, 50]), dh = r.int(1, 3), dm = r.pick([15, 25, 35, 40, 50]), tot = hi * 60 + mi + dh * 60 + dm, hf = Math.floor(tot / 60) % 24, mf = tot % 60;
+      const hs = (H, M) => `${H}h${String(M).padStart(2, "0")}`, certa = hs(hf, mf), errs = [hs((hf + 1) % 24, mf), hs(hf, (mf + 10) % 60), mi + dm >= 60 ? hs(hi + dh, mi + dm - 60) : hs(hf, (mf + 30) % 60), hs((hf + 23) % 24, mf)];
+      return ax(r, `Um filme começa às ${hs(hi, mi)} e dura ${dh} h ${dm} min. A que horas termina?`, certa, errs, { dica: "Some horas com horas e minutos com minutos; 60 minutos viram 1 hora.", como, passos: [`${hi} h + ${dh} h = ${hi + dh} h; ${mi} min + ${dm} min = ${mi + dm} min.`, mi + dm >= 60 ? `${mi + dm} min = 1 h ${mi + dm - 60} min → ${certa}.` : `Termina às ${certa}.`], porque: Object.fromEntries(errs.map(e => [e, "Confira a soma dos minutos (60 min = 1 h)."])), vis: [] });
+    }),
     /* ================= Números inteiros, racionais, irracionais (3 níveis, desde 08/12/2026) ================= */
     nClassif: comNiveis((r, h, nv) => {
       const k = r.int(2, 15), m = r.int(2, 9), nq = naoQuadrado(r, 2, 99);
