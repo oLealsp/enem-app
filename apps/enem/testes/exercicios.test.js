@@ -372,3 +372,12 @@ test("Razão e proporção: casos conhecidos", () => {
   assert.equal(acha("r3Simples", 3, /fez 5\/8 de uma obra em 10 dias/).r, 6, "pergunta o que falta");
   assert.equal(acha("rRazao", 3, /razão entre meninos e meninas é de 3 para 2\. Se há 20 alunos, quantos são as meninas/).r, 8);
 });
+
+test("Regra de três composta: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("r3Comp", 2, /^7 operários fazem 28 m de muro em 4 dias\. Quantos dias 9 operários levam para fazer 81 m/).r, 9);
+  assert.equal(acha("r3Comp", 3, /^8 operários, trabalhando 8 horas por dia, constroem 1\.408 m² .* 11 dias\. Quantos dias 5 operários, trabalhando 10 horas por dia, .* 800 m²/).r, 8);
+  assert.equal(E.resposta(acha("r3cDirInv", 3, /^4 torneiras iguais enchem 400 L em 5 minutos\. Quantos minutos 3 torneiras levam para encher 320 L/)), "x = 5 · (4/3) · (320/400)", "torneiras invertida, litros direta");
+  assert.equal(E.resposta(acha("r3cDirInv", 1, /colheita, o número de dias .* aumentarmos o número de trabalhadores/)), "Diminui");
+  for (let s = 1; s < 300; s++) assert.equal(E.gerar("r3cDirInv", s, 3).alts.length, 4, "4 contas diferentes");
+});
