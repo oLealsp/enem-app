@@ -35,18 +35,26 @@
   const MINQ_MODO = { treino: 5, conceito: 5, aplicar: 5, interpretar: 10 };
 
   /* ---------- critério de domínio ---------- */
-  const CRIT = { diagN: 10, diagOk: 9, bloco: 20, meta: 0.9, dias: 2, minTotal: 60, revN: 10 };
+  /* n3: acertos no nível 3 (ENEM) que o registro precisa ter para contar. Registros antigos, sem n3, valem como antes
+     (o que já estava dominado continua dominado). Desde 08/12/2026. */
+  const CRIT = { diagN: 10, diagOk: 9, bloco: 20, meta: 0.9, dias: 2, minTotal: 60, revN: 10, n3Diag: 5, n3Bloco: 8 };
   const regDe = h => (h && Array.isArray(h.reg) ? h.reg : []);
-  /* exercícios: domina com 9/10 no diagnóstico, ou com blocos de 20 a 90% em 2 dias diferentes e 60 exercícios no total */
-  function estadoTreino(h) {
+  const n3ok = (r, min) => r.n3 == null || r.n3 >= min;
+  /* exercícios: domina com 9/10 no diagnóstico, ou com blocos de 20 a 90% em 2 dias diferentes e 60 exercícios no total.
+     Nos itens com níveis (niveis = true), o diagnóstico e os blocos também precisam de acertos no nível 3. */
+  function estadoTreino(h, niveis) {
     const reg = regDe(h).filter(r => r.t !== "c");
     const feitos = reg.reduce((a, r) => a + (r.n || 0), 0), acertos = reg.reduce((a, r) => a + (r.ok || 0), 0);
-    const diag = reg.filter(r => r.t === "d").sort((a, b) => b.ok / b.n - a.ok / a.n)[0] || null;
-    const bons = reg.filter(r => r.t === "b" && r.n >= CRIT.bloco && r.ok / r.n >= CRIT.meta);
+    const diags = reg.filter(r => r.t === "d");
+    const diagBom = diags.find(r => r.n >= CRIT.diagN && r.ok >= CRIT.diagOk && n3ok(r, CRIT.n3Diag)) || null;
+    const diag = diagBom || diags.sort((a, b) => b.ok / b.n - a.ok / a.n)[0] || null;
+    const noventa = r => r.t === "b" && r.n >= CRIT.bloco && r.ok / r.n >= CRIT.meta;
+    const bons = reg.filter(r => noventa(r) && n3ok(r, CRIT.n3Bloco));
+    const semNivel3 = reg.filter(r => noventa(r) && !n3ok(r, CRIT.n3Bloco)).length;
     const diasBons = [...new Set(bons.map(r => r.d))].sort();
     const blocos = reg.filter(r => r.t === "b").length;
     let dom = null;
-    if (diag && diag.n >= CRIT.diagN && diag.ok >= CRIT.diagOk) dom = { via: "diag", d: diag.d };
+    if (diagBom) dom = { via: "diag", d: diagBom.d };
     else if (diasBons.length >= CRIT.dias && feitos >= CRIT.minTotal) dom = { via: "treino", d: diasBons[CRIT.dias - 1] };
     const ult = reg.filter(r => r.t === "b").sort((a, b) => a.ts - b.ts).pop() || null;
     let falta = "";
@@ -55,9 +63,10 @@
       else {
         const p = [];
         const fd = CRIT.dias - diasBons.length;
-        if (fd > 0) p.push(fd === CRIT.dias ? "2 blocos com 90% de acerto, em dias diferentes" : "mais 1 bloco com 90% de acerto, em outro dia");
+        const n3 = niveis ? " e " + CRIT.n3Bloco + " acertos no nível 3 (ENEM)" : "";
+        if (fd > 0) p.push(fd === CRIT.dias ? "2 blocos com 90% de acerto" + n3 + ", em dias diferentes" : "mais 1 bloco com 90% de acerto" + n3 + ", em outro dia");
         if (feitos < CRIT.minTotal) p.push("mais " + (CRIT.minTotal - feitos) + " exercícios no total");
-        falta = "Falta: " + p.join(" e ") + ".";
+        falta = "Falta: " + p.join(" e ") + "." + (semNivel3 && fd > 0 ? " Bloco com 90% só conta se chegar ao nível 3 e acertar lá." : "");
       }
     }
     return { dom: !!dom, via: dom ? dom.via : "", diaDom: dom ? dom.d : "", feitos, acertos, diag, diasBons, blocos, ult, falta };
@@ -77,7 +86,8 @@
   }
 
   /* ---------- registros ---------- */
-  function registro(t, n, ok, d, ts) { return { ts: ts || Date.now(), d, t, n, ok }; }
+  /* n3 (opcional): acertos no nível 3, nos itens com níveis */
+  function registro(t, n, ok, d, ts, n3) { const r = { ts: ts || Date.now(), d, t, n, ok }; if (Number.isFinite(n3)) r.n3 = n3; return r; }
   const TIPOS = ["d", "b", "p", "r", "c"];
   const regOk = r => r && typeof r === "object" && Number.isFinite(r.ts) && typeof r.d === "string" && TIPOS.includes(r.t) && Number.isFinite(r.n) && Number.isFinite(r.ok);
   /* valida um hab vindo de backup ou sincronização: tira só registros quebrados, mantém todo o resto */
@@ -176,41 +186,97 @@
     return { alts: l, c: l.indexOf(String(certa)) };
   }
   /* sinal de menos tipográfico e parênteses em negativo depois de operação: "25 − -144" vira "25 − (−144)" */
-  const sinais = t => String(t).replace(/(^|[\s(=\/])-(?=\d)/g, "$1\u2212").replace(/([\u2212+×÷·] )\u2212(\d[\d.,]*)/g, "$1(\u2212$2)");
+  const sinais = t => String(t).replace(/(^|[\s(=\/⟦∕])-(?=\d)/g, "$1−").replace(/([−+×÷·] )−(\d[\d.,]*)/g, "$1(−$2)");
+  /* fração empilhada no texto: fr(3, 4) vira ⟦3∕4⟧, que a tela desenha como fração de verdade (e plano() volta para 3/4) */
+  const fr = (n, d) => "⟦" + (typeof n === "number" ? fmt(n) : n) + "∕" + (typeof d === "number" ? fmt(d) : d) + "⟧";
+  const plano = t => String(t == null ? "" : t).replace(/⟦([^⟦⟧∕]*)∕([^⟦⟧]*)⟧/g, (m, n, d) => (/[\s+−]/.test(n) ? "(" + n + ")" : n) + "/" + (/[\s+−]/.test(d) ? "(" + d + ")" : d));
   function registrar(mapa) { Object.assign(GEN, mapa); }
-  /* um exercício pronto para mostrar: {g, p, t, r|c, alts?, sol, tol?} */
-  function gerar(id, semente) {
+  /* gerador com 3 níveis: 1 fixar (conta direta), 2 aplicar (duas etapas, pegadinha), 3 ENEM (contexto e várias etapas) */
+  const comNiveis = f => { f.nv = true; return f; };
+  const temNiveis = id => !!(GEN[id] && GEN[id].nv);
+  const NIVEL = { 1: "fixar", 2: "aplicar", 3: "ENEM" };
+  /* um exercício pronto para mostrar:
+     {g, p, t, r|c, alts?, sol, tol?, nv?, dica?, como?: [..], passos?: [..], porque?: {alternativa: motivo}, vis?: [..]} */
+  function gerar(id, semente, nv) {
     const g = GEN[id];
     if (!g) throw new Error("gerador desconhecido: " + id);
+    nv = g.nv ? Math.min(3, Math.max(1, nv || 1)) : undefined;
     const r = rng(semente);
-    const ex = g(r, H);
+    const ex = g(r, H, nv);
     ex.g = id;
-    ex.p = sinais(ex.p); ex.sol = sinais(ex.sol);
+    if (nv) ex.nv = nv;
+    ex.p = sinais(ex.p);
+    if (!ex.sol && ex.passos) ex.sol = ex.passos.join(" ");
+    ex.sol = sinais(ex.sol || "");
+    if (ex.dica) ex.dica = sinais(ex.dica);
+    if (ex.como) ex.como = ex.como.map(sinais);
+    if (ex.passos) ex.passos = ex.passos.map(sinais);
+    if (ex.porque) { const o = {}; for (const k of Object.keys(ex.porque)) o[k] = sinais(ex.porque[k]); ex.porque = o; }
     if (!ex.t) ex.t = ex.alts ? "alt" : "num";
     return ex;
   }
-  /* lista de n exercícios de um ou vários geradores (intercalados), sem enunciados repetidos quando possível */
-  function lista(ids, n, semente) {
-    ids = [].concat(ids);
-    const r = rng(semente), out = [], vistos = new Set();
-    for (let k = 0, tent = 0; out.length < n && tent < n * 8; tent++) {
-      const id = ids.length === 1 ? ids[0] : (k < ids.length ? ids[k] : r.pick(ids));
-      const ex = gerar(id, r.int(1, 2147483646));
-      if (vistos.has(ex.p) && tent < n * 6) continue;
-      vistos.add(ex.p); out.push(ex); k++;
+  /* ---------- nível adaptativo ---------- */
+  /* começa no 2 no diagnóstico e no misturado (quem sabe, pula rápido); no bloco, no 1, ou no 2 se já teve bloco bom */
+  function nivelInicial(modo, h) {
+    if (modo === "diag" || modo === "rev") return 2;
+    return regDe(h).some(r => r.t === "b" && r.n >= CRIT.bloco && r.ok / r.n >= CRIT.meta) ? 2 : 1;
+  }
+  /* sobe depois de 3 acertos seguidos, desce depois de 2 erros seguidos */
+  function nivelAgora(res, nv0) {
+    let nv = nv0 || 1, certos = 0, erros = 0;
+    for (const x of res || []) {
+      if (!x) continue;
+      if (x.ok) { certos++; erros = 0; if (certos >= 3 && nv < 3) { nv++; certos = 0; } }
+      else { erros++; certos = 0; if (erros >= 2 && nv > 1) { nv--; erros = 0; } }
+    }
+    return nv;
+  }
+  /* ---------- sessão sem repetição ---------- */
+  const resposta = ex => (ex.t === "alt" ? ex.alts[ex.c] : ex.t === "frac" ? fracStr(ex.r[0], ex.r[1]) : fmt(ex.r));
+  const chave = ex => plano(ex.p) + "|" + resposta(ex);
+  /* aceita o exercício? não repete enunciado+resposta, nem a resposta do anterior, nem a mesma resposta muitas vezes */
+  function cabe(ex, l, n, estrito) {
+    if (l.some(x => chave(x) === chave(ex) || plano(x.p) === plano(ex.p) && !ex.alts)) return false;
+    if (!estrito) return true;
+    const rp = resposta(ex), ant = l[l.length - 1];
+    if (ant && ant.g === ex.g && resposta(ant) === rp) return false;
+    return l.filter(x => x.g === ex.g && resposta(x) === rp).length < Math.max(1, Math.ceil(n / 5));
+  }
+  /* n exercícios de vários itens ([{i, g}]), intercalados; cada um ganha hi = item */
+  function sessao(itens, n, semente, nv) {
+    const r = rng(semente), out = [];
+    let ord = r.emb(itens.slice()), k = 0;
+    for (let t = 0; out.length < n && t < n * 10; t++) {
+      if (k >= ord.length) { ord = r.emb(itens.slice()); k = 0; }
+      const it = ord[k], ex = gerar(it.g, r.int(1, 2147483646), nv);
+      if (!cabe(ex, out, n, t < n * 6) && t < n * 9) { if (itens.length > 1) k++; continue; }
+      ex.hi = it.i; out.push(ex); if (itens.length > 1) k++;
     }
     return out;
   }
+  /* antes de mostrar o exercício pos: se o nível mudou, troca por um do nível certo (do mesmo item, sem repetir) */
+  function ajustar(l, pos, nv, semente) {
+    const ex = l[pos];
+    if (!ex || !temNiveis(ex.g) || ex.nv === nv) return null;
+    const r = rng(semente), antes = l.slice(0, pos);
+    let novo = null;
+    for (let t = 0; t < 40; t++) { const x = gerar(ex.g, r.int(1, 2147483646), nv); novo = x; if (cabe(x, antes, l.length, t < 25)) break; }
+    novo.hi = ex.hi;
+    return novo;
+  }
+  /* lista de n exercícios de um ou vários geradores (intercalados), sem repetir */
+  function lista(ids, n, semente, nv) { return sessao([].concat(ids).map((g, i) => ({ i, g })), n, semente, nv); }
 
   /* ---------- datas ---------- */
   const pad = n => (n < 10 ? "0" : "") + n;
   function somaDia(s, n) { const p = s.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
   /* ajudantes que os geradores recebem */
-  const H = { fmt, dinheiro, fracStr, mdc, mmc, alternativas };
+  const H = { fmt, dinheiro, fracStr, mdc, mmc, alternativas, fr, comNiveis };
 
   const api = { MODO, MODOS, modoDe, requisitos, MINQ_MODO, CRIT, estadoTreino, precisaOutroDia, estadoCard, registro, limparHab, mesclarHab,
-    ler, conferir, fmt, dinheiro, fracStr, mdc, mmc, rng, GEN, registrar, gerar, lista, alternativas, somaDia, H };
+    ler, conferir, fmt, dinheiro, fracStr, mdc, mmc, rng, GEN, registrar, gerar, lista, alternativas, somaDia, H,
+    fr, plano, comNiveis, temNiveis, NIVEL, nivelInicial, nivelAgora, resposta, sessao, ajustar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Exercicios = api;
 })(typeof window !== "undefined" ? window : this);
