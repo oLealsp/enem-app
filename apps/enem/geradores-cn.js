@@ -3,15 +3,89 @@
 (function (raiz) {
   "use strict";
   const E = typeof module !== "undefined" && module.exports ? require("./exercicios-logica.js") : raiz.Exercicios;
-  const { fmt, fracStr, dinheiro, alternativas } = E.H;
+  const { fmt, fracStr, dinheiro, alternativas, fr, comNiveis } = E.H;
   const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   const sup = n => String(n).split("").map(c => SUP[c] || c).join("");
   const r2 = x => Math.round(x * 100) / 100;
-  const num = (p, r, sol, tol) => (tol == null ? { p, r, sol } : { p, r, sol, tol });
-  const frac = (n, d, sol, p) => ({ p, t: "frac", r: [n, d], sol });
-  const alt = (r, p, certa, erradas, sol) => Object.assign({ p, sol }, alternativas(r, certa, erradas));
+  const num = (p, r, sol, tol, extra) => Object.assign(tol == null ? { p, r, sol } : { p, r, sol, tol }, extra || {});
+  const frac = (n, d, sol, p, extra) => Object.assign({ p, t: "frac", r: [n, d], sol }, extra || {});
+  const alt = (r, p, certa, erradas, sol, extra) => Object.assign({ p, sol }, alternativas(r, certa, erradas), extra || {});
   /* banco de classificação: [enunciado, resposta]; as opções são todas as respostas possíveis */
   const banco = (r, B, pergunta, opcoes, explica) => { const [d, c] = r.pick(B); return alt(r, pergunta(d), c, opcoes, typeof explica === "function" ? explica(d, c) : explica + " Resposta: " + c + "."); };
+
+  /* ---------- ajudantes de Biologia ---------- */
+  const cap = t => t[0].toUpperCase() + t.slice(1);
+  const frS = (n, d) => { const t = fracStr(n, d); return t.includes("/") ? fr(t.split("/")[0], t.split("/")[1]) : t; };
+  /* gametas com repetição (para contar as 4 ou 16 casas) e sem repetição (para escrever); mesma junção de visual.js */
+  const gamC = g => (g.length === 2 ? [g[0], g[1]] : [g[0], g[1]].flatMap(x => [g[2], g[3]].map(y => x + y)));
+  const gam = g => [...new Set(gamC(g))];
+  const jn = (x, y) => { const pares = {}; (x + y).split("").forEach(c => (pares[c.toLowerCase()] ??= []).push(c)); return Object.keys(pares).sort().map(k => pares[k].sort().join("")).join(""); };
+  const cruza = (p1, p2) => gamC(p1).flatMap(a => gamC(p2).map(b => jn(a, b)));
+  const minus = a => (a[0] === a[0].toLowerCase() ? 1 : 0);
+  const ordem = (a, b) => [a, b].sort((x, y) => (x === "Y") - (y === "Y") || minus(x) - minus(y) || (x < y ? -1 : x > y ? 1 : 0)).join("");
+  const TRACOS = [
+    { l: "A", ser: "ervilha", dom: "semente amarela", rec: "semente verde" }, { l: "B", ser: "coelho", dom: "pelo preto", rec: "pelo branco" },
+    { l: "R", ser: "planta", dom: "flor roxa", rec: "flor branca" }, { l: "E", ser: "cobaia", dom: "pelo curto", rec: "pelo longo" },
+    { l: "C", ser: "ervilha", dom: "planta alta", rec: "planta anã" }, { l: "M", ser: "pessoa", dom: "pigmentação normal", rec: "albinismo", hum: true }];
+  const DIBRIDO = [{ ser: "ervilha", a: ["semente amarela", "semente verde"], b: ["semente lisa", "semente rugosa"] },
+    { ser: "cobaia", a: ["pelo preto", "pelo branco"], b: ["pelo curto", "pelo longo"] }, { ser: "tomateiro", a: ["caule roxo", "caule verde"], b: ["folha recortada", "folha lisa"] }];
+  /* sistema ABO e Rh */
+  const ABO = ["O", "A", "B", "AB"], RECEBE = { O: ["O"], A: ["A", "O"], B: ["B", "O"], AB: ["O", "A", "B", "AB"] };
+  const ANTIG = { O: "nenhum", A: "A", B: "B", AB: "A e B" }, ANTIC = { O: "anti-A e anti-B", A: "anti-B", B: "anti-A", AB: "nenhuma" };
+  const ag = t => (t === "O" ? "nenhum antígeno" : "antígeno " + ANTIG[t]), ac = t => (t === "AB" ? "nenhum anticorpo" : ANTIC[t]);
+  const lista = arr => { const l = ABO.filter(x => arr.includes(x)); return l.length === 1 ? "Só " + l[0] : l.slice(0, -1).join(", ") + " e " + l[l.length - 1]; };
+  const daLista = op => op.replace("Só ", "").split(/, | e /);
+  const OPC_ABO = ["Só O", "O e A", "O e B", "O, A, B e AB", "A e AB", "B e AB", "Só AB", "Só A"];
+  function porqueABO(tp, doa) {
+    const o = {}, certo = doa ? ABO.filter(x => RECEBE[x].includes(tp)) : RECEBE[tp];
+    for (const op of OPC_ABO) { const l = daLista(op), sobra = l.find(x => !certo.includes(x)), falta = certo.find(x => !l.includes(x));
+      if (sobra) o[op] = doa ? `O plasma de ${sobra} tem ${ANTIC[sobra]} e ataca o antígeno ${ANTIG[tp]} do sangue ${tp}.` : `${sobra} tem ${ag(sobra)}, e o plasma de ${tp} tem ${ANTIC[tp]}: as hemácias aglutinam.`;
+      else if (falta) o[op] = doa ? `Incompleta: ${falta} também pode receber sangue ${tp}.` : `Incompleta: ${falta} também pode doar para ${tp}.`; }
+    return o;
+  }
+  const TIPOS8 = ["O−", "O+", "A−", "A+", "B−", "B+", "AB−", "AB+"];
+  const recebe8 = t => TIPOS8.filter(o => RECEBE[t.slice(0, -1)].includes(o.slice(0, -1)) && (t.endsWith("+") || o.endsWith("−")));
+  /* motivo de cada alternativa errada nas listas com Rh: o primeiro tipo que sobra ou que falta */
+  function porque8(tp, doa, ops) {
+    const certo = doa ? TIPOS8.filter(o => recebe8(o).includes(tp)) : recebe8(tp), o = {};
+    for (const op of ops) { const l = op.split(", "), sobra = l.find(x => !certo.includes(x)), falta = certo.find(x => !l.includes(x));
+      const [de, para] = doa ? [tp, sobra] : [sobra, tp];
+      if (sobra) o[op] = `${de} não pode doar para ${para}: ` + (RECEBE[para.slice(0, -1)].includes(de.slice(0, -1)) ? "Rh+ doado a Rh− faz o receptor produzir anti-Rh." : `o plasma de ${para.slice(0, -1)} tem ${ANTIC[para.slice(0, -1)]}.`);
+      else if (falta) o[op] = doa ? `Incompleta: ${tp} também pode doar para ${falta}.` : `Incompleta: ${falta} também pode doar para ${tp}.`; }
+    return o;
+  }
+  const lista8 = arr => TIPOS8.filter(x => arr.includes(x)).join(", ");
+  const CRUZ_ABO = [["Iᴬi", "ii"], ["Iᴬi", "Iᴮi"], ["IᴬIᴮ", "ii"], ["IᴬIᴮ", "IᴬIᴮ"], ["Iᴬi", "Iᴬi"], ["IᴬIᴮ", "Iᴬi"], ["Iᴮi", "IᴬIᴮ"], ["Iᴮi", "Iᴮi"], ["IᴬIᴬ", "Iᴮi"], ["IᴮIᴮ", "Iᴬi"], ["Iᴮi", "ii"]];
+  const gamS = g => [...new Set(g.match(/I[ᴬᴮ]|i/g))];
+  const fenS = z => (/Iᴬ/.test(z) && /Iᴮ/.test(z) ? "AB" : /Iᴬ/.test(z) ? "A" : /Iᴮ/.test(z) ? "B" : "O");
+  /* [tipo da mãe, do pai, do 1º filho, genótipo deduzido da mãe, do pai] */
+  const DEDUZ = [["A", "B", "O", "Iᴬi", "Iᴮi"], ["A", "A", "O", "Iᴬi", "Iᴬi"], ["B", "B", "O", "Iᴮi", "Iᴮi"], ["A", "O", "O", "Iᴬi", "ii"], ["B", "O", "O", "Iᴮi", "ii"], ["AB", "A", "B", "IᴬIᴮ", "Iᴬi"], ["B", "AB", "A", "Iᴮi", "IᴬIᴮ"], ["O", "A", "O", "ii", "Iᴬi"]];
+  const CADEIAS = [["capim", "gafanhoto", "sapo", "cobra"], ["capim", "preá", "cobra", "gavião"], ["algas", "pequenos crustáceos", "sardinha", "atum"], ["milho", "rato", "cobra", "gavião"], ["fitoplâncton", "zooplâncton", "lambari", "garça"]];
+  const FEM = ["cobra", "sardinha", "garça"], PLUR = ["algas", "pequenos crustáceos"];
+  const art = c => (PLUR.includes(c) ? (c.startsWith("algas") ? "as " : "os ") : FEM.includes(c) ? "a " : "o ") + c;
+  const ao = c => (PLUR.includes(c) ? (c.startsWith("algas") ? "às " : "aos ") : FEM.includes(c) ? "à " : "ao ") + c;
+  const PATERN = [["O", "A", "A ou AB"], ["O", "B", "B ou AB"], ["A", "B", "B ou AB"], ["B", "A", "A ou AB"], ["A", "AB", "B ou AB"], ["B", "AB", "A ou AB"], ["O", "O", "A, B ou O (não AB)"]];
+  /* daltonismo: [mãe, pai, num, den, pergunta, gametas da mãe, do pai, casas destacadas, conta] */
+  const DALT = [
+    ["XᴰXᵈ (portadora)", "XᴰY (normal)", 1, 4, "Qual é a probabilidade de nascer um menino daltônico, entre todos os filhos possíveis?", ["Xᴰ", "Xᵈ"], ["Xᴰ", "Y"], ["XᵈY"], "Menino daltônico (XᵈY): 1 das 4 casas = 1/4."],
+    ["XᴰXᵈ (portadora)", "XᴰY (normal)", 1, 2, "Sabendo que nasceu um menino, qual é a probabilidade de ele ser daltônico?", ["Xᴰ", "Xᵈ"], ["Xᴰ", "Y"], ["XᵈY"], "Só os meninos contam: XᴰY e XᵈY. Daltônico: 1 de 2 = 1/2."],
+    ["XᴰXᵈ (portadora)", "XᴰY (normal)", 1, 4, "Qual é a probabilidade de nascer uma menina portadora (XᴰXᵈ), entre todos os filhos possíveis?", ["Xᴰ", "Xᵈ"], ["Xᴰ", "Y"], ["XᴰXᵈ"], "Menina portadora (XᴰXᵈ): 1 das 4 casas = 1/4. Nenhuma menina é daltônica: todas recebem o Xᴰ do pai."],
+    ["XᴰXᵈ (portadora)", "XᵈY (daltônico)", 1, 4, "Qual é a probabilidade de nascer uma menina daltônica, entre todos os filhos possíveis?", ["Xᴰ", "Xᵈ"], ["Xᵈ", "Y"], ["XᵈXᵈ"], "Menina daltônica (XᵈXᵈ): 1 das 4 casas = 1/4."],
+    ["XᴰXᵈ (portadora)", "XᵈY (daltônico)", 1, 2, "Sabendo que nasceu uma menina, qual é a probabilidade de ela ser daltônica?", ["Xᴰ", "Xᵈ"], ["Xᵈ", "Y"], ["XᵈXᵈ"], "Só as meninas contam: XᴰXᵈ e XᵈXᵈ. Daltônica: 1 de 2 = 1/2."],
+    ["XᵈXᵈ (daltônica)", "XᴰY (normal)", 1, 2, "Qual é a probabilidade de um filho deles (menino ou menina) ser daltônico?", ["Xᵈ"], ["Xᴰ", "Y"], ["XᵈY"], "Filhos: XᴰXᵈ (menina portadora) e XᵈY (menino daltônico). Daltônicos: 1 de 2 = 1/2; todos os meninos são daltônicos."]];
+  const CONCEITO_ENERGIA = [
+    { p: "Por que as cadeias alimentares raramente passam de 4 ou 5 níveis tróficos?", c: "A energia diminui a cada nível: a maior parte é gasta na respiração e perdida como calor", e: ["Os predadores de topo comem pouco", "Os decompositores não reciclam a matéria", "A energia aumenta a cada nível e sobra para poucos", "Os produtores só fazem fotossíntese de dia"],
+      dica: "Pense no que acontece com a energia em cada passagem de nível.", passos: ["Só cerca de 10% passa de um nível ao seguinte.", "Depois de 4 ou 5 passagens, sobra tão pouco que não sustenta outro nível."],
+      porque: { "A energia aumenta a cada nível e sobra para poucos": "É o contrário: a energia diminui a cada nível.", "Os decompositores não reciclam a matéria": "Eles reciclam a matéria; quem não é reciclada é a energia." }, vis: [{ t: "piramide", un: "kcal", niveis: [{ rot: "Produtores", v: 10000 }, { rot: "Consumidor 1º", v: 1000 }, { rot: "Consumidor 2º", v: 100 }, { rot: "Consumidor 3º", v: 10 }] }] },
+    { p: "Um inseticida que não se degrada (como o DDT) foi aplicado numa lavoura. Em qual ser da cadeia a concentração por quilo de corpo tende a ser maior?", c: "No predador do topo, como o gavião", e: ["Nas plantas, que receberam o produto direto", "Nos insetos herbívoros", "Igual em todos os níveis", "Nos decompositores do solo"],
+      dica: "Cada predador come muitas presas ao longo da vida e não elimina o produto.", passos: ["O produto se acumula no corpo e não é eliminado (bioacumulação).", "Cada nível come muita biomassa do nível de baixo: a concentração aumenta subindo a cadeia (magnificação trófica)."],
+      porque: { "Nas plantas, que receberam o produto direto": "Recebem primeiro, mas cada consumidor junta o que estava em muitas plantas.", "Igual em todos os níveis": "Não: o produto se concentra subindo a cadeia." }, vis: [{ t: "piramide", un: "ppm", tit: "Concentração do inseticida", foco: 3, niveis: [{ rot: "Plantas", v: 0.04 }, { rot: "Insetos", v: 0.4 }, { rot: "Pássaros", v: 4 }, { rot: "Gavião", v: 40 }] }] },
+    { p: "Numa única árvore vivem milhares de pulgões e, sobre eles, centenas de joaninhas. Como fica a pirâmide de NÚMEROS dessa cadeia?", c: "Invertida na base: 1 produtor embaixo e milhares de consumidores acima", e: ["Normal, com a base larga", "Igual à pirâmide de energia", "Não é possível montar pirâmide de números", "Invertida, como sempre acontece com a de energia"],
+      dica: "Conte os indivíduos de cada nível: quantas árvores e quantos pulgões?", passos: ["Produtor: 1 árvore. Herbívoros: milhares de pulgões. Carnívoros: centenas de joaninhas.", "A base (1) é menor que o nível de cima: a pirâmide de números fica invertida.", "A de energia nunca inverte: a árvore tem muito mais energia que os pulgões juntos."],
+      porque: { "Invertida, como sempre acontece com a de energia": "A pirâmide de energia nunca é invertida.", "Igual à pirâmide de energia": "A de energia é normal; a de números aqui é invertida." } },
+    { p: "Qual pirâmide ecológica NUNCA pode ser invertida?", c: "A de energia", e: ["A de números", "A de biomassa", "Todas podem ser invertidas", "Nenhuma pode ser invertida"],
+      dica: "Algum nível pode ter mais energia que o nível que o alimenta?", passos: ["Cada nível só recebe parte da energia do nível de baixo.", "Números (uma árvore e muitos insetos) e biomassa (fitoplâncton que se renova rápido) podem inverter; energia, nunca."],
+      porque: { "A de números": "Inverte: uma árvore sustenta milhares de insetos.", "A de biomassa": "Pode inverter no mar: o fitoplâncton tem pouca massa num instante, mas se renova muito rápido." } }];
 
   const G = {
     /* ================= Física ================= */
@@ -146,17 +220,181 @@
     quFuncao(r) { return banco(r, [["Grupo —OH ligado a carbono saturado (ex.: etanol)", "Álcool"], ["Grupo —COOH (ex.: ácido acético, do vinagre)", "Ácido carboxílico"], ["Grupo —CHO na ponta da cadeia (ex.: formol)", "Aldeído"], ["Grupo C=O no meio da cadeia (ex.: acetona)", "Cetona"], ["Grupo —COO— entre carbonos (cheiro de frutas)", "Éster"], ["Grupo —NH₂ (ex.: metilamina)", "Amina"], ["Só carbono e hidrogênio (ex.: gás de cozinha)", "Hidrocarboneto"], ["Grupo —O— entre dois carbonos (ex.: éter etílico)", "Éter"], ["—OH ligado direto ao anel aromático", "Fenol"]],
       d => `${d}: qual função orgânica?`, ["Álcool", "Ácido carboxílico", "Aldeído", "Cetona", "Éster", "Amina", "Hidrocarboneto", "Éter", "Fenol"], "Decore pelos grupos: OH (álcool, ou fenol no anel), COOH (ácido), CHO (aldeído), C=O no meio (cetona), COO (éster), O entre carbonos (éter), NH₂ (amina)."); },
 
-    /* ================= Biologia (partes de cálculo) ================= */
-    biMendel(r) { const k = r.int(0, 2);
-      if (k === 0) { const pede = r.pick([["AA", 1, 4], ["Aa", 2, 4], ["aa", 1, 4]]); return frac(pede[1], pede[2], `Aa × Aa: gametas A e a de cada lado. Quadro: AA, Aa, aA, aa → AA 1/4, Aa 2/4 = 1/2, aa 1/4. Resposta: ${fracStr(pede[1], pede[2])}.`, `No cruzamento Aa × Aa, qual é a probabilidade de um filho ${pede[0]}? (fração)`); }
-      if (k === 1) return frac(3, 4, `Aa × Aa dá AA, Aa, Aa, aa. O fenótipo dominante aparece em AA e Aa: 3 de 4 = 3/4.`, `Num cruzamento Aa × Aa (A dominante), qual é a probabilidade de o filho ter o fenótipo dominante? (fração)`);
-      return frac(1, 2, `Aa × aa: gametas A e a de um lado, só a do outro. Filhos: Aa e aa, metade cada. Recessivo (aa): 1/2. É o cruzamento-teste.`, `No cruzamento Aa × aa, qual é a probabilidade de um filho com fenótipo recessivo? (fração)`); },
-    biSangue(r) { const k = r.int(0, 2);
-      if (k === 0) return frac(1, 4, `IAi × IBi: gametas IA ou i e IB ou i. Filhos: IAIB (AB), IAi (A), IBi (B), ii (O), 1/4 cada. Tipo O (ii): 1/4.`, `Um pai IAi (tipo A) e uma mãe IBi (tipo B). Qual é a probabilidade de um filho tipo O? (fração)`);
-      if (k === 1) return frac(1, 4, `Daltonismo é ligado ao X. Mãe XᴰXᵈ (portadora) × pai XᴰY. Filhos: XᴰXᴰ, XᴰXᵈ, XᴰY, XᵈY. Menino daltônico (XᵈY): 1 em 4 = 1/4. Entre os meninos, seria 1/2.`, `Uma mulher portadora do daltonismo (XᴰXᵈ) e um homem normal (XᴰY). Qual é a probabilidade de terem um filho (menino) daltônico, entre todos os filhos possíveis? (fração)`);
-      return alt(r, `Uma pessoa de sangue tipo O pode receber sangue de qual tipo?`, "Somente O", ["Somente O", "A, B, AB e O", "Somente A e B", "Somente AB"], `O sangue O não tem aglutinogênios, mas tem anticorpos anti-A e anti-B no plasma: só recebe O. Por outro lado, O doa para todos (doador universal) e AB recebe de todos.`); },
-    biEnergia(r) { const E = r.pick([10000, 20000, 50000, 100000]), n = r.int(1, 3), nomes = ["consumidores primários", "consumidores secundários", "consumidores terciários"];
-      return num(`Os produtores de um ecossistema fixam ${fmt(E)} kcal. Considerando que só 10% da energia passa de um nível trófico para o seguinte, quanto chega aos ${nomes[n - 1]}, em kcal?`, E / 10 ** n, `A cada nível, fica 10% (o resto é gasto na respiração e perdido como calor). ${fmt(E)} × 0,1${n > 1 ? sup(n) : ""} = ${fmt(E / 10 ** n)} kcal. Por isso as cadeias são curtas.`); }
+    /* ================= Biologia (com níveis: 1 fixar, 2 aplicar, 3 ENEM) ================= */
+    biMendel: comNiveis((r, h, nv) => {
+      const T = r.pick(TRACOS), X = T.l, x = X.toLowerCase(), D = X + X, He = X + x, Re = x + x;
+      const quadro = (p1, p2) => cruza(p1, p2), fen = g => (g === g.toLowerCase() ? T.rec : T.dom);
+      const como = ["Cada pai passa só um alelo do gene para o filho (um gameta).", "No quadro de Punnett, os gametas de um pai vão no alto e os do outro do lado; cada casa tem a mesma chance.", `${T.dom} (${X}) domina: basta um ${X}. ${cap(T.rec)} só aparece em ${Re}.`];
+      const intro = `${cap(T.ser)}: ${T.dom} (${X}) domina ${T.rec} (${x}).`;
+      if (nv === 1) {
+        const [p1, p2] = r.pick([[D, Re], [He, He], [He, Re], [D, He]]), q = quadro(p1, p2);
+        const alvos = [...new Set(q)].map(g => ({ rot: "genótipo " + g, ok: c => c === g })).concat([{ rot: T.dom, ok: c => fen(c) === T.dom }, { rot: T.rec, ok: c => fen(c) === T.rec }]).filter(a => q.some(a.ok) && !q.every(a.ok));
+        if (!alvos.length) return G.biMendel(r, h, nv);
+        const a = r.pick(alvos), k = q.filter(a.ok).length;
+        return frac(k, 4, "", `${intro} No cruzamento ${p1} × ${p2}, qual é a probabilidade de um descendente com ${a.rot}? (fração)`, {
+          dica: `Escreva os gametas: ${p1} forma ${gam(p1).join(" e ")}; ${p2} forma ${gam(p2).join(" e ")}. Depois monte o quadro 2 × 2.`, como,
+          passos: [`Gametas: ${p1} → ${gam(p1).join(", ")}; ${p2} → ${gam(p2).join(", ")}.`, `As 4 casas do quadro: ${q.join(", ")}.`, `Com ${a.rot}: ${k} de 4 casas = ${frS(k, 4)}.`],
+          vis: [{ t: "punnett", p1, p2, marca: [...new Set(q.filter(a.ok))] }] });
+      }
+      if (nv === 2) {
+        const k = r.int(0, 3);
+        if (k === 0) { const pedeRec = r.f() < 0.5;
+          return frac(pedeRec ? 1 : 3, 4, "", `${intro} Dois indivíduos com ${T.dom} tiveram um descendente com ${T.rec}. Qual é a probabilidade de o próximo descendente ter ${pedeRec ? T.rec : T.dom}? (fração)`, {
+            dica: `Quem tem ${T.rec} é ${Re}: recebeu um ${x} de cada pai. Então qual é o genótipo dos pais?`, como: como.concat(["Filho recessivo de pais dominantes denuncia: os dois pais são heterozigotos."]),
+            passos: [`O filho ${T.rec} é ${Re}: cada pai tem um ${x}.`, `Como os pais têm ${T.dom}, também têm um ${X}: os dois são ${He}.`, `${He} × ${He} → ${X}${X}, ${X}${x}, ${X}${x}, ${x}${x}.`, pedeRec ? `${cap(T.rec)} (${Re}): 1 de 4 = ${fr(1, 4)}. Cada filho é um sorteio novo: o primeiro não muda a chance do próximo.` : `${cap(T.dom)}: 3 de 4 = ${fr(3, 4)}.`],
+            vis: [{ t: "punnett", p1: He, p2: He, marca: pedeRec ? [Re] : [D, He] }] }); }
+        if (k === 1) return frac(2, 3, "", `${intro} Do cruzamento ${He} × ${He}, sorteia-se um descendente com ${T.dom}. Qual é a probabilidade de ele ser heterozigoto (${He})? (fração)`, {
+          dica: `A pergunta já diz que ele tem ${T.dom}: descarte a casa ${Re} e conte só nas que sobram.`, como: como.concat(["Quando a pergunta já dá uma informação (\"sabendo que tem…\"), o total passa a ser só as casas que combinam com ela."]),
+          passos: [`Quadro: ${D}, ${He}, ${He}, ${Re}.`, `Com ${T.dom}: ${D}, ${He}, ${He} → 3 casas (o total agora é 3, não 4).`, `Heterozigotos entre elas: 2. Probabilidade = ${fr(2, 3)} (pegadinha clássica: não é ${fr(1, 2)}).`],
+          vis: [{ t: "punnett", p1: He, p2: He, marca: [He] }] });
+        if (k === 2) { const [p1, p2] = r.pick([[He, He], [He, Re], [D, He]]), q = quadro(p1, p2), N = r.pick([80, 120, 200, 240, 400, 480, 800, 1000]);
+          const op = [{ rot: T.dom, ok: c => fen(c) === T.dom }, { rot: T.rec, ok: c => fen(c) === T.rec }, { rot: "genótipo " + He, ok: c => c === He }].filter(z => q.some(z.ok) && !q.every(z.ok));
+          if (!op.length || T.hum) return G.biMendel(r, h, nv);
+          const a = r.pick(op), c = q.filter(a.ok).length;
+          return num(`${intro} Do cruzamento ${p1} × ${p2} nasceram ${N} descendentes. Quantos devem ter ${a.rot}?`, N * c / 4, "", null, {
+            dica: "Ache primeiro a probabilidade no quadro; depois aplique ao total.", como: como.concat(["Número esperado = probabilidade × total."]),
+            passos: [`Quadro de ${p1} × ${p2}: ${q.join(", ")}.`, `Com ${a.rot}: ${c} de 4 = ${frS(c, 4)}.`, `${frS(c, 4)} de ${N} = ${N * c / 4}.`],
+            vis: [{ t: "punnett", p1, p2, marca: [...new Set(q.filter(a.ok))] }] }); }
+        const todos = r.f() < 0.5, certa = todos ? D : He;
+        return alt(r, `${intro} Um indivíduo com ${T.dom} foi cruzado com um ${Re} (cruzamento-teste). ${todos ? "Todos os descendentes tiveram " + T.dom : "Metade dos descendentes teve " + T.dom + " e metade " + T.rec}. Qual é o genótipo do indivíduo com ${T.dom}?`, certa, [todos ? He : D, Re, "Não dá para saber", `${D} ou ${He}, tanto faz`], "", {
+          dica: `O ${Re} só dá gametas ${x}. Então quem decide o filho é o outro pai.`, como: como.concat(["Cruzamento-teste: cruzar com o recessivo revela o genótipo, porque o recessivo não esconde nada."]),
+          passos: [`${Re} só forma gametas ${x}.`, todos ? `Se todos os filhos têm ${T.dom}, o outro pai só mandou ${X}: é ${D}.` : `Se metade saiu ${Re}, o outro pai mandou ${x} metade das vezes: é ${He}.`],
+          porque: { [certa]: "Certa: o resultado do cruzamento-teste mostra os gametas do pai dominante.", [Re]: `${Re} teria ${T.rec}, e o enunciado diz que ele tem ${T.dom}.`, ["Não dá para saber"]: "Dá: é para isso que serve o cruzamento-teste.", [todos ? He : D]: todos ? `${He} daria metade ${Re}.` : `${D} daria todos com ${T.dom}.` },
+          vis: [{ t: "punnett", p1: certa, p2: Re, marca: [Re] }] });
+      }
+      const k = r.int(0, 3), A = "AaBb", AB = DIBRIDO[r.int(0, DIBRIDO.length - 1)];
+      const intro2 = `${cap(AB.ser)}: ${AB.a[0]} (A) domina ${AB.a[1]} (a); ${AB.b[0]} (B) domina ${AB.b[1]} (b). Os genes ficam em cromossomos diferentes.`;
+      const fenD = g => (/A/.test(g) ? AB.a[0] : AB.a[1]) + " e " + (/B/.test(g) ? AB.b[0] : AB.b[1]);
+      const como3 = ["Genes em cromossomos diferentes se separam de forma independente (2ª lei de Mendel).", "Jeito rápido: calcule cada gene sozinho e multiplique as probabilidades.", "Jeito do quadro: AaBb forma 4 gametas (AB, Ab, aB, ab) e o quadro fica 4 × 4 = 16 casas."];
+      if (k === 0 || k === 1) { const p2 = k === 0 ? A : "aabb", q = cruza(A, p2), n = q.length;
+        const classes = [...new Set(q.map(fenD))], alvo = r.pick(classes), c = q.filter(g => fenD(g) === alvo).length, pa = alvo.split(" e ")[0] === AB.a[0], pb = alvo.split(" e ")[1] === AB.b[0];
+        const pA = k === 0 ? (pa ? 3 : 1) : 2, pB = k === 0 ? (pb ? 3 : 1) : 2, f4 = x => frS(x, 4);
+        return frac(c, n, "", `${intro2} No cruzamento ${A} × ${p2}, qual é a probabilidade de um descendente com ${alvo}? (fração)`, {
+          dica: k === 0 ? "Separe: Aa × Aa dá 3/4 dominante e 1/4 recessivo; o mesmo para Bb × Bb. Depois multiplique." : "Aa × aa dá metade de cada; Bb × bb também. Multiplique.", como: como3,
+          passos: [`Gene A: ${k === 0 ? "Aa × Aa" : "Aa × aa"} → ${alvo.split(" e ")[0]} = ${f4(pA)}.`, `Gene B: ${k === 0 ? "Bb × Bb" : "Bb × bb"} → ${alvo.split(" e ")[1]} = ${f4(pB)}.`, `Juntos: ${f4(pA)} × ${f4(pB)} = ${frS(pA * pB, 16)}${k === 0 ? " (a famosa proporção 9 : 3 : 3 : 1)" : ""}.`],
+          vis: [{ t: "punnett", p1: A, p2, marca: [...new Set(q.filter(g => fenD(g) === alvo))] }] }); }
+      if (k === 2) { const g = r.pick(["AABB", "AaBb", "aabb", "AaBB", "AABb", "aaBb"]), q = cruza(A, A), c = q.filter(z => z === g).length;
+        const um = s => (s[0] === s[1] ? 1 : 2);
+        return frac(c, 16, "", `${intro2} No cruzamento ${A} × ${A}, qual é a probabilidade de um descendente com genótipo ${g}? (fração)`, {
+          dica: "Separe por gene: Aa × Aa dá AA 1/4, Aa 2/4, aa 1/4. O mesmo vale para B.", como: como3,
+          passos: [`Gene A: ${g.slice(0, 2)} sai em ${fr(um(g.slice(0, 2)), 4)} dos filhos de Aa × Aa.`, `Gene B: ${g.slice(2)} sai em ${fr(um(g.slice(2)), 4)} dos filhos de Bb × Bb.`, `Juntos: ${fr(um(g.slice(0, 2)), 4)} × ${fr(um(g.slice(2)), 4)} = ${frS(c, 16)}.`],
+          vis: [{ t: "punnett", p1: A, p2: A, marca: [g] }] }); }
+      const tipo = r.int(0, 2), [pn, pd, txt, cont] = [[1, 16, `os dois com ${T.rec}`, `${fr(1, 4)} × ${fr(1, 4)}`], [9, 16, `os dois com ${T.dom}`, `${fr(3, 4)} × ${fr(3, 4)}`], [3, 16, `o primeiro com ${T.dom} e o segundo com ${T.rec}`, `${fr(3, 4)} × ${fr(1, 4)}`]][tipo];
+      return frac(pn, pd, "", `${intro} Um casal ${He} × ${He} vai ter dois filhos. Qual é a probabilidade de ${txt}? (fração)`, {
+        dica: "Cada filho é um sorteio independente: ache a chance de cada um e multiplique (regra do \"e\").", como: como.concat(["Eventos independentes que precisam acontecer juntos (\"e\"): multiplique."]),
+        passos: [`Cada filho: ${T.dom} = ${fr(3, 4)}, ${T.rec} = ${fr(1, 4)}.`, `Os dois eventos juntos: ${cont} = ${fr(pn, pd)}.`],
+        vis: [{ t: "punnett", p1: He, p2: He, marca: tipo === 1 ? [D, He] : [Re] }] });
+    }),
+
+    biSangue: comNiveis((r, h, nv) => {
+      const como = ["Na hemácia ficam os aglutinogênios (antígenos): A tem A, B tem B, AB tem os dois, O não tem nenhum.", "No plasma ficam as aglutininas (anticorpos) contra o que a pessoa NÃO tem: A tem anti-B, B tem anti-A, O tem anti-A e anti-B, AB não tem.", "Transfusão dá certo se o sangue doado não tem antígeno que o plasma de quem recebe ataca."];
+      const vis = foco => [{ t: "doacao", foco }];
+      if (nv === 1) {
+        const k = r.int(0, 11), tp = r.pick(ABO);
+        if (k === 10) { const neg = r.f() < 0.5, certa = neg ? "Só Rh−" : "Rh+ e Rh−";
+          return alt(r, `Pelo fator Rh, uma pessoa ${neg ? "Rh−" : "Rh+"} pode receber sangue de quem?`, certa, ["Só Rh−", "Só Rh+", "Rh+ e Rh−", "De ninguém"], "", {
+            dica: "Rh+ tem o antígeno D na hemácia. Quem pode fabricar anticorpo contra ele?", como: como.concat(["Rh− não tem o antígeno D e pode fabricar anti-Rh depois de contato com sangue Rh+."]),
+            passos: [neg ? "Rh− pode fabricar anti-Rh: sangue Rh+ seria atacado." : "Rh+ já tem o antígeno D: não fabrica anti-Rh, aceita Rh+ e Rh−.", `Resposta: ${certa}.`], porque: { "Só Rh+": "Rh+ nunca é o único: Rh− (sem antígeno) serve para todos no fator Rh." }, vis: [] }); }
+        if (k === 11) { const certa = { A: "IᴬIᴬ ou Iᴬi", B: "IᴮIᴮ ou Iᴮi", AB: "IᴬIᴮ", O: "ii" }[tp];
+          return alt(r, `Uma pessoa tem sangue tipo ${tp}. Qual pode ser o genótipo dela?`, certa, ["IᴬIᴬ ou Iᴬi", "IᴮIᴮ ou Iᴮi", "IᴬIᴮ", "ii", "Só IᴬIᴬ", "Iᴬi ou ii"], "", {
+            dica: "Iᴬ e Iᴮ são codominantes; i é recessivo e só aparece em dose dupla.", como: ["Alelos do ABO: Iᴬ e Iᴮ são codominantes (juntos dão AB); i é recessivo.", "O recessivo i fica escondido quando tem Iᴬ ou Iᴮ junto."],
+            passos: [`Tipo ${tp}: ${certa}.`, tp === "A" || tp === "B" ? "Os dois genótipos dão o mesmo tipo, porque o i fica escondido." : tp === "AB" ? "Iᴬ e Iᴮ juntos aparecem os dois: codominância." : "O i só aparece sozinho, em dose dupla."],
+            porque: { "Só IᴬIᴬ": "Iᴬi também é tipo A: o i fica escondido.", "Iᴬi ou ii": "ii é tipo O." }, vis: [] }); }
+        if (k <= 4) { const doa = k <= 1, certa = lista(doa ? ABO.filter(o => RECEBE[o].includes(tp)) : RECEBE[tp]);
+          return alt(r, doa ? `Uma pessoa de sangue tipo ${tp} pode DOAR para quais tipos (sistema ABO)?` : `Um paciente de sangue tipo ${tp} pode RECEBER sangue de quais tipos (sistema ABO)?`, certa, OPC_ABO, "", {
+            dica: doa ? `Quais tipos NÃO têm anticorpo contra o antígeno do sangue ${tp}?` : `Que anticorpo tem o plasma do tipo ${tp}? Ele ataca qual antígeno?`, como,
+            passos: [`Tipo ${tp}: ${ag(tp)} na hemácia; ${ac(tp)} no plasma.`, doa ? (tp === "O" ? `Sem antígeno, nenhum plasma ataca o sangue O: ${certa}.` : `O sangue ${tp} só pode ir para quem não tem anticorpo contra ${ANTIG[tp]}: ${certa}.`) : (tp === "AB" ? `Sem anticorpo no plasma, aceita qualquer hemácia: ${certa}.` : (tp === "O" ? `O anti-A e o anti-B atacam as hemácias A, B e AB: ${certa}.` : `Pode receber só sangue sem o antígeno que o ${ANTIC[tp]} ataca: ${certa}.`))],
+            porque: porqueABO(tp, doa), vis: vis(tp) }); }
+        if (k <= 7) { const pedeAc = k <= 6, certa = pedeAc ? ANTIC[tp] : ANTIG[tp];
+          return alt(r, pedeAc ? `Que aglutininas (anticorpos) existem no plasma de uma pessoa de sangue tipo ${tp}?` : `Que aglutinogênios (antígenos) existem nas hemácias de uma pessoa de sangue tipo ${tp}?`, certa, pedeAc ? ["anti-A e anti-B", "anti-B", "anti-A", "nenhuma", "anti-A, anti-B e anti-Rh"] : ["A e B", "A", "B", "nenhum", "A, B e O"], "", {
+            dica: pedeAc ? "O corpo só fabrica anticorpo contra o antígeno que ele NÃO tem." : "O nome do tipo diz o antígeno da hemácia.", como,
+            passos: [`Tipo ${tp}: ${ag(tp)} na hemácia.`, `O plasma tem anticorpo contra o que falta: ${ac(tp)}.`],
+            porque: pedeAc ? { "anti-A, anti-B e anti-Rh": "Anti-Rh não nasce com a pessoa: só aparece em Rh− depois de contato com sangue Rh+." } : { "A, B e O": "Não existe antígeno O: o tipo O é justamente o que não tem antígeno." }, vis: vis(tp) }); }
+        const uni = k === 8, certa = uni ? "O" : "AB";
+        return alt(r, uni ? "Qual tipo sanguíneo é chamado de doador universal (sistema ABO)?" : "Qual tipo sanguíneo é chamado de receptor universal (sistema ABO)?", certa, ["O", "AB", "A", "B", "Nenhum"], "", {
+          dica: uni ? "Doador universal: a hemácia não tem antígeno nenhum para ser atacada." : "Receptor universal: o plasma não tem anticorpo para atacar nada.", como,
+          passos: [uni ? "O não tem antígeno A nem B: nenhum plasma ataca as hemácias dele." : "AB não tem anti-A nem anti-B no plasma: aceita qualquer hemácia."],
+          porque: { [uni ? "AB" : "O"]: uni ? "AB é o receptor universal (recebe de todos, doa só para AB)." : "O é o doador universal (doa para todos, recebe só de O)." }, vis: vis(certa) });
+      }
+      if (nv === 2) {
+        if (r.f() < 0.45) { const tp = r.pick(TIPOS8), doa = r.f() < 0.4, certa = lista8(doa ? TIPOS8.filter(o => recebe8(o).includes(tp)) : recebe8(tp));
+          const abo = tp.slice(0, -1), semRh = lista8(doa ? TIPOS8.filter(o => RECEBE[o.slice(0, -1)].includes(abo)) : TIPOS8.filter(o => RECEBE[abo].includes(o.slice(0, -1)))), troca = lista8(doa ? recebe8(tp) : TIPOS8.filter(o => recebe8(o).includes(tp)));
+          const errs = [semRh, troca, lista8(TIPOS8.filter(o => o.slice(0, -1) === abo)), lista8([tp]), lista8(TIPOS8), lista8(TIPOS8.filter(o => o.endsWith("−"))), lista8(TIPOS8.filter(o => o.endsWith(tp.slice(-1)) && o !== tp))];
+          const pq = porque8(tp, doa, errs.filter(e => e !== certa)); if (semRh !== certa) pq[semRh] = "Esqueceu o fator Rh: " + pq[semRh]; if (troca !== certa && troca !== semRh) pq[troca] = doa ? "Essa é a lista de quem ele pode RECEBER, não para quem doa." : "Essa é a lista para quem ele DOA, não de quem recebe.";
+          return alt(r, doa ? `Uma pessoa de sangue ${tp} pode doar para quais tipos (ABO e Rh)?` : `Um paciente ${tp} pode receber sangue de quais tipos (ABO e Rh)?`, certa, errs, "", {
+            dica: "Resolva em duas partes: primeiro o ABO, depois o Rh (Rh− só recebe Rh−; Rh+ recebe dos dois).", como: como.concat(["Fator Rh: Rh+ tem o antígeno D. Rh− pode fabricar anti-Rh, então só recebe Rh−."]),
+            passos: [`ABO: tipo ${abo} ${doa ? "doa para " + lista(ABO.filter(o => RECEBE[o].includes(abo))) : "recebe de " + lista(RECEBE[abo])}.`, `Rh: ${doa ? (tp.endsWith("+") ? "Rh+ só doa para Rh+" : "Rh− doa para Rh− e Rh+") : (tp.endsWith("+") ? "Rh+ recebe de Rh+ e Rh−" : "Rh− só recebe de Rh−")}.`, `Juntando as duas condições: ${certa}.`],
+            porque: pq, vis: vis(abo) }); }
+        const [p1, p2] = r.pick(CRUZ_ABO), ga = gamS(p1), gb = gamS(p2), q = ga.flatMap(a => gb.map(b => ordem(a, b))), tipos = [...new Set(q.map(fenS))].filter(t => !q.every(z => fenS(z) === t)), alvo = r.pick(tipos);
+        if (!alvo) return G.biSangue(r, h, nv);
+        const c = q.filter(z => fenS(z) === alvo).length;
+        return frac(c, q.length, "", `Um pai ${p1} e uma mãe ${p2}. Qual é a probabilidade de um filho de sangue tipo ${alvo}? (fração)`, {
+          dica: `Escreva os gametas: ${p1} → ${ga.join(" ou ")}; ${p2} → ${gb.join(" ou ")}. Iᴬ e Iᴮ são codominantes, i é recessivo.`, como: ["Alelos do ABO: Iᴬ e Iᴮ são codominantes (juntos dão AB); i é recessivo.", "Tipo A = IᴬIᴬ ou Iᴬi; B = IᴮIᴮ ou Iᴮi; AB = IᴬIᴮ; O = ii.", "Monte o quadro de Punnett com os gametas dos dois."],
+          passos: [`Gametas: ${p1} → ${ga.join(", ")}; ${p2} → ${gb.join(", ")}.`, `Filhos: ${q.map(z => z + " (" + fenS(z) + ")").join(", ")}.`, `Tipo ${alvo}: ${c} de ${q.length} = ${frS(c, q.length)}.`],
+          vis: [{ t: "punnett", p1, p2, ga, gb, marca: [...new Set(q.filter(z => fenS(z) === alvo))] }] });
+      }
+      const k = r.int(0, 3);
+      if (k === 0) { const [mT, pT, fT, mG, pG] = r.pick(DEDUZ), ga = gamS(mG), gb = gamS(pG), q = ga.flatMap(a => gb.map(b => ordem(a, b))), tipos = [...new Set(q.map(fenS))].filter(t => !q.every(z => fenS(z) === t)), pede = r.pick(tipos), c = q.filter(z => fenS(z) === pede).length;
+        return frac(c, q.length, "", `Uma mulher de sangue tipo ${mT} e um homem tipo ${pT} tiveram um primeiro filho tipo ${fT}. Qual é a probabilidade de o próximo filho ser tipo ${pede}? (fração)`, {
+          dica: `O filho ${fT} é ${{ A: "IᴬIᴬ ou Iᴬi", B: "IᴮIᴮ ou Iᴮi", AB: "IᴬIᴮ", O: "ii" }[fT]}. Que alelo ele precisou receber de cada pai?`, como: ["Filho com o alelo recessivo (i) revela que os pais o carregam.", "Tipo A pode ser IᴬIᴬ ou Iᴬi; o filho decide qual.", "Cada filho é um sorteio novo: o primeiro não muda a chance do próximo."],
+          passos: [`O filho ${fT} recebeu ${fT === "O" ? "um i de cada pai" : fT === "B" ? "i do pai tipo A (e Iᴮ do outro)" : "um alelo de cada"}.`, `Então: mulher ${mG}, homem ${pG}.`, `${mG} × ${pG} → ${q.map(z => z + " (" + fenS(z) + ")").join(", ")}.`, `Tipo ${pede}: ${c} de ${q.length} = ${frS(c, q.length)}.`],
+          vis: [{ t: "punnett", p1: mG, p2: pG, ga, gb, marca: [...new Set(q.filter(z => fenS(z) === pede))] }] }); }
+      if (k === 1) { const [m, f, certa] = r.pick(PATERN);
+        return alt(r, `A mãe tem sangue tipo ${m} e o filho, tipo ${f}. O pai pode ter qual tipo sanguíneo?`, certa, ["A ou AB", "B ou AB", "Só AB", "Só O", "A, B ou O (não AB)", "Qualquer tipo"], "", {
+          dica: "Veja que alelo o filho tem que a mãe não poderia ter dado: ele veio do pai.", como: ["O filho recebe um alelo da mãe e um do pai.", "O alelo que a mãe não tem veio obrigatoriamente do pai."],
+          passos: [`Mãe ${m}: pode dar ${m === "O" ? "só i" : m === "A" ? "Iᴬ ou i" : m === "B" ? "Iᴮ ou i" : "Iᴬ ou Iᴮ"}.`, `Filho ${f}: ${{ A: "IᴬIᴬ ou Iᴬi", B: "IᴮIᴮ ou Iᴮi", AB: "IᴬIᴮ", O: "ii" }[f]}.`, `Então o pai tem que ter: ${certa}.`],
+          porque: { "Qualquer tipo": "Não: o alelo que a mãe não tem precisa vir do pai.", "Só AB": "AB funciona, mas não é o único possível." }, vis: vis(f) }); }
+      if (k === 2) { const caso = r.pick(DALT), [mae, pai, pn, pd, pergunta, ga, gb, marca, pq] = caso;
+        return frac(pn, pd, "", `O daltonismo é recessivo e ligado ao cromossomo X (Xᵈ). Uma mulher ${mae} e um homem ${pai}. ${pergunta} (fração)`, {
+          dica: "Homem tem um X só: se ele vier com Xᵈ, o menino é daltônico. Monte o quadro com Xᴰ, Xᵈ e Y.", como: ["Herança ligada ao X: o pai passa o X para as filhas e o Y para os filhos.", "Mulher precisa de XᵈXᵈ para ser daltônica; homem só de XᵈY.", "Leia com atenção se a pergunta é \"entre todos os filhos\" ou \"entre os meninos\": muda o total."],
+          passos: [`Gametas: mãe → ${ga.join(", ")}; pai → ${gb.join(", ")}.`, `Filhos: ${ga.flatMap(a => gb.map(b => ordem(a, b))).join(", ")}.`, pq],
+          vis: [{ t: "punnett", p1: mae, p2: pai, ga, gb, marca }] }); }
+      const certa = "Na 2ª gestação de filho Rh+, se a mãe já foi sensibilizada no 1º parto";
+      return alt(r, "Uma mulher Rh− tem filhos com um homem Rh+ homozigoto (DD). Quando há risco de eritroblastose fetal (doença hemolítica do recém-nascido)?", certa, ["Já na 1ª gestação, sempre", "Só se o filho for Rh−", "Quando a mãe é Rh+ e o filho Rh−", "Nunca: o sangue da mãe e o do filho não se misturam"], "", {
+        dica: "A mãe Rh− só fabrica anti-Rh depois de entrar em contato com sangue Rh+. Quando isso acontece?", como: ["Rh− não nasce com anti-Rh: fabrica depois de contato com sangue Rh+ (no parto ou numa transfusão).", "Na gestação seguinte, esses anticorpos atravessam a placenta e atacam as hemácias de um feto Rh+."],
+        passos: ["Pai DD: todos os filhos são Dd (Rh+).", "No 1º parto, sangue do bebê passa para a mãe, que fabrica anti-Rh.", "Na 2ª gestação, os anti-Rh passam pela placenta e destroem as hemácias do feto Rh+. Prevenção: soro anti-D logo após o 1º parto."],
+        porque: { "Já na 1ª gestação, sempre": "Na 1ª a mãe ainda não tem anti-Rh (só se já tiver recebido sangue Rh+ antes).", "Só se o filho for Rh−": "Filho Rh− não tem o antígeno: não é atacado.", "Quando a mãe é Rh+ e o filho Rh−": "Mãe Rh+ não fabrica anti-Rh.", "Nunca: o sangue da mãe e o do filho não se misturam": "No parto há mistura, e os anticorpos atravessam a placenta." },
+        vis: [] });
+    }),
+
+    biEnergia: comNiveis((r, h, nv) => {
+      const NOMES = ["produtores", "consumidores primários", "consumidores secundários", "consumidores terciários"], ROT = ["Produtores", "Consumidor 1º", "Consumidor 2º", "Consumidor 3º"];
+      const como = ["A energia entra pelos produtores (fotossíntese) e passa de nível em nível pela alimentação.", "Em cada passagem, a maior parte (cerca de 90%) é gasta na respiração e perdida como calor; só uma fração passa para o nível de cima.", "Por isso a pirâmide de energia é sempre mais larga na base e as cadeias são curtas."];
+      const pir = (vals, foco, tit) => [{ t: "piramide", un: "kcal", tit, foco, niveis: vals.map((v, i) => ({ rot: ROT[i], v })) }];
+      if (nv === 1) { const E = r.pick([1000, 2000, 5000, 10000, 20000, 30000, 50000, 100000]), n = r.int(1, 3), vals = [0, 1, 2, 3].slice(0, n + 1).map(i => E / 10 ** i), cad = r.pick(CADEIAS);
+        const comCad = r.f() >= 0.4, nomes = comCad ? cad : NOMES, p = !comCad ? `Os produtores de um ecossistema fixam ${fmt(E)} kcal. Se só 10% da energia passa de um nível trófico para o seguinte, quanto chega aos ${NOMES[n]}, em kcal?` : `Na cadeia ${cad.join(" → ")}, ${art(cad[0])} ${PLUR.includes(cad[0]) ? "fixam" : "fixa"} ${fmt(E)} kcal. Se só 10% da energia passa de um nível para o seguinte, quanto chega ${ao(cad[n])}, em kcal?`;
+        return num(p, E / 10 ** n, "", null, {
+          dica: "Cada passagem de nível guarda 10%: divida por 10 a cada degrau.", como,
+          passos: vals.slice(1).map((v, i) => `${cap(nomes[i + 1])}: 10% de ${fmt(vals[i])} = ${fmt(v)} kcal.`).concat([`Resposta: ${fmt(E / 10 ** n)} kcal (${n} passage${n > 1 ? "ns" : "m"}).`]),
+          vis: pir(vals, n, "Só 10% passa para o nível de cima") }); }
+      if (nv === 2) { const k = r.int(0, 2);
+        if (k === 0) { const p = r.pick([5, 15, 20, 25]), E = r.pick([2000, 4000, 8000, 10000, 40000, 80000]), n = r.int(1, 3), vals = [E]; for (let i = 1; i <= n; i++) vals.push(vals[i - 1] * p / 100);
+          return num(`Num ecossistema a eficiência de transferência entre níveis é de ${p}%. Os produtores fixam ${fmt(E)} kcal. Quanto chega aos ${NOMES[n]}, em kcal?`, vals[n], "", 1e-6, {
+            dica: `A cada nível, multiplique por ${fmt(p / 100)} (${p}%).`, como,
+            passos: vals.slice(1).map((v, i) => `${cap(NOMES[i + 1])}: ${p}% de ${fmt(vals[i])} = ${fmt(v)} kcal.`), vis: pir(vals, n, `Passa ${p}% a cada nível`) }); }
+        if (k === 1) { const n = r.int(2, 3), V = r.pick([10, 20, 50, 80, 100, 150]), vals = [0, 1, 2, 3].slice(0, n + 1).map(i => V * 10 ** (n - i));
+          return num(`Com 10% de transferência entre níveis, os ${NOMES[n]} de uma cadeia recebem ${fmt(V)} kcal. Quanta energia os produtores fixaram, em kcal?`, V * 10 ** n, "", null, {
+            dica: "Caminho de volta: cada nível de baixo tem 10 vezes a energia do de cima. Multiplique por 10 a cada degrau descendo.", como,
+            passos: [`Dos ${NOMES[n]} até os produtores são ${n} degraus.`, `${fmt(V)} × 10${n === 2 ? "²" : "³"} = ${fmt(V * 10 ** n)} kcal.`], vis: pir(vals, 0, "Volta: ×10 a cada nível descendo") }); }
+        const m = r.pick([1, 2, 3, 5, 10]), cad = r.pick(CADEIAS);
+        return num(`Na cadeia ${cad.join(" → ")}, só 10% da biomassa passa de um nível para o outro. Quantos kg de ${cad[0]} são necessários para formar ${m} kg de ${cad[3]}?`, m * 1000, "", null, {
+          dica: `Do ${cad[0]} até ${cad[3]} são 3 passagens. Cada uma exige 10 vezes mais embaixo.`, como: como.concat(["A mesma regra dos 10% vale aproximadamente para biomassa."]),
+          passos: [`${m} kg de ${cad[3]} pedem ${m * 10} kg de ${cad[2]}.`, `${m * 10} kg de ${cad[2]} pedem ${m * 100} kg de ${cad[1]}.`, `${m * 100} kg de ${cad[1]} pedem ${fmt(m * 1000)} kg de ${cad[0]}.`],
+          vis: [{ t: "piramide", un: "kg", foco: 0, niveis: cad.map((c, i) => ({ rot: cap(c), v: m * 10 ** (3 - i) })) }] }); }
+      const k = r.int(0, 5);
+      if (k <= 2) { const p1 = r.pick([10, 15, 20]), p2 = r.pick([5, 10, 20]), E = r.pick([10000, 20000, 40000, 50000, 100000]), v1 = E * p1 / 100, v2 = v1 * p2 / 100;
+        return num(`Os produtores de um lago fixam ${fmt(E)} kcal. A eficiência é de ${p1}% dos produtores para os herbívoros e de ${p2}% dos herbívoros para os carnívoros. Quanto chega aos carnívoros, em kcal?`, v2, "", 1e-6, {
+          dica: "Faça uma passagem de cada vez, cada uma com sua porcentagem.", como,
+          passos: [`Herbívoros: ${p1}% de ${fmt(E)} = ${fmt(v1)} kcal.`, `Carnívoros: ${p2}% de ${fmt(v1)} = ${fmt(v2)} kcal.`, `Pegadinha: não some as porcentagens; elas se multiplicam (${fmt(p1 / 100)} × ${fmt(p2 / 100)} = ${fmt(p1 * p2 / 10000)}).`],
+          vis: [{ t: "piramide", un: "kcal", foco: 2, niveis: [{ rot: "Produtores", v: E }, { rot: "Herbívoros", v: v1 }, { rot: "Carnívoros", v: v2 }] }] }); }
+      if (k === 3) { const E = r.pick([1000, 2000, 5000, 10000]);
+        return num(`Uma lavoura produz ${fmt(E)} kcal em grãos. Comendo os grãos direto, uma pessoa aproveita 10%. Se os grãos alimentarem um boi e a pessoa comer o boi, aproveita 10% do que o boi aproveitou. Quantas vezes mais energia a pessoa obtém comendo os grãos direto?`, 10, "", null, {
+          dica: "Calcule as duas rotas e divida uma pela outra.", como: como.concat(["Cada nível a mais na cadeia multiplica a perda por 10: comer mais perto dos produtores sustenta mais gente."]),
+          passos: [`Grãos direto: 10% de ${fmt(E)} = ${fmt(E / 10)} kcal.`, `Via boi: 10% de ${fmt(E)} = ${fmt(E / 10)} no boi; 10% disso = ${fmt(E / 100)} kcal na pessoa.`, `${fmt(E / 10)} ÷ ${fmt(E / 100)} = 10 vezes.`],
+          vis: pir([E, E / 10, E / 100], 1, "Um nível a menos, 10 vezes mais energia") }); }
+      const Q = r.pick(CONCEITO_ENERGIA);
+      return alt(r, Q.p, Q.c, Q.e, "", { dica: Q.dica, como, passos: Q.passos, porque: Q.porque, vis: Q.vis || [] });
+    })
   };
   E.registrar(G);
   if (typeof module !== "undefined" && module.exports) module.exports = G;

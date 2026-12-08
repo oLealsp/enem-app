@@ -235,13 +235,17 @@
   /* quadro de Punnett: p1 × p2 (monoibridismo "Aa" ou diibridismo "AaBb"); dom = letras dominantes em maiúscula */
   const gametas = g => g.length === 2 ? [...new Set([g[0], g[1]])] : (() => { const a = [...new Set([g[0], g[1]])], b = [...new Set([g[2], g[3]])], o = []; a.forEach(x => b.forEach(y => o.push(x + y))); return o; })();
   const junta = (x, y) => { const l = (x + y).split(""), o = []; const pares = {}; l.forEach(c => (pares[c.toLowerCase()] ??= []).push(c)); Object.keys(pares).sort().forEach(k => o.push(pares[k].sort().join(""))); return o.join(""); };
+  /* p1/p2 com letras (Aa, AaBb) ou gametas prontos ga/gb (IA, i, Xᴰ, Y); marca: lista de células a destacar
+     (sem marca, destaca o recessivo); com gametas prontos a célula é a junção na ordem do gameta */
+  const minus = a => a[0] === a[0].toLowerCase() ? 1 : 0;
+  const celula = (s, g, h) => (s.ga ? [g, h].sort((a, b) => (a === "Y") - (b === "Y") || minus(a) - minus(b) || (a < b ? -1 : a > b ? 1 : 0)).join("") : junta(g, h));
   function desenhaPunnett(s) {
-    const ga = gametas(s.p1), gb = gametas(s.p2), n = Math.max(ga.length, gb.length), cel = n > 2 ? 58 : 72, x0 = 160 - (cel * gb.length) / 2 + 20, y0 = 34;
+    const ga = s.ga || gametas(s.p1), gb = s.gb || gametas(s.p2), n = Math.max(ga.length, gb.length), cel = n > 2 ? 58 : 72, x0 = 160 - (cel * gb.length) / 2 + 20, y0 = 34;
     let o = txt(x0 + cel * gb.length / 2, 16, s.p2 + " (gametas)", { c: "v-rot v-b", s: 12 }) + txt(x0 - 30, y0 + cel * ga.length / 2, s.p1, { c: "v-rot v-a", s: 12 });
     gb.forEach((g, j) => (o += txt(x0 + j * cel + cel / 2, y0 - 4, g, { c: "v-rot v-b" })));
     ga.forEach((g, i) => {
       o += txt(x0 - 10, y0 + i * cel + cel / 2 + 5, g, { a: "end", c: "v-rot v-a" });
-      gb.forEach((h, j) => { const f = junta(g, h), rec = s.foco ? s.foco(f) : f === f.toLowerCase();
+      gb.forEach((h, j) => { const f = celula(s, g, h), rec = s.marca ? s.marca.includes(f) : f === f.toLowerCase();
         o += `<rect x="${x0 + j * cel}" y="${y0 + i * cel}" width="${cel}" height="${cel}" class="${rec ? "v-cheio v-b" : "v-vazio"}" />` + txt(x0 + j * cel + cel / 2, y0 + i * cel + cel / 2 + 5, f, { s: n > 2 ? 12 : 16, c: rec ? "v-selo-t" : "" }); });
     });
     return svg(320, y0 + cel * ga.length + 8, o, "quadro de Punnett");
@@ -363,7 +367,7 @@
     if (s.t === "grafico" && s.tipo === "exp") return `f(x) = ${num(s.a)} · ${num(s.b)}ˣ. ${s.b > 1 ? "Base maior que 1: cresce cada vez mais rápido" : "Base entre 0 e 1: decresce"}.`;
     if (s.t === "barras" && s.fr && s.fr.length === 2 && s.cmp) { const [a, b] = s.fr, x = a[0] / a[1], y = b[0] / b[1]; return Math.abs(x - y) < 1e-9 ? `${a[0]}/${a[1]} e ${b[0]}/${b[1]} pintam o mesmo tamanho: são frações equivalentes.` : `${x > y ? a[0] + "/" + a[1] : b[0] + "/" + b[1]} pinta mais: é a maior.`; }
     if (s.t === "tri" && s.pit) return `a² + b² = c²: ${s.a}² + ${s.b}² = ${s.a * s.a + s.b * s.b}, então c = √${s.a * s.a + s.b * s.b} = ${num(Math.sqrt(s.a * s.a + s.b * s.b))}.`;
-    if (s.t === "punnett") { const ga = gametas(s.p1), gb = gametas(s.p2), l = []; ga.forEach(g => gb.forEach(h => l.push(junta(g, h)))); const c = {}; l.forEach(x => (c[x] = (c[x] || 0) + 1)); return `${s.p1} × ${s.p2}: ` + Object.entries(c).map(([k, v]) => `${k} ${v}/${l.length}`).join(" · ") + "."; }
+    if (s.t === "punnett") { const ga = s.ga || gametas(s.p1), gb = s.gb || gametas(s.p2), l = []; ga.forEach(g => gb.forEach(h => l.push(celula(s, g, h)))); const c = {}; l.forEach(x => (c[x] = (c[x] || 0) + 1)); return `${s.p1} × ${s.p2}: ` + Object.entries(c).map(([k, v]) => `${k} ${v}/${l.length}`).join(" · ") + "."; }
     if (s.t === "termo") return `${num(s.c, 1)} °C = ${num(s.c + 273, 1)} K = ${num(s.c * 1.8 + 32, 1)} °F.`;
     if (s.t === "ph" && s.v != null) return `pH ${num(s.v)}: ${s.v < 7 ? "ácido" : s.v > 7 ? "básico" : "neutro"}${s.v !== 7 ? `; [H⁺] ${Math.abs(7 - s.v) >= 1 ? num(Math.pow(10, Math.abs(7 - s.v)), 0) + " vezes " + (s.v < 7 ? "maior" : "menor") + " que na água pura" : ""}` : ""}.`;
     if (s.t === "onda" && s.f) return `v = λ · f.`;

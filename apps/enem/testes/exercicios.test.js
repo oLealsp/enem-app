@@ -256,3 +256,29 @@ test("erros da auditoria de 08/12/2026", () => {
   // stDesvio não mistura alternativas de perguntas diferentes
   for (let s = 1; s <= 200; s++) { const ex = E.gerar("stDesvio", s); if (/somarmos 2/.test(ex.p)) assert.ok(!ex.alts.some(a => /time/.test(a)), ex.alts.join(" | ")); }
 });
+
+/* ---------- Biologia com níveis (08/12/2026) ---------- */
+test("Biologia: a resposta bate com as casas destacadas no quadro de Punnett", () => {
+  let vistos = 0;
+  for (const id of ["biMendel", "biSangue"]) for (let nv = 1; nv <= 3; nv++) for (let s = 1; s <= 150; s++) {
+    const ex = E.gerar(id, s * 104729, nv), q = (ex.vis || []).find(v => v.t === "punnett");
+    if (!q || ex.t !== "frac" || /Sabendo|sorteia-se|dois filhos/.test(ex.p)) continue;
+    const leg = V.legenda(q), soma = q.marca.reduce((a, g) => { const m = leg.match(new RegExp("(?:: | · )" + g + " (\\d+)/(\\d+)")); assert.ok(m, `${id}: ${g} fora do quadro (${leg})`); return a + m[1] / m[2]; }, 0);
+    assert.ok(Math.abs(soma - ex.r[0] / ex.r[1]) < 1e-9, `${id} nv${nv}: quadro dá ${soma}, resposta ${ex.r.join("/")} — ${E.plano(ex.p)}`);
+    vistos++;
+  }
+  assert.ok(vistos > 300, "testou " + vistos);
+});
+
+test("Biologia: pegadinhas clássicas com a resposta certa", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 3000; s++) { const ex = E.gerar(id, s, nv); if (re.test(ex.p)) return ex; } throw new Error("não achou " + re); };
+  assert.equal(E.resposta(acha("biMendel", 2, /heterozigoto/)), "2/3", "dominante sorteado: 2/3 heterozigoto, não 1/2");
+  assert.equal(E.resposta(acha("biMendel", 3, /AaBb × AaBb.*pelo preto e pelo curto/)), "9/16");
+  assert.equal(E.resposta(acha("biSangue", 3, /Sabendo que nasceu um menino/)), "1/2");
+  assert.equal(E.resposta(acha("biSangue", 3, /menino daltônico, entre todos/)), "1/4");
+  assert.equal(E.resposta(acha("biSangue", 1, /tipo O pode RECEBER/)), "Só O");
+  assert.equal(E.resposta(acha("biSangue", 2, /paciente AB\+ pode receber/)), "O−, O+, A−, A+, B−, B+, AB−, AB+");
+  assert.equal(E.resposta(acha("biSangue", 2, /paciente O− pode receber/)), "O−");
+  const en = acha("biEnergia", 3, /10% dos produtores para os herbívoros e de 20%/), E0 = +E.plano(en.p).match(/fixam ([\d.]+)/)[1].replace(/\./g, "");
+  assert.equal(en.r, E0 * 0.1 * 0.2, "porcentagens se multiplicam");
+});
