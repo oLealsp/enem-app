@@ -508,3 +508,13 @@ test("Triângulos: casos conhecidos", () => {
   [ex] = acha("trSombra", 3, /pessoa de 1,5 m está a 9 m de um poste de luz de 6 m/); assert.equal(ex.r, 3);
   [ex] = acha("trSombra", 2, /vareta de 50 cm, .* sombra de 25 cm\. .* sombra de (\d+) m/); assert.equal(ex.r, 2 * E.plano(ex.p).match(/prédio faz sombra de (\d+)/)[1]);
 });
+
+test("Teorema de Tales: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(x => Number(x.replace(",", ".")))]; } throw new Error("não achou " + re); };
+  let [ex, v] = acha("taProp", 1, /medem (\d+) cm e (\d+) cm; .* mede ([\d,]+) cm/); assert.ok(Math.abs(ex.r - v[1] * v[2] / v[0]) < 1e-9);
+  [ex, v] = acha("taProp", 2, /medem x \+ (\d+) e (\d)x − (\d); .* medem (\d+) e (\d+)\./); { const [p, q, m, A, B] = v; assert.equal(B * (ex.r + p), A * (q * ex.r - m)); }
+  [ex] = acha("taProp", 3, /AD = 4 cm, DB = 2 cm e AE = 10 cm/); assert.equal(ex.r, 5, "AD/DB = AE/EC");
+  [ex] = acha("taProp", 3, /AB = 6 cm, AC = 9 cm e BC = 10 cm/); assert.equal(ex.r, 4, "bissetriz: BD/DC = AB/AC");
+  [ex] = acha("taTerreno", 2, /medem 10 m, 20 m e 30 m\. A frente total para a rua B mede 72 m\. Quanto mede a frente do terreno 3/); assert.equal(ex.r, 36);
+  [ex, v] = acha("taTerreno", 3, /medem (\d+) m, (\d+) m e (\d+) m\. O terreno 1 tem ([\d,]+) m/); assert.ok(Math.abs(ex.r - (v[0] + v[1] + v[2]) * v[3] / v[0]) < 1e-6);
+});
