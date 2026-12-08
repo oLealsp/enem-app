@@ -74,19 +74,43 @@
       const sal = r.int(18, 40) * 100, gastos = [["aluguel", r.int(6, 14) * 100], ["mercado", r.int(40, 90) * 10], ["transporte", r.int(15, 40) * 10], ["contas", r.int(20, 45) * 10]], tg = gastos.reduce((a, g) => a + g[1], 0), meta = r.int(2, 8) * 100, sobra = sal - tg - meta;
       return nx(`Com salário de R$ ${fmt(sal)}, uma pessoa gasta: ${gastos.map(([n, v]) => `${n} R$ ${fmt(v)}`).join(", ")}. Ela quer guardar R$ ${meta}. Quanto sobra para lazer? (use − se faltar dinheiro)`, sobra, { dica: "Some os gastos e a meta; depois tire do salário.", como, passos: [`Gastos: ${gastos.map(g => fmt(g[1])).join(" + ")} = ${fmt(tg)}.`, `Gastos + meta: ${fmt(tg)} + ${meta} = ${fmt(tg + meta)}.`, `Sobra: ${fmt(sal)} − ${fmt(tg + meta)} = ${fmt(sobra)}${sobra < 0 ? " (falta dinheiro: a meta não cabe)" : ""}.`], vis: [{ t: "colunas", rot: gastos.map(g => g[0]).concat(["guardar"]), val: gastos.map(g => g[1]).concat([meta]) }] });
     }),
-    tabuada(r) { const a = r.int(2, 10), b = r.int(2, 10);
-      return r.f() < 0.7 ? num(`${a} × ${b}`, a * b, `${a} × ${b} = ${a * b}. Se travou, use um fato vizinho: ${a} × ${b - 1} = ${a * (b - 1)}, mais ${a} dá ${a * b}.`)
-        : num(`? × ${b} = ${a * b}`, a, `Pergunte "quantas vezes ${b} cabe em ${a * b}": ${a * b} ÷ ${b} = ${a}.`); },
-    mult2(r) { const a = r.int(12, 499), b = r.int(11, 99), d = Math.floor(b / 10) * 10, u = b % 10;
-      return num(`${fmt(a)} × ${b}`, a * b, `Separe ${b} em ${d} + ${u}: ${fmt(a)} × ${d} = ${fmt(a * d)} e ${fmt(a)} × ${u} = ${fmt(a * u)}. Some: ${fmt(a * b)}.`); },
-    mult10(r) { const a = r.int(2, 999), p = r.pick([10, 100, 1000]), z = String(p).length - 1;
-      return num(`${fmt(a)} × ${fmt(p)}`, a * p, `Multiplicar por ${fmt(p)} é acrescentar ${z} zero${z > 1 ? "s" : ""}: ${fmt(a * p)}.`); },
-    probMult(r) {
-      const k = r.int(0, 2);
-      if (k === 0) { const c = r.int(6, 30), q = r.int(12, 48); return num(`Cada caixa tem ${c} garrafas. Quantas garrafas há em ${q} caixas?`, c * q, `Total = ${q} × ${c} = ${fmt(c * q)}.`); }
-      if (k === 1) { const p = r.int(3, 45), q = r.int(4, 25); return num(`Um caderno custa R$ ${p}. Quanto custam ${q} cadernos, em reais?`, p * q, `Preço × quantidade: ${p} × ${q} = ${fmt(p * q)} reais.`); }
-      const a = r.int(4, 15), b = r.int(3, 12); return num(`Uma sala retangular tem ${a} m por ${b} m. Quantos metros quadrados de piso são necessários?`, a * b, `Área do retângulo = comprimento × largura = ${a} × ${b} = ${a * b} m².`);
-    },
+    /* ---- multiplicação (3 níveis) ---- */
+    tabuada: comNiveis((r, h, nv) => {
+      const como = ["Multiplicar é somar parcelas iguais: 6 × 7 = 7 + 7 + 7 + 7 + 7 + 7.", "A ordem não muda o resultado (6 × 7 = 7 × 6): decore só metade da tabuada.", "Travou? Use um fato vizinho: 7 × 8 = 7 × 7 + 7, ou dobre: 4 × 8 é o dobro de 2 × 8."];
+      if (nv === 1) { const a = r.int(2, 10), b = r.int(2, 10); return nx(`${a} × ${b}`, a * b, { dica: `Pense em ${a} grupos de ${b}.`, como, passos: [`${a} × ${b} = ${a * b}.`, `Pelo vizinho: ${a} × ${b - 1} = ${a * (b - 1)}, mais ${a} = ${a * b}.`], vis: [] }); }
+      if (nv === 2) { const a = r.int(3, 12), b = r.int(3, 12); return nx(`? × ${b} = ${a * b}`, a, { dica: `Quantas vezes ${b} cabe em ${a * b}?`, como: como.concat(["Fator que falta: divida o produto pelo fator conhecido."]), passos: [`? = ${a * b} ÷ ${b} = ${a}.`, `Confere: ${a} × ${b} = ${a * b}.`], vis: [] }); }
+      if (r.f() < 0.5) { const a = r.int(11, 19), b = r.int(3, 9); return nx(`${a} × ${b}`, a * b, { dica: `Separe ${a} em 10 + ${a - 10}.`, como, passos: [`10 × ${b} = ${10 * b}.`, `${a - 10} × ${b} = ${(a - 10) * b}.`, `${10 * b} + ${(a - 10) * b} = ${a * b}.`], vis: [{ t: "ret", w: a, h: b, rw: `10 + ${a - 10}`, rh: String(b), dentro: `${10 * b} + ${(a - 10) * b}` }] }); }
+      const [x, y] = r.pick([[25, 4], [50, 2], [5, 2], [20, 5], [125, 8]]), z = r.int(3, 19), l = r.emb([x, y, z]);
+      return nx(`Faça de cabeça: ${l.join(" × ")}`, x * y * z, { dica: `Procure dois números que dão um resultado redondo.`, como, passos: [`${x} × ${y} = ${x * y} (redondo).`, `${x * y} × ${z} = ${fmt(x * y * z)}.`], vis: [] });
+    }),
+    mult2: comNiveis((r, h, nv) => {
+      const como = ["Separe um dos números em dezenas e unidades (propriedade distributiva).", "Multiplique cada parte e some os resultados.", "Estime antes: 48 × 23 é perto de 50 × 20 = 1.000."];
+      if (nv === 1) { const a = r.int(12, 99), b = r.int(3, 9); return nx(`${a} × ${b}`, a * b, { dica: `${a} = ${a - a % 10} + ${a % 10}.`, como, passos: [`${a - a % 10} × ${b} = ${(a - a % 10) * b}.`, `${a % 10} × ${b} = ${(a % 10) * b}.`, `${(a - a % 10) * b} + ${(a % 10) * b} = ${a * b}.`], vis: [{ t: "conta", a, b, op: "×", r: a * b }] }); }
+      if (nv === 2) { const a = r.int(102, 499), b = r.int(1, 9) * 10 + r.int(1, 9), d = b - b % 10, u = b % 10;
+        return nx(`${fmt(a)} × ${b}`, a * b, { dica: `Separe ${b} em ${d} + ${u}.`, como, passos: [`${fmt(a)} × ${d} = ${fmt(a * d)}.`, `${fmt(a)} × ${u} = ${fmt(a * u)}.`, `Some: ${fmt(a * b)}.`, `Estimativa: ${fmt(Math.round(a / 100) * 100)} × ${Math.round(b / 10) * 10} = ${fmt(Math.round(a / 100) * 100 * Math.round(b / 10) * 10)}.`], vis: [{ t: "conta", a, b, op: "×", r: a * b }] }); }
+      const a = r.int(13, 89), [m, k] = r.pick([[99, -1], [101, 1], [999, -1], [49, -1], [51, 1]]), base = m - k;
+      return nx(`Faça de cabeça: ${a} × ${m}`, a * m, { dica: `${m} = ${base} ${k < 0 ? "−" : "+"} 1.`, como: como.concat(["Truque: multiplicar por 99 é multiplicar por 100 e tirar uma vez o número."]), passos: [`${a} × ${base} = ${fmt(a * base)}.`, `${k < 0 ? "Tire" : "Some"} ${a}: ${fmt(a * base)} ${k < 0 ? "−" : "+"} ${a} = ${fmt(a * m)}.`], vis: [] });
+    }),
+    mult10: comNiveis((r, h, nv) => {
+      const como = ["× 10, × 100, × 1.000: acrescente 1, 2 ou 3 zeros (ou ande a vírgula 1, 2 ou 3 casas para a direita).", "× 20 = × 2 × 10; × 300 = × 3 × 100.", "Com decimal, a vírgula anda; se faltar casa, complete com zero (0,08 × 1.000 = 80)."];
+      if (nv === 1) { const a = r.int(2, 999), p = r.pick([10, 100, 1000]), z = String(p).length - 1; return nx(`${fmt(a)} × ${fmt(p)}`, a * p, { dica: `Quantos zeros tem o ${fmt(p)}?`, como, passos: [`${fmt(p)} tem ${z} zero${z > 1 ? "s" : ""}: ${fmt(a)} → ${fmt(a * p)}.`], vis: [] }); }
+      if (nv === 2) { const a = r.int(12, 99), d = r.int(2, 9), p = r.pick([10, 100, 1000]); return nx(`${a} × ${fmt(d * p)}`, a * d * p, { dica: `${fmt(d * p)} = ${d} × ${fmt(p)}.`, como, passos: [`${a} × ${d} = ${a * d}.`, `${a * d} × ${fmt(p)} = ${fmt(a * d * p)}.`], vis: [] }); }
+      const a = r.pick([0.08, 0.5, 1.25, 3.75, 0.035, 2.4, 0.006, 12.5, 0.25, 4.5, 0.75, 7.08, 0.3, 9.99]), p = r.pick([10, 100, 1000]), v = Math.round(a * p * 1e6) / 1e6, z = String(p).length - 1;
+      return nx(`${fmt(a)} × ${fmt(p)}`, v, { dica: `A vírgula anda ${z} casa${z > 1 ? "s" : ""} para a direita.`, como, passos: [`Vírgula ${z} casa${z > 1 ? "s" : ""} para a direita: ${fmt(a)} → ${fmt(v)}.`, "Se faltar algarismo, complete com zero."], vis: [] }, 1e-9);
+    }),
+    probMult: comNiveis((r, h, nv) => {
+      const como = ["Grupos iguais, \"cada um\", \"por unidade\": multiplicação.", "Combinações (cada camisa com cada calça): multiplique as quantidades de opções.", "Vários passos: monte a cadeia (caixas × pacotes × unidades) e multiplique."];
+      if (nv === 1) { const k = r.int(0, 1);
+        if (k === 0) { const c = r.int(6, 30), q = r.int(12, 48); return nx(`Cada caixa tem ${c} garrafas. Quantas garrafas há em ${q} caixas?`, c * q, { dica: "Grupos iguais: multiplique.", como, passos: [`${q} × ${c} = ${fmt(c * q)}.`], vis: [] }); }
+        const p = r.int(3, 45), q = r.int(4, 25); return nx(`Um caderno custa R$ ${p}. Quanto custam ${q} cadernos, em reais?`, p * q, { dica: "Preço × quantidade.", como, passos: [`${p} × ${q} = ${fmt(p * q)} reais.`], vis: [] }); }
+      if (nv === 2) { if (r.f() < 0.5) { const c = r.int(3, 8), s = r.int(2, 6), t = r.int(2, 4);
+          return nx(`Uma pessoa tem ${c} camisas, ${s} calças e ${t} pares de tênis. De quantas formas diferentes pode se vestir com uma peça de cada?`, c * s * t, { dica: "Cada camisa combina com cada calça, e cada dupla com cada tênis.", como, passos: [`${c} × ${s} = ${c * s} combinações de camisa e calça.`, `× ${t} tênis = ${c * s * t}.`], vis: [] }); }
+        const a = r.int(4, 15), b = r.int(3, 12), p = r.pick([35, 40, 50, 60, 80]); return nx(`Uma sala de ${a} m por ${b} m vai receber piso de R$ ${p} o metro quadrado. Quanto custa o piso, em reais?`, a * b * p, { dica: "Primeiro a área (comprimento × largura), depois o preço.", como, passos: [`Área: ${a} × ${b} = ${a * b} m².`, `Custo: ${a * b} × ${p} = ${fmt(a * b * p)} reais.`], vis: [{ t: "ret", w: a, h: b, rw: a + " m", rh: b + " m", dentro: a * b + " m²" }] }); }
+      const u = r.pick([6, 10, 12]), pc = r.int(4, 10), cx = r.int(5, 30), pv = r.pick([2, 3, 5]), pa = pv * r.pick([0.6, 0.75, 0.8]);
+      if (r.f() < 0.5) return nx(`Um pacote tem ${u} biscoitos, uma caixa tem ${pc} pacotes e um mercado recebeu ${cx} caixas. Quantos biscoitos chegaram?`, u * pc * cx, { dica: "Biscoitos por caixa primeiro.", como, passos: [`Por caixa: ${u} × ${pc} = ${u * pc}.`, `Total: ${u * pc} × ${cx} = ${fmt(u * pc * cx)}.`], vis: [] });
+      const n = r.int(3, 9) * 12, v1 = pv * n, v2 = pa * n;
+      return nx(`Uma lata custa R$ ${pv} avulsa. No atacado, a caixa com 12 sai por ${dinheiro(pa * 12)}. Quanto se economiza comprando ${n} latas no atacado, em reais?`, r2(v1 - v2), { dica: "Calcule o preço de cada jeito e subtraia.", como, passos: [`Avulso: ${n} × ${pv} = ${fmt(v1)}.`, `Atacado: ${n / 12} caixas × ${dinheiro(pa * 12)} = ${dinheiro(v2)}.`, `Economia: ${dinheiro(v1)} − ${dinheiro(v2)} = ${dinheiro(r2(v1 - v2))}.`], vis: [{ t: "colunas", rot: ["avulso", "atacado"], val: [v1, r2(v2)], foco: 1 }] });
+    }),
     divResto(r) { const d = r.int(3, 9), q = r.int(12, 140), s = r.int(1, d - 1), n = d * q + s, pedeResto = r.f() < 0.5;
       return num(`${fmt(n)} ÷ ${d}: qual é o ${pedeResto ? "resto" : "quociente (parte inteira)"}?`, pedeResto ? s : q, `${d} × ${q} = ${fmt(d * q)} e ${fmt(n)} − ${fmt(d * q)} = ${s}. Quociente ${q}, resto ${s}. Prova: ${d} × ${q} + ${s} = ${fmt(n)}.`); },
     div2(r) { const d = r.int(12, 48), q = r.int(6, 99), n = d * q;
