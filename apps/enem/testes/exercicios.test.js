@@ -412,3 +412,13 @@ test("Equações: casos conhecidos", () => {
   assert.equal(acha("eqProdNot", 3, /^Calcule de cabeça: 54² − 48²/).r, 612);
   for (let s = 1; s < 300; s++) for (const nv of [2, 3]) assert.doesNotMatch(E.gerar("eqIsolar", s, nv).passos.join(" "), /[^\d]1x|−1\(/, "sem 1x nem −1(");
 });
+
+test("Conjuntos: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("cjSoA", 3, /dobro de elementos de B, n\(A ∩ B\) = 7 e n\(A ∪ B\) = 32/).r, 13);
+  assert.equal(acha("cjPesquisa", 3, /92 pessoas, 64 gostam de música, 59 gostam de dança e 7 não gostam .* APENAS um/).r, 47);
+  assert.equal(E.resposta(acha("cjOper", 3, /^A = \{4, 5, 6, 8\}, B = \{1, 2, 5, 7\} e C = \{1, 2, 4, 9\}\. Quanto é \(A ∪ B\) − C/)), "{5, 6, 7, 8}");
+  assert.equal(E.resposta(acha("cjSimb", 3, /^∅ __ ℕ$/)), "⊂", "vazio está contido em todo conjunto");
+  assert.equal(E.resposta(acha("cjSimb", 3, /^√9 __ ℕ$/)), "∈");
+  for (let s = 1; s < 300; s++) { const ex = E.gerar("cjOper", s, 3); assert.equal(new Set(ex.alts).size, ex.alts.length); assert.ok(ex.alts.length >= 4); }
+});
