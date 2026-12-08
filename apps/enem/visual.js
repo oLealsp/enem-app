@@ -334,6 +334,24 @@
         txt(cx, y1 + 5, s.rr || "", { c: "v-rot v-a", s: 13 }) + pont(cx + R + 14, y1, cx + R + 14, y2) + txt(cx + R + 20, (y1 + y2) / 2 + 5, s.rh || "h", { a: "start", c: "v-rot v-b" }); H = 186; }
     return svg(320, H, o, "sólido geométrico");
   }
+  /* relógio de ponteiros: h, m (o ponteiro das horas anda com os minutos); arco = mostra o ângulo entre os ponteiros */
+  function desenhaRelogio(s) {
+    const cx = 160, cy = 88, R = 72, gm = (s.m || 0) * 6, gh = ((s.h || 0) % 12) * 30 + (s.m || 0) * 0.5, P = (g, rr) => [cx + rr * Math.sin(g * Math.PI / 180), cy - rr * Math.cos(g * Math.PI / 180)];
+    let o = `<circle cx="${cx}" cy="${cy}" r="${R}" class="v-fig"/>`;
+    for (let i = 1; i <= 12; i++) { const [x, y] = P(i * 30, R - 13); o += txt(x, y + 4, String(i), { c: "v-num", s: 11 }); }
+    if (s.arco) { const a1 = Math.min(gh, gm), a2 = Math.max(gh, gm), big = a2 - a1 > 180, [x1, y1] = P(big ? a2 : a1, 26), [x2, y2] = P(big ? a1 + 360 : a2, 26); o += `<path d="M${r1(x1)} ${r1(y1)} A26 26 0 ${0} 1 ${r1(x2)} ${r1(y2)}" class="v-salto v-b"/>`; }
+    const [hx, hy] = P(gh, 40), [mx, my] = P(gm, 58);
+    o += `<line x1="${cx}" y1="${cy}" x2="${r1(hx)}" y2="${r1(hy)}" class="v-salto v-a" stroke-width="4"/><line x1="${cx}" y1="${cy}" x2="${r1(mx)}" y2="${r1(my)}" class="v-salto v-a"/><circle cx="${cx}" cy="${cy}" r="3" class="v-pt v-a"/>`;
+    return svg(320, 176, o, "relógio");
+  }
+  /* ciclo trigonométrico: ângulo g (graus) a partir do eixo x, com rótulo */
+  function desenhaCiclo(s) {
+    const cx = 160, cy = 90, R = 70, g = s.g || 60, P = (a, rr) => [cx + rr * Math.cos(a * Math.PI / 180), cy - rr * Math.sin(a * Math.PI / 180)], [px, py] = P(g, R), [ax, ay] = P(g, 22), [tx, ty] = P(Math.max(g / 2, 28), g < 50 ? 50 : 40);
+    let o = `<line x1="${cx - R - 14}" y1="${cy}" x2="${cx + R + 14}" y2="${cy}" class="v-eixo"/><line x1="${cx}" y1="${cy - R - 10}" x2="${cx}" y2="${cy + R + 10}" class="v-eixo"/><circle cx="${cx}" cy="${cy}" r="${R}" class="v-fig" style="fill:none"/>`;
+    o += `<line x1="${cx}" y1="${cy}" x2="${r1(px)}" y2="${r1(py)}" class="v-salto v-a"/><circle cx="${r1(px)}" cy="${r1(py)}" r="4" class="v-pt v-a"/>`;
+    o += `<path d="M${cx + 22} ${cy} A22 22 0 ${g > 180 ? 1 : 0} 0 ${r1(ax)} ${r1(ay)}" class="v-salto v-b"/>` + txt(tx, ty + 5, s.rot || g + "°", { c: "v-rot v-b", s: 13 });
+    return svg(320, 180, o, "ciclo trigonométrico");
+  }
   function desenhaCaixa(s) {
     const a = 120, b = 70, c = 50, x = 80, y = 60, dx = 40, dy = -30;
     const o = `<path d="M${x} ${y} h${a} v${b} h${-a}Z" class="v-fig"/><path d="M${x} ${y} l${dx} ${dy} h${a} l${-dx} ${-dy}" class="v-fig"/><path d="M${x + a} ${y} l${dx} ${dy} v${b} l${-dx} ${-dy}" class="v-fig"/>` +
@@ -463,7 +481,7 @@
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig, solido: desenhaSolido,
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig, solido: desenhaSolido, relogio: desenhaRelogio, ciclo: desenhaCiclo,
     punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
     olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };

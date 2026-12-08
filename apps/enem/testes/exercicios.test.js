@@ -555,3 +555,20 @@ test("Geometria espacial: casos conhecidos", () => {
   [ex] = acha("spEuler", 3, /12 faces pentagonais e 20 faces hexagonais\. Quantos vértices/); assert.equal(ex.r, 60, "bola de futebol");
   [ex] = acha("spEuler", 3, /20 vértices, e de cada vértice saem 3 arestas\. Quantas faces/); assert.equal(ex.r, 12);
 });
+
+test("Trigonometria: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(x => Number(x.replace(/\./g, "").replace(",", ".")))]; } throw new Error("não achou " + re); };
+  let [ex] = acha("tgDef", 1, /oposto ao ângulo α mede 3, o adjacente mede 4 e a hipotenusa mede 5\. Quanto vale a tangente/); assert.equal(E.conferir(ex, "3/4").ok, true);
+  [ex] = acha("tgDef", 2, /sen α = 5\/13\. Quanto vale cos α/); assert.equal(E.conferir(ex, "12/13").ok, true);
+  [ex] = acha("tgDef", 3, /tg α = 3\/4 e o cateto adjacente a α mede 8 cm\. Quanto mede a hipotenusa/); assert.equal(ex.r, 10);
+  [ex] = acha("tgNotaveis", 2, /Calcule sen 30° \+ cos 60°/); assert.equal(E.conferir(ex, "1").ok, true);
+  [ex] = acha("tgNotaveis", 2, /Calcule sen² 60° − cos² 60°/); assert.equal(E.conferir(ex, "1/2").ok, true);
+  [ex, [d]] = acha("tgNotaveis", 3, /pé dela está a (\d+) m do muro/); assert.equal(ex.r, 2 * d, "cos 60° = 1/2");
+  [ex] = acha("tgNotaveis", 1, /Qual ângulo, entre 0° e 90°, tem seno igual a √3\/2/); assert.equal(E.resposta(ex), "60°");
+  [ex] = acha("tgAltura", 2, /olhos a 1,6 m do chão está a 20 m de uma árvore e vê o topo sob 37°/); assert.equal(ex.r, 16.6, "soma a altura dos olhos");
+  [ex] = acha("tgAltura", 3, /anda 100 m em direção à torre/); assert.equal(ex.r, 86.5);
+  [ex] = acha("tgRad", 3, /ponteiros de um relógio às 3h40\?/); assert.equal(ex.r, 130, "o ponteiro das horas também anda");
+  [ex] = acha("tgRad", 3, /ponteiros de um relógio às 9h\?/); assert.equal(ex.r, 90);
+  [ex] = acha("tgRad", 3, /ponteiro dos minutos percorre em 20 minutos/); assert.equal(E.conferir(ex, "2/3").ok, true);
+  [ex] = acha("tgRad", 1, /^3π\/2 rad são quantos graus/); assert.equal(ex.r, 270);
+});
