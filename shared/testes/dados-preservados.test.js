@@ -88,3 +88,15 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
 });
+
+test("Trilha (enem): registro de treino com n3 (acertos no nível 3) e registros antigos sobrevivem à validação e à junção", () => {
+  const E = require("../../apps/enem/exercicios-logica.js");
+  const novo = { ts: 2, d: "2026-12-08", t: "b", n: 20, ok: 19, n3: 9 }, antigo = { ts: 1, d: "2026-12-05", t: "d", n: 10, ok: 9 };
+  const hab = { 0: { reg: [antigo, novo], extra: "campo desconhecido" } };
+  const o = E.limparHab(JSON.parse(JSON.stringify(hab)));
+  assert.deepEqual(o[0].reg, [antigo, novo]);
+  assert.equal(o[0].extra, "campo desconhecido");
+  const m = E.mesclarHab(o, { 0: { reg: [antigo] } });
+  assert.deepEqual(m[0].reg, [antigo, novo], "junção não perde o n3 nem duplica");
+  assert.ok(E.estadoTreino({ reg: [antigo] }, true).dom, "domínio antigo continua valendo");
+});

@@ -374,6 +374,44 @@ body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(sa
 .ex-err{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .hab-l{margin-top:6px}.hab-it .tr-num{font-size:15px}
 .etapa.op{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.etapa.op h4{margin:0 0 8px}
+/* ===== Visuais da Trilha (visual.js): desenhos da resolução e exploradores (08/12/2026) ===== */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-size:.92em}
+.fr-n{padding:0 .2em;border-bottom:1.5px solid currentColor}.fr-d{padding:0 .2em}
+.vis{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.vis-tit{margin:0 0 6px;font-weight:600;color:var(--ink)}
+.vis-svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;font-family:var(--sans);font-size:13px}
+.vis-svg text{fill:var(--ink)}.vis-svg .v-num{fill:var(--mut)}.vis-svg .v-c{fill:var(--mut2)}
+.vis-leg{margin:8px 0 0;color:var(--mut);font-size:15px;line-height:1.45;text-align:center}
+.v-eixo{stroke:var(--mut);stroke-width:1.5;fill:none}.v-eixo-p{fill:var(--mut)}.v-grade{stroke:var(--line);stroke-width:1}
+.v-salto,.v-curva{fill:none;stroke-width:2.5;stroke-linecap:round}.v-curva{stroke-width:3}
+.v-salto.v-a,.v-curva.v-a{stroke:var(--acc)}.v-salto.v-b,.v-curva.v-b{stroke:var(--ok)}.v-salto.v-r{stroke:var(--bad)}
+.v-ponta.v-a,.v-pt.v-a{fill:var(--acc)}.v-ponta.v-b,.v-pt.v-b{fill:var(--ok)}.v-ponta.v-r,.v-pt.v-r{fill:var(--bad)}.v-pt.v-c{fill:var(--mut)}
+.v-oco{fill:var(--paper);stroke-width:2.5}.v-oco.v-a{stroke:var(--acc)}.v-oco.v-b{stroke:var(--ok)}
+.vis-svg text.v-a{fill:var(--acc)}.vis-svg text.v-b{fill:var(--ok)}.vis-svg text.v-r{fill:var(--bad)}.v-rot{font-weight:600}
+.v-trac{stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 4}
+.v-selo{fill:var(--acc)}.vis-svg .v-selo-t{fill:#14295F;font-weight:700}
+.v-cheio.v-a{fill:var(--acc)}.v-cheio.v-b{fill:var(--ok)}.v-vazio{fill:none;stroke:var(--mut2);stroke-width:1}.v-cheio{stroke:var(--paper);stroke-width:1}
+.v-cj{fill:none;stroke:var(--line);stroke-width:1.5}.v-cj.v-foco{stroke:var(--acc);stroke-width:2.5;fill:rgba(143,169,224,.08)}.vis-svg .v-cj-t{fill:var(--mut);font-size:12px}
+.v-venn{fill-opacity:.12;stroke-width:2}.v-venn.v-a{fill:var(--acc);stroke:var(--acc)}.v-venn.v-b{fill:var(--ok);stroke:var(--ok)}.vis-svg .v-venn-n{font-weight:700}
+.v-fig{fill:rgba(143,169,224,.10);stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.vis-tab{width:100%;border-collapse:collapse;font-size:15px}.vis-tab th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
+.vis-tab td{padding:8px;border-bottom:1px solid var(--line)}.vis-tab tr.foco td{color:var(--acc);font-weight:600}
+.vis-fat{margin:0 auto;border-collapse:collapse;font:500 17px/1.5 var(--sans)}.vis-fat td{padding:2px 14px;text-align:right}.vis-fat td:last-child{border-left:2px solid var(--mut);text-align:left;color:var(--acc)}
+.vis-fat td.v-dest{color:#14295F;background:var(--acc);border-radius:8px}
+.vis-conta{margin:0 auto;border-collapse:collapse;font:500 22px/1.3 ui-monospace,Menlo,monospace}.vis-conta td{width:.9em;text-align:center;padding:0 2px}
+.vis-conta tr.vai td{font-size:13px;color:var(--acc);height:14px}.vis-conta tr.op td{border-bottom:2px solid var(--mut)}.vis-conta tr.res td{color:var(--ok);font-weight:700}
+.vis-ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--mut)}
+.vis-ctl b{color:var(--ink);font-size:16px}.vis-ctl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:32px}
+.res-sec{margin:12px 0 0}.res-sec h4{margin:0 0 6px;font:600 13px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.res-sec ul,.res-sec ol{margin:0;padding-left:22px}.res-sec li{margin:0 0 6px;line-height:1.5}
+.res-alt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.res-alt:first-of-type{border-top:0}
+.res-alt>b{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line)}
+.res-alt.ok>b{background:var(--ok);color:#10201a;border-color:var(--ok)}.res-alt.voce:not(.ok)>b{background:var(--bad);color:#2a1210;border-color:var(--bad)}
+.res-alt span{flex:1;line-height:1.45}.res-alt i{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.ex-nv{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--mut);vertical-align:1px}
+.ex-nv.n3{border-color:var(--acc);color:var(--acc)}
+.ex-dica{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--acc);background:rgba(143,169,224,.08);border-radius:0 12px 12px 0;line-height:1.5}
+.nv-sobe{margin:10px 0 0;color:var(--acc);font-weight:600}
 </style>
 </head>
 <body>
@@ -387,6 +425,7 @@ body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(sa
 <script src="../../shared/cartao.js"></script>
 <script src="resumo-logica.js"></script>
 <script src="exercicios-logica.js"></script>
+<script src="visual.js"></script>
 <script src="geradores-mt.js"></script>
 <script src="geradores-cn.js"></script>
 <script>
@@ -915,7 +954,7 @@ const modoDe=c=>EX?EX.modoDe(discDe(c)):'aplicar';
 const habItens=c=>EX&&HAB[c]&&HAB[c].length?HAB[c]:null;
 const semQEnem=c=>discDe(c)==='Matemática básica'; // base de tudo: não cai sozinha, não tem questão do ENEM
 function habDe(c){const H=habItens(c);if(!H)return null;const hb=(S.mapa[c]||{}).hab||{},d=hoje();
-  const it=H.map((h,i)=>Object.assign({i,g:h.g||'',tit:(SABER[c]||[])[i]||('Item '+(i+1))},h.g?EX.estadoTreino(hb[i]):EX.estadoCard(hb[i],d)));
+  const it=H.map((h,i)=>Object.assign({i,g:h.g||'',tit:(SABER[c]||[])[i]||('Item '+(i+1))},h.g?EX.estadoTreino(hb[i],EX.temNiveis(h.g)):EX.estadoCard(hb[i],d)));
   const cartas=it.filter(z=>!z.g&&z.devido).map(z=>z.i),gens=it.filter(z=>z.g);
   return {it,n:it.length,dom:it.filter(z=>z.dom).length,cartas,prox:gens.find(z=>!z.dom)||null,espera:it.filter(z=>!z.g&&!z.dom&&!z.devido).length,gDom:gens.filter(z=>z.dom).length,nG:gens.length}}
 /* o que fazer agora no treino deste conteúdo */
@@ -925,22 +964,35 @@ function habProx(c){const h=habDe(c);if(!h)return null;
   if(h.prox){const z=h.prox;return {t:z.tit,d:z.feitos?z.falta:'Explicação curta, exemplo e depois exercícios.',act:'ex-item',v:z.i}}
   if(h.dom<h.n)return {t:'Flashcards amanhã',d:h.espera+' flashcard'+(h.espera>1?'s':'')+' volta'+(h.espera>1?'m':'')+' amanhã ou depois. Lembrar em outro dia é o que fixa.',act:''};
   return null}
-const corrigida=ex=>ex.t==='alt'?ex.alts[ex.c]:ex.t==='frac'?EX.fracStr(ex.r[0],ex.r[1]):EX.fmt(ex.r);
-const txtEx=t=>esc(String(t||'')).replace(/\n/g,'<br>');
+const corrigida=ex=>EX.resposta?EX.resposta(ex):ex.t==='alt'?ex.alts[ex.c]:ex.t==='frac'?EX.fracStr(ex.r[0],ex.r[1]):EX.fmt(ex.r);
+const VIS=window.Visual||null;
+const txtEx=t=>VIS?VIS.texto(t||''):esc(String(t||'')).replace(/\n/g,'<br>');
+const visHTML=l=>VIS&&l?[].concat(l).map(VIS.html).join(''):'';
+/* resolução: como pensar, desenho, passo a passo e o porquê de cada alternativa (exercícios antigos só têm sol) */
+function resolucao(ex,r){if(!ex.passos&&!ex.como&&!ex.porque&&!ex.vis)return `<p style="margin:0">${txtEx(ex.sol)}</p>`;
+  const sec=(t,c)=>`<div class="res-sec"><h4>${t}</h4>${c}</div>`;let h='';
+  if(ex.como)h+=sec('Como pensar',`<ul>${ex.como.map(x=>`<li>${txtEx(x)}</li>`).join('')}</ul>`);
+  if(ex.vis)h+=visHTML(ex.vis);
+  if(ex.passos)h+=sec('Passo a passo',`<ol>${ex.passos.map(x=>`<li>${txtEx(x)}</li>`).join('')}</ol>`);
+  else if(ex.sol)h+=`<p>${txtEx(ex.sol)}</p>`;
+  if(ex.porque&&ex.alts)h+=sec('Cada alternativa',ex.alts.map((t,j)=>`<div class="res-alt ${j===ex.c?'ok':''} ${r&&r.r!==''&&+r.r===j?'voce':''}"><b>${'ABCDE'[j]}</b><span>${txtEx(t)}${ex.porque[t]?`<i>${txtEx(ex.porque[t])}</i>`:''}</span></div>`).join(''));
+  return h}
+const nivelTag=ex=>ex.nv?`<span class="ex-nv n${ex.nv}">Nível ${ex.nv} · ${EX.NIVEL[ex.nv]}</span>`:'';
 /* exercícios para uma sessão: um item (vários do mesmo gerador) ou misturado (vários itens, para revisar) */
-function montaLista(c,itens,n){const H=habItens(c),r=EX.rng(Date.now()%2147483646+1),out=[],vistos=new Set();let ord=r.emb(itens.slice());
-  for(let k=0,t=0;out.length<n&&t<n*8;t++){if(k>=ord.length){ord=r.emb(itens.slice());k=0}const i=ord[k];const ex=EX.gerar(H[i].g,r.int(1,2147483646));
-    if(vistos.has(ex.p)&&t<n*6){if(itens.length>1)k++;continue}vistos.add(ex.p);ex.hi=i;out.push(ex);if(itens.length>1)k++}
-  return out}
+function montaLista(c,itens,n,nv){const H=habItens(c);return EX.sessao(itens.map(i=>({i,g:H[i].g})),n,Date.now()%2147483646+1,nv)}
 function exInicia(c,i,modo){if(modo==='rev'&&!(habDe(c)||{}).nG){toast('Este conteúdo não tem exercícios para misturar.');return}const N=modo==='diag'?EX.CRIT.diagN:modo==='rev'?EX.CRIT.revN:EX.CRIT.bloco;
   const itens=modo==='rev'?habDe(c).it.filter(z=>z.g).map(z=>z.i):[i];
-  S.exAt={c,i:modo==='rev'?-1:i,modo,l:montaLista(c,itens,N),k:0,res:[],resp:'',ini:Date.now()};mexe(c);save();location.hash='#treino';render();scrollTo(0,0)}
+  const nv0=EX.nivelInicial(modo,((S.mapa[c]||{}).hab||{})[i]);
+  S.exAt={c,i:modo==='rev'?-1:i,modo,nv0,l:montaLista(c,itens,N,nv0),k:0,res:[],resp:'',ini:Date.now()};mexe(c);save();location.hash='#treino';render();scrollTo(0,0)}
 function exCards(c){const h=habDe(c);if(!h||!h.cartas.length)return;S.exAt={c,i:-1,modo:'cards',l:h.cartas,k:0,ver:false,ok:0,ini:Date.now()};mexe(c);save();location.hash='#treino';render();scrollTo(0,0)}
-function exReg(i,t,n,ok){const m=mexe(S.exAt.c);m.hab??={};const h=m.hab[i]??={reg:[]};(h.reg??=[]).push(EX.registro(t,n,ok,hoje()))}
+function exReg(i,t,n,ok,n3){const m=mexe(S.exAt.c);m.hab??={};const h=m.hab[i]??={reg:[]};(h.reg??=[]).push(EX.registro(t,n,ok,hoje(),undefined,n3))}
 /* grava o que foi respondido: no fim da sessão ou ao sair no meio (treino interrompido também conta no total) */
 function exGrava(fim){const a=S.exAt;if(!a||a.gravado||a.modo==='aprender'||a.modo==='cards')return;const res=a.res.filter(Boolean);if(!res.length){a.gravado=1;return}
-  if(a.modo==='rev'){const g={};res.forEach((x,k)=>{const i=a.l[k].hi;(g[i]??=[0,0]);g[i][0]++;if(x.ok)g[i][1]++});for(const i in g)exReg(+i,'r',g[i][0],g[i][1])}
-  else exReg(a.i,a.modo==='diag'?'d':fim?'b':'p',res.length,res.filter(x=>x.ok).length);
+  /* n3: acertos no nível 3, só nos itens com níveis (o domínio exige) */
+  const n3De=ks=>ks.some(k=>a.l[k]&&a.l[k].nv)?ks.filter(k=>a.res[k]&&a.res[k].ok&&a.l[k].nv===3).length:undefined;
+  const feitos=a.res.map((x,k)=>x?k:-1).filter(k=>k>=0);
+  if(a.modo==='rev'){const g={};feitos.forEach(k=>{const i=a.l[k].hi;(g[i]??=[]).push(k)});for(const i in g)exReg(+i,'r',g[i].length,g[i].filter(k=>a.res[k].ok).length,n3De(g[i]))}
+  else exReg(a.i,a.modo==='diag'?'d':fim?'b':'p',res.length,res.filter(x=>x.ok).length,n3De(feitos));
   a.gravado=1;const ok=res.filter(x=>x.ok).length;logEstudo({titulo:(a.modo==='diag'?'Diagnóstico':a.modo==='rev'?'Treino misturado':'Treino')+': '+(a.modo==='rev'?a.c:(SABER[a.c]||[])[a.i]||a.c),disciplina:discDe(a.c),min:Math.max(1,Math.round((Date.now()-a.ini)/60000)),metodo:'Exercícios',resultado:ok+'/'+res.length+' certos'});marcaFeito(a.c,'ex')}
 function exConfere(resp){const a=S.exAt;if(!a||!a.l||a.res[a.k])return;const ex=a.l[a.k],r=EX.conferir(ex,resp);
   if(r.invalida||r.quase){a.aviso=r.msg;render();return}
@@ -948,7 +1000,9 @@ function exConfere(resp){const a=S.exAt;if(!a||!a.l||a.res[a.k])return;const ex=
   const err=a.res.filter(x=>x&&!x.ok).length;
   if(a.modo==='diag'&&err>EX.CRIT.diagN-EX.CRIT.diagOk)a.cortado=1; // já não dá 9 de 10: segue direto para o treino
   save();render();MV.vibrar(r.ok?15:[30,40,30])}
-function exProximo(){const a=S.exAt;if(!a)return;if(a.k+1>=a.l.length||a.cortado){a.fim=true;exGrava(true)}else{a.k++;a.resp='';a.aviso=''}save();render();scrollTo(0,0)}
+function exProximo(){const a=S.exAt;if(!a)return;if(a.k+1>=a.l.length||a.cortado){a.fim=true;exGrava(true)}
+  else{const nv=EX.nivelAgora(a.res,a.nv0),novo=EX.ajustar(a.l,a.k+1,nv,Date.now()%2147483646+1);if(novo)a.l[a.k+1]=novo;a.k++;a.resp='';a.aviso='';a.dica=-1}
+  save();render();scrollTo(0,0)}
 function exSai(){const a=S.exAt;if(!a)return;exGrava(false);const c=a.c;S.exAt=null;S.trSel=c;save();location.hash='#conteudo';render();scrollTo(0,0)}
 const TECLAS=['7','8','9','⌫','4','5','6','/','1','2','3','−',',','0'];
 function exTecla(k){const a=S.exAt;if(!a||!a.l||a.res[a.k])return;let s=a.resp||'';if(k==='⌫')s=s.slice(0,-1);else if(s.length<16)s+=k;a.resp=s;a.aviso='';const el=$('#ex-resp');if(el){el.textContent=s||' ';el.classList.toggle('vazio',!s)}const av=$('#ex-av');if(av)av.remove();save()}
@@ -957,11 +1011,11 @@ function vTreino(){
   const c=a.c,H=habItens(c);if(!H){S.exAt=null;return vConteudo()}
   const tit=a.i>=0?(SABER[c]||[])[a.i]||c:c;
   const topo=(n)=>`<div class="qbar"><span class="n">${n}</span><button data-act="ex-sair">Sair</button></div>`;
-  if(a.modo==='aprender'){const h=H[a.i],st=EX.estadoTreino(((S.mapa[c]||{}).hab||{})[a.i]);
-    return topo('Aprender')+`<div class="card"><p class="mut" style="margin:0 0 6px">${esc(codigo(c))} · ${esc(c)}</p><h2 style="font-size:22px;margin:0 0 10px">${esc(tit)}</h2><div class="txt-c">${md(h.e||'')}</div>${h.x?`<h4 style="margin:14px 0 4px">Exemplo resolvido</h4><div class="txt-c">${md(h.x)}</div>`:''}
+  if(a.modo==='aprender'){const h=H[a.i],st=EX.estadoTreino(((S.mapa[c]||{}).hab||{})[a.i],EX.temNiveis(h.g)),expl=VIS&&VIS.EXPLORA[h.g];
+    return topo('Aprender')+`<div class="card"><p class="mut" style="margin:0 0 6px">${esc(codigo(c))} · ${esc(c)}</p><h2 style="font-size:22px;margin:0 0 10px">${esc(tit)}</h2><div class="txt-c">${md(h.e||'')}</div>${expl?visHTML(expl):''}${h.x?`<h4 style="margin:14px 0 4px">Exemplo resolvido</h4><div class="txt-c">${md(h.x)}</div>`:''}
      <p class="mut" style="margin:14px 0 6px">Faça o exemplo no caderno, sem olhar. Depois:</p>
      ${st.feitos?`<p class="mut" style="margin:0 0 10px">${esc(st.falta)}</p><div class="row"><button class="pri" data-act="ex-bloco">Treinar: bloco de ${EX.CRIT.bloco}</button></div>`
-      :`<div class="row"><button class="pri" data-act="ex-diag">Diagnóstico: ${EX.CRIT.diagN} exercícios</button><button data-act="ex-bloco">Pular e treinar (${EX.CRIT.bloco})</button></div><p class="mut" style="margin:10px 0 0">Acertou ${EX.CRIT.diagOk} de ${EX.CRIT.diagN} no diagnóstico, você já domina e pula este item. Errou 2, o diagnóstico para e começa o treino.</p>`}</div>`}
+      :`<div class="row"><button class="pri" data-act="ex-diag">Diagnóstico: ${EX.CRIT.diagN} exercícios</button><button data-act="ex-bloco">Pular e treinar (${EX.CRIT.bloco})</button></div><p class="mut" style="margin:10px 0 0">${EX.temNiveis(h.g)?`O diagnóstico começa no nível 2 e sobe para o 3 (jeito ENEM) depois de 3 acertos seguidos. Acertou ${EX.CRIT.diagOk} de ${EX.CRIT.diagN}, com ${EX.CRIT.n3Diag} no nível 3, você já domina e pula este item.`:`Acertou ${EX.CRIT.diagOk} de ${EX.CRIT.diagN} no diagnóstico, você já domina e pula este item.`} Errou 2, o diagnóstico para e começa o treino.</p>`}</div>`}
   if(a.modo==='cards'){
     if(a.k>=a.l.length)return topo('Flashcards')+`<div class="card go"><h2>Pronto</h2><p>Você lembrou de <b>${a.ok} de ${a.l.length}</b>. Os que lembrou voltam amanhã (depois em 3 dias); os que esqueceu, ainda hoje no próximo treino.</p><button class="pri" data-act="ex-sair">Voltar ao conteúdo</button></div>`;
     const h=H[a.l[a.k]];
@@ -969,21 +1023,23 @@ function vTreino(){
      ${a.ver?`<div class="card" style="margin-top:14px"><div class="txt-c">${md(h.v)}</div></div><p class="mut">Você lembrou antes de ver? Seja honesto: é isso que decide quando ele volta.</p><div class="row"><button class="pri" data-act="ex-card" data-v="1">Lembrei</button><button data-act="ex-card" data-v="0">Não lembrei</button></div>`
       :`<p class="mut" style="margin:14px 0">Responda de cabeça (em voz baixa ou no caderno) antes de ver.</p><button class="pri" data-act="ex-ver">Mostrar resposta</button>`}</div>`}
   const res=a.res.filter(Boolean),ok=res.filter(x=>x.ok).length,nome=a.modo==='diag'?'Diagnóstico':a.modo==='rev'?'Misturado':'Treino';
-  if(a.fim){const st=a.modo==='rev'?null:EX.estadoTreino(((S.mapa[c]||{}).hab||{})[a.i]),pc=Math.round(100*ok/(res.length||1)),hp=habDe(c),outro=st&&EX.precisaOutroDia(((S.mapa[c]||{}).hab||{})[a.i],hoje());
+  if(a.fim){const st=a.modo==='rev'?null:EX.estadoTreino(((S.mapa[c]||{}).hab||{})[a.i],EX.temNiveis((H[a.i]||{}).g)),pc=Math.round(100*ok/(res.length||1)),hp=habDe(c),outro=st&&EX.precisaOutroDia(((S.mapa[c]||{}).hab||{})[a.i],hoje());
     const prox=hp&&hp.prox&&hp.prox.i!==a.i?hp.prox:null;
     return topo(nome)+`<div class="card go"><h2>${ok} de ${res.length} <span class="mut">(${pc}%)</span></h2>
      <p>${a.modo==='rev'?'Treino misturado registrado. Misturar é o que prepara para a prova: lá ninguém avisa qual conta é.':st.dom?'<b>Dominado.</b> '+(st.via==='diag'?'Você já sabia: item pulado.':'Critério cumprido.')+' Ele volta nas revisões misturadas.':a.cortado?'Diagnóstico encerrado: deu para ver que vale treinar. Agora é bloco de '+EX.CRIT.bloco+'.':esc(st.falta)}</p>
      ${outro?`<p class="mut">Bloco bom hoje. O próximo só vale para o domínio <b>em outro dia</b> (é isso que fixa). Pode treinar mais hoje: conta no total.</p>`:''}
      <div class="row">${st&&!st.dom?`<button class="${outro?'':'pri'}" data-act="ex-bloco">${a.modo==='diag'?'Começar o treino':'Outro bloco'}</button>`:''}${prox?`<button class="${st&&!st.dom&&!outro?'':'pri'}" data-act="ex-item" data-v="${prox.i}">Próximo item</button>`:''}${hp&&hp.cartas.length?`<button data-act="ex-cards">Flashcards (${hp.cartas.length})</button>`:''}<button data-act="ex-sair">Voltar ao conteúdo</button></div></div>
-     ${res.some(x=>!x.ok)?`<details class="card dobra"><summary>Os que você errou</summary>${a.l.map((ex,k)=>a.res[k]&&!a.res[k].ok?`<div class="ex-err"><p><b>${txtEx(ex.p)}</b></p><p class="mut">Você: ${esc(ex.t==='alt'?(ex.alts[+a.res[k].r]||''):a.res[k].r)} · certa: <b>${esc(corrigida(ex))}</b></p><p>${txtEx(ex.sol)}</p></div>`:'').join('')}</details>`:''}`}
+     ${res.some(x=>!x.ok)?`<details class="card dobra"><summary>Os que você errou</summary>${a.l.map((ex,k)=>a.res[k]&&!a.res[k].ok?`<div class="ex-err"><p><b>${txtEx(ex.p)}</b></p><p class="mut">Você: ${txtEx(ex.t==='alt'?(ex.alts[+a.res[k].r]||''):a.res[k].r)} · certa: <b>${txtEx(corrigida(ex))}</b></p>${resolucao(ex,a.res[k])}</div>`:'').join('')}</details>`:''}`}
   const ex=a.l[a.k],r=a.res[a.k],N=a.l.length;
   const barra=`<div class="bar" style="margin:0 0 12px"><i style="width:${Math.round(100*a.k/N)}%"></i></div>`;
   let resp;
-  if(ex.t==='alt')resp=`<div class="ex-alts">${ex.alts.map((t,j)=>{const cls=r?(j===ex.c?'ok':(+r.r===j?'bad':'')):'';return `<button class="ex-alt ${cls}" data-act="ex-alt" data-v="${j}" ${r?'disabled':''}><b>${'ABCDE'[j]}</b>${esc(t)}</button>`}).join('')}</div>`;
+  if(ex.t==='alt')resp=`<div class="ex-alts">${ex.alts.map((t,j)=>{const cls=r?(j===ex.c?'ok':(+r.r===j?'bad':'')):'';return `<button class="ex-alt ${cls}" data-act="ex-alt" data-v="${j}" ${r?'disabled':''}><b>${'ABCDE'[j]}</b><span>${txtEx(t)}</span></button>`}).join('')}</div>`;
   else resp=`<div id="ex-resp" class="ex-resp ${r?(r.ok?'ok':'bad'):''} ${!r&&!a.resp?'vazio':''}" aria-live="polite">${esc(r?r.r:a.resp||' ')}</div>${a.aviso?`<p class="mut" id="ex-av" style="color:var(--bad);margin:6px 0 0">${esc(a.aviso)}</p>`:''}
     ${r?'':`<div class="tecl">${TECLAS.map(k=>`<button data-act="ex-k" data-v="${k}" aria-label="${k==='⌫'?'Apagar':k==='−'?'Menos':k}">${k}</button>`).join('')}<button class="pri ok2" data-act="ex-conf">Conferir</button></div>`}`;
-  const fb=r?`<div class="fb ${r.ok?'ok':'bad'}"><h3>${r.ok?'Certo':'Resposta: '+esc(corrigida(ex))}</h3>${r.ok?`<details><summary class="mut">Ver resolução</summary><p>${txtEx(ex.sol)}</p></details>`:`<p style="margin:0">${txtEx(ex.sol)}</p><p class="mut" style="margin:8px 0 0">Refaça no caderno antes de seguir.</p>`}</div><div class="row" style="margin-top:12px"><button class="pri" data-act="ex-prox">${a.k+1>=N||a.cortado?'Ver resultado':'Próximo'}</button></div>`:'';
-  return topo(`${a.k+1}<span class="mut"> / ${N}</span> <span class="mut" style="font-size:14px">· ${ok} certas</span>`)+barra+`<div class="card"><p class="mut" style="margin:0 0 8px">${nome} · ${esc(tit)}</p><p class="ex-p">${txtEx(ex.p)}</p>${resp}${fb}</div>`;
+  const nvProx=r&&ex.nv?EX.nivelAgora(a.res,a.nv0):0,muda=nvProx&&nvProx!==ex.nv&&a.k+1<N&&!a.cortado;
+  const fb=r?`<div class="fb ${r.ok?'ok':'bad'}"><h3>${r.ok?'Certo':'Resposta: '+txtEx(corrigida(ex))}</h3>${r.ok?`<details><summary class="mut">Ver resolução</summary>${resolucao(ex,r)}</details>`:`${resolucao(ex,r)}<p class="mut" style="margin:10px 0 0">Refaça no caderno antes de seguir.</p>`}${muda?`<p class="nv-sobe">${nvProx>ex.nv?'Subiu: o próximo é nível '+nvProx+' ('+EX.NIVEL[nvProx]+').':'O próximo volta para o nível '+nvProx+' ('+EX.NIVEL[nvProx]+') para firmar a base.'}</p>`:''}</div><div class="row" style="margin-top:12px"><button class="pri" data-act="ex-prox">${a.k+1>=N||a.cortado?'Ver resultado':'Próximo'}</button></div>`:'';
+  const dica=!r&&ex.dica?(a.dica===a.k?`<div class="ex-dica"><b>Dica:</b> ${txtEx(ex.dica)}</div>`:`<div class="row" style="margin:0 0 12px"><button class="chip" data-act="ex-dica">Dica (sem a resposta)</button></div>`):'';
+  return topo(`${a.k+1}<span class="mut"> / ${N}</span> <span class="mut" style="font-size:14px">· ${ok} certas</span>`)+barra+`<div class="card"><p class="mut" style="margin:0 0 8px">${nome} · ${esc(tit)}${nivelTag(ex)}</p><p class="ex-p">${txtEx(ex.p)}</p>${ex.fig?visHTML(ex.fig):""}${dica}${resp}${fb}</div>`;
 }
 /* cartão do treino dentro do conteúdo (modos treino pesado e conceito) */
 function cardHab(c){const h=habDe(c);if(!h)return '';const p=habProx(c),modo=modoDe(c);
@@ -992,7 +1048,7 @@ function cardHab(c){const h=habDe(c);if(!h)return '';const p=habProx(c),modo=mod
   return `<div class="bar" style="margin:6px 0 10px"><i style="width:${Math.round(100*h.dom/h.n)}%"></i></div>
    ${p?`<p style="margin:0 0 4px"><b>${esc(p.t)}</b></p><p class="mut" style="margin:0 0 10px">${esc(p.d)}</p>${p.act?`<button class="pri" data-act="${p.act}" data-v="${p.v??''}">${p.act==='ex-volta'?'Continuar':'Começar'}</button>`:''}`:'<p style="margin:0 0 10px"><b>Tudo dominado.</b></p>'}
    ${h.gDom>=2||(h.nG&&h.gDom===h.nG)?`<button data-act="ex-rev" style="margin-left:6px">Treino misturado (${EX.CRIT.revN})</button>`:''}
-   <p class="mut" style="margin:12px 0 4px">${modo==='treino'?`Cada item: explicação, diagnóstico de ${EX.CRIT.diagN} (acertou ${EX.CRIT.diagOk}, pula) e blocos de ${EX.CRIT.bloco}. Domina com 90% em 2 dias diferentes e ${EX.CRIT.minTotal} exercícios.`:'Flashcards: domina ao lembrar em 2 dias diferentes. Itens de cálculo: exercícios até 90% em 2 dias.'}</p>
+   <p class="mut" style="margin:12px 0 4px">${modo==='treino'?`Cada item: explicação, diagnóstico de ${EX.CRIT.diagN} (acertou ${EX.CRIT.diagOk}, pula) e blocos de ${EX.CRIT.bloco} em 3 níveis (fixar, aplicar, ENEM), que sobem com 3 acertos seguidos. Domina com 90% em 2 dias diferentes, chegando ao nível 3, e ${EX.CRIT.minTotal} exercícios.`:'Flashcards: domina ao lembrar em 2 dias diferentes. Itens de cálculo: exercícios até 90% em 2 dias.'}</p>
    <div class="hab-l">${h.it.map(lin).join('')}</div>`}
 
 /* ================= Hoje: o próximo passo, sem menu ================= */
@@ -1337,7 +1393,9 @@ var AJUDA_ABAS={
 "t": "o conteúdo",
 "p": [
 "Faça as etapas numeradas, em ordem. Elas mudam com a matéria: em Matemática é treino; em Natureza, texto, vídeo e flashcards; em Humanas, vídeo, texto, resumo e questões.",
-"<b>Treinar até dominar</b>: cada item tem explicação curta e exemplo. Faça o diagnóstico de 10 (acertou 9, pula) ou treine em blocos de 20, com correção na hora. Domina com 90% em 2 dias diferentes.",
+"<b>Treinar até dominar</b>: cada item tem explicação curta, exemplo e, em vários, um desenho que você mexe com o dedo. Faça o diagnóstico de 10 (acertou 9, pula) ou treine em blocos de 20, com correção na hora. Domina com 90% em 2 dias diferentes.",
+"<b>Níveis</b>: os exercícios vão do 1 (fixar) ao 3 (jeito ENEM). Três acertos seguidos sobem o nível; dois erros seguidos descem. Para dominar, precisa acertar no nível 3.",
+"Travou? Toque em <b>Dica</b>: mostra o primeiro passo, sem a resposta. Depois de responder, a resolução mostra como pensar, o passo a passo e por que cada alternativa está certa ou errada.",
 "<b>Material de apoio</b> (opcional) guarda o resto: texto, vídeo e resumo para quando travar.",
 "<b>O que você precisa saber</b> é o roteiro (nas matérias com treino, cada item vira um treino).",
 "<b>Minhas perguntas</b>: as da margem do caderno. Elas voltam como cartões em 1, 3, 7, 14 e 30 dias.",
@@ -1512,6 +1570,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='ex-prox')exProximo();
   else if(a==='ex-sair')exSai();
   else if(a==='ex-ver'){S.exAt.ver=true;save();render()}
+  else if(a==='ex-dica'){if(S.exAt){S.exAt.dica=S.exAt.k;save();render()}}
   else if(a==='ex-card'){const x=S.exAt,i=x.l[x.k];exReg(i,'c',1,v==='1'?1:0);if(v==='1')x.ok++;x.k++;x.ver=false;if(x.k>=x.l.length){logEstudo({titulo:'Flashcards: '+x.c,disciplina:discDe(x.c),min:Math.max(1,Math.round((Date.now()-x.ini)/60000)),metodo:'Flashcards',resultado:x.ok+'/'+x.l.length+' lembrados'});marcaFeito(x.c,'cards')}save();render();scrollTo(0,0)}
   else if(a==='cont-voltar'){const i=ASS[S.trSel];if(i){S.trArea=i.area;(S.trDisc??={})[i.area]=i.disc}save();flush();location.hash='#trilha';render()}
   else if(a==='sab'){const m=mexe(S.trSel);m.sab??={};m.sab[v]=sabOk(m,v)?-Date.now():Date.now();save();render()}
@@ -1626,7 +1685,11 @@ $('#app').addEventListener('change',async ev=>{
   else if(t.id==='pk'&&t.files.length){await importar([...t.files]);t.value=''}
 });
 $('#app').addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.a){S.trOpen[d.dataset.a]=d.open;save();flush()}},true);
-$('#app').addEventListener('input',ev=>{if(ev.target.id==='rs-t'&&S.trSel){(S.rasc??={})[S.trSel]=ev.target.value;const n=$('#rs-n');if(n)n.textContent=ev.target.value.trim().length+' caracteres';clearTimeout(window._rasT);window._rasT=setTimeout(save,500)}if(ev.target.id==='rs'&&restArm){restArm=false;const bt=document.querySelector('[data-act=restaurar]');if(bt)bt.textContent='Restaurar'}if(ev.target.id==='perfil'){S.perfil=ev.target.value.trim().slice(0,30);save()}if(ev.target.id==='nota'&&ses){const id=ses.ids[ses.i],v=ev.target.value.trim();if(v)S.nota[id]=v;else delete S.nota[id];save()}});
+$('#app').addEventListener('input',ev=>{
+  /* exploradores: o controle mexe só no desenho e na legenda (trocar o bloco todo soltaria o dedo do controle) */
+  if(VIS&&ev.target.matches('.vis input[type=range]')){const box=ev.target.closest('.vis');let sp;try{sp=JSON.parse(box.dataset.vis)}catch(e){return}
+    sp=VIS.atualizar(sp,ev.target.dataset.k,ev.target.value);box.dataset.vis=JSON.stringify(sp);box.querySelector('.vis-d').innerHTML=VIS.desenho(sp);
+    const lg=box.querySelector('.vis-leg'),t=VIS.legenda(VIS.prepara(sp));if(lg)lg.innerHTML=VIS.texto(t);const b=ev.target.parentNode.querySelector('b');if(b)b.textContent=VIS.num(+ev.target.value);return}if(ev.target.id==='rs-t'&&S.trSel){(S.rasc??={})[S.trSel]=ev.target.value;const n=$('#rs-n');if(n)n.textContent=ev.target.value.trim().length+' caracteres';clearTimeout(window._rasT);window._rasT=setTimeout(save,500)}if(ev.target.id==='rs'&&restArm){restArm=false;const bt=document.querySelector('[data-act=restaurar]');if(bt)bt.textContent='Restaurar'}if(ev.target.id==='perfil'){S.perfil=ev.target.value.trim().slice(0,30);save()}if(ev.target.id==='nota'&&ses){const id=ses.ids[ses.i],v=ev.target.value.trim();if(v)S.nota[id]=v;else delete S.nota[id];save()}});
 addEventListener('keydown',ev=>{
   const lb=document.querySelector('.lb');if(lb){if(ev.key==='Escape')lb.remove();return}
   if(rota()==='treino'&&S.exAt&&S.exAt.res&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const x=S.exAt,k=ev.key,ex=x.l[x.k];if(x.fim||!ex)return;
