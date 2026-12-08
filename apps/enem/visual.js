@@ -163,7 +163,8 @@
   function desenhaGrafico(s) {
     const W = 320, H = 220, m = 26, xmin = s.xmin != null ? s.xmin : -5, xmax = s.xmax != null ? s.xmax : 5;
     const fns = s.fns || (s.tipo ? [{ tipo: s.tipo, a: s.a, b: s.b, c: s.c }] : []);
-    const amostras = fns.map(f => { const g = FUN[f.tipo](f), l = []; for (let i = 0; i <= 120; i++) { const x = xmin + (xmax - xmin) * i / 120; l.push([x, g(x)]); } return l; });
+    /* de/ate: trecho da função (gráficos por partes, como s × t com parada) */
+    const amostras = fns.map(f => { const g = FUN[f.tipo](f), l = []; for (let i = 0; i <= 120; i++) { const x = xmin + (xmax - xmin) * i / 120; l.push([x, (f.de != null && x < f.de - 1e-9) || (f.ate != null && x > f.ate + 1e-9) ? NaN : g(x)]); } return l; });
     let ymin = s.ymin, ymax = s.ymax;
     if (ymin == null || ymax == null) {
       const ys = amostras.flat().map(p => p[1]).concat((s.pts || []).map(p => p.y)).filter(Number.isFinite);
@@ -182,6 +183,10 @@
       for (const [x, y] of l) { if (!Number.isFinite(y) || y < ymin - (ymax - ymin) || y > ymax + (ymax - ymin)) { novo = true; continue; } d += (novo ? "M" : "L") + r1(X(x)) + " " + r1(Y(Math.max(ymin - 5, Math.min(ymax + 5, y)))); novo = false; }
       o += `<path d="${d}" class="v-curva ${cls(fns[k].cor || (k ? "b" : "a"))}" clip-path="url(#vclip)"/>`;
     });
+    /* nomes dos eixos (t, s, v…) para gráficos de Física */
+    const y0 = Math.min(H - m, Math.max(m, Y(0))), x0 = Math.min(W - m, Math.max(m, X(0)));
+    if (s.ex) o += txt(W - m, y0 - 6, s.ex, { a: "end", c: "v-rot", s: 12 });
+    if (s.ey) o += txt(x0 + 6, m + 10, s.ey, { a: "start", c: "v-rot", s: 12 });
     for (const p of s.pts || []) o += `<circle cx="${r1(X(p.x))}" cy="${r1(Y(p.y))}" r="5" class="v-pt ${cls(p.cor)}"/>` + (p.rot ? txt(X(p.x) + 8, Y(p.y) - 8, p.rot, { a: "start", c: "v-rot " + cls(p.cor), s: 12 }) : "");
     return svg(W, H, `<defs><clipPath id="vclip"><rect x="${m}" y="${m}" width="${W - 2 * m}" height="${H - 2 * m}"/></clipPath></defs>` + o, "gráfico");
   }
