@@ -286,6 +286,34 @@
       o += txt(L(ym) - 8, ym, (s.r1 || m.map(String))[i], { a: "end", c: "v-rot v-a", s: 13 }) + txt(R(ym) + 8, ym, (s.r2 || [])[i] || "", { a: "start", c: "v-rot v-b", s: 13 }); }
     return svg(320, ys.at(-1) + 26, o, "retas paralelas cortadas por duas transversais");
   }
+  /* figuras planas para área: forma = paral | trap | los | triang | L | casa | coroa; w, h (e b, c, d) dão a proporção; lw, lh, lb, lc, ld são rótulos */
+  function desenhaFig(s) {
+    const f = s.forma, W = 320; let o = "", H = 170;
+    const caixa = (w, h, mw, mh) => { const k = Math.min(mw / w, mh / h); return [w * k, h * k, k]; };
+    const pont = (x1, y1, x2, y2) => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" class="v-eixo" stroke-dasharray="5 4"/>`;
+    const poly = pts => `<path d="M${pts.map(p => r1(p[0]) + " " + r1(p[1])).join(" L")} Z" class="v-fig"/>`;
+    if (f === "paral" || f === "triang" || f === "trap") {
+      const top = f === "trap" ? (s.b || s.w * 0.6) : 0, [w, h, k] = caixa(s.w, s.h, 220, 120), x = (W - w) / 2 - (f === "paral" ? 20 : 0), y = 16, y2 = y + h, desl = f === "paral" ? 40 : 0;
+      let pts; if (f === "paral") pts = [[x, y2], [x + w, y2], [x + w + desl, y], [x + desl, y]];
+      else if (f === "triang") pts = [[x, y2], [x + w, y2], [x + w * 0.35, y]];
+      else { const t = top * k, ox = (w - t) / 2; pts = [[x, y2], [x + w, y2], [x + ox + t, y], [x + ox, y]]; }
+      const hx = f === "triang" ? x + w * 0.35 : f === "paral" ? x + desl + 6 : pts[3][0];
+      o = poly(pts) + pont(hx, y, hx, y2) + `<path d="M${r1(hx)} ${r1(y2 - 10)} h10 v10" class="v-eixo"/>` + txt(x + w / 2, y2 + 20, s.lw || "", { c: "v-rot v-a" }) + txt(hx + 6, (y + y2) / 2 + 5, s.lh || "", { a: "start", c: "v-rot v-b" });
+      if (f === "trap") o += txt((pts[2][0] + pts[3][0]) / 2, y - 4, s.lb || "", { c: "v-rot v-a" });
+      H = y2 + 30; }
+    else if (f === "los") { const [w, h] = caixa(s.w, s.h, 220, 130), cx = 160, cy = 16 + h / 2;
+      o = poly([[cx - w / 2, cy], [cx, cy - h / 2], [cx + w / 2, cy], [cx, cy + h / 2]]) + pont(cx - w / 2, cy, cx + w / 2, cy) + pont(cx, cy - h / 2, cx, cy + h / 2) + txt(cx + w / 4, cy - 6, s.lw || "", { c: "v-rot v-a" }) + txt(cx + 6, cy + h / 4 + 5, s.lh || "", { a: "start", c: "v-rot v-b" }); H = h + 32; }
+    else if (f === "L") { const [w, h, k] = caixa(s.w, s.h, 220, 130), x = (W - w) / 2, y = 16, c = s.c * k, d = s.d * k;
+      o = poly([[x, y], [x + w - c, y], [x + w - c, y + d], [x + w, y + d], [x + w, y + h], [x, y + h]]) + `<path d="M${r1(x + w - c)} ${y} h${r1(c)} v${r1(d)}" class="v-eixo" stroke-dasharray="5 4"/>` +
+        txt(x + w / 2, y + h + 20, s.lw || "", { c: "v-rot v-a" }) + txt(x - 8, y + h / 2 + 5, s.lh || "", { a: "end", c: "v-rot v-b" }) + txt(x + w - c / 2, y - 4, s.lc || "", { c: "v-rot v-c", s: 12 }) + txt(x + w + 6, y + d / 2 + 5, s.ld || "", { a: "start", c: "v-rot v-c", s: 12 }); H = h + 44; }
+    else if (f === "casa") { const [w, hh, k] = caixa(s.w, s.w + s.h, 200, 140), q = w, t = s.h * k, x = (W - q) / 2, y = 14;
+      o = poly([[x, y + t], [x + q / 2, y], [x + q, y + t]]) + poly([[x, y + t], [x + q, y + t], [x + q, y + t + q], [x, y + t + q]]) + pont(x + q / 2, y, x + q / 2, y + t) +
+        txt(x + q / 2, y + t + q + 20, s.lw || "", { c: "v-rot v-a" }) + txt(x + q / 2 + 6, y + t / 2 + 9, s.lh || "", { a: "start", c: "v-rot v-b", s: 13 }); H = t + q + 44; }
+    else if (f === "coroa") { const R = 66, ri = R * (s.c || 1) / (s.w || 2), cx = 160, cy = 80;
+      o = `<circle cx="${cx}" cy="${cy}" r="${R}" class="v-fig"/><circle cx="${cx}" cy="${cy}" r="${r1(ri)}" class="v-fig"/><line x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${cy}" class="v-salto v-a"/><line x1="${cx}" y1="${cy}" x2="${r1(cx - ri * 0.7)}" y2="${r1(cy - ri * 0.7)}" class="v-salto v-b"/>` +
+        txt(cx + R / 2 + 10, cy + 18, s.lw || "R", { c: "v-rot v-a" }) + txt(cx - ri * 0.35 + 8, cy - ri * 0.35 - 8, s.lc || "r", { a: "start", c: "v-rot v-b" }); H = 160; }
+    return svg(W, H, o, "figura plana");
+  }
   function desenhaCaixa(s) {
     const a = 120, b = 70, c = 50, x = 80, y = 60, dx = 40, dy = -30;
     const o = `<path d="M${x} ${y} h${a} v${b} h${-a}Z" class="v-fig"/><path d="M${x} ${y} l${dx} ${dy} h${a} l${-dx} ${-dy}" class="v-fig"/><path d="M${x + a} ${y} l${dx} ${dy} v${b} l${-dx} ${-dy}" class="v-fig"/>` +
@@ -415,7 +443,7 @@
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales,
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig,
     punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
     olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };

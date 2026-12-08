@@ -518,3 +518,21 @@ test("Teorema de Tales: casos conhecidos", () => {
   [ex] = acha("taTerreno", 2, /medem 10 m, 20 m e 30 m\. A frente total para a rua B mede 72 m\. Quanto mede a frente do terreno 3/); assert.equal(ex.r, 36);
   [ex, v] = acha("taTerreno", 3, /medem (\d+) m, (\d+) m e (\d+) m\. O terreno 1 tem ([\d,]+) m/); assert.ok(Math.abs(ex.r - (v[0] + v[1] + v[2]) * v[3] / v[0]) < 1e-6);
 });
+
+test("Áreas e perímetros: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(x => Number(x.replace(/\./g, "").replace(",", ".")))]; } throw new Error("não achou " + re); };
+  let [ex, v] = acha("arFig", 2, /trapézio de bases (\d+) m e (\d+) m e altura (\d+) m/); assert.equal(ex.r, (v[0] + v[1]) * v[2] / 2);
+  [ex, v] = acha("arFig", 2, /perímetro de (\d+) m e um dos lados mede (\d+) m/); assert.equal(ex.r, v[1] * (v[0] / 2 - v[1]));
+  [ex] = acha("arFig", 3, /sala de 10 m por 6 m .* placas quadradas de 30 cm/); assert.equal(ex.r, 667, "arredonda para cima");
+  [ex] = acha("arFig", 3, /parede de 5 m por 3 m vai receber duas demãos .* rende 12 m²/); assert.equal(ex.r, 3, "2,5 latas → compra 3");
+  [ex, v] = acha("arCirc", 2, /Use π = 3\. Uma mesa redonda tem (\d+) dm de diâmetro/); assert.equal(ex.r, 3 * (v[0] / 2) ** 2, "usa o raio");
+  [ex] = acha("arCirc", 3, /pizza grande tem 40 cm de diâmetro e uma pequena tem 20 cm/); assert.equal(ex.r, 4);
+  [ex] = acha("arCirc", 3, /Use π = 3\. Em volta de um canteiro circular de raio 3 m .* raio 5 m/); assert.equal(ex.r, 48);
+  [ex] = acha("arComp", 3, /piscina retangular de 8 m por 4 m vai ganhar uma calçada de 1 m/); assert.equal(ex.r, 28, "calçada dos dois lados");
+  [ex] = acha("arComp", 2, /Use π = 3\. Num quadrado de lado 10 cm/); assert.equal(ex.r, 25);
+  [ex] = acha("arConv", 1, /^2 m² são quantos cm²/); assert.equal(ex.r, 20000);
+  [ex] = acha("arConv", 3, /escala 1:100, uma sala aparece como um retângulo de 4 cm por 3 cm/); assert.equal(ex.r, 12);
+  [ex] = acha("arAmpl", 2, /lado de um quadrado aumenta 10%/); assert.equal(ex.r, 21);
+  [ex] = acha("arAmpl", 3, /base aumentada em 20% e a altura reduzida em 20%/); assert.equal(ex.r, 4);
+  [ex] = acha("arAmpl", 3, /escala 1:100\.000, uma fazenda ocupa (\d+) cm²/); assert.equal(ex.r, Number(E.plano(ex.p).match(/ocupa (\d+) cm²/)[1]), "1 cm² = 1 km²");
+});
