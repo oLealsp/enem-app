@@ -282,3 +282,13 @@ test("Biologia: pegadinhas clássicas com a resposta certa", () => {
   const en = acha("biEnergia", 3, /10% dos produtores para os herbívoros e de 20%/), E0 = +E.plano(en.p).match(/fixam ([\d.]+)/)[1].replace(/\./g, "");
   assert.equal(en.r, E0 * 0.1 * 0.2, "porcentagens se multiplicam");
 });
+
+test("Física e Química: contas conferidas em casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 4000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  const el = acha("fiNewton", 3, /60 kg .* acelera para cima a 2/); assert.equal(el.r, 720, "N = m(g + a)");
+  const pm = acha("fiVisao", 3, /enxerga nítido só até 0,5 m/); assert.equal(pm.r, -2, "miopia: V = −1/d");
+  const hp = acha("fiVisao", 3, /a partir de 1 m/); assert.equal(hp.r, 3, "hipermetropia: V = 4 − 1/dp");
+  const ph = acha("quPH", 2, /pH 2 e outra tem pH 5/); assert.equal(ph.r, 1000, "3 unidades de pH = 1000 vezes");
+  const iso = acha("quIso", 2, /¹²C \(Z = 6\) é isótono de um átomo de N/); assert.equal(iso.r, 6, "isótonos: mesmo número de nêutrons");
+  const fa = acha("quMistura", 2, /^Num recipiente há: água, óleo e areia\. Quantas fases/); assert.equal(fa.r, 3);
+});
