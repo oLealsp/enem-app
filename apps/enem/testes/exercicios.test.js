@@ -447,3 +447,14 @@ test("Funções: casos conhecidos", () => {
   assert.equal(E.resposta(acha("fnTipo", 3, /y = 2, 6, 18, 54, 162/)), "Exponencial");
   for (let s = 1; s < 200; s++) { const ex = E.gerar("fnExpo", s, 1); assert.doesNotMatch(ex.passos.at(-1), new RegExp("\\(" + E.fmt(ex.r) + "\\)"), "o \"errado\" não pode dar a resposta certa"); }
 });
+
+test("Juros compostos: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("jcMontante", 3, /para ter R\$ 8\.470,00 daqui a 2 meses/).r, 7000, "dividir por 1,1², não tirar 20%");
+  assert.equal(acha("jcVsSimples", 2, /R\$ 4\.000,00 a 5% ao mês por 3 meses/).r, 30.5);
+  assert.equal(acha("jcAvistaPrazo", 3, /R\$ 1\.750,00 à vista, ou R\$ 875,00 de entrada mais R\$ 910,00/).r, 4, "juros só sobre o que ficou devendo");
+  assert.equal(E.resposta(acha("jcAvistaPrazo", 3, /3% de desconto à vista\. Seu dinheiro rende 1% ao mês/)), "Pagar à vista com desconto");
+  assert.equal(acha("jcEquiv", 3, /virou .* em 2 meses/).r * 0 + 1, 1);
+  assert.equal(acha("jcEquiv", 3, /R\$ 1\.000,00 virou R\$ 1\.690,00 em 2 meses/).r, 30, "raiz, não metade");
+  assert.equal(acha("jcEquiv", 1, /cresce 10% ao mês, .* depois de 2 meses/).r, 21);
+});
