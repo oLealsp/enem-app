@@ -572,3 +572,39 @@ test("Trigonometria: casos conhecidos", () => {
   [ex] = acha("tgRad", 3, /ponteiro dos minutos percorre em 20 minutos/); assert.equal(E.conferir(ex, "2/3").ok, true);
   [ex] = acha("tgRad", 1, /^3π\/2 rad são quantos graus/); assert.equal(ex.r, 270);
 });
+
+test("Análise combinatória: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(Number)]; } throw new Error("não achou " + re); };
+  let [ex] = acha("coPFC", 2, /Quantos números de 3 algarismos distintos existem/); assert.equal(ex.r, 648, "o 0 não vai na frente");
+  [ex] = acha("coPFC", 2, /senhas de 4 dígitos \(0 a 9\) existem sem repetir/); assert.equal(ex.r, 5040);
+  [ex] = acha("coPFC", 3, /números pares de 3 algarismos distintos/); assert.equal(ex.r, 328);
+  [ex] = acha("coPFC", 3, /números ímpares de 4 algarismos distintos/); assert.equal(ex.r, 2240);
+  [ex] = acha("coPerm", 2, /anagramas tem a palavra BANANA/); assert.equal(ex.r, 60);
+  [ex] = acha("coPerm", 2, /anagramas tem a palavra MATEMATICA/); assert.equal(ex.r, 151200);
+  [ex] = acha("coPerm", 3, /^5 amigos .* querem ficar juntos/); assert.equal(ex.r, 48);
+  [ex] = acha("coPerm", 3, /^5 amigos .* NÃO podem ficar lado a lado/); assert.equal(ex.r, 72);
+  [ex] = acha("coPerm", 3, /maneiras 6 pessoas .* mesa redonda/); assert.equal(ex.r, 120);
+  [ex] = acha("coArrComb", 2, /comissões de 3 pessoas podem ser formadas com 10 pessoas/); assert.equal(ex.r, 120);
+  [ex] = acha("coArrComb", 3, /5 meninos e 4 meninas\. Quantas comissões com 2 meninos e 2 meninas/); assert.equal(ex.r, 60);
+  [ex] = acha("coArrComb", 3, /5 meninos e 4 meninas\. Quantas comissões de 3 pessoas têm pelo menos uma menina/); assert.equal(ex.r, 74);
+  [ex] = acha("coProb", 2, /andar 3 quarteirões para a direita e 2 para cima/); assert.equal(ex.r, 10);
+  [ex] = acha("coProb", 2, /10 times, e cada time joga .* duas vezes/); assert.equal(ex.r, 90);
+  [ex] = acha("coProb", 3, /sorteiam-se 3 números entre 10\. Quem acerta/); assert.equal(E.conferir(ex, "1/120").ok, true);
+});
+
+test("Probabilidade: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(Number)]; } throw new Error("não achou " + re); };
+  const ok = (ex, t) => assert.equal(E.conferir(ex, t).ok, true, E.plano(ex.p) + " → " + t);
+  let [ex] = acha("prSimples", 2, /dois dados, qual é a probabilidade de a soma ser 7/); ok(ex, "1/6");
+  [ex] = acha("prSimples", 2, /dois dados, qual é a probabilidade de a soma ser 2\?/); ok(ex, "1/36");
+  [ex] = acha("prSimples", 2, /número de 1 a 100\. .* múltiplo de 8/); ok(ex, "3/25");
+  [ex] = acha("prComp", 2, /Lançando 2 dados, qual é a probabilidade de sair pelo menos um 6/); ok(ex, "11/36");
+  [ex] = acha("prComp", 2, /moeda 3 vezes, .* pelo menos uma cara/); ok(ex, "7/8");
+  [ex] = acha("prComp", 3, /chuta 2 questões .* 5 alternativas/); ok(ex, "9/25");
+  [ex] = acha("prIndep", 3, /3 bolas pretas e 2 brancas\. Tiram-se duas, sem reposição/); ok(ex, "3/10");
+  [ex] = acha("prIndep", 3, /2 bolas azuis e 2 vermelhas\. Tiram-se duas, com reposição\. .* cores diferentes/); ok(ex, "1/2");
+  [ex] = acha("prIndep", 3, /sair primo ou par/); ok(ex, "5/6");
+  [ex] = acha("prCond", 3, /a soma deu 8\. .* pelo menos um dos dados mostrar 6/); ok(ex, "2/5");
+  [ex] = acha("prCond", 3, /doença atinge 1% de uma população de 10\.000 pessoas\. Um teste dá positivo em 90% dos doentes e também, por engano, em 5%/); ok(ex, "2/13");
+  [ex] = acha("prCond", 2, /sabe-se que saiu um número par\. .* maior que 3/); ok(ex, "2/3");
+});

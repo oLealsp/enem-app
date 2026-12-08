@@ -352,6 +352,31 @@
     o += `<path d="M${cx + 22} ${cy} A22 22 0 ${g > 180 ? 1 : 0} 0 ${r1(ax)} ${r1(ay)}" class="v-salto v-b"/>` + txt(tx, ty + 5, s.rot || g + "°", { c: "v-rot v-b", s: 13 });
     return svg(320, 180, o, "ciclo trigonométrico");
   }
+  /* princípio multiplicativo: casinhas com o número de opções de cada etapa; rot = nome de cada etapa; div = divide no fim (ex.: "÷ 3!") */
+  function desenhaSlots(s) {
+    const v = s.v || [3, 2], n = v.length, w = Math.min(64, 260 / n - 14), gap = 14, tot = n * w + (n - 1) * gap + (s.div ? 60 : 0), x0 = (320 - tot) / 2;
+    let o = "";
+    v.forEach((q, i) => { const x = x0 + i * (w + gap); o += `<rect x="${r1(x)}" y="22" width="${r1(w)}" height="44" rx="8" class="v-fig"/>` + txt(x + w / 2, 51, String(q), { c: "v-rot v-a", s: 17 }) + txt(x + w / 2, 84, (s.rot || [])[i] || "", { c: "v-num", s: 11 }) + (i < n - 1 ? txt(x + w + gap / 2, 50, "×", { c: "v-rot" }) : ""); });
+    if (s.div) o += txt(x0 + n * (w + gap) + 18, 50, s.div, { a: "start", c: "v-rot v-b", s: 15 });
+    if (s.tot != null) o += txt(160, 112, "= " + num(s.tot), { c: "v-rot v-b", s: 16 });
+    return svg(320, s.tot != null ? 124 : 96, o, "princípio multiplicativo");
+  }
+  /* urna: bolas por cor [{n, cor (a|b|c|bad), rot}] */
+  function desenhaUrna(s) {
+    const g = s.bolas || [{ n: 3, cor: "a", rot: "azul" }], bolas = [].concat(...g.map(x => Array(x.n).fill(x.cor))), cols = 8, R = 9;
+    let o = `<path d="M90 20 V150 Q90 160 100 160 H220 Q230 160 230 150 V20" class="v-eixo"/>`;
+    bolas.forEach((c, i) => { const cx = 104 + (i % cols) * 16 + (Math.floor(i / cols) % 2) * 6, cy = 148 - Math.floor(i / cols) * 17; o += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${R - 1}" class="v-pt ${cls(c)}"${c === "c" ? ' style="fill:var(--mut2)"' : ""}/>`; });
+    g.forEach((x, i) => { o += `<circle cx="246" cy="${34 + i * 22}" r="6" class="v-pt ${cls(x.cor)}"${x.cor === "c" ? ' style="fill:var(--mut2)"' : ""}/>` + txt(258, 39 + i * 22, `${x.n} ${x.rot || ""}`, { a: "start", c: "v-rot", s: 12 }); });
+    return svg(320, 172, o, "urna com bolas");
+  }
+  /* dois dados: grade 6×6 com as casas favoráveis (marca: lista de [d1, d2]) */
+  function desenhaDados(s) {
+    const m = new Set((s.marca || []).map(([a, b]) => a + "," + b)), x0 = 76, y0 = 24, c = 30;
+    let o = txt(x0 + 3 * c, 14, "2º dado", { c: "v-num", s: 11 }) + txt(x0 - 26, y0 + 3 * c + 4, "1º", { c: "v-num", s: 11 });
+    for (let i = 1; i <= 6; i++) { o += txt(x0 + (i - 0.5) * c, y0 + 6 * c + 16, String(i), { c: "v-num", s: 11 }) + txt(x0 - 8, y0 + (i - 0.5) * c + 4, String(i), { a: "end", c: "v-num", s: 11 });
+      for (let j = 1; j <= 6; j++) { const on = m.has(i + "," + j); o += `<rect x="${x0 + (j - 1) * c + 1}" y="${y0 + (i - 1) * c + 1}" width="${c - 2}" height="${c - 2}" rx="5" class="${on ? "v-cheio v-a" : "v-vazio"}"${on ? ' opacity="0.7"' : ""}/>` + (s.soma ? txt(x0 + (j - 0.5) * c, y0 + (i - 0.5) * c + 4, String(i + j), { c: on ? "v-rot" : "v-num", s: 11 }) : ""); } }
+    return svg(320, y0 + 6 * c + 26, o, "resultados de dois dados");
+  }
   function desenhaCaixa(s) {
     const a = 120, b = 70, c = 50, x = 80, y = 60, dx = 40, dy = -30;
     const o = `<path d="M${x} ${y} h${a} v${b} h${-a}Z" class="v-fig"/><path d="M${x} ${y} l${dx} ${dy} h${a} l${-dx} ${-dy}" class="v-fig"/><path d="M${x + a} ${y} l${dx} ${dy} v${b} l${-dx} ${-dy}" class="v-fig"/>` +
@@ -481,7 +506,7 @@
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig, solido: desenhaSolido, relogio: desenhaRelogio, ciclo: desenhaCiclo,
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig, solido: desenhaSolido, relogio: desenhaRelogio, ciclo: desenhaCiclo, slots: desenhaSlots, urna: desenhaUrna, dados: desenhaDados,
     punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
     olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };
