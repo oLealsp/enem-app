@@ -311,3 +311,13 @@ test("Termologia: contas conferidas em casos conhecidos", () => {
   assert.equal(acha("fiTemp", 2, /subiu 50 °C\. Qual foi essa variação em °F/).r, 90, "variação: sem o +32");
   assert.equal(acha("fiTemp", 3, /marca −20 °X no gelo fundindo e 220 °X .* temperatura é 25 °C/).r, 40);
 });
+
+test("Óptica e ondas: contas conferidas em casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("fiEspelho", 2, /a 20 cm de um espelho côncavo com raio de curvatura de 30 cm/).r, 60, "Gauss com f = R/2");
+  assert.equal(E.resposta(acha("fiEspelho", 3, /a 10 cm de um espelho côncavo de distância focal 12 cm\. Como/)), "Virtual, direita e maior");
+  assert.equal(E.resposta(acha("fiEspelho", 3, /espelho convexo/)), "Virtual, direita e menor");
+  assert.equal(acha("fiSom", 2, /ouve o eco 4 s depois/).r, 680, "eco: ida e volta");
+  assert.equal(acha("fiSom", 3, /de 50 dB para 70 dB/).r, 100, "20 dB = intensidade × 100");
+  assert.equal(acha("fiTipoOnda", 3, /transmite em 100 MHz/).r, 3);
+});
