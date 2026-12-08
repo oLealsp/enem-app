@@ -219,7 +219,7 @@ test("os exercícios com níveis trazem dica, como pensar, passo a passo e o por
     assert.ok(E.conferir(ex, resp).ok, `${id} nv${nv}: não aceita a própria resposta (${E.plano(ex.p)})`);
     if (ex.alts) { assert.ok(ex.alts.length >= 4, id); assert.equal(new Set(ex.alts.map(E.plano)).size, ex.alts.length, `${id}: alternativas repetidas`); }
     if (ex.porque) for (const k of Object.keys(ex.porque)) assert.ok(ex.alts.includes(k), `${id}: porquê de alternativa que não existe`);
-    for (const v of ex.vis || []) assert.ok(V.html(v).length > 50, `${id}: visual ${v.t} não desenhou`);
+    for (const v of [...(ex.vis || []), ...(ex.fig || [])]) assert.ok(V.html(v).length > 50, `${id}: visual ${v.t} não desenhou`);
   }
 });
 
@@ -468,4 +468,25 @@ test("Estatística: casos conhecidos", () => {
   assert.equal(acha("stMedia", 3, /média de idade de 6 pessoas é 24 anos\. Uma pessoa de 37 anos sai/).r, 21.4);
   assert.equal(acha("stFreq", 2, /0 filhos: 2 famílias · 1 filho: 11 famílias · 2 filhos: 2 famílias · 3 filhos: 5 famílias\. Qual é a média/).r, 1.5);
   const respostas = new Set(); for (let s = 1; s < 60; s++) respostas.add(E.resposta(E.gerar("stMedida", s, 3))); assert.ok(respostas.size >= 3, "a resposta do nível 3 varia");
+});
+
+test("Ângulos: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(Number)]; } throw new Error("não achou " + re); };
+  let [ex, [d]] = acha("gaComp", 3, /excede o seu complemento em (\d+)°/); assert.equal(ex.r, (90 + d) / 2);
+  [ex] = acha("gaComp", 3, /suplemento de um ângulo é igual a 3 vezes o seu complemento/); assert.equal(ex.r, 45);
+  [ex] = acha("gaComp", 3, /igual ao triplo do seu complemento/); assert.equal(ex.r, 67.5);
+  [ex, [d]] = acha("gaComp", 2, /suplemento do complemento de um ângulo de (\d+)°/); assert.equal(ex.r, 90 + d);
+  [ex, [d]] = acha("gaParalelas", 1, /mede (\d+)°\. Quanto mede o ângulo colateral interno/); assert.equal(ex.r, 180 - d);
+  [ex, [d]] = acha("gaParalelas", 1, /mede (\d+)°\. Quanto mede o ângulo alterno interno/); assert.equal(ex.r, d);
+  const [a, b] = acha("gaParalelas", 3, /fazem (\d+)° com a reta de cima e (\d+)°/)[1]; assert.equal(acha("gaParalelas", 3, new RegExp(`fazem ${a}° com a reta de cima e ${b}°`))[0].r, a + b);
+  [ex] = acha("gaSomaInt", 2, /soma dos ângulos internos de um polígono é 1\.440°/); assert.equal(ex.r, 10);
+  [ex, [d]] = acha("gaSomaInt", 2, /diagonais tem um polígono convexo de (\d+) lados/); assert.equal(ex.r, d * (d - 3) / 2);
+  [ex] = acha("gaRegular", 1, /cada ângulo interno de um pentágono regular/); assert.equal(ex.r, 108);
+  [ex] = acha("gaRegular", 2, /interno de um polígono regular mede 150°\. Quantos lados/); assert.equal(ex.r, 12);
+  [ex] = acha("gaRegular", 3, /um octógono regular, outro octógono regular e um terceiro/); assert.equal(ex.r, 4);
+  [ex] = acha("gaRegular", 3, /um quadrado regular, um hexágono regular e um terceiro/); assert.equal(ex.r, 12);
+  // o nome do par de ângulos confere com as posições desenhadas
+  for (let s = 1; s < 300; s++) { const q = E.gerar("gaParalelas", s, 3); if (!q.fig) continue; const [m1, m2] = q.fig[0].marcas.map(m => m.pos), nome = E.resposta(q);
+    const tipo = m1 % 4 === m2 % 4 ? "Correspondentes" : (m1 > 2 && m1 < 7) === (m2 > 2 && m2 < 7) ? ((m1 > 2 && m1 < 7) ? "internos" : "externos") : "?";
+    assert.ok(nome.includes(tipo), `${s}: ${m1},${m2} → ${nome}`); }
 });

@@ -228,6 +228,28 @@
     const o = `<circle cx="160" cy="80" r="62" class="v-fig"/><line x1="160" y1="80" x2="222" y2="80" class="v-salto v-a"/><circle cx="160" cy="80" r="3" class="v-pt v-a"/>` + txt(191, 72, s.rr || "r", { c: "v-rot v-a" }) + (s.dentro ? txt(160, 112, s.dentro, { c: "v-rot" }) : "");
     return svg(320, 160, o, "círculo");
   }
+  /* ângulos: complementares, suplementares, opostos pelo vértice, paralelas cortadas por transversal e polígono regular */
+  function desenhaAngulo(s) {
+    const P = (cx, cy, r, g) => [cx + r * Math.cos(g * Math.PI / 180), cy - r * Math.sin(g * Math.PI / 180)];
+    const raio = (cx, cy, r, g, c) => { const [x, y] = P(cx, cy, r, g); return `<line x1="${cx}" y1="${cy}" x2="${r1(x)}" y2="${r1(y)}" class="${c || "v-fig"}"/>`; };
+    const arco = (cx, cy, r, g1, g2, cor, rot, rr) => { const [x1, y1] = P(cx, cy, r, g1), [x2, y2] = P(cx, cy, r, g2), [tx, ty] = P(cx, cy, rr || r + 16, (g1 + g2) / 2);
+      return `<path d="M${r1(x1)} ${r1(y1)} A${r} ${r} 0 ${g2 - g1 > 180 ? 1 : 0} 0 ${r1(x2)} ${r1(y2)}" class="v-salto ${cls(cor)}"/>` + (rot ? txt(tx, ty + 5, rot, { c: "v-rot " + cls(cor), s: 13 }) : ""); };
+    const a = s.a || 50; let o = "", H = 160;
+    if (s.tipo === "comp") { const cx = 110, cy = 140; o = raio(cx, cy, 120, 0) + raio(cx, cy, 120, 90) + raio(cx, cy, 120, a) + `<path d="M${cx} ${cy - 12} h12 v12" class="v-eixo"/>` + arco(cx, cy, 44, 0, a, "a", s.ra, 64) + arco(cx, cy, 58, a, 90, "b", s.rb, 80); }
+    else if (s.tipo === "sup") { const cx = 160, cy = 120; H = 140; o = raio(cx, cy, 140, 0) + raio(cx, cy, 140, 180) + raio(cx, cy, 110, a) + arco(cx, cy, 36, 0, a, "a", s.ra, 58) + arco(cx, cy, 48, a, 180, "b", s.rb, 70); }
+    else if (s.tipo === "opv") { const cx = 160, cy = 80; o = raio(cx, cy, 140, 0) + raio(cx, cy, 140, 180) + raio(cx, cy, 100, a) + raio(cx, cy, 100, a + 180) + arco(cx, cy, 34, 0, a, "a", s.ra, 56) + arco(cx, cy, 34, 180, 180 + a, "a", s.rb, 56) + arco(cx, cy, 26, a, 180, "c", s.rc, 48); }
+    else if (s.tipo === "paralelas") { const t = a, yA = 50, yB = 120, cx = 160, cy = 85, xA = cx + (cy - yA) / Math.tan(t * Math.PI / 180), xB = cx - (yB - cy) / Math.tan(t * Math.PI / 180), [ux, uy] = P(0, 0, 1, t);
+      o = `<line x1="16" y1="${yA}" x2="304" y2="${yA}" class="v-fig"/><line x1="16" y1="${yB}" x2="304" y2="${yB}" class="v-fig"/><line x1="${r1(xA + ux * 40)}" y1="${r1(yA + uy * 40)}" x2="${r1(xB - ux * 40)}" y2="${r1(yB - uy * 40)}" class="v-fig"/>`;
+      const faixa = [[0, t], [t, 180], [180, 180 + t], [180 + t, 360]];
+      for (const m of s.marcas || []) { const [cx2, cy2] = m.pos <= 4 ? [xA, yA] : [xB, yB], [g1, g2] = faixa[(m.pos - 1) % 4]; o += arco(r1(cx2), cy2, 16, g1, g2, m.cor || "a", m.rot, 32); }
+      H = 170; }
+    else if (s.tipo === "poligono") { const n = s.n || 6, cx = 160, cy = 88, R = 66, vs = Array.from({ length: n }, (_, i) => P(cx, cy, R, 90 + 360 * i / n - 180 / n));
+      o = `<path d="M${vs.map(v => r1(v[0]) + " " + r1(v[1])).join(" L")} Z" class="v-fig"/>`;
+      const v0 = vs[0], g1 = Math.atan2(-(vs[n - 1][1] - v0[1]), vs[n - 1][0] - v0[0]) * 180 / Math.PI, g2 = Math.atan2(-(vs[1][1] - v0[1]), vs[1][0] - v0[0]) * 180 / Math.PI;
+      let A1 = Math.min(g1, g2), A2 = Math.max(g1, g2); if (A2 - A1 > 180) [A1, A2] = [A2, A1 + 360];
+      o += arco(r1(v0[0]), r1(v0[1]), 16, A1, A2, "a", s.ra, 34) + (s.dentro ? txt(cx, cy + 5, s.dentro, { c: "v-rot v-c", s: 12 }) : ""); H = 176; }
+    return svg(320, H, o, "ângulos");
+  }
   function desenhaCaixa(s) {
     const a = 120, b = 70, c = 50, x = 80, y = 60, dx = 40, dy = -30;
     const o = `<path d="M${x} ${y} h${a} v${b} h${-a}Z" class="v-fig"/><path d="M${x} ${y} l${dx} ${dy} h${a} l${-dx} ${-dy}" class="v-fig"/><path d="M${x + a} ${y} l${dx} ${dy} v${b} l${-dx} ${-dy}" class="v-fig"/>` +
@@ -357,7 +379,7 @@
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa,
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo,
     punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
     olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };

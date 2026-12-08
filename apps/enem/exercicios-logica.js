@@ -196,7 +196,7 @@
   const temNiveis = id => !!(GEN[id] && GEN[id].nv);
   const NIVEL = { 1: "fixar", 2: "aplicar", 3: "ENEM" };
   /* um exercício pronto para mostrar:
-     {g, p, t, r|c, alts?, sol, tol?, nv?, dica?, como?: [..], passos?: [..], porque?: {alternativa: motivo}, vis?: [..]} */
+     {g, p, t, r|c, alts?, sol, tol?, nv?, dica?, como?: [..], passos?: [..], porque?: {alternativa: motivo}, vis?: [..], fig?: [..] (desenho mostrado já na pergunta)} */
   function gerar(id, semente, nv) {
     const g = GEN[id];
     if (!g) throw new Error("gerador desconhecido: " + id);

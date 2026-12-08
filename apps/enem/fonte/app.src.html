@@ -1039,7 +1039,7 @@ function vTreino(){
   const nvProx=r&&ex.nv?EX.nivelAgora(a.res,a.nv0):0,muda=nvProx&&nvProx!==ex.nv&&a.k+1<N&&!a.cortado;
   const fb=r?`<div class="fb ${r.ok?'ok':'bad'}"><h3>${r.ok?'Certo':'Resposta: '+txtEx(corrigida(ex))}</h3>${r.ok?`<details><summary class="mut">Ver resolução</summary>${resolucao(ex,r)}</details>`:`${resolucao(ex,r)}<p class="mut" style="margin:10px 0 0">Refaça no caderno antes de seguir.</p>`}${muda?`<p class="nv-sobe">${nvProx>ex.nv?'Subiu: o próximo é nível '+nvProx+' ('+EX.NIVEL[nvProx]+').':'O próximo volta para o nível '+nvProx+' ('+EX.NIVEL[nvProx]+') para firmar a base.'}</p>`:''}</div><div class="row" style="margin-top:12px"><button class="pri" data-act="ex-prox">${a.k+1>=N||a.cortado?'Ver resultado':'Próximo'}</button></div>`:'';
   const dica=!r&&ex.dica?(a.dica===a.k?`<div class="ex-dica"><b>Dica:</b> ${txtEx(ex.dica)}</div>`:`<div class="row" style="margin:0 0 12px"><button class="chip" data-act="ex-dica">Dica (sem a resposta)</button></div>`):'';
-  return topo(`${a.k+1}<span class="mut"> / ${N}</span> <span class="mut" style="font-size:14px">· ${ok} certas</span>`)+barra+`<div class="card"><p class="mut" style="margin:0 0 8px">${nome} · ${esc(tit)}${nivelTag(ex)}</p><p class="ex-p">${txtEx(ex.p)}</p>${dica}${resp}${fb}</div>`;
+  return topo(`${a.k+1}<span class="mut"> / ${N}</span> <span class="mut" style="font-size:14px">· ${ok} certas</span>`)+barra+`<div class="card"><p class="mut" style="margin:0 0 8px">${nome} · ${esc(tit)}${nivelTag(ex)}</p><p class="ex-p">${txtEx(ex.p)}</p>${ex.fig?visHTML(ex.fig):""}${dica}${resp}${fb}</div>`;
 }
 /* cartão do treino dentro do conteúdo (modos treino pesado e conceito) */
 function cardHab(c){const h=habDe(c);if(!h)return '';const p=habProx(c),modo=modoDe(c);
