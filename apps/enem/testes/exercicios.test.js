@@ -352,3 +352,13 @@ test("Expressões, decimais e unidades: casos conhecidos", () => {
   assert.equal(acha("decSoma", 2, /^14 − 12,03$/).r, 1.97);
   assert.equal(acha("uCap", 3, /2 m × 0,8 m × 0,5 m/).r, 800);
 });
+
+test("Potenciação e radiciação: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("pProp", 3, /^Escreva 32⁵ · 4³ ÷ 2³ como uma potência de base 2/).r, 28, "25 + 6 − 3");
+  assert.equal(E.resposta(acha("pRaiz", 2, /^Calcule √18 \+ √50\./)), "8√2", "3√2 + 5√2");
+  assert.equal(E.resposta(acha("pRaiz", 1, /^Simplifique √108\./)), "6√3");
+  assert.equal(E.resposta(acha("pRacional", 3, /^Racionalize 4\/\(√11 \+ 3\)\./)), "2(√11 − 3)", "11 − 9 = 2 embaixo");
+  assert.equal(E.resposta(acha("pNotCient", 3, /^\(4 × 10⁵\) · \(4 × 10⁻¹\)/)), "1,6 × 10⁵", "16 × 10⁴ ajustado");
+  const z = acha("pZeroNeg", 2, /^\(1\/7\)⁻¹/); assert.equal(z.passos.at(-1), "= 7.", "resultado final 7, não 7/1");
+});

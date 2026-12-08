@@ -728,29 +728,54 @@
         passos: [`Em cima: ${fr(p, q)} + ${fr(s, t)} = ${frS(cimaN, cimaD)}.`, `Embaixo: 1 − ${fr(u, v)} = ${frS(baixoN, baixoD)}.`, `Divida: ${frS(cimaN, cimaD)} ÷ ${frS(baixoN, baixoD)} = ${frS(cimaN, cimaD)} × ${frS(baixoD, baixoN)} = ${frS(n, den)}.`] });
     }),
     /* ================= Potenciação e radiciação ================= */
-    pProp(r) { const b = r.pick([2, 3, 5, 10, "a", "x"]), m = r.int(2, 9), n = r.int(2, 9), k = r.int(0, 2);
-      if (k === 0) return num(`${b}${sup(m)} · ${b}${sup(n)} = ${b}^? (diga o expoente)`, m + n, `Multiplicação de mesma base: conserva a base e SOMA os expoentes. ${m} + ${n} = ${m + n}.`);
-      if (k === 1) { const M = m + n; return num(`${b}${sup(M)} ÷ ${b}${sup(n)} = ${b}^? (diga o expoente)`, m, `Divisão de mesma base: conserva a base e SUBTRAI os expoentes. ${M} − ${n} = ${m}.`); }
-      return num(`(${b}${sup(m)})${sup(n)} = ${b}^? (diga o expoente)`, m * n, `Potência de potência: MULTIPLICA os expoentes. ${m} × ${n} = ${m * n}.`); },
-    pZeroNeg(r) { const k = r.int(0, 2), a = r.int(2, 10), n = r.int(1, 3);
-      if (k === 0) return num(`${r.pick([a, -a, "(3/4)", "1.000"])}${sup(0)}`, 1, `Todo número diferente de zero elevado a 0 dá 1.`);
-      if (k === 1) { if (a ** n > 1000) return G.pZeroNeg(r); return frac(1, a ** n, `Expoente negativo: inverte a base e troca o sinal do expoente. ${a}${sup(-n)} = 1/${a}${sup(n)} = 1/${a ** n}.`, `${a}${sup(-n)} (em fração ou decimal)`); }
-      const p = r.int(1, 5), q = r.int(2, 7); if (p === q) return G.pZeroNeg(r);
-      return frac(q, p, `Inverte a fração e o expoente vira positivo: (${p}/${q})${sup(-1)} = ${q}/${p}.`, `(${p}/${q})${sup(-1)}`); },
-    pNotCient(r) { const m = r.int(11, 99) / 10, e = r.pick([-6, -5, -4, -3, 3, 4, 5, 6, 7, 8]), val = m * 10 ** e;
-      if (r.f() < 0.6) { const s = e > 0 ? fmt(Math.round(val)) : fmt(val, 9), certa = `${fmt(m)} × 10${sup(e)}`;
-        return alt(r, `Qual é ${s} em notação científica?`, certa, [`${fmt(m)} × 10${sup(-e)}`, `${fmt(m)} × 10${sup(e + 1)}`, `${fmt(m * 10)} × 10${sup(e - 1)}`, `${fmt(m)} × 10${sup(e - 1)}`], `Notação científica: um número entre 1 e 10 vezes potência de 10. Conte quantas casas a vírgula andou: ${e} ${e > 0 ? "(número grande, expoente positivo)" : "(número pequeno, expoente negativo)"}. ${certa}.`); }
-      const a = r.int(2, 4), b = r.int(2, 4), x = r.int(2, 6), y = r.int(-4, 7), p = a * b, ex = x + y, certa = p >= 10 ? `${fmt(p / 10)} × 10${sup(ex + 1)}` : `${p} × 10${sup(ex)}`;
-      return alt(r, `(${a} × 10${sup(x)}) · (${b} × 10${sup(y)}) = ?`, certa, [`${p} × 10${sup(x * y)}`, `${fmt(p / 10)} × 10${sup(ex - 1)}`, `${a + b} × 10${sup(ex)}`, `${p} × 10${sup(ex + 2)}`], `Multiplique os números (${a} × ${b} = ${p}) e some os expoentes (${x} + ${y} = ${ex}): ${p} × 10${sup(ex)}${p >= 10 ? " = " + certa + " (ajustando para ficar entre 1 e 10)" : ""}.`); },
-    pRaiz(r) { if (r.f() < 0.6) { const a = r.int(2, 6), m = r.pick([2, 3, 5, 6, 7]), n = a * a * m, certa = `${a}√${m}`;
-        return alt(r, `Simplifique √${n}.`, certa, [`${m}√${a}`, `${a * a}√${m}`, `${a}√${m * 2}`, `√${n / 2}`, `${a + 1}√${m}`], `Procure um quadrado perfeito que divide ${n}: ${n} = ${a * a} × ${m}. √${n} = √${a * a} · √${m} = ${a}√${m}.`); }
-      const x = r.pick(["2", "5", "x", "a"]), i = r.int(2, 3), p = r.int(1, 5); if (p % i === 0) return G.pRaiz(r);
-      const raiz = i === 2 ? `√(${x}${sup(p)})` : `∛(${x}${sup(p)})`, certa = `${x}^(${p}/${i})`;
-      return alt(r, `Escreva ${raiz} como potência.`, certa, [`${x}^(${i}/${p})`, `${x}^${p * i}`, `${x}^(${p}/${i + 1})`, `${x}^${p - i}`], `Raiz vira expoente fracionário: o expoente de dentro fica em cima e o índice da raiz embaixo. ${raiz} = ${certa}.`); },
-    pRacional(r) { const a = r.pick([2, 3, 5, 6, 7]), k = r.pick([1, a, 2 * a, 3, 4]), g = mdc(k, a), n = k / g, d = a / g;
-      const certa = (n === 1 ? "" : n) + "√" + a + (d === 1 ? "" : "/" + d);
-      return alt(r, `Racionalize ${k}/√${a}.`, certa, [`${k}/${a}`, `${k}√${a}`, `√${a}/${k}`, `${k * a}√${a}`, `${k}√${a}/${a * a}`].filter(x => x !== certa), `Multiplique em cima e embaixo por √${a}: ${k}√${a}/(√${a} · √${a}) = ${k}√${a}/${a}${g > 1 ? " = " + certa : ""}.`); },
-
+    pProp: comNiveis((r, h, nv) => {
+      const como = ["Mesma base multiplicando: conserva a base e SOMA os expoentes (aᵐ · aⁿ = aᵐ⁺ⁿ).", "Mesma base dividindo: SUBTRAI os expoentes. Potência de potência: MULTIPLICA os expoentes.", "Bases diferentes: escreva todas como potência da mesma base primeiro (4 = 2², 8 = 2³, 27 = 3³)."];
+      if (nv === 3) { const [B, L] = r.pick([[2, [[4, 2], [8, 3], [16, 4], [32, 5]]], [3, [[9, 2], [27, 3], [81, 4]]], [5, [[25, 2], [125, 3]]]]), [x, ex] = r.pick(L), [y, ey] = r.pick(L), m = r.int(2, 5), n = r.int(1, 4), d = r.int(1, 3), tot = ex * m + ey * n - d;
+        return nx(`Escreva ${x}${sup(m)} · ${y}${sup(n)} ÷ ${B}${sup(d)} como uma potência de base ${B}. Qual é o expoente?`, tot, { dica: `Troque ${x} e ${y} por potências de ${B}.`, como, passos: [`${x} = ${B}${sup(ex)} e ${y} = ${B}${sup(ey)}.`, `${x}${sup(m)} = ${B}${sup(ex * m)}; ${y}${sup(n)} = ${B}${sup(ey * n)}.`, `Expoente: ${ex * m} + ${ey * n} − ${d} = ${tot}.`], vis: [] }); }
+      const b = r.pick([2, 3, 5, 7, 10, "a", "x"]), m = r.int(2, 9), n = r.int(2, 9), k = nv === 1 ? r.int(0, 1) : r.int(0, 2);
+      if (k === 0) return nx(`${b}${sup(m)} · ${b}${sup(n)} = ${b}^? (diga o expoente)`, m + n, { dica: "Mesma base multiplicando: some os expoentes.", como, passos: [`${m} + ${n} = ${m + n}.`, `Errado: multiplicar os expoentes (${m * n}).`], vis: [] });
+      if (k === 1) { const M = m + n; return nx(`${b}${sup(M)} ÷ ${b}${sup(n)} = ${b}^? (diga o expoente)`, m, { dica: "Mesma base dividindo: subtraia os expoentes.", como, passos: [`${M} − ${n} = ${m}.`], vis: [] }); }
+      if (nv === 2 && r.f() < 0.5) { const p = r.int(2, 4); return nx(`(${b}${sup(m)} · ${b}${sup(n)})${sup(p)} = ${b}^? (diga o expoente)`, (m + n) * p, { dica: "Primeiro some (dentro do parêntese), depois multiplique pelo expoente de fora.", como, passos: [`Dentro: ${m} + ${n} = ${m + n}.`, `Fora: ${m + n} × ${p} = ${(m + n) * p}.`], vis: [] }); }
+      return nx(`(${b}${sup(m)})${sup(n)} = ${b}^? (diga o expoente)`, m * n, { dica: "Potência de potência: multiplique os expoentes.", como, passos: [`${m} × ${n} = ${m * n}.`, `Atenção: ${b}${sup(m)}${sup(n)} sem parênteses seria outra coisa.`], vis: [] });
+    }),
+    pZeroNeg: comNiveis((r, h, nv) => {
+      const como = ["Qualquer número diferente de zero elevado a 0 dá 1.", "Expoente negativo: inverta a base e troque o sinal do expoente (a⁻ⁿ = 1/aⁿ). O resultado não fica negativo.", "Fração com expoente negativo: (a/b)⁻ⁿ = (b/a)ⁿ."];
+      if (nv === 1) { if (r.f() < 0.4) { const base = r.pick(["7", "(−5)", "(3/4)", "1.000", "(−0,2)", "x (x ≠ 0)", "125", "(2/9)"]); return nx(`${base}${sup(0)}`, 1, { dica: "Expoente zero.", como, passos: ["Todo número diferente de zero elevado a 0 dá 1 (aⁿ ÷ aⁿ = a⁰ = 1)."], vis: [] }); }
+        const a = r.int(2, 10), n = a > 5 ? 1 : r.int(1, 3); return frac(1, a ** n, "", `${a}${sup(-n)} (em fração)`, { dica: "Inverta e o expoente fica positivo.", como, passos: [`${a}${sup(-n)} = 1/${a}${sup(n)} = 1/${a ** n}.`, `Errado: −${a ** n} (o sinal do expoente não vai para o resultado).`] }); }
+      if (nv === 2) { const p = r.int(1, 5), q = r.int(2, 7), n = r.int(1, 2); if (p === q || mdc(p, q) > 1) return G.pZeroNeg(r, h, nv);
+        return frac(q ** n, p ** n, "", `(${fr(p, q)})${sup(-n)}`, { dica: "Inverta a fração e o expoente vira positivo.", como, passos: [`(${p}/${q})${sup(-n)} = (${q}/${p})${sup(n)}.`, p === 1 ? `= ${q ** n}.` : `= ${q ** n}/${p ** n}.`] }); }
+      const a = r.pick([2, 3, 5, 10]), x = r.int(1, 3), y = r.int(1, 3);
+      return frac(1 + y * a ** x, a ** x, "", `${a}${sup(-x)} + ${y} · ${a}${sup(0)} (em fração)`, { dica: "Resolva cada potência separado e depois some as frações.", como, passos: [`${a}${sup(-x)} = 1/${a ** x}; ${a}${sup(0)} = 1.`, `1/${a ** x} + ${y} = 1/${a ** x} + ${y * a ** x}/${a ** x} = ${1 + y * a ** x}/${a ** x}.`] });
+    }),
+    pNotCient: comNiveis((r, h, nv) => {
+      const como = ["Notação científica: um número de 1 até menos de 10, vezes uma potência de 10 (ex.: 3,2 × 10⁵).", "Número grande: expoente positivo = quantas casas a vírgula andou para a esquerda. Número pequeno: expoente negativo.", "Multiplicando: multiplique os números e SOME os expoentes; se passar de 10, ajuste (32 × 10³ = 3,2 × 10⁴)."];
+      const m = r.int(11, 99) / 10, e = nv === 1 ? r.pick([3, 4, 5, 6, 7, 8]) : r.pick([-6, -5, -4, -3, 3, 5, 7, 8]), val = m * 10 ** e;
+      if (nv < 3) { const s = e > 0 ? fmt(Math.round(val)) : fmt(val, 9), certa = `${fmt(m)} × 10${sup(e)}`, errs = [`${fmt(m)} × 10${sup(-e)}`, `${fmt(m)} × 10${sup(e + 1)}`, `${fmt(m * 10)} × 10${sup(e - 1)}`, `${fmt(m)} × 10${sup(e - 1)}`];
+        return ax(r, `Qual é ${s} em notação científica?`, certa, errs, { dica: "Ponha a vírgula depois do primeiro algarismo diferente de zero e conte as casas.", como, passos: [`Vírgula depois do primeiro algarismo: ${fmt(m)}.`, `Ela andou ${Math.abs(e)} casas para a ${e > 0 ? "esquerda (número grande, expoente positivo)" : "direita (número pequeno, expoente negativo)"}: ${certa}.`], porque: { [errs[0]]: "Sinal do expoente trocado.", [errs[2]]: `${fmt(m * 10)} não está entre 1 e 10.` }, vis: [] }); }
+      if (r.f() < 0.5) { const a = r.int(2, 4), b = r.int(2, 4), x = r.int(2, 6), y = r.int(-4, 7), p = a * b, ex = x + y, certa = p >= 10 ? `${fmt(p / 10)} × 10${sup(ex + 1)}` : `${p} × 10${sup(ex)}`, errs = [`${p} × 10${sup(x * y)}`, `${fmt(p / 10)} × 10${sup(ex - 1)}`, `${a + b} × 10${sup(ex)}`, `${p} × 10${sup(ex + 2)}`];
+        return ax(r, `(${a} × 10${sup(x)}) · (${b} × 10${sup(y)}) = ? (em notação científica)`, certa, errs, { dica: "Multiplique os números e some os expoentes.", como, passos: [`${a} × ${b} = ${p}; ${x} + (${y}) = ${ex}.`, p >= 10 ? `${p} × 10${sup(ex)} = ${certa} (ajustando para ficar entre 1 e 10).` : `${certa}.`], porque: { [errs[0]]: "Expoentes se somam, não se multiplicam.", [errs[2]]: "Os números se multiplicam, não se somam." }, vis: [] }); }
+      const [o, d, u] = r.pick([["a distância da Terra ao Sol", 1.5e8, "km"], ["o diâmetro de uma célula", 1e-5, "m"], ["a população mundial", 8e9, "pessoas"], ["a massa de um grão de areia", 6e-4, "g"], ["a velocidade da luz", 3e8, "m/s"]]), k = r.pick([2, 3, 4]), tot = d * k, mm = tot / 10 ** Math.floor(Math.log10(tot) + 1e-9), ee = Math.floor(Math.log10(tot) + 1e-9), certa = `${fmt(mm)} × 10${sup(ee)}`, e0 = Math.floor(Math.log10(d) + 1e-9), m0 = d / 10 ** e0;
+      return ax(r, `Sabendo que ${o} é cerca de ${fmt(m0)} × 10${sup(e0)} ${u}, quanto é ${k} vezes esse valor, em notação científica?`, certa, [`${fmt(m0 * k)} × 10${sup(e0 * k)}`, `${fmt(mm)} × 10${sup(ee + 1)}`, `${fmt(m0)} × 10${sup(e0 + k)}`, `${fmt(m0 + k)} × 10${sup(e0)}`], { dica: "Só o número da frente é multiplicado; a potência de 10 fica igual (a não ser que precise ajustar).", como, passos: [`${k} × ${fmt(m0)} = ${fmt(m0 * k)}.`, m0 * k >= 10 ? `${fmt(m0 * k)} × 10${sup(e0)} = ${certa}.` : `${certa}.`], vis: [] });
+    }),
+    pRaiz: comNiveis((r, h, nv) => {
+      const como = ["Simplificar raiz: procure o maior quadrado perfeito que divide o número (4, 9, 16, 25, 36…). √(a² · b) = a√b.", "Somar raízes só dá com o mesmo radicando: 2√3 + 5√3 = 7√3 (√2 + √3 ≠ √5).", "Raiz como potência: ⁿ√(aᵐ) = a^(m/n)."];
+      if (nv === 1) { const a = r.int(2, 6), m = r.pick([2, 3, 5, 6, 7]), n = a * a * m, certa = `${a}√${m}`, errs = [`${m}√${a}`, `${a * a}√${m}`, `${a}√${m * 2}`, `${a + 1}√${m}`];
+        return ax(r, `Simplifique √${n}.`, certa, errs, { dica: "Procure um quadrado perfeito que divide " + n + ".", como, passos: [`${n} = ${a * a} × ${m}.`, `√${n} = √${a * a} · √${m} = ${a}√${m}.`], porque: { [errs[1]]: `${a * a} saiu da raiz sem tirar a raiz dele (√${a * a} = ${a}).` }, vis: [{ t: "fatoracao", n }] }); }
+      if (nv === 2) { const m = r.pick([2, 3, 5, 6, 7]), [p, q] = r.pick([[2, 3], [2, 5], [3, 4], [1, 4], [2, 4], [3, 5], [1, 3]]), a = p * p * m, b = q * q * m, s = p + q, certa = `${s}√${m}`, errs = [`√${a + b}`, `${s * s}√${m}`, `${p * q}√${m}`, `${s}√${2 * m}`];
+        return ax(r, `Calcule √${a} + √${b}.`, certa, errs, { dica: "Simplifique cada raiz; se ficar o mesmo radicando, some os números da frente.", como, passos: [`√${a} = ${p === 1 ? "" : p}√${m}; √${b} = ${q}√${m}.`, `${p === 1 ? "" : p}√${m} + ${q}√${m} = ${certa}.`], porque: { [errs[0]]: "Não se somam os radicandos: √a + √b ≠ √(a + b)." }, vis: [] }); }
+      const x = r.pick(["2", "5", "x", "a", "3"]), i = r.int(2, 4), p = r.int(1, 7); if (p % i === 0) return G.pRaiz(r, h, nv);
+      const dentro = p === 1 ? x : `(${x}${sup(p)})`, raiz = i === 2 ? `√${dentro}` : `${sup(i)}√${dentro}`, certa = `${x}^(${p}/${i})`, errs = [`${x}^(${i}/${p})`, `${x}^${p * i}`, `${x}^(${p}/${i + 1})`, `${x}^${p - i}`];
+      return ax(r, `Escreva ${raiz} como potência.`, certa, errs, { dica: "O expoente de dentro vai em cima; o índice da raiz vai embaixo.", como, passos: [`ⁿ√(aᵐ) = a^(m/n): m = ${p}, n = ${i}.`, `${raiz} = ${certa}.`], porque: { [errs[0]]: "Invertido: o índice da raiz vai no denominador." }, vis: [] });
+    }),
+    pRacional: comNiveis((r, h, nv) => {
+      const como = ["Racionalizar é tirar a raiz do denominador sem mudar o valor.", "Denominador √a: multiplique em cima e embaixo por √a (√a · √a = a).", "Denominador (√a + b) ou (√a − b): multiplique pelo conjugado; (√a + b)(√a − b) = a − b²."];
+      if (nv === 3) { const [a, b] = r.pick([[2, 1], [3, 1], [5, 1], [6, 1], [7, 1], [5, 2], [6, 2], [7, 2], [10, 3], [11, 3]]), den = a - b * b, k = r.pick([den, 2 * den, 1, 2, 3]), g = mdc(k, den), kn = k / g, dn = den / g;
+        const num_ = `${kn === 1 ? "" : kn}(√${a} − ${b})`, certa = dn === 1 ? num_ : `${num_}/${dn}`;
+        return ax(r, `Racionalize ${k}/(√${a} + ${b}).`, certa, [`${k}/(${a} + ${b * b})`, `${kn === 1 ? "" : kn}(√${a} + ${b})${dn === 1 ? "" : "/" + dn}`, `${k}(√${a} − ${b})/${a + b * b}`, `${k}√${a}/${a}`].filter(x => x !== certa), { dica: "Multiplique em cima e embaixo pelo conjugado (√" + a + " − " + b + ").", como,
+          passos: [`Embaixo: (√${a} + ${b})(√${a} − ${b}) = ${a} − ${b * b} = ${den}.`, `Em cima: ${k}(√${a} − ${b}).`, `Resultado: ${certa}.`], vis: [] }); }
+      const a = r.pick([2, 3, 5, 6, 7]), k = nv === 1 ? r.pick([1, 2, 3, 4, 5]) : r.pick([a, 2 * a, 3 * a, 4]), g = mdc(k, a), n = k / g, d = a / g, certa = (n === 1 ? "" : n) + "√" + a + (d === 1 ? "" : "/" + d);
+      return ax(r, `Racionalize ${k}/√${a}.`, certa, [`${k}/${a}`, `${k}√${a}`, `√${a}/${k}`, `${k * a}√${a}`, `${k}√${a}/${a * a}`].filter(x => x !== certa), { dica: `Multiplique em cima e embaixo por √${a}.`, como, passos: [`${k}/√${a} × √${a}/√${a} = ${k}√${a}/${a}.`, g > 1 ? `Simplificando ${k}/${a}: ${certa}.` : `Pronto: ${certa}.`], porque: { [`${k}/${a}`]: "A raiz de cima sumiu: o numerador também é multiplicado por √" + a + "." }, vis: [] });
+    }),
     /* ================= Razão, proporção e regra de três ================= */
     rRazao(r) { const k = r.int(0, 2);
       if (k === 0) { const v = r.pick([40, 50, 60, 72, 80, 90]), t = r.pick([1.5, 2, 2.5, 3, 4]); return num(`Um carro percorreu ${fmt(v * t)} km em ${fmt(t)} h. Qual foi a velocidade média, em km/h?`, v, `Velocidade = distância ÷ tempo = ${fmt(v * t)} ÷ ${fmt(t)} = ${v} km/h.`); }
