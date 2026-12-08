@@ -422,3 +422,15 @@ test("Conjuntos: casos conhecidos", () => {
   assert.equal(E.resposta(acha("cjSimb", 3, /^√9 __ ℕ$/)), "∈");
   for (let s = 1; s < 300; s++) { const ex = E.gerar("cjOper", s, 3); assert.equal(new Set(ex.alts).size, ex.alts.length); assert.ok(ex.alts.length >= 4); }
 });
+
+test("Equação do 2º grau e inequações: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("q2Bhaskara", 3, /^2x² \+ 3x − 35 = 0\. Qual é a menor raiz/).r, -5);
+  assert.equal(acha("q2Bhaskara", 3, /^2x² \+ 3x − 35 = 0\. Qual é a maior raiz/).r, 3.5);
+  assert.equal(E.resposta(acha("q2SomaProd", 3, /^Qual equação tem raízes 8 e −3\?/)), "x² − 5x − 24 = 0");
+  assert.equal(acha("q2Delta", 3, /maior valor inteiro de k para que x² \+ 4x \+ k = 0/).r, 3, "k = 4 dá Δ = 0: não serve");
+  assert.equal(acha("q2Ineq", 3, /^Quantos números inteiros satisfazem x² \+ 3x < 0/).r, 2);
+  assert.equal(acha("q2Ineq", 2, /^−2x \+ 11 < −15\./).r, 14, "dividir por negativo vira o sinal");
+  assert.equal(acha("q2Area", 3, /jardim retangular de 11 m por 4 m .* 228 m²/).r, 4);
+  for (let s = 1; s < 200; s++) for (const g of ["q2Bhaskara", "q2SomaProd", "q2Delta"]) assert.doesNotMatch(E.plano(E.gerar(g, s, 1 + s % 3).p), /[+−] 0x|(^|[^\d])1x|\+ −/, "equação bem escrita");
+});

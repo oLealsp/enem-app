@@ -31,6 +31,12 @@
   const ehPrimo = n => n > 1 && fatores(n).length === 1;
   const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun"];
 
+  /* 2º grau: equação escrita e parábola com as raízes marcadas */
+  const eq2 = (a, b, c) => { const co = (v, x) => (v === 1 ? "" : v === -1 ? "−" : fmt(v)) + x, t = (v, x) => (v === 0 ? "" : ` ${v < 0 ? "−" : "+"} ${x ? co(Math.abs(v), x) : fmt(Math.abs(v))}`); return `${co(a, "x²")}${t(b, "x")}${t(c, "")} = 0`; };
+  const parab = (a, b, c, raizes) => { const f = x => a * x * x + b * x + c, xv = -b / (2 * a), xs = raizes.concat([xv]), lo = Math.min(...xs) - 2.5, hi = Math.max(...xs) + 2.5, ys = [f(lo), f(hi), f(xv), 0], y0 = Math.min(...ys), y1 = Math.max(...ys), pad = (y1 - y0) * 0.1 || 1, rs = raizes.map(x => fmt(r2(x)));
+    return { t: "grafico", fns: [{ tipo: "quad", a, b, c }], xmin: lo, xmax: hi, ymin: y0 - pad, ymax: y1 + pad, pts: raizes.map((x, i) => ({ x, y: 0, rot: rs[i] })), leg: raizes.length === 2 ? `A parábola corta o eixo x nas raízes ${rs[0]} e ${rs[1]}.` : raizes.length === 1 ? `Encosta no eixo x só em ${rs[0]}: uma raiz.` : "Não toca o eixo x: nenhuma raiz real." }; };
+
+
   const G = {
     /* ================= Matemática básica ================= */
     /* ================= Matemática básica: adição e subtração (3 níveis) ================= */
@@ -1129,29 +1135,67 @@
       const pf = [p, fora].sort((x, y) => x - y).join(", "); return ax(r, `{${pf}} __ ${st}`, "⊄", O, { dica: "Com chaves é conjunto: basta um elemento de fora para não estar contido.", como, passos: [`{${pf}} é um conjunto.`, `O ${fora} não está em ${st}: ⊄.`], porque: porque("⊄"), vis: [] });
     }),
     /* ================= Equação do 2º grau e inequações ================= */
-    q2Bhaskara(r) { const x1 = r.int(-9, 9), x2 = r.int(-9, 9), a = r.f() < 0.75 ? 1 : r.pick([2, -1]), b = -a * (x1 + x2), c = a * x1 * x2, D = b * b - 4 * a * c;
-      const eq = `${a === 1 ? "" : a === -1 ? "−" : a}x² ${b < 0 ? "−" : "+"} ${Math.abs(b)}x ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0`.replace(/ \+ 0x/, "").replace(/ [+−] 0 = 0/, " = 0");
-      if (x1 === x2) return G.q2Bhaskara(r);
-      return num(`${eq}. Qual é a maior raiz?`, Math.max(x1, x2), `a = ${a}, b = ${b}, c = ${c}. Δ = b² − 4ac = ${b * b} − ${4 * a * c} = ${D}. √Δ = ${Math.sqrt(D)}. x = (−b ± √Δ)/2a = (${-b} ± ${Math.sqrt(D)})/${2 * a} → ${Math.min(x1, x2)} e ${Math.max(x1, x2)}. Maior: ${Math.max(x1, x2)}.`); },
-    q2SomaProd(r) { const x1 = r.int(-8, 9), x2 = r.int(-8, 9), S = x1 + x2, P = x1 * x2, soma = r.f() < 0.5;
-      const eq = `x² ${S > 0 ? "−" : "+"} ${Math.abs(S)}x ${P < 0 ? "−" : "+"} ${Math.abs(P)} = 0`;
-      if (r.f() < 0.35 && x1 > 0 && x2 > 0 && x1 !== x2) return num(`Dois números têm soma ${S} e produto ${P}. Qual é o maior deles?`, Math.max(x1, x2), `Procure dois números que somam ${S} e multiplicam ${P}: ${x1} e ${x2}. Maior: ${Math.max(x1, x2)}.`);
-      return num(`Na equação ${eq}, qual é ${soma ? "a soma" : "o produto"} das raízes?`, soma ? S : P, `Com a = 1: soma = −b/a = ${S} e produto = c/a = ${P}.`); },
-    q2Delta(r) { const a = r.nz(-3, 4), b = r.nz(-8, 8), c = r.nz(-9, 9), D = b * b - 4 * a * c, O = ["Duas raízes reais diferentes", "Uma raiz real (duas iguais)", "Nenhuma raiz real"];
-      const eq = `${a === 1 ? "" : a === -1 ? "−" : a}x² ${b < 0 ? "−" : "+"} ${Math.abs(b)}x ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0`;
-      const k = D > 0 ? 0 : D === 0 ? 1 : 2;
-      if (r.f() < 0.25 && k === 0) { const m = r.int(1, 6); return alt(r, `x² ${m % 2 ? "−" : "+"} ${2 * m}x + ${m * m} = 0. Quantas raízes reais?`, O[1], O, `Δ = ${4 * m * m} − ${4 * m * m} = 0: uma raiz (duas iguais).`); }
-      return alt(r, `${eq}. Quantas raízes reais?`, O[k], O, `Δ = b² − 4ac = ${b * b} − (${4 * a * c}) = ${D}. ${["Δ > 0: duas raízes", "Δ = 0: uma raiz", "Δ < 0: nenhuma raiz real"][k]}.`); },
-    q2Ineq(r) { if (r.f() < 0.4) { const fa = r.int(20, 50), ua = r.pick([0.5, 1, 1.5]), fb = r.int(0, 10), ub = ua + r.pick([0.5, 1, 1.5, 2]), lim = (fa - fb) / (ub - ua), n = Math.floor(lim) + 1;
-        return num(`Plano A: R$ ${fa} fixos + ${dinheiro(ua)} por minuto. Plano B: R$ ${fb} fixos + ${dinheiro(ub)} por minuto. A partir de quantos minutos inteiros o plano A fica mais barato?`, n,
-          `A mais barato: ${fa} + ${fmt(ua)}x < ${fb} + ${fmt(ub)}x → ${fa - fb} < ${fmt(ub - ua)}x → x > ${fmt(lim, 3)}. Primeiro inteiro: ${n}.`); }
-      const a = r.nz(-6, 6), b = r.nz(-15, 15), c = r.int(-20, 20), maior = r.f() < 0.5, lim = (c - b) / a, viraSinal = a < 0, x_maior = maior !== viraSinal;
-      const resp = x_maior ? Math.floor(lim) + 1 : Math.ceil(lim) - 1;
-      return num(`${fmt(a)}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} ${maior ? ">" : "<"} ${fmt(c)}. Qual é o ${x_maior ? "menor" : "maior"} número inteiro que satisfaz?`, resp,
-        `${a}x ${maior ? ">" : "<"} ${c - b}. Dividindo por ${a}${viraSinal ? " (negativo: o sinal da desigualdade VIRA)" : ""}: x ${x_maior ? ">" : "<"} ${fmt(lim, 3)}. ${x_maior ? "Menor" : "Maior"} inteiro: ${resp}.`); },
-    q2Area(r) { const x = r.int(3, 20), k = r.int(1, 8), A = x * (x + k);
-      return num(`Um terreno retangular tem comprimento ${k} m maior que a largura e área de ${A} m². Quanto mede a largura, em m?`, x, `x(x + ${k}) = ${A} → x² + ${k}x − ${A} = 0. Δ = ${k * k} + ${4 * A} = ${k * k + 4 * A} (√ = ${Math.sqrt(k * k + 4 * A)}). x = (−${k} + ${Math.sqrt(k * k + 4 * A)})/2 = ${x}. A raiz negativa não serve para medida.`); },
-
+    q2Bhaskara: comNiveis((r, h, nv) => {
+      const como = ["Escreva na forma ax² + bx + c = 0 e anote a, b e c (com os sinais).", "Incompletas resolvem sem Bhaskara: x² − 49 = 0 → x = ±7; x² − 5x = 0 → x(x − 5) = 0 → 0 ou 5.", "Bhaskara: Δ = b² − 4ac e x = (−b ± √Δ) ÷ 2a. Confira trocando o x na equação."];
+      if (nv === 1) { const m = r.int(2, 12); if (r.f() < 0.3) { const k = r.pick([2, 3, 4, 5]); return nx(`${k}x² − ${k * m * m} = 0. Qual é a raiz positiva?`, m, { dica: `Divida tudo por ${k} e isole o x².`, como, passos: [`x² = ${k * m * m} ÷ ${k} = ${m * m}.`, `x = ±${m}. Positiva: ${m}.`], vis: [parab(k, 0, -k * m * m, [-m, m])] }); }
+        if (r.f() < 0.5) return nx(`x² − ${m * m} = 0. Qual é a raiz positiva?`, m, { dica: "Isole o x² e tire a raiz (lembre do ±).", como, passos: [`x² = ${m * m}.`, `x = ±√${m * m} = ±${m}. Positiva: ${m}.`], vis: [parab(1, 0, -m * m, [-m, m])] });
+        return nx(`x² − ${m}x = 0. Qual é a raiz diferente de zero?`, m, { dica: "Coloque o x em evidência.", como, passos: [`x(x − ${m}) = 0.`, `x = 0 ou x − ${m} = 0 → x = ${m}.`], vis: [parab(1, -m, 0, [0, m])] }); }
+      if (nv === 2) { const x1 = r.int(-9, 9), x2 = r.int(-9, 9); if (x1 === x2 || x1 * x2 === 0) return G.q2Bhaskara(r, h, nv); const b = -(x1 + x2), c = x1 * x2, D = b * b - 4 * c, mx = r.f() < 0.5;
+        return nx(`${eq2(1, b, c)}. Qual é a ${mx ? "maior" : "menor"} raiz?`, mx ? Math.max(x1, x2) : Math.min(x1, x2), { dica: "Calcule Δ = b² − 4ac primeiro.", como, passos: [`a = 1, b = ${b}, c = ${c}.`, `Δ = ${par(b)}² − 4 · 1 · ${par(c)} = ${D}; √Δ = ${Math.sqrt(D)}.`, `x = (${-b} ± ${Math.sqrt(D)}) ÷ 2 → ${Math.min(x1, x2)} e ${Math.max(x1, x2)}.`], vis: [parab(1, b, c, [x1, x2])] }); }
+      const a = r.pick([2, 4, 5]), p = r.nz(-9, 9), q = r.nz(-6, 6); if (p % a === 0 || p / a === q) return G.q2Bhaskara(r, h, nv);
+      const b = -(p + a * q), c = p * q, D = b * b - 4 * a * c, x1 = p / a, mx = r.f() < 0.5, resp = mx ? Math.max(x1, q) : Math.min(x1, q);
+      return nx(`${eq2(a, b, c)}. Qual é a ${mx ? "maior" : "menor"} raiz? (decimal)`, resp, { dica: "a ≠ 1: o denominador da fórmula é 2a.", como, passos: [`a = ${a}, b = ${b}, c = ${c}.`, `Δ = ${b * b} − 4 · ${a} · ${par(c)} = ${D}; √Δ = ${Math.sqrt(D)}.`, `x = (${-b} ± ${Math.sqrt(D)}) ÷ ${2 * a} → ${fmt(Math.min(x1, q))} e ${fmt(Math.max(x1, q))}.`], vis: [parab(a, b, c, [x1, q])] }, 1e-9);
+    }),
+    q2SomaProd: comNiveis((r, h, nv) => {
+      const como = ["Em ax² + bx + c = 0: soma das raízes = −b/a; produto = c/a.", "Com a = 1, procure dois números com soma −b e produto c (soma e produto \"de cabeça\").", "Dadas as raízes r₁ e r₂: x² − Sx + P = 0, com S = r₁ + r₂ e P = r₁ · r₂."];
+      const x1 = r.int(-8, 9), x2 = r.int(-8, 9), S = x1 + x2, P = x1 * x2;
+      if (nv === 1) { const soma = r.f() < 0.5; return nx(`Na equação ${eq2(1, -S, P)}, qual é ${soma ? "a soma" : "o produto"} das raízes?`, soma ? S : P, { dica: soma ? "Soma = −b/a." : "Produto = c/a.", como, passos: [`a = 1, b = ${-S}, c = ${P}.`, soma ? `Soma = −(${-S})/1 = ${S}.` : `Produto = ${P}/1 = ${P}.`, `(As raízes são ${Math.min(x1, x2)} e ${Math.max(x1, x2)}.)`], vis: [] }); }
+      if (nv === 2) { if (r.f() < 0.5) { const a = r.int(1, 12), b = r.int(1, 12); if (a === b) return G.q2SomaProd(r, h, nv);
+          return nx(`Dois números positivos têm soma ${a + b} e produto ${a * b}. Qual é o maior deles?`, Math.max(a, b), { dica: "Teste pares de divisores do produto até achar a soma certa.", como, passos: [`Divisores de ${a * b} que somam ${a + b}: ${Math.min(a, b)} e ${Math.max(a, b)}.`, `Ou: são as raízes de x² − ${a + b}x + ${a * b} = 0.`], vis: [] }); }
+        const k = r.pick([2, 3, 4, 5]), soma = r.f() < 0.5; return nx(`Na equação ${eq2(k, -k * S, k * P)}, qual é ${soma ? "a soma" : "o produto"} das raízes?`, soma ? S : P, { dica: `Não esqueça de dividir por a = ${k}.`, como, passos: [`a = ${k}, b = ${-k * S}, c = ${k * P}.`, soma ? `Soma = −b/a = ${k * S}/${k} = ${S}.` : `Produto = c/a = ${k * P}/${k} = ${P}.`], vis: [] }); }
+      if (r.f() < 0.5) { if (x1 === x2) return G.q2SomaProd(r, h, nv); const certa = eq2(1, -S, P), errs = [eq2(1, S, P), eq2(1, -S, -P), eq2(1, S, -P), eq2(1, -P, S)].filter((x, i, l) => x !== certa && l.indexOf(x) === i);
+        if (errs.length < 3) return G.q2SomaProd(r, h, nv);
+        return ax(r, `Qual equação tem raízes ${x1} e ${x2}?`, certa, errs, { dica: "x² − (soma)x + (produto) = 0. Atenção ao sinal do termo em x.", como, passos: [`S = ${x1} + ${par(x2)} = ${S}; P = ${x1} · ${par(x2)} = ${P}.`, `x² − ${par(S)}x + ${par(P)} = 0 → ${certa}.`], porque: { [eq2(1, S, P)]: `O termo em x é −S: aqui ficou +S (as raízes seriam ${-x1} e ${-x2}).` }, vis: [parab(1, -S, P, [x1, x2])] }); }
+      if (P === 0) return G.q2SomaProd(r, h, nv);
+      return nx(`As raízes de ${eq2(1, -S, P)} são r₁ e r₂. Quanto vale 1/r₁ + 1/r₂? (decimal)`, S / P, { dica: "1/r₁ + 1/r₂ = (r₁ + r₂)/(r₁ · r₂) = S/P. Não precisa achar as raízes.", como, passos: [`S = ${S}; P = ${P}.`, `1/r₁ + 1/r₂ = S/P = ${S}/${par(P)} = ${fmt(S / P, 4)}.`], vis: [] }, 1e-3);
+    }),
+    q2Delta: comNiveis((r, h, nv) => {
+      const como = ["Δ = b² − 4ac decide quantas raízes reais a equação tem.", "Δ > 0: duas raízes diferentes (a parábola corta o eixo x em dois pontos). Δ = 0: uma raiz (encosta). Δ < 0: nenhuma (não toca).", "Cuidado com o sinal: −4ac com c negativo vira soma."];
+      const O = ["Duas raízes reais diferentes", "Uma raiz real (duas iguais)", "Nenhuma raiz real", "Duas raízes reais opostas (x e −x)"];
+      const a = r.nz(-3, 4), b = r.nz(-8, 8), c = r.nz(-9, 9), D = b * b - 4 * a * c, k = D > 0 ? 0 : D === 0 ? 1 : 2;
+      if (nv === 1) return nx(`Calcule o Δ da equação ${eq2(a, b, c)}.`, D, { dica: "Δ = b² − 4ac.", como, passos: [`a = ${a}, b = ${b}, c = ${c}.`, `b² = ${b * b}; 4ac = 4 · ${par(a)} · ${par(c)} = ${4 * a * c}.`, `Δ = ${b * b} − ${par(4 * a * c)} = ${D}.`], vis: [] });
+      if (nv === 2) { if (r.f() < 0.25) { const m = r.int(1, 6), s = m % 2 ? -1 : 1; return ax(r, `${eq2(1, 2 * m * s, m * m)}. Quantas raízes reais?`, O[1], O, { dica: "Calcule Δ.", como, passos: [`Δ = ${4 * m * m} − 4 · 1 · ${m * m} = 0.`, "Δ = 0: uma raiz (duas iguais)."], porque: { [O[3]]: "Raízes opostas só quando b = 0." }, vis: [parab(1, 2 * m * s, m * m, [-m * s])] }); }
+        const raizes = k === 0 ? [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)] : k === 1 ? [-b / (2 * a)] : [];
+        return ax(r, `${eq2(a, b, c)}. Quantas raízes reais?`, O[k], O, { dica: "Calcule Δ e olhe o sinal.", como, passos: [`Δ = ${par(b)}² − 4 · ${par(a)} · ${par(c)} = ${b * b} − ${par(4 * a * c)} = ${D}.`, ["Δ > 0: duas raízes diferentes.", "Δ = 0: uma raiz.", "Δ < 0: nenhuma raiz real."][k]], porque: { [O[3]]: "Raízes opostas só quando b = 0 (aqui b ≠ 0)." }, vis: [parab(a, b, c, raizes)] }); }
+      const t = r.int(0, 2), m = r.int(1, 12);
+      if (t === 2) return nx(`Para qual valor positivo de k a equação x² + kx + ${m * m} = 0 tem uma única raiz real?`, 2 * m, { dica: "Uma única raiz: Δ = 0.", como, passos: [`Δ = k² − 4 · ${m * m} = 0.`, `k² = ${4 * m * m} → k = ${2 * m} (positivo).`, `Confere: x² + ${2 * m}x + ${m * m} = (x + ${m})².`], vis: [parab(1, 2 * m, m * m, [-m])] });
+      if (t === 0) return nx(`Para que valor de k a equação x² − ${2 * m}x + k = 0 tem uma única raiz real?`, m * m, { dica: "Uma única raiz: Δ = 0.", como, passos: [`Δ = ${4 * m * m} − 4k = 0.`, `4k = ${4 * m * m} → k = ${m * m}.`, `Confere: x² − ${2 * m}x + ${m * m} = (x − ${m})².`], vis: [parab(1, -2 * m, m * m, [m])] });
+      const bb = r.int(3, 14), lim = bb * bb / 4, resp = Number.isInteger(lim) ? lim - 1 : Math.floor(lim);
+      return nx(`Qual é o maior valor inteiro de k para que x² + ${bb}x + k = 0 tenha duas raízes reais diferentes?`, resp, { dica: "Duas raízes diferentes: Δ > 0 (estritamente).", como, passos: [`Δ = ${bb * bb} − 4k > 0.`, `k < ${bb * bb}/4 = ${fmt(lim)}.`, `Maior inteiro: ${resp}${Number.isInteger(lim) ? ` (com k = ${lim}, Δ = 0: uma raiz só)` : ""}.`], vis: [] });
+    }),
+    q2Ineq: comNiveis((r, h, nv) => {
+      const como = ["Inequação se resolve como equação: isole o x.", "Multiplicou ou dividiu por número NEGATIVO? Vire o sinal (< vira >).", "Inequação do 2º grau: ache as raízes e pense no desenho da parábola (com a > 0, fica negativa entre as raízes)."];
+      if (nv === 1) { const a = r.int(2, 9), x0 = r.int(-5, 12), b = r.int(1, 20), c = a * x0 + b, maior = r.f() < 0.5, resp = maior ? x0 + 1 : x0 - 1;
+        return nx(`${a}x + ${b} ${maior ? ">" : "<"} ${c}. Qual é o ${maior ? "menor" : "maior"} número inteiro que satisfaz?`, resp, { dica: "Resolva como equação, mantendo o sinal.", como, passos: [`${a}x ${maior ? ">" : "<"} ${c} − ${b} = ${c - b}.`, `x ${maior ? ">" : "<"} ${x0}.`, `${maior ? "Menor" : "Maior"} inteiro: ${resp} (o ${x0} não serve: a desigualdade é estrita).`], vis: [{ t: "reta", min: x0 - 4, max: x0 + 4, passo: 1, pts: [{ x: x0, rot: String(x0), cor: "bad" }, { x: resp, rot: String(resp), cor: "a", cima: false }] }] }); }
+      if (nv === 2) { const a = -r.int(2, 6), b = r.nz(-15, 15), c = r.int(-20, 20), maior = r.f() < 0.5, lim = (c - b) / a, x_maior = !maior;
+        const resp = x_maior ? Math.floor(lim) + 1 : Math.ceil(lim) - 1;
+        return nx(`${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} ${maior ? ">" : "<"} ${c}. Qual é o ${x_maior ? "menor" : "maior"} número inteiro que satisfaz?`, resp, { dica: "Ao dividir por número negativo, o sinal da desigualdade vira.", como, passos: [`${a}x ${maior ? ">" : "<"} ${c - b}.`, `Dividindo por ${a} (negativo, VIRA): x ${x_maior ? ">" : "<"} ${fmt(lim, 3)}.`, `${x_maior ? "Menor" : "Maior"} inteiro: ${resp}.`], vis: [] }); }
+      if (r.f() < 0.5) { const fa = r.int(20, 50), ua = r.pick([0.5, 1, 1.5]), fb = r.int(0, 10), ub = ua + r.pick([0.5, 1, 1.5, 2]), lim = (fa - fb) / (ub - ua), n = Math.floor(lim) + 1;
+        return nx(`Plano A: R$ ${fa} fixos + ${dinheiro(ua)} por minuto. Plano B: R$ ${fb} fixos + ${dinheiro(ub)} por minuto. A partir de quantos minutos inteiros o plano A fica mais barato?`, n, { dica: "Monte A < B e resolva.", como, passos: [`${fa} + ${fmt(ua)}x < ${fb} + ${fmt(ub)}x.`, `${fa - fb} < ${fmt(ub - ua)}x → x > ${fmt(lim, 3)}.`, `Primeiro inteiro: ${n}.`], vis: [{ t: "grafico", fns: [{ tipo: "afim", a: ua, b: fa, cor: "a" }, { tipo: "afim", a: ub, b: fb, cor: "b" }], xmin: 0, xmax: Math.ceil(lim * 2), ymin: 0, ymax: (fb + ub * lim * 2) * 1.1, ex: "min", ey: "R$", pts: [{ x: lim, y: fa + ua * lim, rot: `${fmt(lim, 1)} min` }], leg: "Depois do cruzamento, a reta de A (a menos inclinada) fica por baixo." }] }); }
+      const x1 = r.int(-6, 4), d = r.int(2, 7), x2 = x1 + d, neg = r.f() < 0.5, resp = neg ? d - 1 : null;
+      if (neg) return nx(`Quantos números inteiros satisfazem ${eq2(1, -(x1 + x2), x1 * x2).replace(" = 0", "")} < 0?`, resp, { dica: "Ache as raízes; com a > 0, a parábola é negativa ENTRE elas.", como, passos: [`Raízes: ${x1} e ${x2}.`, `Negativa para ${x1} < x < ${x2} (sem as raízes, que dão zero).`, `Inteiros: ${Array.from({ length: d - 1 }, (_, i) => x1 + 1 + i).join(", ")} → ${resp}.`], vis: [parab(1, -(x1 + x2), x1 * x2, [x1, x2])] });
+      return nx(`Qual é o maior inteiro x que satisfaz ${eq2(1, -(x1 + x2), x1 * x2).replace(" = 0", "")} ≤ 0?`, x2, { dica: "≤ 0: entre as raízes, incluindo elas.", como, passos: [`Raízes: ${x1} e ${x2}.`, `≤ 0 para ${x1} ≤ x ≤ ${x2}.`, `Maior inteiro: ${x2}.`], vis: [parab(1, -(x1 + x2), x1 * x2, [x1, x2])] });
+    }),
+    q2Area: comNiveis((r, h, nv) => {
+      const como = ["Chame a medida desconhecida de x e escreva a área em função dele.", "Leve tudo para um lado (= 0) e resolva; Bhaskara ou soma e produto.", "Medida não pode ser negativa: descarte a raiz negativa."];
+      if (nv === 1) { const L = r.int(3, 25); if (r.f() < 0.4) { const x = r.int(2, 15); return nx(`Um terreno retangular tem comprimento igual ao dobro da largura e área de ${2 * x * x} m². Quanto mede a largura, em m?`, x, { dica: "Largura x, comprimento 2x.", como, passos: [`x · 2x = 2x² = ${2 * x * x}.`, `x² = ${x * x} → x = ${x} m.`], vis: [{ t: "ret", w: 6, h: 3, rw: "2x", rh: "x", dentro: `${2 * x * x} m²` }] }); }
+        return nx(`Um terreno quadrado tem ${L * L} m² de área. Quanto mede o lado, em m?`, L, { dica: "Área do quadrado = lado².", como, passos: [`x² = ${L * L}.`, `x = √${L * L} = ${L} m (−${L} não serve como medida).`], vis: [{ t: "ret", w: 4, h: 4, rw: "x", rh: "x", dentro: `${L * L} m²` }] }); }
+      if (nv === 2) { const x = r.int(3, 20), k = r.int(1, 8), A = x * (x + k), D = k * k + 4 * A;
+        return nx(`Um terreno retangular tem comprimento ${k} m maior que a largura e área de ${A} m². Quanto mede a largura, em m?`, x, { dica: "Largura x, comprimento x + " + k + ".", como, passos: [`x(x + ${k}) = ${A} → x² + ${k}x − ${A} = 0.`, `Δ = ${k * k} + ${fmt(4 * A)} = ${fmt(D)}; √Δ = ${Math.sqrt(D)}.`, `x = (−${k} + ${Math.sqrt(D)}) ÷ 2 = ${x} (a outra raiz é negativa).`], vis: [{ t: "ret", w: 6, h: 4, rw: `x + ${k}`, rh: "x", dentro: `${A} m²` }] }); }
+      if (r.f() < 0.5) { const a = r.int(4, 12), b = r.int(3, 10), x = r.int(1, 4), T = (a + 2 * x) * (b + 2 * x);
+        return nx(`Um jardim retangular de ${a} m por ${b} m será cercado por uma calçada de largura constante. A área total (jardim + calçada) será ${T} m². Qual é a largura da calçada, em m?`, x, { dica: "Com a calçada, cada lado ganha 2x (um x de cada lado).", como, passos: [`(${a} + 2x)(${b} + 2x) = ${T}.`, `4x² + ${2 * (a + b)}x + ${a * b} = ${T} → 4x² + ${2 * (a + b)}x − ${T - a * b} = 0.`, `Resolvendo: x = ${x} m (a outra raiz é negativa).`], vis: [{ t: "ret", w: a + 2 * x, h: b + 2 * x, rw: `${a} + 2x`, rh: `${b} + 2x`, dentro: `jardim ${a} × ${b}` }] }); }
+      const n = r.int(4, 30); return nx(`O produto de dois números naturais consecutivos é ${n * (n + 1)}. Qual é o menor deles?`, n, { dica: "x(x + 1) = produto. Dá para estimar pela raiz quadrada.", como, passos: [`x² + x − ${n * (n + 1)} = 0.`, `Δ = 1 + ${fmt(4 * n * (n + 1))} = ${fmt((2 * n + 1) ** 2)}; √Δ = ${2 * n + 1}.`, `x = (−1 + ${2 * n + 1}) ÷ 2 = ${n}. Confere: ${n} × ${n + 1} = ${n * (n + 1)}.`], vis: [] });
+    }),
     /* ================= Funções ================= */
     fnAfimLei(r) { const a = r.pick([3.5, 4, 4.5, 5, 6]), b = r.pick([2, 2.5, 3, 1.8, 2.2]), [o, u] = r.pick([["Um táxi cobra", "por km rodado"], ["Uma academia cobra matrícula de", "por aula"], ["Um encanador cobra a visita de", "por hora de serviço"]]), F = v => fmt(v, 2);
       return alt(r, `${o} R$ ${F(a)} mais R$ ${F(b)} ${u}. Qual lei dá o valor V em função de x?`, `V(x) = ${F(a)} + ${F(b)}x`, [`V(x) = ${F(a)}x + ${F(b)}`, `V(x) = ${F(a + b)}x`, `V(x) = ${F(a * b)}x`, `V(x) = ${F(b)} + x`], `Valor fixo é o termo independente (b); o que se paga por unidade multiplica o x (a). V(x) = ${F(a)} + ${F(b)}x.`); },
