@@ -321,3 +321,14 @@ test("Óptica e ondas: contas conferidas em casos conhecidos", () => {
   assert.equal(acha("fiSom", 3, /de 50 dB para 70 dB/).r, 100, "20 dB = intensidade × 100");
   assert.equal(acha("fiTipoOnda", 3, /transmite em 100 MHz/).r, 3);
 });
+
+test("Soluções, estequiometria e orgânica: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("quConc", 3, /H₂SO₄ concentrado .* 98% em massa e densidade 1,8/).r, 18, "1 L: 1.800 g × 98% ÷ 98");
+  assert.equal(acha("quDil", 2, /adicionada a 100 mL de solução 10 mol\/L para ela ficar com 5 mol\/L/).r, 100, "água adicionada, não o volume final");
+  assert.equal(acha("quDil", 3, /1 parte de suco com 4 partes de água\. O suco concentrado tem 500/).r, 100, "1 + 4 partes");
+  assert.equal(acha("quEsteq", 2, /CH₄ \+ 2 O₂ → CO₂ \+ 2 H₂O, 80 g de CH₄ reagem\. Quantos gramas de H₂O/).r, 180, "massa → mol → proporção → massa");
+  assert.equal(E.resposta(acha("quFuncao", 2, /^CH₃–CO–CH₃:/)), "Cetona");
+  assert.equal(E.resposta(acha("quFuncao", 3, /esterificação/)), "Éster");
+  for (let s = 1; s < 400; s++) { const ex = E.gerar("quEsteq", s, 3); assert.ok(!/de (O₂|H₂|N₂|CH₄|C₃H₈|CO) com \d+% de pureza/.test(ex.p), "pureza só em reagente sólido ou líquido: " + ex.p); }
+});
