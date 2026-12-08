@@ -434,3 +434,16 @@ test("Equação do 2º grau e inequações: casos conhecidos", () => {
   assert.equal(acha("q2Area", 3, /jardim retangular de 11 m por 4 m .* 228 m²/).r, 4);
   for (let s = 1; s < 200; s++) for (const g of ["q2Bhaskara", "q2SomaProd", "q2Delta"]) assert.doesNotMatch(E.plano(E.gerar(g, s, 1 + s % 3).p), /[+−] 0x|(^|[^\d])1x|\+ −/, "equação bem escrita");
 });
+
+test("Funções: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(E.resposta(acha("fnAfimLei", 3, /pelos pontos \(2, 12\) e \(5, 18\)/)), "y = 2x + 8");
+  assert.equal(acha("fnCoef", 3, /após 1 h tinha 143 L e após 6 h, 78 L/).r, 12);
+  assert.equal(acha("fnVertice", 3, /h\(t\) = −5t² \+ 40t/).r, 80);
+  assert.equal(acha("fnVertice", 3, /Com 52 m de cerca/).r, 169, "área máxima é o quadrado");
+  assert.equal(acha("fnExpo", 3, /césio-137 .* 1\/8 da massa/).r, 90);
+  assert.equal(acha("fnLog", 2, /log 2 = 0,3 e log 3 = 0,48\. Quanto vale log 18\?/).r, 1.26);
+  assert.equal(acha("fnLog", 2, /log 2 = 0,301 e log 3 = 0,477\. Quanto vale log 5\?/).r, 0.699, "log 5 = 1 − log 2");
+  assert.equal(E.resposta(acha("fnTipo", 3, /y = 2, 6, 18, 54, 162/)), "Exponencial");
+  for (let s = 1; s < 200; s++) { const ex = E.gerar("fnExpo", s, 1); assert.doesNotMatch(ex.passos.at(-1), new RegExp("\\(" + E.fmt(ex.r) + "\\)"), "o \"errado\" não pode dar a resposta certa"); }
+});
