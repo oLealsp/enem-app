@@ -371,7 +371,7 @@
     if (s.t === "termo") return `${num(s.c, 1)} °C = ${num(s.c + 273, 1)} K = ${num(s.c * 1.8 + 32, 1)} °F.`;
     if (s.t === "ph" && s.v != null) return `pH ${num(s.v)}: ${s.v < 7 ? "ácido" : s.v > 7 ? "básico" : "neutro"}${s.v !== 7 ? `; [H⁺] ${Math.abs(7 - s.v) >= 1 ? num(Math.pow(10, Math.abs(7 - s.v)), 0) + " vezes " + (s.v < 7 ? "maior" : "menor") + " que na água pura" : ""}` : ""}.`;
     if (s.t === "onda" && s.f) return `v = λ · f.`;
-    if (s.t === "circuito") { const req = s.tipo === "paralelo" ? 1 / s.rs.reduce((a, r) => a + 1 / r, 0) : s.rs.reduce((a, r) => a + r, 0); return `${s.tipo === "paralelo" ? "Paralelo: 1/Req = soma de 1/R; Req fica menor que o menor" : "Série: Req = soma"}. Req = ${num(req)} Ω${s.u ? `; i = U/Req = ${num(s.u / req)} A` : ""}.`; }
+    if (s.t === "circuito") { if (!s.rs.every(x => typeof x === "number")) return s.tipo === "paralelo" ? "Paralelo: a tensão é a mesma em cada ramo." : "Série: a corrente é a mesma em todos."; const req = s.tipo === "paralelo" ? 1 / s.rs.reduce((a, r) => a + 1 / r, 0) : s.rs.reduce((a, r) => a + r, 0); return `${s.tipo === "paralelo" ? "Paralelo: 1/Req = soma de 1/R; Req fica menor que o menor" : "Série: Req = soma"}. Req = ${num(req)} Ω${s.u ? `; i = U/Req = ${num(s.u / req)} A` : ""}.`; }
     if (s.t === "reta" && s.soma) return `Começa em ${num(s.soma[0])} e anda ${num(Math.abs(s.soma[1]))} para a ${s.soma[1] < 0 ? "esquerda" : "direita"}: ${num(s.soma[0])} ${s.soma[1] < 0 ? "−" : "+"} ${num(Math.abs(s.soma[1]))} = ${num(s.soma[0] + s.soma[1])}.`;
     return "";
   }
