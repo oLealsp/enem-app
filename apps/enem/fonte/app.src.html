@@ -964,7 +964,7 @@ function habProx(c){const h=habDe(c);if(!h)return null;
   if(h.prox){const z=h.prox;return {t:z.tit,d:z.feitos?z.falta:'Explicação curta, exemplo e depois exercícios.',act:'ex-item',v:z.i}}
   if(h.dom<h.n)return {t:'Flashcards amanhã',d:h.espera+' flashcard'+(h.espera>1?'s':'')+' volta'+(h.espera>1?'m':'')+' amanhã ou depois. Lembrar em outro dia é o que fixa.',act:''};
   return null}
-const corrigida=ex=>ex.t==='alt'?ex.alts[ex.c]:ex.t==='frac'?EX.fracStr(ex.r[0],ex.r[1]):EX.fmt(ex.r);
+const corrigida=ex=>EX.resposta?EX.resposta(ex):ex.t==='alt'?ex.alts[ex.c]:ex.t==='frac'?EX.fracStr(ex.r[0],ex.r[1]):EX.fmt(ex.r);
 const VIS=window.Visual||null;
 const txtEx=t=>VIS?VIS.texto(t||''):esc(String(t||'')).replace(/\n/g,'<br>');
 const visHTML=l=>VIS&&l?[].concat(l).map(VIS.html).join(''):'';

@@ -181,7 +181,7 @@
       return num(`${fmt(a)} ÷ ${fmt(b)}`, q, Number.isInteger(b) ? `Divida normalmente e ponha a vírgula no resultado quando passar pela vírgula do dividendo: ${fmt(a)} ÷ ${b} = ${fmt(q)}.` : `Multiplique os dois por ${b === 0.25 ? 100 : 10} para o divisor ficar inteiro: ${fmt(a * (b === 0.25 ? 100 : 10))} ÷ ${fmt(b * (b === 0.25 ? 100 : 10))} = ${fmt(q)}.`, 1e-9); },
     decComp(r) {
       if (r.f() < 0.5) { const d = r.int(1, 9), e = r.int(0, 9), base = [`0,${d}`, `0,${d}${e}`, `0,0${d}${e}`, `0,${e}${d}`, `0,${d}0${e}`];
-        const vals = [...new Set(base)], num_ = s => parseFloat(s.replace(",", ".")), maior = vals.slice().sort((x, y) => num_(y) - num_(x))[0];
+        const num_ = s => parseFloat(s.replace(",", ".")), vals = base.filter((v, i) => base.findIndex(w => num_(w) === num_(v)) === i), maior = vals.slice().sort((x, y) => num_(y) - num_(x))[0];
         if (vals.length < 4) return G.decComp(r);
         return alt(r, "Qual é o maior número?", maior, vals.filter(v => v !== maior), `Complete com zeros para ficarem com as mesmas casas: ${vals.map(v => v.padEnd(5, "0")).join(" · ")}. Compare casa por casa: o maior é ${maior}.`); }
       const n = r.int(1000, 99999), ent = Math.floor(n / 100), c = n % 100, d1 = Math.floor(c / 10), d2 = c % 10, arr = (ent * 10 + d1 + (d2 >= 5 ? 1 : 0)) / 10;
@@ -792,9 +792,10 @@
     stDesvio(r) { if (r.f() < 0.5) { const m = r.int(5, 8), a = [m, m, m + 1, m - 1, m], b = [m - 4, m + 4, m + 3, m - 3, m], nA = r.pick(["A", "B"]);
         const regular = nA === "A" ? a : b, outro = nA === "A" ? b : a;
         return alt(r, `Notas de dois alunos com a mesma média ${m}. ${nA === "A" ? "A" : "B"}: ${regular.join(", ")} · ${nA === "A" ? "B" : "A"}: ${outro.join(", ")}. Qual tem menor desvio padrão (é mais regular)?`, `Aluno ${nA}`, ["Aluno A", "Aluno B", "Os dois têm o mesmo"], `Desvio padrão mede o quanto os valores se espalham em torno da média. As notas de ${nA} ficam coladas na média: menor desvio, mais regular.`); }
-      const B = [["Se somarmos 2 pontos à nota de todos os alunos, o desvio padrão", "Não muda"], ["Se todos os valores de um conjunto forem iguais, o desvio padrão é", "Zero"], ["Um time A tem DP de gols 0,8 e um time B, 2,5, com a mesma média. O mais regular é", "O time A"]];
-      const [p, c] = r.pick(B);
-      return alt(r, p + ":", c, ["Não muda", "Zero", "O time A", "Aumenta 2", "O time B", "Dobra"], `Desvio padrão: quanto menor, mais regular. Somar o mesmo valor a todos desloca tudo junto, sem mudar o espalhamento; valores iguais não se espalham (DP = 0).`); },
+      /* cada pergunta com as próprias alternativas (bug de 08/12/2026: misturava "O time B" com "Dobra") */
+      const B = [["Se somarmos 2 pontos à nota de todos os alunos, o desvio padrão", "Não muda", ["Aumenta 2", "Dobra", "Diminui 2", "Fica zero"]], ["Se todos os valores de um conjunto forem iguais, o desvio padrão é", "Zero", ["Igual à média", "Um", "Igual ao valor repetido", "Negativo"]], ["Um time A tem DP de gols 0,8 e um time B, 2,5, com a mesma média. O mais regular é", "O time A", ["O time B", "Os dois são igualmente regulares", "Não dá para saber sem a média"]]];
+      const [p, c, errs] = r.pick(B);
+      return alt(r, p + ":", c, errs, `Desvio padrão: quanto menor, mais regular. Somar o mesmo valor a todos desloca tudo junto, sem mudar o espalhamento; valores iguais não se espalham (DP = 0).`); },
     stMedida(r) { const B = [["Salários de uma empresa: vários de R$ 2 mil e o do dono, de R$ 80 mil. Qual medida representa melhor o salário típico?", "Mediana"], ["Uma loja quer saber qual número de sapato mais vende para fazer o estoque.", "Moda"],
         ["Notas de uma turma bem parecidas, sem valores extremos. Qual medida usar para o desempenho geral?", "Média"], ["Preços de imóveis numa rua com uma mansão muito cara. Qual medida resiste ao valor extremo?", "Mediana"], ["Cor de camiseta preferida pelos alunos (dados não numéricos).", "Moda"], ["Tempo médio de entrega em dias parecidos, sem atrasos fora do comum.", "Média"]];
       const [p, c] = r.pick(B);

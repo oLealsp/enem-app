@@ -244,3 +244,15 @@ test("ajustar troca o próximo exercício pelo do nível certo, sem repetir", ()
   assert.ok(!l.slice(0, 1).some(x => E.plano(x.p) === E.plano(novo.p)));
   assert.equal(E.ajustar(E.sessao([{ i: 0, g: "soma" }], 5, 1), 1, 3, 5), null, "gerador sem níveis não muda");
 });
+
+test("erros da auditoria de 08/12/2026", () => {
+  // resposta mostrada tem que ser aceita pela conferência (0,000764 aparecia como 0,0008)
+  for (const id of Object.keys(E.GEN)) for (let s = 1; s <= 120; s++) {
+    const ex = E.gerar(id, s * 13);
+    if (ex.t === "num") assert.ok(E.conferir(ex, E.resposta(ex)).ok, `${id}: a resposta mostrada (${E.resposta(ex)}) não confere com ${ex.r}`);
+    // nenhuma alternativa errada pode valer o mesmo número que a certa (0,5 e 0,50)
+    if (ex.alts) { const v = ex.alts.map(a => E.ler(a)), c = v[ex.c]; if (Number.isFinite(c)) assert.ok(!v.some((x, i) => i !== ex.c && Math.abs(x - c) < 1e-12), `${id}: duas alternativas certas ${ex.alts}`); }
+  }
+  // stDesvio não mistura alternativas de perguntas diferentes
+  for (let s = 1; s <= 200; s++) { const ex = E.gerar("stDesvio", s); if (/somarmos 2/.test(ex.p)) assert.ok(!ex.alts.some(a => /time/.test(a)), ex.alts.join(" | ")); }
+});

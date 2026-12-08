@@ -232,7 +232,8 @@
     return nv;
   }
   /* ---------- sessão sem repetição ---------- */
-  const resposta = ex => (ex.t === "alt" ? ex.alts[ex.c] : ex.t === "frac" ? fracStr(ex.r[0], ex.r[1]) : fmt(ex.r));
+  /* resposta para mostrar: com casas suficientes (bug de 08/12/2026: 0,000764 aparecia como 0,0008, que a conferência recusava) */
+  const resposta = ex => (ex.t === "alt" ? ex.alts[ex.c] : ex.t === "frac" ? fracStr(ex.r[0], ex.r[1]) : fmt(ex.r, ex.tol != null && ex.tol >= 0.001 ? Math.max(2, Math.ceil(-Math.log10(ex.tol))) : 8));
   /* mesma pergunta com as mesmas alternativas (ou a mesma resposta, nas de digitar) conta como repetida */
   const chave = ex => plano(ex.p) + "|" + (ex.alts ? ex.alts.map(plano).sort().join("¦") : resposta(ex));
   /* aceita o exercício? não repete enunciado+resposta, nem a resposta do anterior, nem a mesma resposta muitas vezes */
