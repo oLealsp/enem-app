@@ -389,6 +389,6 @@ test("Porcentagem e juros simples: casos conhecidos", () => {
   assert.equal(acha("pcSucess", 3, /aumento de 25% e, depois, desconto de 25%/).r, -6.25);
   assert.equal(acha("pcSucess", 3, /redução de 20%\. Que aumento/).r, 25);
   assert.equal(E.resposta(acha("pcVar", 3, /passou de 8% para 10%/)), "+25%", "2 pontos percentuais = 25%");
-  assert.equal(acha("pcJuros", 3, /a juros simples de 2,5% ao mês, em quantos meses um capital dobra/).r, 40);
+  assert.equal(acha("pcJuros", 3, /^A juros simples de 2,5% ao mês, em quantos meses um capital dobra/).r, 40);
   assert.equal(acha("pcValor", 3, /200 famílias, 25% têm carro, e 20% dessas/).r, 10, "porcentagem de porcentagem");
 });
