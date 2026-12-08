@@ -230,11 +230,127 @@
     return svg(320, y + b + 30, o, "bloco retangular");
   }
 
+
+  /* ================= Natureza (08/12/2026) ================= */
+  /* quadro de Punnett: p1 × p2 (monoibridismo "Aa" ou diibridismo "AaBb"); dom = letras dominantes em maiúscula */
+  const gametas = g => g.length === 2 ? [...new Set([g[0], g[1]])] : (() => { const a = [...new Set([g[0], g[1]])], b = [...new Set([g[2], g[3]])], o = []; a.forEach(x => b.forEach(y => o.push(x + y))); return o; })();
+  const junta = (x, y) => { const l = (x + y).split(""), o = []; const pares = {}; l.forEach(c => (pares[c.toLowerCase()] ??= []).push(c)); Object.keys(pares).sort().forEach(k => o.push(pares[k].sort().join(""))); return o.join(""); };
+  function desenhaPunnett(s) {
+    const ga = gametas(s.p1), gb = gametas(s.p2), n = Math.max(ga.length, gb.length), cel = n > 2 ? 58 : 72, x0 = 160 - (cel * gb.length) / 2 + 20, y0 = 34;
+    let o = txt(x0 + cel * gb.length / 2, 16, s.p2 + " (gametas)", { c: "v-rot v-b", s: 12 }) + txt(x0 - 30, y0 + cel * ga.length / 2, s.p1, { c: "v-rot v-a", s: 12 });
+    gb.forEach((g, j) => (o += txt(x0 + j * cel + cel / 2, y0 - 4, g, { c: "v-rot v-b" })));
+    ga.forEach((g, i) => {
+      o += txt(x0 - 10, y0 + i * cel + cel / 2 + 5, g, { a: "end", c: "v-rot v-a" });
+      gb.forEach((h, j) => { const f = junta(g, h), rec = s.foco ? s.foco(f) : f === f.toLowerCase();
+        o += `<rect x="${x0 + j * cel}" y="${y0 + i * cel}" width="${cel}" height="${cel}" class="${rec ? "v-cheio v-b" : "v-vazio"}" />` + txt(x0 + j * cel + cel / 2, y0 + i * cel + cel / 2 + 5, f, { s: n > 2 ? 12 : 16, c: rec ? "v-selo-t" : "" }); });
+    });
+    return svg(320, y0 + cel * ga.length + 8, o, "quadro de Punnett");
+  }
+  /* pirâmide de energia: níveis de baixo para cima */
+  function desenhaPiramide(s) {
+    const n = s.niveis.length, hh = 34, W = 300, o = [];
+    /* trapézios com largura mínima, para o rótulo do topo caber dentro */
+    const larg = i => i >= n ? 150 : W - i * (W - 190) / Math.max(1, n - 1);
+    s.niveis.forEach((nv, i) => { const w = larg(i), w2 = larg(i + 1), y = 8 + (n - 1 - i) * hh, x = 160 - w / 2, x2 = 160 - w2 / 2;
+      o.push(`<path d="M${r1(x)} ${y + hh} L${r1(x + w)} ${y + hh} L${r1(x2 + w2)} ${y} L${r1(x2)} ${y}Z" class="${s.foco === i ? "v-cheio v-b" : "v-fig"}"/>` + txt(160, y + hh / 2 + 5, nv.rot + (nv.v != null ? ": " + num(nv.v) + " " + (s.un || "") : ""), { s: 12, c: s.foco === i ? "v-selo-t" : "" })); });
+    return svg(320, 16 + n * hh, o.join(""), "pirâmide de energia");
+  }
+  /* escala de pH com marcador */
+  function desenhaPH(s) {
+    const x = v => 16 + v / 14 * 288; let o = "";
+    for (let i = 0; i < 14; i++) o += `<rect x="${r1(x(i))}" y="20" width="${r1(288 / 14)}" height="22" fill="hsl(${i * 19},62%,${i === 7 ? 62 : 52}%)"/>`;
+    for (let i = 0; i <= 14; i += 1) o += txt(x(i), 58, String(i), { c: "v-num", s: 10 });
+    o += txt(x(3.5), 74, "ácido", { c: "v-c", s: 11 }) + txt(x(7), 74, "neutro", { c: "v-c", s: 11 }) + txt(x(10.5), 74, "básico", { c: "v-c", s: 11 });
+    for (const m of [].concat(s.marcas || (s.v != null ? [{ v: s.v, rot: s.rot }] : []))) o += `<path d="M${r1(x(m.v))} 44 l-6 -10 h12z" class="v-pt v-a" transform="rotate(180 ${r1(x(m.v))} 39)"/>` + txt(x(m.v), 14, (m.rot ? m.rot + " · " : "") + "pH " + num(m.v), { c: "v-rot v-a", s: 11 });
+    return svg(320, 82, o, "escala de pH");
+  }
+  /* três termômetros alinhados: Celsius, Kelvin, Fahrenheit */
+  function desenhaTermo(s) {
+    const c = s.c, ys = v => 150 - (v + 40) / 160 * 120; let o = "";
+    [["°C", c, -40, 120, x => x], ["K", c + 273, 233, 393, x => x - 273], ["°F", c * 1.8 + 32, -40, 248, x => (x - 32) / 1.8]].forEach(([u, v], i) => {
+      const x = 60 + i * 100;
+      o += `<rect x="${x - 7}" y="24" width="14" height="128" rx="7" class="v-vazio"/><circle cx="${x}" cy="160" r="12" class="v-cheio v-r" fill="var(--bad)"/><rect x="${x - 4}" y="${r1(ys(c))}" width="8" height="${r1(160 - ys(c))}" fill="var(--bad)"/>`;
+      o += txt(x, 16, u, { c: "v-rot" }) + txt(x + 14, ys(c) + 4, num(v, 1), { a: "start", c: "v-rot v-a" });
+      [[0, 273, 32], [100, 373, 212]].forEach(ref => o += txt(x - 12, ys(ref[0]) + 4, String(ref[i]), { a: "end", c: "v-c", s: 10 }) + `<line x1="${x - 9}" x2="${x + 9}" y1="${r1(ys(ref[0]))}" y2="${r1(ys(ref[0]))}" class="v-eixo"/>`);
+    });
+    return svg(320, 180, o, "termômetros");
+  }
+  /* átomo de Bohr simplificado (até Z = 20 desenha as camadas) */
+  function desenhaAtomo(s) {
+    const z = s.p, e = s.e != null ? s.e : z, cam = []; let resto = e; for (const cap of [2, 8, 8, 18]) { if (resto <= 0) break; cam.push(Math.min(cap, resto)); resto -= cap; }
+    let o = `<circle cx="160" cy="95" r="22" class="v-cheio v-a"/>` + txt(160, 91, (s.sim || "") , { c: "v-selo-t", s: 13 }) + txt(160, 106, `${z}p ${s.n}n`, { c: "v-selo-t", s: 10 });
+    cam.forEach((k, i) => { const R = 38 + i * 20; o += `<circle cx="160" cy="95" r="${R}" class="v-vazio"/>`; for (let j = 0; j < k; j++) { const a = -Math.PI / 2 + j * 2 * Math.PI / k; o += `<circle cx="${r1(160 + R * Math.cos(a))}" cy="${r1(95 + R * Math.sin(a))}" r="4" class="v-pt v-b"/>`; } });
+    o += txt(300, 24, `prótons: ${z}`, { a: "end", c: "v-rot v-a", s: 11 }) + txt(300, 40, `nêutrons: ${s.n}`, { a: "end", c: "v-rot", s: 11 }) + txt(300, 56, `elétrons: ${e}`, { a: "end", c: "v-rot v-b", s: 11 }) + txt(20, 24, "A = p + n = " + (z + s.n), { a: "start", c: "v-rot", s: 11 });
+    return svg(320, 190, o, "átomo");
+  }
+  /* circuito simples: bateria e resistores em série ou paralelo */
+  function desenhaCircuito(s) {
+    const rs = s.rs, res = (x, y, rot, vert) => vert ? `<rect x="${x - 8}" y="${y - 18}" width="16" height="36" rx="3" class="v-fig"/>` + txt(x + 14, y + 4, rot, { a: "start", c: "v-rot", s: 12 }) : `<rect x="${x - 20}" y="${y - 8}" width="40" height="16" rx="3" class="v-fig"/>` + txt(x, y - 14, rot, { c: "v-rot", s: 12 });
+    let o = `<path d="M40 40 H280 V140 H40 Z" class="v-eixo"/><line x1="30" y1="84" x2="50" y2="84" class="v-salto v-a"/><line x1="34" y1="96" x2="46" y2="96" class="v-salto v-a"/><rect x="36" y="86" width="8" height="8" fill="var(--paper)"/>` + txt(58, 94, s.u ? s.u + " V" : "", { a: "start", c: "v-rot v-a", s: 12 });
+    if (s.tipo === "paralelo") { const xs = rs.map((r, i) => 130 + i * (130 / Math.max(1, rs.length - 1 || 1))); rs.forEach((r, i) => { o += `<line x1="${xs[i]}" y1="40" x2="${xs[i]}" y2="140" class="v-eixo"/>` + res(xs[i], 90, num(r) + " Ω", true); }); }
+    else rs.forEach((r, i) => (o += `<rect x="${r1(110 + i * (150 / rs.length)) - 22}" y="34" width="44" height="12" fill="var(--paper)"/>` + res(110 + i * (150 / rs.length), 40, num(r) + " Ω")));
+    return svg(320, 160, o, "circuito");
+  }
+  /* olho: onde a imagem se forma e a lente que corrige */
+  function desenhaOlho(s) {
+    const foco = s.defeito === "miopia" ? 200 : s.defeito === "hipermetropia" ? 268 : 240;
+    let o = `<ellipse cx="200" cy="80" rx="${s.defeito === "miopia" ? 52 : s.defeito === "hipermetropia" ? 34 : 42}" ry="44" class="v-fig"/><path d="M${s.defeito === "miopia" ? 252 : s.defeito === "hipermetropia" ? 234 : 242} 46 v68" class="v-salto v-b"/>` + txt(250, 136, "retina", { c: "v-b", s: 11 });
+    for (const y of [56, 104]) o += `<path d="M20 ${y} H158 L${foco} 80" class="v-salto v-a" fill="none"/>`;
+    o += `<circle cx="${foco}" cy="80" r="5" class="v-pt v-r"/>` + txt(foco, 70, "imagem", { c: "v-rot v-r", s: 11 });
+    if (s.defeito && s.defeito !== "normal") o += `<path d="M110 40 q${s.defeito === "miopia" ? "10 40 0 80" : "-10 40 0 80"} M118 40 q${s.defeito === "miopia" ? "-10 40 0 80" : "10 40 0 80"}" class="v-salto v-b"/>` + txt(114, 30, s.defeito === "miopia" ? "lente divergente" : "lente convergente", { c: "v-rot v-b", s: 11 });
+    return svg(320, 150, o, "olho");
+  }
+  /* onda: comprimento de onda e amplitude marcados */
+  function desenhaOnda(s) {
+    const n = s.n || 2, W = 280, A = 34, cy = 70; let d = "";
+    for (let i = 0; i <= 200; i++) { const x = 20 + W * i / 200; d += (i ? "L" : "M") + r1(x) + " " + r1(cy - A * Math.sin(2 * Math.PI * n * i / 200)); }
+    const lam = W / n;
+    const o = `<line x1="20" y1="${cy}" x2="300" y2="${cy}" class="v-grade"/><path d="${d}" class="v-curva v-a"/>` +
+      `<path d="M${r1(20 + lam / 4)} ${cy - A - 12} H${r1(20 + lam * 1.25)}" class="v-salto v-b"/>` + txt(20 + lam * 0.75, cy - A - 18, "λ" + (s.lam ? " = " + s.lam : ""), { c: "v-rot v-b", s: 12 }) +
+      `<path d="M${r1(20 + lam / 4)} ${cy} V${cy - A}" class="v-salto v-r"/>` + txt(24 + lam / 4, cy - A / 2, "A" + (s.amp ? " = " + s.amp : ""), { a: "start", c: "v-rot v-r", s: 12 });
+    return svg(320, 120, o, "onda");
+  }
+  /* forças num bloco: setas proporcionais e resultante */
+  function desenhaForcas(s) {
+    const max = Math.max(...s.fs.map(f => Math.abs(f.v))), k = 100 / max; let o = `<rect x="135" y="55" width="50" height="40" rx="4" class="v-fig"/>` + txt(160, 80, s.m || "", { c: "v-rot", s: 12 });
+    s.fs.forEach((f, i) => { const dir = f.ang === 180 ? -1 : 1, x0 = dir > 0 ? 185 : 135, x1 = x0 + dir * f.v * k, y = 75 + (i - (s.fs.length - 1) / 2) * 10;
+      o += `<line x1="${x0}" y1="${y}" x2="${r1(x1)}" y2="${y}" class="v-salto ${cls(f.cor || (dir > 0 ? "a" : "b"))}"/><path d="M${r1(x1)} ${y} l${-dir * 9} -5 v10z" class="v-ponta ${cls(f.cor || (dir > 0 ? "a" : "b"))}"/>` + txt(x1 + dir * 4, y - 8, f.rot || num(f.v) + " N", { a: dir > 0 ? "end" : "start", c: "v-rot " + cls(f.cor || (dir > 0 ? "a" : "b")), s: 12 }); });
+    const R = s.fs.reduce((a, f) => a + (f.ang === 180 ? -f.v : f.v), 0);
+    o += txt(160, 130, "resultante: " + num(Math.abs(R)) + " N" + (R ? (R > 0 ? " →" : " ←") : ""), { c: "v-rot v-a" });
+    return svg(320, 145, o, "forças");
+  }
+  /* doação de sangue: setas de quem doa para quem */
+  function desenhaDoacao(s) {
+    const P = { O: [60, 70], A: [160, 24], B: [160, 116], AB: [260, 70] }, L = [["O", "A"], ["O", "B"], ["O", "AB"], ["A", "AB"], ["B", "AB"]];
+    let o = "";
+    L.forEach(([a, b]) => { const foco = s.foco && (s.foco === a || s.foco === b); const [x1, y1] = P[a], [x2, y2] = P[b], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+      o += `<line x1="${r1(x1 + ux * 22)}" y1="${r1(y1 + uy * 22)}" x2="${r1(x2 - ux * 24)}" y2="${r1(y2 - uy * 24)}" class="v-salto ${foco ? "v-a" : "v-c"}" stroke="${foco ? "" : "var(--line)"}"/><circle cx="${r1(x2 - ux * 26)}" cy="${r1(y2 - uy * 26)}" r="3.5" class="v-pt ${foco ? "v-a" : "v-c"}"/>`; });
+    for (const [k, [x, y]] of Object.entries(P)) o += `<circle cx="${x}" cy="${y}" r="20" class="${s.foco === k ? "v-selo" : "v-fig"}"/>` + txt(x, y + 5, k, { c: s.foco === k ? "v-selo-t" : "v-rot", s: 15 });
+    o += txt(60, 108, "doa para todos", { c: "v-c", s: 10 }) + txt(260, 108, "recebe de todos", { c: "v-c", s: 10 });
+    return svg(320, 145, o, "doação de sangue");
+  }
+  /* béquer: mistura homogênea (uma fase) ou heterogênea (camadas / grãos) */
+  function desenhaFases(s) {
+    let o = `<path d="M110 20 V140 Q110 150 120 150 H200 Q210 150 210 140 V20" class="v-eixo"/>`;
+    const camadas = s.camadas || [{ rot: s.rot || "", h: 1 }];
+    let y = 150; const tot = camadas.reduce((a, c) => a + c.h, 0);
+    camadas.slice().reverse().forEach((c, i) => { const h = 110 * c.h / tot; y -= h; o += `<rect x="112" y="${r1(y)}" width="96" height="${r1(h)}" class="v-cheio ${i % 2 ? "v-b" : "v-a"}" opacity="${c.graos ? 0.35 : 0.55}"/>`; if (c.graos) for (let k = 0; k < 18; k++) o += `<circle cx="${118 + (k * 37) % 86}" cy="${r1(y + 6 + (k * 23) % Math.max(8, h - 10))}" r="3" class="v-pt v-c"/>`; o += txt(222, y + h / 2 + 4, c.rot, { a: "start", c: "v-rot", s: 12 }); });
+    o += txt(160, 14, camadas.length > 1 ? camadas.length + " fases: heterogênea" : "1 fase: homogênea", { c: "v-rot v-a", s: 12 });
+    return svg(320, 160, o, "mistura");
+  }
+  /* linha do tempo (História e afins) */
+  function desenhaLinha(s) {
+    const ev = s.ev, a0 = Math.min(...ev.map(e => e.a)), a1 = Math.max(...ev.map(e => e.a)), X = a => 30 + (a - a0) / ((a1 - a0) || 1) * 260; let o = `<line x1="20" y1="60" x2="300" y2="60" class="v-eixo"/>`;
+    ev.forEach((e, i) => { const x = X(e.a), cima = i % 2 === 0; o += `<circle cx="${r1(x)}" cy="60" r="5" class="v-pt ${e.foco ? "v-b" : "v-a"}"/>` + txt(x, cima ? 44 : 82, String(e.a), { c: "v-rot " + (e.foco ? "v-b" : "v-a"), s: 12 }) + txt(x, cima ? 28 : 98, e.rot, { c: "", s: 11 }); });
+    return svg(320, 110, o, "linha do tempo");
+  }
   /* ---------- montagem ---------- */
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa,
+    punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
+    olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };
   /* frase que acompanha o desenho (muda junto com os controles) */
   function legenda(s) {
@@ -247,6 +363,11 @@
     if (s.t === "grafico" && s.tipo === "exp") return `f(x) = ${num(s.a)} · ${num(s.b)}ˣ. ${s.b > 1 ? "Base maior que 1: cresce cada vez mais rápido" : "Base entre 0 e 1: decresce"}.`;
     if (s.t === "barras" && s.fr && s.fr.length === 2 && s.cmp) { const [a, b] = s.fr, x = a[0] / a[1], y = b[0] / b[1]; return Math.abs(x - y) < 1e-9 ? `${a[0]}/${a[1]} e ${b[0]}/${b[1]} pintam o mesmo tamanho: são frações equivalentes.` : `${x > y ? a[0] + "/" + a[1] : b[0] + "/" + b[1]} pinta mais: é a maior.`; }
     if (s.t === "tri" && s.pit) return `a² + b² = c²: ${s.a}² + ${s.b}² = ${s.a * s.a + s.b * s.b}, então c = √${s.a * s.a + s.b * s.b} = ${num(Math.sqrt(s.a * s.a + s.b * s.b))}.`;
+    if (s.t === "punnett") { const ga = gametas(s.p1), gb = gametas(s.p2), l = []; ga.forEach(g => gb.forEach(h => l.push(junta(g, h)))); const c = {}; l.forEach(x => (c[x] = (c[x] || 0) + 1)); return `${s.p1} × ${s.p2}: ` + Object.entries(c).map(([k, v]) => `${k} ${v}/${l.length}`).join(" · ") + "."; }
+    if (s.t === "termo") return `${num(s.c, 1)} °C = ${num(s.c + 273, 1)} K = ${num(s.c * 1.8 + 32, 1)} °F.`;
+    if (s.t === "ph" && s.v != null) return `pH ${num(s.v)}: ${s.v < 7 ? "ácido" : s.v > 7 ? "básico" : "neutro"}${s.v !== 7 ? `; [H⁺] ${Math.abs(7 - s.v) >= 1 ? num(Math.pow(10, Math.abs(7 - s.v)), 0) + " vezes " + (s.v < 7 ? "maior" : "menor") + " que na água pura" : ""}` : ""}.`;
+    if (s.t === "onda" && s.f) return `v = λ · f.`;
+    if (s.t === "circuito") { const req = s.tipo === "paralelo" ? 1 / s.rs.reduce((a, r) => a + 1 / r, 0) : s.rs.reduce((a, r) => a + r, 0); return `${s.tipo === "paralelo" ? "Paralelo: 1/Req = soma de 1/R; Req fica menor que o menor" : "Série: Req = soma"}. Req = ${num(req)} Ω${s.u ? `; i = U/Req = ${num(s.u / req)} A` : ""}.`; }
     if (s.t === "reta" && s.soma) return `Começa em ${num(s.soma[0])} e anda ${num(Math.abs(s.soma[1]))} para a ${s.soma[1] < 0 ? "esquerda" : "direita"}: ${num(s.soma[0])} ${s.soma[1] < 0 ? "−" : "+"} ${num(Math.abs(s.soma[1]))} = ${num(s.soma[0] + s.soma[1])}.`;
     return "";
   }
@@ -259,6 +380,8 @@
     if (s.t === "tri" && s.pit) return Object.assign({}, s, { ra: String(s.a), rb: String(s.b), rc: "c = " + num(Math.sqrt(s.a * s.a + s.b * s.b)) });
     if (s.t === "barras" && s.cmp && s.n1 != null) return Object.assign({}, s, { fr: [[s.n1, s.d1], [s.n2, s.d2]] });
     if (s.t === "pizza" && s.n > s.d) return Object.assign({}, s, { n: s.d });
+    if (s.t === "atomo") return Object.assign({}, s, { p: Math.round(s.p), n: Math.round(s.n) });
+    if (s.t === "circuito" && s.r1 != null) return Object.assign({}, s, { rs: [s.r1, s.r2] });
     return s;
   }
   /* só o desenho */
@@ -299,6 +422,17 @@
     fnExpo: { t: "grafico", tit: "Crescimento exponencial", tipo: "exp", a: 1, b: 2, xmin: -3, xmax: 4, ctl: [{ k: "a", min: 0.5, max: 4, passo: 0.5, rot: "valor inicial" }, { k: "b", min: 0.25, max: 3, passo: 0.25, rot: "base" }] },
     fnCoef: { t: "grafico", tit: "Mexa em a e b", tipo: "afim", a: -1, b: 3, ctl: [{ k: "a", min: -4, max: 4, passo: 0.5, rot: "a (inclinação)" }, { k: "b", min: -5, max: 5, passo: 0.5, rot: "b (onde corta o y)" }] },
     q2Delta: { t: "grafico", tit: "Δ decide quantas vezes a parábola toca o eixo x", tipo: "quad", a: 1, b: 0, c: -4, ctl: [{ k: "a", min: -3, max: 3, passo: 0.5, rot: "a" }, { k: "b", min: -6, max: 6, passo: 0.5, rot: "b" }, { k: "c", min: -6, max: 6, passo: 0.5, rot: "c" }] },
+    biMendel: { t: "punnett", tit: "Quadro de Punnett", p1: "Aa", p2: "Aa" },
+    biSangue: { t: "doacao", foco: "O", leg: "As setas vão de quem doa para quem recebe. O doa para todos; AB recebe de todos." },
+    biEnergia: { t: "piramide", tit: "Só 10% passa para o nível de cima", un: "kcal", niveis: [{ rot: "Produtores", v: 10000 }, { rot: "Consumidor 1º", v: 1000 }, { rot: "Consumidor 2º", v: 100 }, { rot: "Consumidor 3º", v: 10 }] },
+    fiTemp: { t: "termo", tit: "As três escalas lado a lado", c: 25, ctl: [{ k: "c", min: -40, max: 120, rot: "temperatura em °C" }] },
+    quPH: { t: "ph", marcas: [{ v: 2, rot: "limão" }, { v: 7, rot: "água" }, { v: 12, rot: "sabão" }], leg: "Abaixo de 7 é ácido; acima, básico. Cada unidade é 10 vezes: pH 3 é 10 vezes mais ácido que pH 4." },
+    quAtomo: { t: "atomo", tit: "Prótons, nêutrons e elétrons", sim: "Na", p: 11, n: 12, ctl: [{ k: "p", min: 1, max: 20, rot: "prótons (Z)" }, { k: "n", min: 0, max: 22, rot: "nêutrons" }] },
+    fiCircuito: { t: "circuito", tit: "Série ou paralelo?", tipo: "paralelo", r1: 6, r2: 3, u: 12, ctl: [{ k: "r1", min: 1, max: 20, rot: "R1 (Ω)" }, { k: "r2", min: 1, max: 20, rot: "R2 (Ω)" }] },
+    fiVisao: { t: "olho", defeito: "miopia", leg: "Miopia: a imagem se forma antes da retina; a lente divergente empurra o foco para trás." },
+    fiOnda: { t: "onda", tit: "Comprimento de onda (λ) e amplitude (A)", n: 2, leg: "λ é a distância entre duas cristas. v = λ · f: frequência maior, λ menor." },
+    fiFma: { t: "forcas", tit: "Força resultante", m: "2 kg", fs: [{ v: 30, ang: 0 }, { v: 10, ang: 180 }], leg: "Forças opostas se subtraem: a resultante empurra o bloco (F = m · a)." },
+    quMistura: { t: "fases", tit: "Quantas fases você vê?", camadas: [{ rot: "óleo", h: 1 }, { rot: "água", h: 1.4 }] },
     trPitag: { t: "tri", tit: "Teorema de Pitágoras", pit: true, a: 3, b: 4, ctl: [{ k: "a", min: 1, max: 12, rot: "cateto a" }, { k: "b", min: 1, max: 12, rot: "cateto b" }] }
   };
 
