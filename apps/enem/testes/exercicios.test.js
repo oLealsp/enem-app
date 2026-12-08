@@ -392,3 +392,12 @@ test("Porcentagem e juros simples: casos conhecidos", () => {
   assert.equal(acha("pcJuros", 3, /^A juros simples de 2,5% ao mês, em quantos meses um capital dobra/).r, 40);
   assert.equal(acha("pcValor", 3, /200 famílias, 25% têm carro, e 20% dessas/).r, 10, "porcentagem de porcentagem");
 });
+
+test("Escalas e gráficos: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("esEscala", 3, /escala 1 : 200\), uma sala é um retângulo de 4 cm por 9 cm/).r, 144, "converte os lados antes de multiplicar");
+  assert.equal(E.resposta(acha("esEscala", 3, /escala 3 vezes maior .* 20 cm²/)), "180", "área × k²");
+  assert.equal(E.resposta(acha("esEscala", 2, /^Num mapa, 3 cm representam 3 km reais/)), "1 : 100.000");
+  for (let s = 1; s < 300; s++) { const ex = E.gerar("esVariacao", s, 1 + s % 2); assert.ok(!/\d,\d+ (matrículas|em \d{4})/.test(E.plano(ex.p)), "matrículas inteiras: " + ex.p); }
+  for (let s = 1; s < 200; s++) { const ex = E.gerar("esGrafico", s, 3), v = E.plano(ex.p).match(/: (\d+)/g).map(x => +x.slice(2)), pc = v.slice(1).map((x, i) => (x - v[i]) / v[i]), i = pc.indexOf(Math.max(...pc)); assert.equal(E.resposta(ex), ex.alts[0].replace(/De \w+ para \w+/, ex.alts[0]) && `De ${["Jan", "Fev", "Mar", "Abr", "Mai"][i]} para ${["Jan", "Fev", "Mar", "Abr", "Mai"][i + 1]}`); }
+});
