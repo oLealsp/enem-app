@@ -161,3 +161,86 @@ test("habilidades: todo gerador citado existe e todo item tem explicação ou re
     }
   }
 });
+
+/* ---------- níveis, dica e resolução (08/12/2026) ---------- */
+const V = require("../visual.js");
+const comNivel = Object.keys(E.GEN).filter(E.temNiveis);
+
+test("nível adaptativo: sobe com 3 acertos seguidos, desce com 2 erros seguidos", () => {
+  const ok = { ok: true }, er = { ok: false };
+  assert.equal(E.nivelAgora([], 1), 1);
+  assert.equal(E.nivelAgora([ok, ok], 1), 1);
+  assert.equal(E.nivelAgora([ok, ok, ok], 1), 2);
+  assert.equal(E.nivelAgora([ok, ok, ok, ok, ok, ok], 1), 3);
+  assert.equal(E.nivelAgora([ok, ok, ok, ok, ok, ok, ok, ok, ok], 1), 3, "não passa do 3");
+  assert.equal(E.nivelAgora([ok, ok, ok, er, er], 1), 1, "dois erros seguidos descem");
+  assert.equal(E.nivelAgora([ok, ok, er, ok], 2), 2, "erro zera a sequência de acertos");
+  assert.equal(E.nivelAgora([er, er], 1), 1, "não desce do 1");
+  assert.equal(E.nivelAgora([null, ok, ok, ok], 2), 3, "posições vazias são ignoradas");
+  assert.equal(E.nivelInicial("diag", {}), 2);
+  assert.equal(E.nivelInicial("rev", {}), 2);
+  assert.equal(E.nivelInicial("bloco", {}), 1);
+  assert.equal(E.nivelInicial("bloco", { reg: [reg("b", 20, 19, "2026-12-05", 1)] }), 2, "já teve bloco bom: começa no 2");
+});
+
+test("domínio nos itens com níveis exige acertos no nível 3; registros antigos (sem n3) valem como antes", () => {
+  const antigo = { reg: [reg("d", 10, 9, "2026-12-05", 1)] };
+  assert.ok(E.estadoTreino(antigo, true).dom, "o que já estava dominado continua dominado");
+  const r3 = (t, n, ok, d, ts, n3) => Object.assign(reg(t, n, ok, d, ts), { n3 });
+  assert.ok(!E.estadoTreino({ reg: [r3("d", 10, 9, "2026-12-08", 1, 2)] }, true).dom, "9/10 sem chegar ao nível 3 não pula");
+  assert.ok(E.estadoTreino({ reg: [r3("d", 10, 9, "2026-12-08", 1, 5)] }, true).dom, "9/10 com 5 no nível 3 pula");
+  const fracos = { reg: [r3("b", 20, 19, "2026-12-07", 1, 3), r3("b", 20, 19, "2026-12-08", 2, 3), r3("b", 20, 20, "2026-12-09", 3, 4)] };
+  const e = E.estadoTreino(fracos, true);
+  assert.ok(!e.dom, "blocos com 90% no nível fácil não dominam");
+  assert.match(e.falta, /nível 3/);
+  const bons = { reg: [r3("b", 20, 19, "2026-12-07", 1, 12), r3("b", 20, 18, "2026-12-08", 2, 9), r3("p", 20, 20, "2026-12-08", 3, 10)] };
+  assert.ok(E.estadoTreino(bons, true).dom);
+  assert.deepEqual(E.registro("b", 20, 19, "2026-12-08", 5, 8), { ts: 5, d: "2026-12-08", t: "b", n: 20, ok: 19, n3: 8 });
+  assert.deepEqual(E.registro("b", 20, 19, "2026-12-08", 5), { ts: 5, d: "2026-12-08", t: "b", n: 20, ok: 19 }, "sem nível, sem n3");
+});
+
+test("n3 sobrevive à validação e à junção entre aparelhos", () => {
+  const a = { 0: { reg: [Object.assign(reg("b", 20, 19, "2026-12-08", 1), { n3: 9 })] } };
+  const b = { 0: { reg: [reg("b", 20, 18, "2026-12-07", 2)] } };
+  assert.equal(E.limparHab(a)[0].reg[0].n3, 9);
+  const m = E.mesclarHab(a, b);
+  assert.equal(m[0].reg.length, 2);
+  assert.equal(m[0].reg.find(x => x.ts === 1).n3, 9);
+});
+
+test("os exercícios com níveis trazem dica, como pensar, passo a passo e o porquê das alternativas", () => {
+  assert.ok(comNivel.length >= 15, comNivel.length + " geradores com níveis");
+  for (const id of comNivel) for (let nv = 1; nv <= 3; nv++) for (let s = 1; s <= 80; s++) {
+    const ex = E.gerar(id, s * 7919, nv), txt = JSON.stringify(ex);
+    assert.equal(ex.nv, nv, id);
+    assert.ok(ex.dica && ex.como.length && ex.passos.length, `${id} nv${nv}: falta dica, como ou passos`);
+    assert.doesNotMatch(txt, /\bNaN\b|undefined|null|Infinity|\[object/, `${id} nv${nv} s${s}`);
+    const resp = ex.t === "alt" ? ex.c : ex.t === "frac" ? E.fracStr(ex.r[0], ex.r[1]) : E.fmt(ex.r, 8);
+    assert.ok(E.conferir(ex, resp).ok, `${id} nv${nv}: não aceita a própria resposta (${E.plano(ex.p)})`);
+    if (ex.alts) { assert.ok(ex.alts.length >= 4, id); assert.equal(new Set(ex.alts.map(E.plano)).size, ex.alts.length, `${id}: alternativas repetidas`); }
+    if (ex.porque) for (const k of Object.keys(ex.porque)) assert.ok(ex.alts.includes(k), `${id}: porquê de alternativa que não existe`);
+    for (const v of ex.vis || []) assert.ok(V.html(v).length > 50, `${id}: visual ${v.t} não desenhou`);
+  }
+});
+
+test("sessão sem repetição: nenhum enunciado+resposta repetido e a mesma resposta não volta em seguida", () => {
+  for (const id of comNivel) for (const nv of [1, 2, 3]) for (const s of [3, 17, 99]) {
+    const l = E.sessao([{ i: 0, g: id }], 20, s, nv);
+    assert.equal(l.length, 20);
+    const k = l.map(E.chave);
+    assert.equal(new Set(k).size, 20, `${id} nv${nv}: repetido`);
+  }
+  // o caso da foto: "Qual destes números é irracional?" não repete a mesma resposta seguida
+  const l = E.sessao([{ i: 0, g: "nRacIrr" }], 20, 5, 1);
+  for (let i = 1; i < l.length; i++) assert.notEqual(E.resposta(l[i]), E.resposta(l[i - 1]));
+  assert.ok(new Set(l.map(E.resposta)).size >= 12, "respostas variadas no bloco");
+});
+
+test("ajustar troca o próximo exercício pelo do nível certo, sem repetir", () => {
+  const l = E.sessao([{ i: 2, g: "nSinais" }], 10, 11, 1);
+  assert.equal(E.ajustar(l, 1, 1, 5), null, "mesmo nível: não troca");
+  const novo = E.ajustar(l, 1, 3, 5);
+  assert.equal(novo.nv, 3); assert.equal(novo.hi, 2); assert.equal(novo.g, "nSinais");
+  assert.ok(!l.slice(0, 1).some(x => E.plano(x.p) === E.plano(novo.p)));
+  assert.equal(E.ajustar(E.sessao([{ i: 0, g: "soma" }], 5, 1), 1, 3, 5), null, "gerador sem níveis não muda");
+});

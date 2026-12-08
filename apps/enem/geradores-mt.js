@@ -4,7 +4,15 @@
 (function (raiz) {
   "use strict";
   const E = typeof module !== "undefined" && module.exports ? require("./exercicios-logica.js") : raiz.Exercicios;
-  const { fmt, dinheiro, fracStr, mdc, mmc, alternativas } = E.H;
+  const { fmt, dinheiro, fracStr, mdc, mmc, alternativas, fr, comNiveis } = E.H;
+  const plano = E.plano;
+  /* geradores com níveis (comNiveis) recebem nv = 1 fixar, 2 aplicar, 3 ENEM e devolvem também
+     dica (primeiro passo, sem a resposta), como (como pensar), passos, porque ({alternativa: motivo}) e vis (desenhos de visual.js) */
+  const naoQuadrado = (r, lo, hi) => { let n = r.int(lo, hi); while (Number.isInteger(Math.sqrt(n))) n = r.int(lo, hi); return n; };
+  /* dois números sem raiz exata cujo produto tem raiz exata (√2 · √8 = 4) */
+  /* fração simplificada para mostrar empilhada (inteiro fica inteiro) */
+  const frS = (n, d) => { const t = fracStr(n, d); return t.includes("/") ? fr(t.split("/")[0], t.split("/")[1]) : t; };
+  const parQuadrado = r => { const k = r.pick([2, 3, 5, 6, 7]), s = r.int(1, 3); let t = r.int(1, 3); if (t === s) t = s === 3 ? 1 : s + 1; return [k * s * s, k * t * t]; };
   const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   const sup = n => String(n).split("").map(c => SUP[c] || c).join("");
   const par = x => (x < 0 ? "(" + fmt(x) + ")" : fmt(x));
@@ -89,28 +97,80 @@
       if (k === 2) { const n = r.int(2, 9); return num(`(−${n})${sup(2)}`, n * n, `O sinal está dentro do parêntese: (−${n}) × (−${n}) = ${n * n} (menos com menos dá mais).`); }
       const n = r.int(2, 9); return num(`−${n}${sup(2)}`, -n * n, `Sem parêntese, o expoente vale só para o ${n}: −(${n} × ${n}) = −${n * n}. Pegadinha clássica!`);
     },
-    primo(r) { const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97], C = [9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 55, 57, 63, 65, 69, 77, 81, 85, 87, 91, 93, 95, 1];
-      const p = r.pick(P), errs = r.emb(C).slice(0, 4);
-      return alt(r, "Qual destes números é primo?", String(p), errs.map(String), `${p} só é divisível por 1 e por ele mesmo. Os outros: ${errs.map(x => x === 1 ? "1 não é primo (tem só um divisor)" : x + " = " + fatores(x).join(" × ")).join("; ")}.`); },
-    fatorar(r) { const e2 = r.int(0, 3), e3 = r.int(0, 2), e5 = r.int(0, 2), e7 = r.int(0, 1); let n = 2 ** e2 * 3 ** e3 * 5 ** e5 * 7 ** e7;
-      if (n < 12 || n > 2000 || fatores(n).length < 3) return G.fatorar(r);
-      const certo = fatStr(n), errs = [fatStr(n * 2), fatStr(n % 4 === 0 ? n / 2 : n * 3), fatStr(n % 3 === 0 ? (n / 3) * 2 : n * 5), fatStr(n % 5 === 0 ? (n / 5) * 3 : n * 7)].filter(x => x !== certo);
-      return alt(r, `Qual é a decomposição de ${fmt(n)} em fatores primos?`, certo, errs, `Divida pelo menor primo possível até chegar a 1: ${fmt(n)} = ${fatores(n).join(" × ")} = ${certo}.`); },
-    mmc(r) { const tres = r.f() < 0.3, a = r.pick([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20]), b = r.pick([3, 4, 6, 8, 9, 10, 12, 15, 21, 24]), c = r.pick([2, 3, 4, 5, 6]);
-      if (a === b) return G.mmc(r);
-      const v = tres ? mmc(mmc(a, b), c) : mmc(a, b);
-      return num(`MMC(${a}, ${b}${tres ? ", " + c : ""})`, v, `Fatore: ${a} = ${fatStr(a)}; ${b} = ${fatStr(b)}${tres ? "; " + c + " = " + fatStr(c) : ""}. MMC = todos os primos, cada um com o maior expoente: ${fatStr(v)} = ${v}.`); },
-    mdc(r) { const g = r.pick([2, 3, 4, 5, 6, 8, 9, 12, 15]), x = r.int(2, 9); let y = r.int(2, 9); while (mdc(x, y) !== 1 || x === y) y = r.int(2, 11);
-      const a = g * x, b = g * y;
-      return num(`MDC(${a}, ${b})`, g, `Fatore: ${a} = ${fatStr(a)}; ${b} = ${fatStr(b)}. MDC = só os primos comuns, com o menor expoente: ${g === 1 ? 1 : fatStr(g)} = ${g}.`); },
-    probMmcMdc(r) {
-      const k = r.int(0, 2);
-      if (k === 0) { const a = r.pick([10, 12, 15, 20]), b = r.pick([8, 18, 25, 30, 45]); if (a === b) return G.probMmcMdc(r);
-        return num(`Um ônibus passa no ponto a cada ${a} minutos e outro a cada ${b} minutos. Passaram juntos às 7h. Depois de quantos minutos passam juntos de novo?`, mmc(a, b), `"Encontrar de novo" é MMC: MMC(${a}, ${b}) = ${mmc(a, b)} minutos.`); }
+    /* ---- primos, MMC e MDC (3 níveis, desde 08/12/2026) ---- */
+    primo: comNiveis((r, h, nv) => {
+      const testes = n => { const l = []; for (let p = 2; p * p <= n; p++) if (ehPrimo(p)) l.push(p); return l; };
+      const porQue = n => n === 1 ? "1 não é primo: tem um divisor só." : ehPrimo(n) ? `Primo: testando ${testes(n).join(", ") || "nenhum (é pequeno)"} (primos até √${n} ≈ ${fmt(Math.sqrt(n), 1)}), nenhum divide.` : `${n} = ${fatores(n).join(" × ")}: tem outros divisores.`;
+      if (nv === 3) { const a = r.int(2, 9) * 10 + r.pick([0, 1, 3]), b = a + r.pick([15, 20, 25]); const ps = []; for (let n = a; n <= b; n++) if (ehPrimo(n)) ps.push(n);
+        return Object.assign(num(`Um cofre só abre com um código que é número primo entre ${a} e ${b} (incluindo os dois). Quantos códigos possíveis existem?`, ps.length, ""), { dica: "Elimine pares e múltiplos de 5 primeiro; depois teste 3 e 7.",
+          como: ["Descarte os pares (exceto 2) e os terminados em 5.", "Nos que sobram, teste 3 (soma dos algarismos) e 7.", `Só precisa testar primos até √${b} ≈ ${fmt(Math.sqrt(b), 1)}.`],
+          passos: [`Candidatos ímpares que não terminam em 5: ${(() => { const l = []; for (let n = a; n <= b; n++) if (n % 2 && n % 5) l.push(n); return l.join(", "); })()}.`, `Cortando múltiplos de 3 e 7: ${(() => { const l = []; for (let n = a; n <= b; n++) if (n % 2 && n % 5 && !ehPrimo(n)) l.push(n + " = " + fatores(n).join("×")); return l.join("; ") || "nenhum"; })()}.`, `Sobram ${ps.join(", ")}: ${ps.length} primos.`] }); }
+      const P = nv === 1 ? [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47] : [53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157];
+      const C = nv === 1 ? [1, 4, 6, 8, 9, 10, 12, 14, 15, 21, 25, 27, 33, 35, 39, 45, 49] : [51, 57, 63, 69, 77, 81, 87, 91, 93, 111, 117, 119, 121, 133, 141, 143, 153, 161, 169];
+      const p = r.pick(P), errs = r.emb(C).slice(0, 4), porque = {};
+      [p].concat(errs).forEach(n => (porque[String(n)] = porQue(n)));
+      return Object.assign(alt(r, "Qual destes números é primo?", String(p), errs.map(String), ""), { porque, dica: nv === 1 ? "Primo tem exatamente 2 divisores: 1 e ele mesmo." : "Teste a divisão por 3, 7, 11 e 13. Pegadinhas: 91, 119, 133, 143.",
+        como: ["Primo tem exatamente dois divisores: 1 e ele mesmo (1 não é primo).", "Regras rápidas: par → divide por 2; soma dos algarismos múltipla de 3 → divide por 3; termina em 0 ou 5 → divide por 5.", "Não achou divisor até a raiz quadrada do número? Então é primo."],
+        passos: [`Teste cada um (veja abaixo).`, `${p}: ${porQue(p)}`] });
+    }),
+    fatorar: comNiveis((r, h, nv) => {
+      const gera = (lim, minF) => { for (;;) { const n = 2 ** r.int(0, 4) * 3 ** r.int(0, 3) * 5 ** r.int(0, 2) * 7 ** r.int(0, 1) * (nv > 1 && r.f() < 0.3 ? 11 : 1); if (n >= 12 && n <= lim && fatores(n).length >= minF) return n; } };
+      if (nv === 3) { const n = gera(1000, 4), f = fatores(n), c = {}; f.forEach(p => (c[p] = (c[p] || 0) + 1)); const nd = Object.values(c).reduce((a, e) => a * (e + 1), 1);
+        return Object.assign(num(`Quantos divisores positivos tem ${fmt(n)}?`, nd, ""), { dica: "Fatore e olhe os expoentes: some 1 a cada um e multiplique.",
+          como: ["Fatore em primos.", "Cada divisor escolhe quanto de cada primo usar: de 0 até o expoente (expoente + 1 escolhas).", "Multiplique as escolhas."],
+          passos: [`${fmt(n)} = ${fatStr(n)}.`, `Expoentes: ${Object.values(c).join(", ")}. Somando 1: ${Object.values(c).map(e => e + 1).join(", ")}.`, `${Object.values(c).map(e => e + 1).join(" × ")} = ${nd} divisores.`], vis: [{ t: "fatoracao", n }] }); }
+      const n = gera(nv === 1 ? 120 : 2000, nv === 1 ? 3 : 4);
+      const certo = fatStr(n), errs = [fatStr(n * 2), fatStr(n % 4 === 0 ? n / 2 : n * 3), fatStr(n % 3 === 0 ? (n / 3) * 2 : n * 5), fatStr(n % 5 === 0 ? (n / 5) * 3 : n * 7), fatores(n).join(" + ")].filter(x => x !== certo);
+      const porque = { [certo]: `Certa: multiplicando, ${certo} = ${fmt(n)}.` }; errs.forEach(e => (porque[e] = e.includes("+") ? "Fatoração é produto (×), não soma." : `Multiplicando dá ${fmt(e.split(" × ").reduce((a, t) => { const m = t.match(/^(\d+)(.*)$/), ex = m[2] ? +m[2].split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("") : 1; return a * (+m[1]) ** ex; }, 1))}, não ${fmt(n)}.`));
+      return Object.assign(alt(r, `Qual é a decomposição de ${fmt(n)} em fatores primos?`, certo, errs, ""), { porque, dica: "Divida pelo menor primo que der (2, depois 3, 5, 7…) até chegar a 1.",
+        como: ["Divida sempre pelo menor primo possível; quando não der mais, passe para o próximo.", "Pare quando chegar a 1. Os primos da direita, multiplicados, dão o número.", "Junte os repetidos com expoente."],
+        passos: [`${fmt(n)} = ${fatores(n).join(" × ")}.`, `Juntando os repetidos: ${certo}.`], vis: [{ t: "fatoracao", n }] });
+    }),
+    mmc: comNiveis((r, h, nv) => {
+      const tres = nv === 3, A = nv === 1 ? [2, 3, 4, 5, 6, 8, 9, 10, 12] : [8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 30, 36], a = r.pick(A); let b = r.pick(A); while (b === a) b = r.pick(A);
+      const c = tres ? r.pick([4, 5, 6, 9, 10, 15]) : 0, v = tres ? mmc(mmc(a, b), c) : mmc(a, b), ns = tres ? [a, b, c] : [a, b];
+      const errs = [a * b * (c || 1), mdc(a, b), v * 2, Math.max(...ns)].filter(x => x !== v);
+      return Object.assign(num(`MMC(${ns.join(", ")})`, v, ""), { dica: nv === 1 ? `Liste os múltiplos de ${Math.max(a, b)} e veja qual também é múltiplo de ${Math.min(a, b)}.` : "Fatore todos juntos (fatoração simultânea) e multiplique os primos da direita.",
+        como: ["MMC é o menor número que está na tabuada de todos.", "Jeito 1: liste os múltiplos do maior até achar um que sirva para os outros.", "Jeito 2: fatoração simultânea: divida todos pelo mesmo primo (quem não divide, desce igual) e multiplique os primos usados."],
+        passos: [`Múltiplos de ${Math.max(...ns)}: ${(() => { const l = []; for (let x = Math.max(...ns); x <= v && l.length < 12; x += Math.max(...ns)) l.push(x === v ? x + " ✓" : x); return l.join(", "); })()}.`, `Fatorando: ${ns.map(x => x + " = " + fatStr(x)).join("; ")}. Cada primo com o maior expoente: ${fatStr(v)} = ${v}.`, `Erro comum: multiplicar direto (${ns.join(" × ")} = ${a * b * (c || 1)}) dá um múltiplo comum, mas não o menor.`],
+        vis: (tres || v > 72 ? [] : [{ t: "mmc", a, b }]).concat([{ t: "fatoracao", ns }]) });
+    }),
+    mdc: comNiveis((r, h, nv) => {
+      const g = nv === 1 ? r.pick([2, 3, 4, 5, 6]) : r.pick([6, 8, 9, 12, 14, 15, 18, 21, 24]);
+      const cop = (lo, hi) => { const l = [r.int(lo, hi)]; while (l.length < (nv === 3 ? 3 : 2)) { const y = r.int(lo, hi); if (!l.includes(y) && l.every(x => mdc(x, y) === 1 || l.length === 2)) l.push(y); } return l; };
+      let xs = cop(2, nv === 1 ? 7 : 11); while (xs.reduce((a, b) => mdc(a, b)) !== 1) xs = cop(2, nv === 1 ? 7 : 11);
+      const ns = xs.map(x => x * g);
+      return Object.assign(num(`MDC(${ns.join(", ")})`, g, ""), { dica: nv === 1 ? `Liste os divisores de ${Math.min(...ns)} e veja o maior que também divide ${Math.max(...ns)}.` : "Fatore todos juntos e marque só os primos que dividiram todos de uma vez.",
+        como: ["MDC é o maior número que divide todos sem sobrar.", "Jeito 1: divisores do menor, do maior para o menor, até achar um que divida os outros.", "Jeito 2: fatoração simultânea, multiplicando só os primos que dividiram todos ao mesmo tempo."],
+        passos: [`Fatorando: ${ns.map(x => x + " = " + fatStr(x)).join("; ")}.`, `Primos comuns a todos, com o menor expoente: ${fatStr(g)} = ${g}.`, `Confere: ${ns.map(x => x + " ÷ " + g + " = " + x / g).join("; ")}, e ${xs.join(", ")} não têm mais divisor comum.`], vis: [{ t: "fatoracao", ns, mdc: true }] });
+    }),
+    probMmcMdc: comNiveis((r, h, nv) => {
+      const k = nv === 1 ? r.int(0, 1) : nv === 2 ? r.int(2, 3) : r.int(4, 5);
+      const ehMmc = ["MMC: o problema pergunta quando as coisas se ENCONTRAM de novo (repetições, ciclos, \"juntos outra vez\").", "MDC: o problema pede para DIVIDIR em partes iguais, do MAIOR tamanho possível, sem sobra."];
+      if (k === 0) { const a = r.pick([10, 12, 15, 20]), b = r.pick([8, 18, 25, 30]); if (a === b) return G.probMmcMdc(r, h, nv);
+        return Object.assign(num(`Um ônibus passa no ponto a cada ${a} minutos e outro a cada ${b} minutos. Passaram juntos agora. Daqui a quantos minutos passam juntos de novo?`, mmc(a, b), ""), { dica: "\"Juntos de novo\" é encontro: múltiplo comum.", como: ehMmc,
+          passos: [`Ônibus A passa em ${a}, ${2 * a}, ${3 * a}, … e B em ${b}, ${2 * b}, ${3 * b}, …`, `O primeiro número nas duas listas: MMC(${a}, ${b}) = ${mmc(a, b)} minutos.`], vis: [{ t: "mmc", a, b }] }); }
       const g = r.pick([5, 6, 8, 10, 12, 15]), x = r.int(2, 7); let y = r.int(3, 9); while (mdc(x, y) !== 1 || x === y) y = r.int(3, 11);
-      if (k === 1) return num(`Duas fitas de ${g * x} cm e ${g * y} cm serão cortadas em pedaços iguais, do maior tamanho possível, sem sobra. Quantos cm terá cada pedaço?`, g, `"Dividir no maior tamanho igual" é MDC: MDC(${g * x}, ${g * y}) = ${g} cm.`);
-      return num(`Um professor tem ${g * x} lápis e ${g * y} borrachas e quer montar kits iguais, com o maior número de kits possível, sem sobrar nada. Quantos kits ele monta?`, g, `Maior número de grupos iguais é MDC: MDC(${g * x}, ${g * y}) = ${g} kits (cada um com ${x} lápis e ${y} borrachas).`);
-    },
+      if (k === 1) return Object.assign(num(`Duas fitas de ${g * x} cm e ${g * y} cm serão cortadas em pedaços iguais, do maior tamanho possível, sem sobra. Quantos cm terá cada pedaço?`, g, ""), { dica: "Dividir em pedaços iguais, do maior tamanho: divisor comum.", como: ehMmc,
+        passos: [`O pedaço tem que dividir ${g * x} e ${g * y}: é divisor comum.`, `O maior possível: MDC(${g * x}, ${g * y}) = ${g} cm.`, `Ficam ${x} + ${y} = ${x + y} pedaços.`], vis: [{ t: "fatoracao", ns: [g * x, g * y], mdc: true }] });
+      if (k === 2) { const a = r.pick([12, 15, 18, 20, 24]), b = r.pick([16, 30, 36, 40, 45]), h0 = r.int(6, 9), M = mmc(a, b), hh = h0 + Math.floor(M / 60), mm = M % 60, certa = `${hh}h${String(mm).padStart(2, "0")}`;
+        if (a === b) return G.probMmcMdc(r, h, nv);
+        const errs = [`${h0 + Math.floor(a * b / 60) % 24}h${String(a * b % 60).padStart(2, "0")}`, `${h0}h${String(Math.max(a, b)).padStart(2, "0")}`, `${h0 + Math.floor(2 * M / 60)}h${String(2 * M % 60).padStart(2, "0")}`, `${h0}h${String(mdc(a, b)).padStart(2, "0")}`];
+        return Object.assign(alt(r, `Dois alarmes tocam juntos às ${h0}h. Um toca a cada ${a} minutos e o outro a cada ${b} minutos. A que horas eles voltam a tocar juntos pela primeira vez?`, certa, errs, ""), { dica: "Ache o MMC em minutos e depois some ao horário.", como: ehMmc.concat(["Depois converta: 60 minutos = 1 hora."]),
+          porque: { [certa]: `Certa: MMC(${a}, ${b}) = ${M} min = ${Math.floor(M / 60)} h ${mm} min depois das ${h0}h.`, [errs[0]]: `Multiplicou ${a} × ${b} = ${a * b}: é múltiplo comum, mas não o menor.`, [errs[3]]: "Usou o MDC: ele divide, não é quando se encontram." },
+          passos: [`MMC(${a}, ${b}): ${fatStr(a)} e ${fatStr(b)} → ${fatStr(M)} = ${M} minutos.`, `${M} min = ${Math.floor(M / 60)} h ${mm} min.`, `${h0}h + ${Math.floor(M / 60)} h ${mm} min = ${certa}.`], vis: [{ t: "mmc", a, b }] }); }
+      if (k === 3) { const pedeKits = r.f() < 0.5;
+        return Object.assign(num(`Um professor tem ${g * x} lápis e ${g * y} borrachas e quer montar kits iguais (mesma quantidade de lápis e de borrachas em cada kit), com o maior número de kits possível, sem sobrar nada. ${pedeKits ? "Quantos kits ele monta?" : "Quantos lápis vão em cada kit?"}`, pedeKits ? g : x, ""), { dica: "O número de kits divide as duas quantidades: o maior divisor comum.", como: ehMmc.concat(["Depois de achar o número de kits, divida cada quantidade por ele."]),
+          passos: [`Número de kits = MDC(${g * x}, ${g * y}) = ${g}.`, `Cada kit: ${g * x} ÷ ${g} = ${x} lápis e ${g * y} ÷ ${g} = ${y} borrachas.`, pedeKits ? `Resposta: ${g} kits.` : `Resposta: ${x} lápis por kit (pegadinha: não é o número de kits).`], vis: [{ t: "fatoracao", ns: [g * x, g * y], mdc: true }] }); }
+      if (k === 4) { const ts = r.pick([[4, 6, 8], [6, 8, 12], [4, 6, 10], [3, 4, 6], [6, 9, 12]]), h0 = r.int(6, 8), M = ts.reduce(mmc), dia = Math.floor((h0 + M) / 24), hora = (h0 + M) % 24;
+        return Object.assign(num(`Um paciente toma três remédios: um a cada ${ts[0]} horas, outro a cada ${ts[1]} horas e outro a cada ${ts[2]} horas. Tomou os três juntos às ${h0}h. Daqui a quantas horas vai tomar os três juntos de novo?`, M, ""), { dica: "Os três se encontram de novo: MMC dos três intervalos.", como: ehMmc,
+          passos: [`MMC(${ts.join(", ")}): ${ts.map(t => t + " = " + fatStr(t)).join("; ")}.`, `Maiores expoentes: ${fatStr(M)} = ${M} horas.`, `Ou seja, às ${hora}h${dia ? (dia === 1 ? " do dia seguinte" : ` (${dia} dias depois)`) : ""}.`], vis: [{ t: "fatoracao", ns: ts }] }); }
+      const L1 = r.pick([240, 300, 360, 420, 480]), L2 = r.pick([180, 200, 270, 320, 540, 600]); if (L1 === L2) return G.probMmcMdc(r, h, nv); const G2 = mdc(L1, L2), nL = (L1 / G2) * (L2 / G2);
+      const pedeQtd = r.f() < 0.5;
+      return Object.assign(num(`Um piso retangular de ${fmt(L1 / 100)} m por ${fmt(L2 / 100)} m será coberto com lajotas quadradas iguais, as maiores possíveis, sem cortar nenhuma. ${pedeQtd ? "Quantas lajotas serão usadas?" : "Qual é o lado de cada lajota, em centímetros?"}`, pedeQtd ? nL : G2, ""), { dica: "Passe para centímetros. O lado da lajota divide os dois lados do piso: MDC.",
+        como: ["Passe tudo para a mesma unidade (cm), para trabalhar com inteiros.", ehMmc[1], pedeQtd ? "Quantidade = (lajotas no comprimento) × (lajotas na largura)." : "O lado da lajota é o MDC."],
+        passos: [`${fmt(L1 / 100)} m = ${L1} cm e ${fmt(L2 / 100)} m = ${L2} cm.`, `Lado da lajota: MDC(${L1}, ${L2}) = ${G2} cm.`, `Cabem ${L1} ÷ ${G2} = ${L1 / G2} por ${L2} ÷ ${G2} = ${L2 / G2}: ${nL} lajotas.`], vis: [{ t: "ret", w: L1, h: L2, rw: L1 + " cm = " + (L1 / G2) + " lajotas", rh: L2 + " cm", dentro: "lado " + G2 + " cm" }] });
+    }),
     decSoma(r) { const a = r.int(105, 9999) / 100, b = r.int(15, 999) / (r.f() < 0.5 ? 10 : 100), mais = r.f() < 0.5;
       const x = mais ? a + b : Math.max(a, b) - Math.min(a, b), A = mais ? a : Math.max(a, b), B = mais ? b : Math.min(a, b);
       return num(`${fmt(A)} ${mais ? "+" : "−"} ${fmt(B)}`, r2(x), `Coloque vírgula embaixo de vírgula e complete com zeros: ${fmt(A, 2)} ${mais ? "+" : "−"} ${fmt(B, 2)} = ${fmt(r2(x))}.`, 1e-9); },
@@ -148,54 +208,382 @@
       const m = r.int(2, 15); return num(`${m} min = quantos segundos?`, m * 60, `1 min = 60 s: ${m} × 60 = ${m * 60} s.`);
     },
 
-    /* ================= Números inteiros, racionais, irracionais ================= */
-    nClassif(r) { const op = [["Naturais (ℕ)", () => String(r.int(0, 99)), "é natural: serve para contar"], ["Inteiros (ℤ)", () => "−" + r.int(1, 99), "é inteiro negativo: não é natural"],
-        ["Racionais (ℚ)", () => r.pick(["3/7", "−2/5", "0,75", "1,2", "0,333…", "2,1515…", "−4,5"]), "pode ser escrito como fração (decimal exato e dízima periódica são racionais)"],
-        ["Irracionais", () => r.pick(["√2", "√3", "π", "√7", "√10", "1,41421356…"]), "tem infinitas casas sem repetir período: não vira fração"],
-        ["Naturais (ℕ)", () => r.pick(["√16", "√49", "√81", "12/4"]), "parece raiz ou fração, mas dá um número natural"]];
-      const [cj, f, por] = r.pick(op), x = f();
-      return alt(r, `Qual é o menor conjunto numérico ao qual ${x} pertence?`, cj, ["Naturais (ℕ)", "Inteiros (ℤ)", "Racionais (ℚ)", "Irracionais"], `${x} ${por}. Lembre: ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ, e os irracionais ficam fora de ℚ.`); },
-    nRacIrr(r) { const I = ["√2", "√3", "√5", "π", "√8", "√12", "2√3", "π/2", "0,1010010001…"], R = ["0,333…", "√16", "3/7", "−5", "2,75", "√(9/4)", "1,2525…", "√0,25", "−√36"];
-      const irr = r.f() < 0.6, certa = irr ? r.pick(I) : r.pick(R), errs = r.emb(irr ? R : I).slice(0, 4);
-      return alt(r, irr ? "Qual destes números é irracional?" : "Qual destes números é racional?", certa, errs, `Racional = pode virar fração a/b (inteiros, decimais exatos, dízimas periódicas e raízes exatas como √16 = 4). Irracional = infinitas casas sem período, como π, √2 e raízes não exatas. Resposta: ${certa}.`); },
-    nFracDec(r) { const k = r.int(0, 2);
+    /* ================= Números inteiros, racionais, irracionais (3 níveis, desde 08/12/2026) ================= */
+    nClassif: comNiveis((r, h, nv) => {
+      const k = r.int(2, 15), m = r.int(2, 9), nq = naoQuadrado(r, 2, 99);
+      /* cada caso: [número como aparece, conjunto, valor depois de simplificar, passos, dica] */
+      const N = [
+        () => { const n = r.int(0, 999); return [fmt(n), "N", fmt(n), [`${fmt(n)} já está pronto: é inteiro e não é negativo.`], "Ele é negativo? Tem vírgula?"]; },
+        () => [`√${k * k}`, "N", k, [`√${k * k} = ${k}, porque ${k} × ${k} = ${k * k}.`, `${k} é inteiro e não negativo.`], `Quanto vezes ele mesmo dá ${k * k}?`],
+        () => [fr(k * m, m), "N", k, [`${fr(k * m, m)} = ${k * m} ÷ ${m} = ${k}.`, `A divisão é exata: dá o natural ${k}.`], "Faça a divisão: ela é exata?"]
+      ];
+      const Z = [
+        () => { const n = r.int(1, 999); return ["−" + fmt(n), "Z", "−" + fmt(n), [`−${fmt(n)} é inteiro, mas é negativo: não serve para contar.`], "Os naturais têm números negativos?"]; },
+        () => [`−√${k * k}`, "Z", -k, [`√${k * k} = ${k}, então −√${k * k} = −${k}.`, `−${k} é inteiro negativo.`], "Faça a raiz e depois ponha o sinal."],
+        () => [fr("−" + k * m, m), "Z", -k, [`−${k * m} ÷ ${m} = −${k}.`, "Divisão exata, resultado negativo."], "Faça a divisão e cuide do sinal."]
+      ];
+      const Q = [
+        () => { let a = r.int(1, 12), b = r.int(2, 13); while (mdc(a, b) !== 1 || a % b === 0) { a = r.int(1, 12); b = r.int(2, 13); } const neg = r.f() < 0.4;
+          return [fr((neg ? "−" : "") + a, b), "Q", fmt((neg ? -a : a) / b, 3), [`${a} ÷ ${b} não é exata: o resultado não é inteiro.`, `Mas é uma fração de inteiros (a/b), então é racional.`], "Essa divisão dá um inteiro?"]; },
+        () => { const d = r.int(1, 9), e = r.int(0, 9); const s = `${r.int(0, 4)},${d}${e}${d}${e}…`; return [s, "Q", s, [`O bloco "${d}${e}" se repete para sempre: é dízima periódica.`, "Toda dízima periódica vira fração (período sobre 99 aqui), então é racional."], "As casas repetem um bloco?"]; },
+        () => { const v = r.int(11, 999) / 100; return [fmt(v), "Q", fmt(v), [`${fmt(v)} tem casas decimais que acabam: decimal exato.`, `${fmt(v)} = ${fr(Math.round(v * 100), 100)}: vira fração, então é racional.`], "Tem vírgula? As casas acabam?"]; },
+        () => { let a = r.int(1, 9), b = r.int(2, 9); while (mdc(a, b) !== 1 || a === b) { a = r.int(1, 9); b = r.int(2, 9); }
+          return [`√(${fr(a * a, b * b)})`, "Q", fr(a, b), [`Raiz de fração: raiz de cima sobre raiz de baixo.`, `√${a * a} = ${a} e √${b * b} = ${b}, então dá ${fr(a, b)}.`, "Fração que não é inteira: racional."], "Tire a raiz de cima e a de baixo separadas."]; }
+      ];
+      const I = [
+        () => [`√${nq}`, "I", `√${nq}`, [`${nq} não é quadrado perfeito (${Math.floor(Math.sqrt(nq))}² = ${Math.floor(Math.sqrt(nq)) ** 2} e ${Math.floor(Math.sqrt(nq)) + 1}² = ${(Math.floor(Math.sqrt(nq)) + 1) ** 2}).`, `Então √${nq} = ${fmt(Math.sqrt(nq), 4)}… com casas infinitas e sem período: irracional.`], `${nq} é quadrado de algum inteiro?`],
+        () => { const t = r.pick(["π", "2π", "π/2", "3π"]); return [t, "I", t, ["π = 3,14159… é irracional.", "Multiplicar ou dividir um irracional por um inteiro (diferente de 0) continua irracional."], "π é racional?"]; },
+        () => [`${m}√${nq}`, "I", `${m}√${nq}`, [`√${nq} é irracional (${nq} não é quadrado perfeito).`, `${m} × (irracional) continua irracional.`], `√${nq} é exata?`]
+      ];
+      /* nível 2 e 3: números disfarçados (parecem uma coisa e são outra) */
+      const D2 = [
+        () => { const [a, b] = parQuadrado(r); return [`√${a} · √${b}`, "N", Math.sqrt(a * b), [`√${a} · √${b} = √(${a} × ${b}) = √${a * b}.`, `√${a * b} = ${Math.sqrt(a * b)}: natural!`, "Dois irracionais multiplicados podem dar um natural."], "Junte as raízes numa só: √a · √b = √(a·b)."]; },
+        () => { const n = naoQuadrado(r, 2, 30); return [`(√${n})²`, "N", n, [`Elevar ao quadrado desfaz a raiz: (√${n})² = ${n}.`, `${n} é natural.`], "O que o quadrado faz com a raiz?"]; },
+        () => { const n = naoQuadrado(r, 2, 20), t = n + r.int(2, 9); return [`(√${n})² − ${t}`, "Z", n - t, [`(√${n})² = ${n}.`, `${n} − ${t} = ${n - t}: inteiro negativo.`], "Resolva o quadrado da raiz primeiro."]; },
+        () => { const n = r.pick([2, 3, 5]), c = r.int(2, 6); return [`√${n * c * c} ÷ √${n}`, "N", c, [`√${n * c * c} ÷ √${n} = √(${n * c * c} ÷ ${n}) = √${c * c}.`, `√${c * c} = ${c}: natural.`], "Junte numa raiz só: √a ÷ √b = √(a ÷ b)."]; },
+        () => { const n = r.pick([2, 3, 5]); return [`√${n} + √${n}`, "I", `2√${n}`, [`√${n} + √${n} = 2√${n} (como x + x = 2x).`, `2 × (irracional) continua irracional.`], "Some como se √" + n + " fosse uma letra."]; },
+        () => { const a = r.int(1, 9); return [`0,${a}${a}${a}… × 9`, "N", a, [`0,${a}${a}${a}… = ${fr(a, 9)}.`, `${fr(a, 9)} × 9 = ${a}: natural.`], "Escreva a dízima como fração primeiro."]; }
+      ];
+      const D3 = [
+        () => { const L = r.int(2, 9); return [`a diagonal de um quadrado de lado ${L} cm`, "I", `${L}√2`, [`Pitágoras: d² = ${L}² + ${L}² = ${2 * L * L}.`, `d = √${2 * L * L} = ${L}√2 ≈ ${fmt(L * Math.SQRT2, 2)}: irracional.`], "Use Pitágoras com os dois lados iguais."]; },
+        () => { const [a, b, c] = r.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]); return [`a hipotenusa de um triângulo retângulo de catetos ${a} e ${b}`, "N", c, [`c² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}.`, `c = √${c * c} = ${c}: natural.`], "Pitágoras: c² = a² + b²."]; },
+        () => { const t0 = r.int(2, 15), t1 = -r.int(1, 9); return [`a variação de temperatura quando ela cai de ${t0} °C para ${fmt(t1)} °C`, "Z", t1 - t0, [`Variação = final − inicial = ${fmt(t1)} − ${t0} = ${fmt(t1 - t0)}.`, `Deu ${fmt(t1 - t0)}: inteiro negativo (a temperatura caiu).`], "Variação = final − inicial."]; },
+        () => { const R = r.int(2, 9); return [`o comprimento de uma circunferência de raio ${R} m`, "I", `${2 * R}π`, [`C = 2πr = 2 · π · ${R} = ${2 * R}π.`, `${2 * R}π ≈ ${fmt(2 * R * Math.PI, 2)}: π é irracional, então ${2 * R}π também é.`], "Fórmula do comprimento: C = 2πr."]; },
+        () => { const A = r.pick([2, 3, 5, 6, 7, 8, 10, 12, 18, 20]); return [`o lado de um quadrado de área ${A} m²`, "I", `√${A}`, [`Lado² = ${A}, então lado = √${A}.`, `${A} não é quadrado perfeito: √${A} ≈ ${fmt(Math.sqrt(A), 3)}… é irracional.`], "Área do quadrado = lado²."]; },
+        () => { const k2 = r.int(3, 15); return [`o lado de um quadrado de área ${k2 * k2} m²`, "N", k2, [`Lado² = ${k2 * k2}, então lado = √${k2 * k2} = ${k2}.`, `${k2} é natural.`], "Área do quadrado = lado²."]; },
+        () => { const p = r.int(2, 9), q = r.pick([4, 5, 8]); return [`o preço por pessoa quando ${p} pessoas dividem R$ ${p * q + 1}`, "Q", fmt((p * q + 1) / p, 4), [`${p * q + 1} ÷ ${p} = ${fmt((p * q + 1) / p, 4)}${(p * q + 1) % p ? "" : ""}.`, `É um quociente de inteiros que não dá inteiro: racional.`], "Divida o total pelo número de pessoas."]; }
+      ];
+      let caso;
+      if (nv === 1) caso = r.pick([r.pick(N), r.pick(Z), r.pick(Q), r.pick(I)])();
+      else if (nv === 2) caso = (r.f() < 0.6 ? r.pick(D2) : r.pick([r.pick(Q), r.pick(I), r.pick(N.slice(1)), r.pick(Z.slice(1))]))();
+      else caso = (r.f() < 0.7 ? r.pick(D3) : r.pick(D2))();
+      const [x, em, val, passos, dica] = caso;
+      const rotVis = em === "I" ? plano(String(val)) : typeof val === "number" ? fmt(val) : plano(String(val));
+      const NOMES = { N: "Naturais (ℕ)", Z: "Inteiros (ℤ)", Q: "Racionais (ℚ)", I: "Irracionais" };
+      const ORD = ["N", "Z", "Q", "I"], ie = ORD.indexOf(em);
+      const porque = {};
+      ORD.forEach((c, i) => {
+        porque[NOMES[c]] = c === em ? "Certa: é o conjunto mais apertado que contém o número."
+          : c === "I" ? "Não: o número vira fração (ou é inteiro). Irracional não vira fração."
+          : em === "I" ? "Não: o número tem casas infinitas sem período, então não está em ℕ, ℤ nem ℚ."
+          : i > ie ? `Também contém o número (ℕ ⊂ ℤ ⊂ ℚ), mas existe um conjunto menor: ${NOMES[em]}.`
+          : c === "N" ? (em === "Z" ? "Não: é negativo, e os naturais começam no 0." : "Não: não é inteiro (sobra parte decimal).")
+          : "Não: não é inteiro (sobra parte decimal).";
+      });
+      const pede = nv === 3 && /^[a-z]/.test(x) ? `Qual é o menor conjunto numérico que contém ${x}?` : `Qual é o menor conjunto numérico ao qual ${x} pertence?`;
+      return Object.assign({ p: pede, dica, porque, como: ["Primeiro simplifique: faça a raiz, a divisão ou a conta e veja que número sai.", "Depois suba a escada ℕ → ℤ → ℚ e pare no primeiro conjunto que serve.", "Só é irracional se as casas decimais forem infinitas e sem repetir (√ não exata, π)."],
+        passos: passos.concat([`Menor conjunto: ${NOMES[em]}.`]), vis: [{ t: "conjuntos", x: rotVis.length <= 10 ? rotVis : "?", em }] },
+        alternativas(r, NOMES[em], ORD.filter(c => c !== em).map(c => NOMES[c])));
+    }),
+    nRacIrr: comNiveis((r, h, nv) => {
+      /* candidatos: {t: como aparece, irr, por: por quê} */
+      const irr = [
+        () => { const n = naoQuadrado(r, 2, 99), k = Math.floor(Math.sqrt(n)); return { t: `√${n}`, irr: 1, por: `${n} não é quadrado perfeito (fica entre ${k * k} e ${(k + 1) ** 2}): √${n} = ${fmt(Math.sqrt(n), 3)}… sem período.` }; },
+        () => { const t = r.pick(["π", "2π", "π/2", "π/3", "3π"]); return { t, irr: 1, por: "π é irracional; multiplicar ou dividir por inteiro não muda isso." }; },
+        () => { const n = r.pick([2, 3, 5, 6, 7]), m = r.int(2, 5); return { t: `${m}√${n}`, irr: 1, por: `√${n} é irracional; ${m} × √${n} continua irracional.` }; },
+        () => { const d = r.int(1, 9); return { t: `0,${d}0${d}00${d}000${d}…`, irr: 1, por: "Os zeros entre os algarismos vão aumentando: nenhum bloco se repete igual. Infinito sem período: irracional." }; }
+      ];
+      const rac = [
+        () => { const k = r.int(2, 15); return { t: `√${k * k}`, irr: 0, por: `√${k * k} = ${k} (raiz exata): racional.` }; },
+        () => { let a = r.int(1, 9), b = r.int(2, 11); while (mdc(a, b) !== 1) b++; return { t: fr(a, b), irr: 0, por: `Já é fração de inteiros: racional.` }; },
+        () => { const a = r.int(1, 9), b = r.int(0, 9); return { t: `${r.int(0, 3)},${a}${b}${a}${b}…`, irr: 0, por: `Dízima periódica (repete "${a}${b}"): vira fração, é racional.` }; },
+        () => { const v = r.int(11, 999) / 100; return { t: fmt(v), irr: 0, por: `Decimal exato: ${fmt(v)} = ${fr(Math.round(v * 100), 100)}, racional.` }; },
+        () => { const k = r.int(1, 30); return { t: "−" + k, irr: 0, por: `Inteiro (negativo): −${k} = −${k}/1, racional.` }; }
+      ];
+      const disf = [
+        () => { const [a, b] = parQuadrado(r); return { t: `√${a} · √${b}`, irr: 0, por: `√${a} · √${b} = √${a * b} = ${Math.sqrt(a * b)}: racional, mesmo sendo duas raízes não exatas.` }; },
+        () => { const n = naoQuadrado(r, 2, 30); return { t: `(√${n})²`, irr: 0, por: `O quadrado desfaz a raiz: (√${n})² = ${n}, racional.` }; },
+        () => { const k = r.int(1, 9); return { t: `√0,${k * k < 10 ? "0" + k * k : k * k}`, irr: 0, por: `√0,${k * k < 10 ? "0" + k * k : k * k} = 0,${k}, porque 0,${k} × 0,${k} = 0,${k * k < 10 ? "0" + k * k : k * k}: racional.` }; },
+        () => { const n = naoQuadrado(r, 2, 20), m = r.int(1, 9); return { t: `√${n} + ${m}`, irr: 1, por: `√${n} é irracional; somar um inteiro só desloca o número, as casas continuam sem período.` }; },
+        () => { const n = r.pick([2, 3, 5]); return { t: `√${n} · √${n}`, irr: 0, por: `√${n} · √${n} = ${n}: racional.` }; },
+        () => { const n = r.pick([2, 3, 5, 7]); return { t: `√${4 * n}`, irr: 1, por: `√${4 * n} = 2√${n}, e √${n} não é exata: irracional.` }; },
+        () => { const a = r.int(1, 6), b = r.int(a + 1, 9); return { t: `√(${fr(a * a, b * b)})`, irr: 0, por: `√(${fr(a * a, b * b)}) = ${fr(a, b)}: racional.` }; }
+      ];
+      const ctx = [
+        () => { const L = r.int(2, 9); return { t: `a diagonal de um quadrado de lado ${L}`, irr: 1, por: `d = ${L}√2 ≈ ${fmt(L * Math.SQRT2, 2)}: irracional (√2 não é exata).` }; },
+        () => { const R = r.int(1, 6); return { t: `o comprimento de uma circunferência de raio ${R}`, irr: 1, por: `C = 2π · ${R} = ${2 * R}π: irracional.` }; },
+        () => { const A = r.pick([2, 3, 5, 6, 8, 10, 12]); return { t: `o lado de um quadrado de área ${A}`, irr: 1, por: `lado = √${A}, que não é exata: irracional.` }; },
+        () => { const L = r.pick([2, 4, 6]); return { t: `a altura de um triângulo equilátero de lado ${L}`, irr: 1, por: `h = L√3/2 = ${L / 2}√3: irracional.` }; },
+        () => { const k = r.int(3, 12); return { t: `o lado de um quadrado de área ${k * k}`, irr: 0, por: `lado = √${k * k} = ${k}: racional.` }; },
+        () => { const [a, b, c] = r.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); return { t: `a hipotenusa de catetos ${a} e ${b}`, irr: 0, por: `√(${a * a} + ${b * b}) = √${c * c} = ${c}: racional.` }; },
+        () => { const R = r.int(2, 9); return { t: `o raio de um círculo de diâmetro ${2 * R + 1}`, irr: 0, por: `raio = ${2 * R + 1} ÷ 2 = ${fmt((2 * R + 1) / 2)}: racional.` }; },
+        () => { const a = r.int(1, 8); return { t: `o resultado de ${a} ÷ 9 na calculadora (0,${a}${a}${a}…)`, irr: 0, por: `0,${a}${a}${a}… = ${fr(a, 9)}: dízima periódica, racional.` }; }
+      ];
+      const querIrr = r.f() < 0.55;
+      const fonte = nv === 1 ? [irr, rac] : nv === 2 ? [irr.concat(disf.filter(f => 1)), rac.concat(disf)] : [ctx.concat(disf), ctx.concat(disf)];
+      const sorteia = (lista, alvo) => { for (let t = 0; t < 50; t++) { const c = r.pick(lista)(); if (!!c.irr === alvo) return c; } return null; };
+      const certa = sorteia(querIrr ? fonte[0] : fonte[1], querIrr);
+      const errs = [], vistos = new Set([certa.t]);
+      for (let t = 0; errs.length < 4 && t < 80; t++) { const c = sorteia(querIrr ? fonte[1] : fonte[0], !querIrr); if (c && !vistos.has(c.t)) { vistos.add(c.t); errs.push(c); } }
+      const porque = {}; [certa].concat(errs).forEach(c => (porque[c.t] = (c === certa ? "Certa. " : "") + c.por));
+      const pede = nv === 3 ? `Um engenheiro anotou cinco medidas. Qual delas é um número ${querIrr ? "irracional" : "racional"}?` : `Qual destes números é ${querIrr ? "irracional" : "racional"}?`;
+      return Object.assign({ p: pede, porque, dica: nv === 1 ? "Para cada um: dá para escrever como fração a/b? Raiz exata, dízima periódica e decimal exato dão." : "Simplifique cada um antes de julgar: junte raízes, desfaça quadrados, calcule a medida.",
+        como: ["Racional = dá para escrever como fração a/b de inteiros: inteiros, decimais exatos, dízimas periódicas e raízes exatas.", "Irracional = casas infinitas e sem período: raiz não exata (√2, √3, √5…), π e o que sai deles por soma ou multiplicação com inteiros.", "Cuidado com o disfarce: √8 · √2 = √16 = 4 é racional."],
+        passos: [`Analise uma por uma (veja abaixo).`, `A única ${querIrr ? "irracional" : "racional"} é ${plano(certa.t)}: ${certa.por}`],
+        vis: [{ t: "conjuntos", x: plano(certa.t).length <= 10 ? plano(certa.t) : querIrr ? "irracional" : "racional", em: querIrr ? "I" : "Q" }] },
+        alternativas(r, certa.t, errs.map(c => c.t)));
+    }),
+    nFracDec: comNiveis((r, h, nv) => {
+      const k = nv === 1 ? r.int(0, 1) : nv === 2 ? r.int(2, 4) : r.int(5, 7);
+      const dizima = (inteiro, ante, per) => { /* x = inteiro,ante(per)(per)… → fração */
+        const a = String(ante), p = String(per), n = Number(String(inteiro) + a + p) - Number(String(inteiro) + a), d = Number("9".repeat(p.length) + "0".repeat(a.length));
+        return [n, d];
+      };
+      /* tabela do método: x, 10x (ou 100x), a subtração que some com a parte infinita */
+      const tabDiz = (txt, per, n, d) => ({ t: "tabela", cab: ["Conta", "Valor"], lin: [["x", txt], [`${fmt(10 ** per.length)}x`, `${per},${per}${per}…`], [`${fmt(10 ** per.length)}x − x = ${"9".repeat(per.length)}x`, String(n)], ["x", fr(n, d) + (mdc(n, d) > 1 ? " = " + fr(n / mdc(n, d), d / mdc(n, d)) : "")]], foco: 3 });
       if (k === 0) { const b = r.pick([2, 4, 5, 8, 10, 20, 25]); let a = r.int(1, b * 2); if (a % b === 0) a++;
-        return num(`Escreva ${a}/${b} em decimal.`, a / b, `Divida o numerador pelo denominador: ${a} ÷ ${b} = ${fmt(a / b)}.`, 1e-9); }
-      if (k === 1) { const a = r.int(1, 8); return frac(a, 9, `Dízima com 1 algarismo repetindo: o período sobre 9. 0,${a}${a}${a}… = ${a}/9${mdc(a, 9) > 1 ? " = " + fracStr(a, 9) : ""}.`, `Escreva a dízima 0,${a}${a}${a}… como fração irredutível.`, { soFracao: true }); }
-      const ab = r.int(10, 98); if (ab % 11 === 0) return G.nFracDec(r);
-      return frac(ab, 99, `Período de 2 algarismos: período sobre 99. 0,${ab}${ab}… = ${ab}/99${mdc(ab, 99) > 1 ? " = " + fracStr(ab, 99) : ""}.`, `Escreva a dízima 0,${ab}${ab}${ab}… como fração irredutível.`, { soFracao: true });
-    },
-    nReta(r) {
-      if (r.f() < 0.5) { const b = r.pick([2, 3, 4, 5]); let a = r.int(2, 19); if (a % b === 0) a++; const x = -a / b, lo = Math.floor(x);
-        return num(`Na reta numérica, −${a}/${b} fica entre dois inteiros consecutivos. Qual é o menor deles?`, lo, `−${a}/${b} = ${fmt(x, 3)}. Fica entre ${lo} e ${lo + 1}. Nos negativos, o menor é o que está mais à esquerda: ${lo}.`); }
-      const v = r.emb([-r.int(1, 9), -r.int(10, 30) / 10, r.int(1, 9) / 10, -r.int(1, 9) / 4, r.int(1, 5)]).map(x => Math.round(x * 100) / 100), uniq = [...new Set(v)];
-      if (uniq.length < 4) return G.nReta(r);
-      const menor = Math.min(...uniq);
-      return alt(r, "Qual é o menor número?", fmt(menor), uniq.filter(x => x !== menor).map(x => fmt(x)), `Na reta, quanto mais à esquerda, menor. Entre negativos, o de maior "tamanho" é o menor: ${fmt(menor)}.`);
-    },
-    nSinais(r) { const a = r.nz(-20, 20), b = r.nz(-20, 20), k = r.int(0, 3);
-      if (k === 0) return num(`${par(a)} + ${par(b)}`, a + b, a * b > 0 ? `Sinais iguais: soma e mantém o sinal. ${fmt(a + b)}.` : `Sinais diferentes: subtrai os tamanhos e fica o sinal do maior. ${fmt(a + b)}.`);
-      if (k === 1) return num(`${par(a)} − ${par(b)}`, a - b, `Subtrair é somar o oposto: ${par(a)} + ${par(-b)} = ${fmt(a - b)}.`);
-      if (k === 2) return num(`${par(a)} × ${par(b)}`, a * b, `Sinais ${a * b > 0 ? "iguais dão +" : "diferentes dão −"}: ${fmt(a * b)}.`);
-      const p = a * b; return num(`${par(p)} ÷ ${par(b)}`, a, `Sinais ${p / b > 0 ? "iguais dão +" : "diferentes dão −"}: ${fmt(a)}.`);
-    },
+        return Object.assign(num(`Escreva ${fr(a, b)} em decimal.`, a / b, "", 1e-9), { dica: `Fração é divisão: faça ${a} ÷ ${b}.`, como: ["O traço da fração é uma divisão: numerador ÷ denominador.", "Se a divisão não for exata de cabeça, transforme o denominador em 10, 100 ou 1000."],
+          passos: [`${fr(a, b)} = ${a} ÷ ${b}.`, b === 10 ? `Dividir por 10 é andar a vírgula uma casa: ${fmt(a / b)}.` : `Truque: multiplique em cima e embaixo por ${100 / b === Math.round(100 / b) ? 100 / b : 1000 / b} para ficar com ${100 / b === Math.round(100 / b) ? 100 : 1000} embaixo: ${fr(a * (100 / b === Math.round(100 / b) ? 100 / b : 1000 / b), 100 / b === Math.round(100 / b) ? 100 : 1000)}.`, `Resultado: ${fmt(a / b)}.`],
+          vis: a <= b ? [{ t: "pizza", n: a, d: b }] : [{ t: "barras", fr: [[a, b, `${a}/${b}`]] }] }); }
+      if (k === 1) { const a = r.int(1, 8), [n, d] = dizima(0, "", a);
+        return Object.assign(frac(n, d, "", `Escreva a dízima 0,${a}${a}${a}… como fração irredutível.`, { soFracao: true }), { dica: "Chame a dízima de x e multiplique por 10: o que acontece com as casas depois da vírgula?",
+          como: ["Chame a dízima de x.", "Multiplique por 10 (período de 1 algarismo): as casas depois da vírgula continuam iguais.", "Subtraia: a parte infinita some."],
+          passos: [`x = 0,${a}${a}${a}…`, `10x = ${a},${a}${a}${a}…`, `10x − x = ${a} → 9x = ${a} → x = ${fr(a, 9)}${mdc(a, 9) > 1 ? " = " + fr(a / mdc(a, 9), 9 / mdc(a, 9)) : ""}.`, "Atalho: período de 1 algarismo sobre 9."],
+          vis: [tabDiz(`0,${a}${a}${a}…`, String(a), n, d)] }); }
+      if (k === 2) { let ab = r.int(10, 98); if (ab % 11 === 0) ab++; const s = String(ab), [n, d] = dizima(0, "", s);
+        return Object.assign(frac(n, d, "", `Escreva a dízima 0,${s}${s}${s}… como fração irredutível.`, { soFracao: true }), { dica: "O período tem 2 algarismos: multiplique x por 100.",
+          como: ["Período de 2 algarismos: multiplique por 100 para o período \"pular\" para antes da vírgula.", "Subtraia x: sobra um número inteiro.", "Simplifique no fim (divida em cima e embaixo pelo MDC)."],
+          passos: [`x = 0,${s}${s}…`, `100x = ${ab},${s}${s}…`, `100x − x = ${ab} → 99x = ${ab} → x = ${fr(ab, 99)}.`, mdc(ab, 99) > 1 ? `Simplifique por ${mdc(ab, 99)}: ${fr(ab / mdc(ab, 99), 99 / mdc(ab, 99))}.` : `${ab} e 99 não têm divisor comum: já é irredutível.`],
+          vis: [tabDiz(`0,${s}${s}${s}…`, s, n, d)] }); }
+      if (k === 3) { const b = r.pick([3, 6, 9, 11, 12, 15]); let a = r.int(1, b - 1); while (mdc(a, b) !== 1) a = r.int(1, b - 1);
+        const casas = v => { let s = fmt(v, 8).split(",")[1] || ""; return s; };
+        const per = (() => { const v = a / b, s = casas(v); for (let L = 1; L <= 2; L++) for (let st = 0; st <= 2; st++) { const blk = s.substr(st, L); if (blk && s.substr(st + L, L) === blk && s.substr(st + 2 * L, L) === blk) return [s.substr(0, st), blk]; } return ["", s.slice(0, 2)]; })();
+        const certo = `0,${per[0]}${per[1]}${per[1]}${per[1]}…`.replace(/(…)$/, "…");
+        const e1 = `0,${per[0]}${per[1]}`, e2 = `0,${per[0]}${String(+per[1] + 1).padStart(per[1].length, "0")}${String(+per[1] + 1).padStart(per[1].length, "0")}…`, e3 = `0,${a}${b}`, e4 = fmt(b / a, 3);
+        /* conta armada: cada resto × 10 dividido por b, até o resto repetir */
+        const contas = []; let resto = a; const vistosR = new Set();
+        while (!vistosR.has(resto) && contas.length < 5) { vistosR.add(resto); const q = Math.floor(resto * 10 / b), nr = resto * 10 % b; contas.push(`${resto * 10} ÷ ${b} = ${q}, resto ${nr}`); resto = nr; }
+        return Object.assign(alt(r, `Qual é a forma decimal de ${fr(a, b)}?`, certo, [e1, e2, e3, e4], ""), { dica: `Faça ${a} ÷ ${b} armando a conta e observe o resto: quando ele repetir, as casas repetem.`,
+          porque: { [certo]: `Certa: ${a} ÷ ${b} = ${certo} (o resto volta a se repetir).`, [e1]: "Corta a dízima: as casas não acabam.", [e2]: "Período errado: confira a divisão.", [e3]: "Juntou numerador e denominador: não é assim que fração vira decimal.", [e4]: `Isso é ${b} ÷ ${a} (divisão invertida).` },
+          como: ["Fração é divisão: numerador ÷ denominador.", `Denominador com fator 3, 7, 11…: a divisão nunca acaba e vira dízima periódica.`, "Faça até o resto repetir: dali em diante tudo repete."],
+          passos: [`${a} ÷ ${b}: ${a} não cabe em ${b}. Escreva 0, e a vírgula, e continue com ${a * 10}.`].concat(contas.map(t => t + "."), [`O resto ${resto} já apareceu antes: dali em diante tudo se repete. ${fr(a, b)} = ${certo}`]) }); }
+      if (k === 4 || k === 5) { /* dízima composta: 0,a(b) ou inteiro,a(b) */
+        const i = k === 5 ? r.int(1, 3) : 0, a = r.int(1, 9), b = r.int(1, 9); if (a === b) return G.nFracDec(r, h, nv);
+        const [n, d] = dizima(i, String(a), String(b)), txt = `${i},${a}${b}${b}${b}…`, x10 = Number(String(i) + a), x100 = Number(String(i) + a + b);
+        const pede = k === 5 ? `Uma calculadora mostrou ${txt} como resultado da divisão de dois inteiros. Qual é essa fração, na forma irredutível?` : `Escreva a dízima ${txt} como fração irredutível.`;
+        return Object.assign(frac(n, d, "", pede, { soFracao: true }), { dica: "Só o " + b + " repete; o " + a + " vem antes. Multiplique x por 10 e por 100 e subtraia um do outro.",
+          como: ["Dízima composta: tem uma parte que não repete (" + a + ") antes do período (" + b + ").", "Multiplique por 10 para a parte que não repete passar a vírgula, e por 100 para passar também um período.", "Subtraia as duas: a cauda infinita some."],
+          passos: [`x = ${txt}`, `10x = ${x10},${b}${b}${b}…`, `100x = ${x100},${b}${b}…`, `100x − 10x = ${x100} − ${x10} → 90x = ${n} → x = ${fr(n, d)}.`, mdc(n, d) > 1 ? `Simplifique por ${mdc(n, d)}: ${fr(n / mdc(n, d), d / mdc(n, d))}.` : "Já é irredutível."],
+          vis: [{ t: "tabela", cab: ["Conta", "Valor"], lin: [["x", txt], ["10x", `${x10},${b}${b}${b}…`], ["100x", `${x100},${b}${b}…`], ["100x − 10x = 90x", String(n)], ["x", fr(n, d) + (mdc(n, d) > 1 ? " = " + fr(n / mdc(n, d), d / mdc(n, d)) : "")]], foco: 4 }] }); }
+      if (k === 6) { const b = r.pick([8, 16, 20, 25, 40]), a = r.int(1, b - 1), pc = 100 * a / b;
+        const coisa = r.pick([["dos alunos de uma turma usam óculos", "alunos"], ["dos entrevistados preferem ônibus", "entrevistados"], ["das questões de um simulado foram de Matemática", "questões"]]);
+        return Object.assign(num(`Em uma pesquisa, ${a} de cada ${b} ${coisa[0].replace(/^d[oa]s /, "")}. Que porcentagem isso representa?`, pc, "", 1e-9), { dica: `Escreva ${fr(a, b)} em decimal e multiplique por 100.`,
+          como: [`"${a} de cada ${b}" é a fração ${fr(a, b)}.`, "Porcentagem = decimal × 100 (de cada 100)."],
+          passos: [`${fr(a, b)} = ${a} ÷ ${b} = ${fmt(a / b, 4)}.`, `${fmt(a / b, 4)} × 100 = ${fmt(pc, 2)}%.`],
+          vis: [{ t: "porcento", p: Math.round(pc) }] }); }
+      /* k === 7: comparar fração e decimal */
+      const b = r.pick([3, 6, 7, 9, 11]), a = r.int(1, b - 1), v = Math.round(a / b * 100) / 100, maior = a / b > v;
+      return Object.assign(alt(r, `Qual é a relação entre ${fr(a, b)} e ${fmt(v)}?`, maior ? `${fr(a, b)} > ${fmt(v)}` : a / b < v ? `${fr(a, b)} < ${fmt(v)}` : `${fr(a, b)} = ${fmt(v)}`, [`${fr(a, b)} = ${fmt(v)}`, `${fr(a, b)} < ${fmt(v)}`, `${fr(a, b)} > ${fmt(v)}`, `Não dá para comparar fração com decimal`], ""),
+        { dica: `Faça ${a} ÷ ${b} com 3 ou 4 casas e compare casa por casa.`, porque: { "Não dá para comparar fração com decimal": "Dá sim: transforme a fração em decimal." },
+          como: ["Para comparar, deixe os dois no mesmo formato: fração vira decimal (divisão).", `${fr(a, b)} tem denominador ${b}: dá dízima, ${fmt(v)} é só um arredondamento.`],
+          passos: [`${fr(a, b)} = ${a} ÷ ${b} = ${fmt(a / b, 5)}…`, `Compare com ${fmt(v)}: ${maior ? "a fração é um pouco maior" : "a fração é um pouco menor"} (o arredondamento ${maior ? "cortou" : "subiu"} as casas).`],
+          vis: [{ t: "reta", min: Math.floor(a / b * 10) / 10 - 0.05, max: Math.floor(a / b * 10) / 10 + 0.15, passo: 0.05, pts: [{ x: a / b, rot: `${a}/${b}`, cor: "a", cima: true }, { x: v, rot: fmt(v), cor: "b" }] }] });
+    }),
+    nReta: comNiveis((r, h, nv) => {
+      const k = nv === 1 ? r.int(0, 1) : nv === 2 ? r.int(2, 3) : r.int(4, 5);
+      const pts = (vals, foco) => ({ t: "reta", min: Math.floor(Math.min(...vals)) - 1, max: Math.ceil(Math.max(...vals)) + 1, pts: vals.map((v, i) => ({ x: v, rot: plano(foco[i]), cor: i === 0 ? "a" : "c", cima: i % 2 === 1 })) });
+      if (k === 0 || k === 2) { /* menor (ou maior) de uma lista */
+        const quer = r.f() < 0.5 ? "menor" : "maior";
+        const gera = () => { if (k === 0) return r.nz(-20, 20); const t = r.int(0, 3); if (t === 0) { const b = r.pick([2, 3, 4, 5]), a = r.nz(-11, 11); return a % b === 0 ? a + 1 + "/" + b : a + "/" + b; } if (t === 1) return r.nz(-30, 30) / 10; return r.nz(-9, 9); };
+        const val = s => (typeof s === "number" ? s : (([a, b]) => a / b)(s.split("/").map(Number)));
+        const mostra = s => (typeof s === "number" ? fmt(s) : fr(+s.split("/")[0], +s.split("/")[1]));
+        const l = []; for (let t = 0; l.length < 5 && t < 60; t++) { const x = gera(); if (!l.some(y => Math.abs(val(y) - val(x)) < 1e-9)) l.push(x); }
+        const ord = l.slice().sort((x, y) => val(x) - val(y)), alvo = quer === "menor" ? ord[0] : ord[4];
+        const porque = {}; l.forEach(x => (porque[mostra(x)] = `${mostra(x)} = ${fmt(val(x), 3)}` + (x === alvo ? `: o ${quer === "menor" ? "mais à esquerda" : "mais à direita"} na reta.` : "")));
+        return Object.assign(alt(r, `Qual é o ${quer} número?`, mostra(alvo), l.filter(x => x !== alvo).map(mostra), ""), { porque, dica: k === 0 ? "Imagine a reta: quanto mais à esquerda, menor." : "Transforme todas as frações em decimal para comparar.",
+          como: ["Na reta, quanto mais à esquerda, menor.", "Todo negativo é menor que todo positivo.", "Entre negativos, o de maior \"tamanho\" é o menor: −8 < −3.", "Fração vira decimal (divisão) para comparar com os outros."],
+          passos: [`Em decimal: ${l.map(x => fmt(val(x), 3)).join(" · ")}.`, `Em ordem crescente: ${ord.map(mostra).join(" < ")}.`, `O ${quer} é ${mostra(alvo)}.`],
+          vis: [pts([val(alvo)].concat(l.filter(x => x !== alvo).map(val)), [mostra(alvo)].concat(l.filter(x => x !== alvo).map(mostra)))] }); }
+      if (k === 1 || k === 3) { /* entre quais inteiros */
+        const b = k === 1 ? r.pick([2, 4, 5]) : r.pick([3, 6, 7, 8]); let a = r.int(b + 1, 6 * b); if (a % b === 0) a++; const neg = k === 3 || r.f() < 0.6, x = (neg ? -a : a) / b, lo = Math.floor(x);
+        return Object.assign(num(`Na reta numérica, ${fr((neg ? "−" : "") + a, b)} fica entre dois inteiros consecutivos. Qual é o menor deles?`, lo, ""), { dica: `Divida ${a} por ${b}: quantas vezes cabe e quanto sobra?`,
+          como: ["Transforme em número misto: quantas vezes o denominador cabe no numerador.", "Nos negativos, cuidado: o menor inteiro é o que fica mais à esquerda (mais \"negativo\")."],
+          passos: [`${a} ÷ ${b} = ${Math.floor(a / b)} e sobra ${a % b}: ${fr(a, b)} = ${Math.floor(a / b)} + ${fr(a % b, b)} = ${fmt(a / b, 3)}.`, neg ? `Então ${fr("−" + a, b)} = ${fmt(x, 3)}: fica entre ${lo} e ${lo + 1}.` : `Fica entre ${lo} e ${lo + 1}.`, neg ? `O menor dos dois é ${lo} (mais à esquerda). Pegadinha: não é ${lo + 1}.` : `O menor é ${lo}.`],
+          vis: [{ t: "reta", min: lo - 1, max: lo + 2, passo: 1, pts: [{ x, rot: plano(fr((neg ? "−" : "") + a, b)), cor: "a", cima: true }, { x: lo, cor: "b", oco: true }] }] }); }
+      if (k === 4) { /* temperaturas: cidade mais fria / ordem */
+        const cid = r.emb(["Curitiba", "Gramado", "Urubici", "São Joaquim", "Bom Jardim", "Caxias"]).slice(0, 5);
+        const T = []; while (T.length < 5) { const v = r.int(-60, 40) / 10; if (!T.includes(v)) T.push(v); }
+        const fria = T.indexOf(Math.min(...T)), quente = T.indexOf(Math.max(...T)), pedeFria = r.f() < 0.5, alvo = pedeFria ? fria : quente;
+        const porque = {}; cid.forEach((c, i) => (porque[c] = `${fmt(T[i])} °C` + (i === alvo ? (pedeFria ? ": a menor temperatura (mais à esquerda)." : ": a maior temperatura.") : "")));
+        return Object.assign(alt(r, `Temperaturas mínimas registradas numa manhã de julho: ${cid.map((c, i) => `${c}, ${fmt(T[i])} °C`).join("; ")}. Qual cidade teve a temperatura ${pedeFria ? "mais baixa" : "mais alta"}?`, cid[alvo], cid.filter((c, i) => i !== alvo), ""),
+          { porque, dica: "Ponha as temperaturas na reta. Mais frio = mais à esquerda.", como: ["Temperatura negativa é abaixo de zero: quanto maior o número depois do −, mais frio.", "−4,5 °C é mais frio que −1,2 °C."],
+            passos: [`Em ordem crescente: ${T.map((t, i) => [t, cid[i]]).sort((a, b) => a[0] - b[0]).map(([t, c]) => `${c} (${fmt(t)})`).join(" < ")}.`, `${pedeFria ? "Mais baixa" : "Mais alta"}: ${cid[alvo]}.`],
+            vis: [{ t: "reta", min: Math.floor(Math.min(...T)) - 1, max: Math.ceil(Math.max(...T)) + 1, pts: T.map((t, i) => ({ x: t, rot: cid[i].split(" ")[0], cor: i === alvo ? "a" : "c", cima: i % 2 === 1 })) }] }); }
+      /* k === 5: ponto médio entre duas frações */
+      const b1 = r.pick([2, 4]), b2 = r.pick([3, 4, 6]), a1 = -r.int(1, b1 * 2 - 1), a2 = r.int(1, b2 * 2 - 1), x1 = a1 / b1, x2 = a2 / b2, m = mmc(b1, b2) * 2, mn = Math.round((x1 + x2) / 2 * m);
+      return Object.assign(frac(mn, m, "", `Numa régua, uma formiga está em ${fr(String(a1).replace("-", "−"), b1)} e outra em ${fr(a2, b2)}. Elas andam uma até a outra e se encontram exatamente no meio do caminho. Em que ponto da reta elas se encontram? (fração irredutível)`),
+        { dica: "O ponto do meio é a média dos dois: some e divida por 2.", como: ["O meio entre dois pontos é a média: (a + b) ÷ 2.", "Para somar as frações, use o MMC dos denominadores."],
+          passos: [`MMC(${b1}, ${b2}) = ${mmc(b1, b2)}: ${fr(String(a1).replace("-", "−"), b1)} = ${fr(String(a1 * mmc(b1, b2) / b1).replace("-", "−"), mmc(b1, b2))} e ${fr(a2, b2)} = ${fr(a2 * mmc(b1, b2) / b2, mmc(b1, b2))}.`, `Soma: ${fr(String(a1 * mmc(b1, b2) / b1 + a2 * mmc(b1, b2) / b2).replace("-", "−"), mmc(b1, b2))}.`, `Divida por 2: ${fr(String(a1 * mmc(b1, b2) / b1 + a2 * mmc(b1, b2) / b2).replace("-", "−"), 2 * mmc(b1, b2))} = ${frS(mn, m)}.`],
+          vis: [{ t: "reta", min: Math.floor(x1) - 1, max: Math.ceil(x2) + 1, pts: [{ x: x1, rot: `${fmt(a1)}/${b1}`, cor: "a" }, { x: x2, rot: `${a2}/${b2}`, cor: "a" }, { x: (x1 + x2) / 2, rot: "meio", cor: "b", cima: true }] }] });
+    }),
+    nSinais: comNiveis((r, h, nv) => {
+      const k = nv === 1 ? r.int(0, 3) : nv === 2 ? r.int(4, 7) : r.int(8, 11);
+      const a = r.nz(-20, 20), b = r.nz(-20, 20), c = r.nz(-12, 12);
+      const regras = ["Soma: sinais iguais, some e mantenha o sinal; diferentes, subtraia e fique com o sinal do maior.", "Subtrair é somar o oposto: a − (−b) = a + b.", "Multiplicação e divisão: sinais iguais dão +, diferentes dão −."];
+      const somaVis = (x, y) => ({ t: "reta", soma: [x, y] });
+      if (k === 0) return Object.assign(num(`${par(a)} + ${par(b)}`, a + b, ""), { dica: a * b > 0 ? "Sinais iguais: some e mantenha o sinal." : "Sinais diferentes: quem \"ganha\", o positivo ou o negativo?", como: [regras[0], "Na reta: comece no primeiro e ande o segundo (para a esquerda se for negativo)."],
+        passos: a * b > 0 ? [`Sinais iguais: ${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(a + b)}.`, `Mantém o sinal: ${fmt(a + b)}.`] : [`Sinais diferentes: ${Math.max(Math.abs(a), Math.abs(b))} − ${Math.min(Math.abs(a), Math.abs(b))} = ${Math.abs(a + b)}.`, `Fica o sinal do maior em tamanho (${fmt(Math.abs(a) > Math.abs(b) ? a : b)}): ${fmt(a + b)}.`], vis: [somaVis(a, b)] });
+      if (k === 1) return Object.assign(num(`${par(a)} − ${par(b)}`, a - b, ""), { dica: "Troque a subtração pela soma do oposto.", como: [regras[1], regras[0]],
+        passos: [`${par(a)} − ${par(b)} = ${par(a)} + ${par(-b)}.`, `${fmt(a)} + ${par(-b)} = ${fmt(a - b)}.`], vis: [somaVis(a, -b)] });
+      if (k === 2) return Object.assign(num(`${par(a)} × ${par(b)}`, a * b, ""), { dica: "Primeiro o sinal (iguais ou diferentes?), depois a conta sem sinal.", como: [regras[2]],
+        passos: [`Sinais ${a * b > 0 ? "iguais" : "diferentes"}: o resultado é ${a * b > 0 ? "positivo" : "negativo"}.`, `${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(a * b)}, então ${fmt(a * b)}.`] });
+      if (k === 3) { const p = a * b; return Object.assign(num(`${par(p)} ÷ ${par(b)}`, a, ""), { dica: "Mesma regra da multiplicação para o sinal.", como: [regras[2]],
+        passos: [`Sinais ${p * b > 0 ? "iguais" : "diferentes"}: resultado ${a > 0 ? "positivo" : "negativo"}.`, `${Math.abs(p)} ÷ ${Math.abs(b)} = ${Math.abs(a)}, então ${fmt(a)}.`] }); }
+      if (k === 4) { const x = r.nz(-9, 9), y = r.nz(-9, 9), z = r.nz(-15, 15), v = x * y - z;
+        return Object.assign(num(`${par(x)} × ${par(y)} − ${par(z)}`, v, ""), { dica: "Multiplicação primeiro. Depois, menos com menos vira mais.", como: ["Ordem: multiplicação antes da subtração.", regras[2], regras[1]],
+          passos: [`${par(x)} × ${par(y)} = ${fmt(x * y)}.`, `${fmt(x * y)} − ${par(z)} = ${fmt(x * y)} + ${par(-z)} = ${fmt(v)}.`] }); }
+      if (k === 5) { const n = r.int(2, 5), e = r.pick([2, 3, 4]), v = (-n) ** e, semPar = r.f() < 0.5, vv = semPar ? -(n ** e) : v;
+        return Object.assign(num(semPar ? `−${n}${sup(e)}` : `(−${n})${sup(e)}`, vv, ""), { dica: semPar ? "Sem parêntese, o expoente pega só o número, não o sinal." : "Conte quantos sinais de menos estão sendo multiplicados.",
+          como: ["Com parêntese, (−n)ᵉ: o sinal entra na conta. Expoente par dá +, ímpar dá −.", "Sem parêntese, −nᵉ: calcule nᵉ e ponha o − na frente. Pegadinha clássica do ENEM."],
+          passos: semPar ? [`O expoente vale só para o ${n}: ${n}${sup(e)} = ${n ** e}.`, `Põe o sinal na frente: −${n ** e}.`] : [`(−${n})${sup(e)} = ${Array(e).fill(`(−${n})`).join(" × ")}.`, `São ${e} sinais de menos: ${e % 2 ? "ímpar, fica −" : "par, fica +"}. Resultado: ${fmt(v)}.`] }); }
+      if (k === 6) { const x = r.nz(-15, 15), y = r.nz(-15, 15), z = r.nz(-15, 15), v = x - y + z;
+        return Object.assign(num(`${fmt(x)} − ${par(y)} + ${par(z)}`, v, ""), { dica: "Elimine os parênteses trocando os sinais primeiro.", como: [regras[1], "Depois some tudo da esquerda para a direita (ou junte positivos e negativos)."],
+          passos: [`Tire os parênteses: ${fmt(x)} ${-y >= 0 ? "+ " + (-y) : "− " + y} ${z >= 0 ? "+ " + z : "− " + (-z)}.`, `Positivos: ${[x, -y, z].filter(t => t > 0).join(" + ") || "0"} = ${[x, -y, z].filter(t => t > 0).reduce((s, t) => s + t, 0)}. Negativos: ${[x, -y, z].filter(t => t < 0).map(t => fmt(t)).join(" ") || "0"} = ${fmt([x, -y, z].filter(t => t < 0).reduce((s, t) => s + t, 0))}.`, `Resultado: ${fmt(v)}.`] }); }
+      if (k === 7) { const x = r.nz(-6, 6), y = r.nz(-6, 6), z = r.nz(-4, 4); const p = x * y * z;
+        return Object.assign(num(`${par(x * y * z * 2)} ÷ [${par(x)} × ${par(y)}]`, 2 * z, ""), { dica: "Resolva o colchete primeiro e depois divida.", como: ["Colchetes primeiro.", regras[2]],
+          passos: [`${par(x)} × ${par(y)} = ${fmt(x * y)}.`, `${fmt(p * 2)} ÷ ${par(x * y)} = ${fmt(2 * z)} (sinais ${p * 2 * x * y > 0 ? "iguais, +" : "diferentes, −"}).`] }); }
+      if (k === 8) { const s0 = -r.int(50, 400), dep = r.int(100, 500), nb = r.int(2, 4), vb = r.int(30, 120), fin = s0 + dep - nb * vb;
+        return Object.assign(num(`Sua conta estava no cheque especial, com saldo de R$ ${fmt(s0)}. Você depositou R$ ${dep} e depois pagou ${nb} boletos de R$ ${vb} cada. Qual é o saldo final, em reais? (use − se for negativo)`, fin, ""), { dica: "Negativo = dívida. Depósito soma, pagamento subtrai.",
+          como: ["Traduza: saldo negativo é dívida; depósito é +, pagamento é −.", "Multiplique o que se repete (vários boletos iguais) antes de somar."],
+          passos: [`Boletos: ${nb} × ${vb} = ${nb * vb}.`, `${fmt(s0)} + ${dep} − ${nb * vb} = ${fmt(s0 + dep)} − ${nb * vb} = ${fmt(fin)}.`, fin < 0 ? "Continua negativo: ainda no cheque especial." : "Saiu do negativo."], vis: [{ t: "reta", min: Math.min(s0, fin, 0) - 50, max: Math.max(s0 + dep, 0) + 50, semNum: true, pts: [{ x: s0, rot: fmt(s0), cor: "bad" }, { x: s0 + dep, rot: fmt(s0 + dep), cor: "b", cima: true }, { x: fin, rot: fmt(fin), cor: "a" }, { x: 0, rot: "0", cor: "c" }] }] }); }
+      if (k === 9) { const t0 = -r.int(2, 12), t1 = r.int(3, 25), cai = r.f() < 0.5;
+        return Object.assign(num(cai ? `Às 14h a temperatura era ${t1} °C; de madrugada chegou a ${fmt(t0)} °C. Quantos graus ela caiu?` : `De madrugada fazia ${fmt(t0)} °C e às 14h fazia ${t1} °C. Quantos graus a temperatura subiu?`, t1 - t0, ""), { dica: "Variação = maior − menor. Subtrair um negativo vira soma.",
+          como: ["Distância entre duas temperaturas = maior − menor.", "Do negativo até o zero, e do zero até o positivo: some os dois pedaços."],
+          passos: [`${t1} − ${par(t0)} = ${t1} + ${-t0} = ${t1 - t0}.`, `Na reta: de ${fmt(t0)} até 0 são ${-t0} graus; de 0 até ${t1}, mais ${t1}. Total: ${t1 - t0}.`], vis: [{ t: "reta", min: t0 - 2, max: t1 + 2, passo: 5, saltos: [{ de: t0, passo: t1 - t0, n: 1, cor: "b", rot: (t1 - t0) + " °C" }], pts: [{ x: t0, rot: fmt(t0) + "°", cor: "a" }, { x: t1, rot: t1 + "°", cor: "a" }] }] }); }
+      if (k === 10) { const ac = r.int(3, 12), er = r.int(3, 15), pa = r.int(3, 6), pe = r.int(1, 4), tot = ac * pa - er * pe;
+        return Object.assign(num(`Num jogo de perguntas, cada acerto vale +${pa} pontos e cada erro vale −${pe}. Um jogador acertou ${ac} e errou ${er}. Qual foi a pontuação final?`, tot, ""), { dica: "Calcule os pontos ganhos e os perdidos separados.",
+          como: ["Separe: pontos dos acertos (positivos) e dos erros (negativos).", "Some os dois resultados com a regra de sinais."],
+          passos: [`Acertos: ${ac} × (+${pa}) = +${ac * pa}.`, `Erros: ${er} × (−${pe}) = −${er * pe}.`, `Total: ${ac * pa} + (−${er * pe}) = ${fmt(tot)}.`] }); }
+      const sub = r.int(1, 4), sob = r.int(2, 15), desce = r.int(sob + 1, sob + sub + 5), fim = sob - desce;
+      return Object.assign(num(`Num prédio, o térreo é o andar 0 e os subsolos são −1, −2, −3… Um elevador estava no ${sob}º andar, desceu ${desce} andares e depois subiu ${sub}. Em que andar ele parou? (use − para subsolo)`, fim + sub, ""), { dica: "Descer é subtrair, subir é somar. Passe pelo térreo (0).",
+        como: ["Andares acima do térreo são positivos; subsolos, negativos.", "Descer = −, subir = +."],
+        passos: [`${sob} − ${desce} = ${fmt(fim)}.`, `${fmt(fim)} + ${sub} = ${fmt(fim + sub)}.`, fim + sub < 0 ? `Andar ${fmt(fim + sub)}: ${-(fim + sub)}º subsolo.` : `Andar ${fim + sub}.`], vis: [{ t: "reta", min: Math.min(fim, 0) - 1, max: sob + 1, passo: 1, semNum: false, saltos: [{ de: sob, passo: -desce, n: 1, cor: "bad", rot: "−" + desce }, { de: fim, passo: sub, n: 1, cor: "b", rot: "+" + sub }], pts: [{ x: sob, cor: "a" }, { x: fim + sub, cor: "a" }] }] });
+    }),
 
-    /* ================= Frações ================= */
-    fSoma(r) { const b = r.int(2, 12), d = r.int(2, 12), a = r.int(1, b + 3), c = r.int(1, d + 3), mais = r.f() < 0.6, m = mmc(b, d);
-      const n = mais ? a * d + c * b : a * d - c * b, den = b * d;
-      return frac(n, den, `MMC(${b}, ${d}) = ${m}. ${a}/${b} = ${a * m / b}/${m} e ${c}/${d} = ${c * m / d}/${m}. ${mais ? "Some" : "Subtraia"} os numeradores: ${a * m / b} ${mais ? "+" : "−"} ${c * m / d} = ${n * m / den}. Resultado: ${n * m / den}/${m} = ${fracStr(n, den)}.`, `${a}/${b} ${mais ? "+" : "−"} ${c}/${d} (simplifique)`); },
-    fMultDiv(r) { const a = r.int(1, 9), b = r.int(2, 9), c = r.int(1, 9), d = r.int(2, 9), vezes = r.f() < 0.5;
-      return vezes ? frac(a * c, b * d, `Multiplique em linha: (${a} × ${c})/(${b} × ${d}) = ${a * c}/${b * d} = ${fracStr(a * c, b * d)}.`, `${a}/${b} × ${c}/${d} (simplifique)`)
-        : frac(a * d, b * c, `Mantém a primeira e multiplica pelo inverso da segunda: ${a}/${b} × ${d}/${c} = ${a * d}/${b * c} = ${fracStr(a * d, b * c)}.`, `${a}/${b} ÷ ${c}/${d} (simplifique)`); },
-    fSimplif(r) { let p = r.int(1, 9), q = r.int(2, 11); while (mdc(p, q) !== 1 || p === q) { p = r.int(1, 9); q = r.int(2, 11); } const k = r.int(2, 9);
-      if (r.f() < 0.6) return frac(p, q, `Divida em cima e embaixo pelo maior divisor comum (${k}): ${p * k}/${q * k} = ${p}/${q}.`, `Simplifique ${p * k}/${q * k} até a forma irredutível.`, { soFracao: true });
-      return num(`${p}/${q} = x/${q * k}. Quanto vale x?`, p * k, `O denominador foi multiplicado por ${k}; faça o mesmo com o numerador: ${p} × ${k} = ${p * k}.`); },
-    fDeQtd(r) { const b = r.int(2, 9), a = r.int(1, b - 1), n = b * r.int(3, 40);
-      return num(`Quanto é ${a}/${b} de ${n}?`, a * n / b, `Divida pelo denominador e multiplique pelo numerador: ${n} ÷ ${b} = ${n / b}; ${n / b} × ${a} = ${a * n / b}.`); },
-    fExpr(r) { const a = r.int(1, 5), b = r.int(2, 6), c = r.int(1, 5), d = r.int(2, 6), e = r.int(1, 5), f = r.int(e + 1, 8);
-      const pn = c * e, pd = d * f, n = a * pd + pn * b, den = b * pd;
-      return frac(n, den, `Primeiro a multiplicação: ${c}/${d} × ${e}/${f} = ${pn}/${pd}. Depois a soma: ${a}/${b} + ${pn}/${pd} = ${fracStr(n, den)}.`, `${a}/${b} + ${c}/${d} × ${e}/${f} (simplifique)`); },
-
+    /* ================= Frações (3 níveis, desde 08/12/2026) ================= */
+    fSoma: comNiveis((r, h, nv) => {
+      /* tabela do MMC, como no caderno: fração → MMC ÷ denominador × numerador → nova fração */
+      const tab = (fs, m) => ({ t: "tabela", cab: ["Fração", "Conta", "Vira"], lin: fs.map(([n, d]) => [fr(fmt(n), d), `${m} ÷ ${d} × ${fmt(n)}`, fr(fmt(m / d * n), m)]) });
+      const montar = (fs, sin) => { const m = fs.map(f => f[1]).reduce(mmc), nums = fs.map(([n, d]) => m / d * n), tot = nums.reduce((s, x, i) => s + (i && sin[i - 1] === "−" ? -x : x));
+        return { m, nums, tot, conta: nums.map((x, i) => (i ? " " + sin[i - 1] + " " : "") + fmt(x)).join("") }; };
+      if (nv === 1) { const d = r.int(3, 12), mult = r.f() < 0.5, d2 = mult ? d * r.pick([2, 3]) : d, a = r.int(1, d - 1), c = r.int(1, d2 - 1), mais = r.f() < 0.7;
+        if (!mais && a / d < c / d2) return G.fSoma(r, h, nv);
+        const s = montar([[a, d], [c, d2]], [mais ? "+" : "−"]);
+        return Object.assign(frac(s.tot, s.m, "", `${fr(a, d)} ${mais ? "+" : "−"} ${fr(c, d2)} (simplifique)`), { dica: d === d2 ? "Denominadores iguais: some só os de cima." : `${d2} é múltiplo de ${d}: transforme ${fr(a, d)} em algo sobre ${d2}.`,
+          como: ["Só dá para somar pedaços do mesmo tamanho: os denominadores precisam ser iguais.", "Se já são iguais, opere os numeradores e mantenha o denominador.", "Se um denominador é múltiplo do outro, multiplique em cima e embaixo da fração menor."],
+          passos: (d === d2 ? [] : [`${fr(a, d)} = ${fr(a * d2 / d, d2)} (× ${d2 / d} em cima e embaixo).`]).concat([`${s.conta} = ${fmt(s.tot)}, sobre ${s.m}: ${fr(fmt(s.tot), s.m)}.`, mdc(s.tot, s.m) > 1 ? `Simplificando por ${mdc(s.tot, s.m)}: ${frS(s.tot, s.m)}.` : "Já está irredutível."]),
+          vis: [{ t: "barras", fr: [[a * s.m / d, s.m, `${a}/${d}`], [c * s.m / d2, s.m, `${c}/${d2}`, "b"]] }] }); }
+      if (nv === 2) { const b = r.int(2, 9); let d = r.int(2, 9); while (d === b || mmc(b, d) === Math.max(b, d)) d = r.int(2, 12); const a = r.int(1, b + 2), c = r.int(1, d + 2), mais = r.f() < 0.55;
+        const s = montar([[a, b], [c, d]], [mais ? "+" : "−"]);
+        return Object.assign(frac(s.tot, s.m, "", `${fr(a, b)} ${mais ? "+" : "−"} ${fr(c, d)} (simplifique)`), { dica: `Ache o MMC de ${b} e ${d}: ele vira o novo denominador.`,
+          como: ["Denominadores diferentes: troque as frações por outras equivalentes com o mesmo denominador (o MMC).", "Para cada fração: MMC ÷ denominador × numerador.", "Opere os numeradores, mantenha o MMC embaixo e simplifique.", "Atalho do X (a·d ± b·c)/(b·d) também funciona, mas costuma dar número maior para simplificar."],
+          passos: [`MMC(${b}, ${d}) = ${s.m}.`, `${fr(a, b)} → ${s.m} ÷ ${b} × ${a} = ${s.nums[0]}; ${fr(c, d)} → ${s.m} ÷ ${d} × ${c} = ${s.nums[1]}.`, `${fr(s.nums[0], s.m)} ${mais ? "+" : "−"} ${fr(s.nums[1], s.m)} = ${fr(fmt(s.tot), s.m)}.`, mdc(Math.abs(s.tot), s.m) > 1 ? `Simplificando: ${frS(s.tot, s.m)}.` : "Já está irredutível."],
+          vis: [tab([[a, b], [c, d]], s.m), { t: "barras", fr: [[s.nums[0], s.m, `${a}/${b}`], [s.nums[1], s.m, `${c}/${d}`, "b"]] }] }); }
+      if (r.f() < 0.5) { /* três frações, com sinais misturados */
+        const D = r.emb([2, 3, 4, 5, 6, 8, 10, 12]).slice(0, 3), fs = D.map(d => [r.int(1, d - 1), d]), sin = [r.pick(["+", "−"]), r.pick(["+", "−"])], s = montar(fs, sin);
+        return Object.assign(frac(s.tot, s.m, "", `${fr(fs[0][0], fs[0][1])} ${sin[0]} ${fr(fs[1][0], fs[1][1])} ${sin[1]} ${fr(fs[2][0], fs[2][1])} (simplifique)`), { dica: `MMC dos três denominadores: ${D.join(", ")}. Mantenha o sinal de cada fração.`,
+          como: ["Com três frações, o MMC é de todos os denominadores.", "Monte a tabela: MMC ÷ denominador × numerador para cada uma.", "Os sinais de cada fração continuam com ela."],
+          passos: [`MMC(${D.join(", ")}) = ${s.m}.`, `Numeradores novos: ${s.nums.join(", ")}.`, `Junte tudo sobre ${s.m}: ${fr(s.conta, s.m)} = ${fr(fmt(s.tot), s.m)}.`, `Simplificando: ${frS(s.tot, s.m)}.`], vis: [tab(fs, s.m)] }); }
+      const [x, y] = r.pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [3, 8], [2, 7], [5, 6]]), [u, v] = r.pick([[1, 3], [1, 4], [1, 6], [1, 5], [2, 9], [1, 8]]);
+      if (x / y + u / v >= 1 || y === v) return G.fSoma(r, h, nv);
+      const quem = r.pick([["Uma pizza foi dividida. João comeu", "e Maria comeu", "Que fração da pizza sobrou?"], ["De uma caixa d'água cheia, gastaram", "de manhã e", "à tarde. Que fração da caixa ainda tem água?"], ["Do salário, Ana gasta", "com aluguel e", "com transporte. Que fração do salário sobra?"]]);
+      const m = mmc(y, v), usa = x * m / y + u * m / v, sob = m - usa;
+      return Object.assign(frac(sob, m, "", `${quem[0]} ${fr(x, y)} ${quem[1]} ${fr(u, v)}${quem[0].startsWith("De") ? "" : ""}. ${quem[2]}`), { dica: "O todo vale 1 (= MMC/MMC). Some o que foi usado e tire do todo.",
+        como: ["O inteiro é 1, que pode ser escrito como qualquer n/n.", "Some as partes usadas (MMC dos denominadores).", "Sobra = 1 − usado."],
+        passos: [`MMC(${y}, ${v}) = ${m}: ${fr(x, y)} = ${fr(x * m / y, m)} e ${fr(u, v)} = ${fr(u * m / v, m)}.`, `Usado: ${fr(usa, m)}.`, `Sobra: ${fr(m, m)} − ${fr(usa, m)} = ${fr(sob, m)}${mdc(sob, m) > 1 ? " = " + frS(sob, m) : ""}.`],
+        vis: [{ t: "barras", fr: [[x * m / y, m, `${x}/${y}`], [u * m / v, m, `${u}/${v}`, "b"], [sob, m, "sobra", "a"]] }] });
+    }),
+    fMultDiv: comNiveis((r, h, nv) => {
+      if (nv === 3) { const k = r.int(0, 2);
+        if (k === 0) { const [p, q] = r.pick([[1, 4], [1, 5], [1, 3], [2, 5], [3, 10]]);
+          const L = r.pick([[3, 2], [5, 2], [9, 4], [12, 5], [6, 5]]), n = (L[0] / L[1]) / (p / q);
+          if (!Number.isInteger(n)) return G.fMultDiv(r, h, nv);
+          return Object.assign(num(`Uma garrafa tem ${fr(L[0], L[1])} litro de suco. Quantos copos de ${fr(p, q)} de litro dá para encher?`, n, ""), { dica: `Quantas vezes ${fr(p, q)} cabe em ${fr(L[0], L[1])}? Isso é divisão.`,
+            como: ["\"Quantas vezes cabe\" é divisão.", "Dividir fração: mantém a primeira e multiplica pelo inverso da segunda."],
+            passos: [`${fr(L[0], L[1])} ÷ ${fr(p, q)} = ${fr(L[0], L[1])} × ${fr(q, p)}.`, `= ${fr(L[0] * q, L[1] * p)} = ${n} copos.`] }); }
+        if (k === 1) { const [a, b] = r.pick([[2, 3], [3, 5], [3, 4], [4, 5], [5, 8]]), [c, d] = r.pick([[1, 2], [2, 3], [3, 4], [1, 3], [3, 5]]);
+          return Object.assign(frac(a * c, b * d, "", `Numa escola, ${fr(a, b)} dos alunos são do turno da manhã e, desses, ${fr(c, d)} usam ônibus. Que fração do total de alunos é da manhã e usa ônibus?`), { dica: `"${fr(c, d)} de ${fr(a, b)}": o "de" vira multiplicação.`,
+            como: ["Fração de fração: o \"de\" é multiplicação.", "Multiplique em linha (cima × cima, baixo × baixo) e simplifique."],
+            passos: [`${fr(c, d)} de ${fr(a, b)} = ${fr(c, d)} × ${fr(a, b)}.`, `= ${fr(a * c, b * d)}${mdc(a * c, b * d) > 1 ? " = " + frS(a * c, b * d) : ""}.`], vis: [{ t: "barras", fr: [[a * d, b * d, `${a}/${b} manhã`], [a * c, b * d, "manhã e ônibus", "b"]] }] }); }
+        const [a, b] = r.pick([[3, 4], [2, 3], [5, 6], [4, 5]]), n = r.int(3, 8);
+        return Object.assign(frac(a, b * n, "", `Um terreno de ${fr(a, b)} de hectare será dividido em ${n} lotes iguais. Que fração do hectare terá cada lote?`), { dica: `Dividir por ${n} é o mesmo que multiplicar por ${fr(1, n)}.`,
+          como: ["Dividir em partes iguais é divisão.", `Fração ÷ inteiro: multiplique o denominador pelo inteiro (÷ ${n} = × ${fr(1, n)}).`],
+          passos: [`${fr(a, b)} ÷ ${n} = ${fr(a, b)} × ${fr(1, n)} = ${fr(a, b * n)}${mdc(a, b * n) > 1 ? " = " + frS(a, b * n) : ""}.`] }); }
+      const a = r.int(1, 9), b = r.int(2, 9), c = r.int(1, 9), d = r.int(2, 9), vezes = r.f() < 0.5;
+      if (nv === 2 && r.f() < 0.5) { /* simplificação cruzada com números maiores */
+        const p = r.int(2, 6), q = r.int(2, 6), A = a * p, D = d * p, C = c * q, B = b * q;
+        return Object.assign(frac(A * C, B * D, "", `${fr(A, B)} × ${fr(C, D)} (simplifique)`), { dica: `Antes de multiplicar, simplifique cruzado: ${A} com ${D}, e ${C} com ${B}.`,
+          como: ["Multiplicação de frações: cima × cima e baixo × baixo.", "Com números grandes, simplifique antes: um numerador com o denominador da outra fração (cruzado)."],
+          passos: [`Cruzado: ${A} e ${D} dividem por ${mdc(A, D)}; ${C} e ${B} dividem por ${mdc(C, B)}.`, `Fica ${fr(A / mdc(A, D), B / mdc(C, B))} × ${fr(C / mdc(C, B), D / mdc(A, D))} = ${frS(A * C, B * D)}.`, `Sem simplificar antes: ${fr(A * C, B * D)}, que dá o mesmo depois de simplificar, com mais trabalho.`] }); }
+      return vezes ? Object.assign(frac(a * c, b * d, "", `${fr(a, b)} × ${fr(c, d)} (simplifique)`), { dica: "Multiplique em linha: cima com cima, baixo com baixo.",
+          como: ["Multiplicação: numerador × numerador e denominador × denominador.", "Aqui NÃO precisa de MMC (isso é só para somar e subtrair).", "Simplifique no fim (ou cruzado, antes)."],
+          passos: [`(${a} × ${c}) / (${b} × ${d}) = ${fr(a * c, b * d)}.`, mdc(a * c, b * d) > 1 ? `Simplificando: ${frS(a * c, b * d)}.` : "Já está irredutível."], vis: a <= b && c <= d ? [{ t: "barras", fr: [[a * d, b * d, `${a}/${b}`], [a * c, b * d, `${c}/${d} disso`, "b"]] }] : [] })
+        : Object.assign(frac(a * d, b * c, "", `${fr(a, b)} ÷ ${fr(c, d)} (simplifique)`), { dica: `Troque a divisão por multiplicação pelo inverso de ${fr(c, d)}.`,
+          como: ["Divisão: mantém a primeira e multiplica pelo inverso da segunda (vira a segunda de cabeça para baixo).", "Por quê: dividir por c/d é perguntar quantos c/d cabem; isso é o mesmo que multiplicar por d/c."],
+          passos: [`${fr(a, b)} ÷ ${fr(c, d)} = ${fr(a, b)} × ${fr(d, c)}.`, `= ${fr(a * d, b * c)}${mdc(a * d, b * c) > 1 ? " = " + frS(a * d, b * c) : ""}.`] });
+    }),
+    fSimplif: comNiveis((r, h, nv) => {
+      let p = r.int(1, 9), q = r.int(2, 11); while (mdc(p, q) !== 1 || p >= q) { p = r.int(1, 9); q = r.int(2, 12); }
+      if (nv === 3) { const k = r.int(0, 1);
+        if (k === 0) { const tot = r.pick([40, 60, 80, 120, 150, 180]), b = r.pick([3, 4, 5, 6, 10].filter(x => tot % x === 0)); let a = r.int(1, b - 1); while (mdc(a, b) !== 1) a = r.int(1, b - 1);
+          const ac = tot / b * a;
+          return Object.assign(frac(ac, tot, "", `Num simulado de ${tot} questões, você acertou ${ac}. Que fração irredutível das questões você acertou?`, { soFracao: true }), { dica: `Escreva ${fr(ac, tot)} e divida em cima e embaixo pelo MDC.`,
+            como: ["Acertos sobre o total vira fração.", "Simplifique dividindo em cima e embaixo pelo mesmo número (de preferência o MDC, de uma vez)."],
+            passos: [`Fração: ${fr(ac, tot)}.`, `MDC(${ac}, ${tot}) = ${mdc(ac, tot)}.`, `${ac} ÷ ${mdc(ac, tot)} = ${a} e ${tot} ÷ ${mdc(ac, tot)} = ${b}: ${fr(a, b)}.`], vis: [{ t: "barras", cmp: true, fr: [[ac, tot, `${ac}/${tot}`], [a, b, `${a}/${b}`, "b"]] }] }); }
+        const fs = []; while (fs.length < 4) { let a = r.int(1, 11), b = r.int(a + 1, 13); if (mdc(a, b) === 1 && !fs.some(([x, y]) => Math.abs(x / y - a / b) < 0.02)) fs.push([a, b]); }
+        const ord = fs.slice().sort((x, y) => y[0] / y[1] - x[0] / x[1]), quer = r.f() < 0.5 ? "maior" : "menor", alvo = quer === "maior" ? ord[0] : ord[3], m = fs.map(f => f[1]).reduce(mmc);
+        const porque = {}; fs.forEach(([a, b]) => (porque[`${a}/${b}`] = `${a}/${b} = ${fmt(a / b, 3)}${m <= 400 ? " = " + (m / b * a) + "/" + m : ""}`));
+        return Object.assign(alt(r, `Quatro amigos fizeram o mesmo simulado. As frações de acertos foram ${fs.map(([a, b]) => fr(a, b)).join(", ")}. Qual foi a ${quer} fração de acertos?`, `${alvo[0]}/${alvo[1]}`, fs.filter(f => f !== alvo).map(([a, b]) => `${a}/${b}`), ""), { porque, dica: "Transforme todas em decimal (divida) ou ponha todas no mesmo denominador.",
+          como: ["Para comparar frações: mesmo denominador (MMC) ou todas em decimal.", "Com denominadores iguais, maior numerador = maior fração."],
+          passos: [`Em decimal: ${fs.map(([a, b]) => `${a}/${b} ≈ ${fmt(a / b, 3)}`).join("; ")}.`, `A ${quer} é ${fr(alvo[0], alvo[1])}.`], vis: [{ t: "barras", fr: fs.map(([a, b], i) => [a, b, `${a}/${b}`, [alvo[0], alvo[1]] + "" === [a, b] + "" ? "b" : "a"]) }] }); }
+      const k = nv === 1 ? r.int(2, 6) : r.int(6, 18);
+      if (nv === 1 || r.f() < 0.6) return Object.assign(frac(p, q, "", `Simplifique ${fr(p * k, q * k)} até a forma irredutível.`, { soFracao: true }), { dica: nv === 1 ? "Os dois são pares? Divididos por 3? Comece por aí." : `Ache o MDC de ${p * k} e ${q * k} e divida de uma vez.`,
+        como: ["Simplificar = dividir em cima e embaixo pelo mesmo número. O valor não muda (a barra pinta o mesmo tamanho).", "Vá dividindo por 2, 3, 5… até não dar mais, ou divida direto pelo MDC.", "Irredutível: em cima e embaixo não têm mais divisor comum."],
+        passos: nv === 1 ? [`${p * k} e ${q * k} dividem por ${k}.`, `${p * k} ÷ ${k} = ${p} e ${q * k} ÷ ${k} = ${q}: ${fr(p, q)}.`] : [`MDC(${p * k}, ${q * k}) = ${k} (${fatStr(p * k)} e ${fatStr(q * k)}).`, `Dividindo os dois por ${k}: ${fr(p, q)}.`, `Por etapas também dá: ${fatores(k).map((f, i, l) => { const kk = l.slice(0, i + 1).reduce((x, y) => x * y, 1); return fr(p * k / kk, q * k / kk); }).join(" → ")}.`],
+        vis: [{ t: "barras", cmp: true, fr: [[p * k, q * k, `${p * k}/${q * k}`], [p, q, `${p}/${q}`, "b"]] }] });
+      return Object.assign(num(`${fr(p, q)} = ${fr("x", q * k)}. Quanto vale x?`, p * k, ""), { dica: `Por quanto o ${q} foi multiplicado para virar ${q * k}?`,
+        como: ["Frações equivalentes: o que se faz embaixo, se faz em cima.", "Descubra o fator que transformou um denominador no outro."],
+        passos: [`${q * k} ÷ ${q} = ${k}: o denominador foi multiplicado por ${k}.`, `x = ${p} × ${k} = ${p * k}.`] });
+    }),
+    fDeQtd: comNiveis((r, h, nv) => {
+      const b = r.int(2, 9), a = r.int(1, b - 1);
+      if (nv === 1) { const n = b * r.int(3, 40);
+        return Object.assign(num(`Quanto é ${fr(a, b)} de ${n}?`, a * n / b, ""), { dica: `Primeiro ache ${fr(1, b)} de ${n} (divida por ${b}).`,
+          como: ["Denominador: em quantas partes iguais dividir.", "Numerador: quantas dessas partes pegar.", "Então: divida pelo de baixo e multiplique pelo de cima."],
+          passos: [`${fr(1, b)} de ${n} = ${n} ÷ ${b} = ${n / b}.`, `${fr(a, b)} de ${n} = ${a} × ${n / b} = ${a * n / b}.`], vis: [{ t: "barras", fr: [[a, b, `${a}/${b}`]] }] }); }
+      if (nv === 2) { if (r.f() < 0.5) { const res = a * r.int(3, 30);
+          return Object.assign(num(`${fr(a, b)} de um número é ${res}. Que número é esse?`, res / a * b, ""), { dica: `Se ${a} parte${a > 1 ? "s valem" : " vale"} ${res}, quanto vale 1 parte?`,
+            como: ["Caminho de volta: descubra quanto vale uma parte e depois o inteiro.", `O inteiro tem ${b} partes.`],
+            passos: [`${a} parte${a > 1 ? "s" : ""} = ${res}, então 1 parte = ${res} ÷ ${a} = ${res / a}.`, `Inteiro = ${b} partes = ${b} × ${res / a} = ${res / a * b}.`], vis: [{ t: "barras", fr: [[a, b, `${a}/${b}`]] }] }); }
+        const [p, q] = r.pick([[1, 3], [1, 4], [2, 5], [1, 5]]), [u, v] = r.pick([[1, 2], [1, 4], [1, 3], [3, 4]]), n = q * v * r.int(2, 12), gasto1 = n * p / q, resto = n - gasto1, gasto2 = resto * u / v;
+        return Object.assign(num(`Você tinha R$ ${n}. Gastou ${fr(p, q)} no mercado e depois ${fr(u, v)} do que sobrou na farmácia. Quantos reais sobraram?`, resto - gasto2, ""), { dica: "Cuidado: a segunda fração é do que SOBROU, não do total.",
+          como: ["Faça em etapas: o \"do que sobrou\" muda o todo.", "Primeira etapa sobre o total; segunda sobre a sobra."],
+          passos: [`Mercado: ${fr(p, q)} de ${n} = ${gasto1}. Sobra ${resto}.`, `Farmácia: ${fr(u, v)} de ${resto} = ${gasto2}.`, `Sobram ${resto} − ${gasto2} = ${resto - gasto2} reais.`, `Pegadinha: ${fr(u, v)} do total seria ${n * u / v}, outra conta.`] }); }
+      const sal = r.pick([1800, 2400, 3000, 3600]), [p, q] = r.pick([[1, 4], [1, 3], [3, 10], [1, 5]]), [u, v] = r.pick([[2, 5], [1, 3], [1, 2], [3, 8]]);
+      const al = sal * p / q, resto = sal - al, mer = resto * u / v; if (!Number.isInteger(al) || !Number.isInteger(mer)) return G.fDeQtd(r, h, nv);
+      const pede = r.int(0, 1);
+      return Object.assign(num(`Um trabalhador recebe R$ ${fmt(sal)}. Gasta ${fr(p, q)} com aluguel e ${fr(u, v)} do restante com mercado. ${pede ? "Quanto ele gasta com mercado, em reais?" : "Quanto sobra depois desses gastos, em reais?"}`, pede ? mer : resto - mer, ""), { dica: "Aluguel sai do salário; mercado sai do que sobrou do aluguel.",
+        como: ["Leia com cuidado de que todo cada fração é.", "Faça em etapas e anote a sobra de cada etapa."],
+        passos: [`Aluguel: ${fr(p, q)} de ${fmt(sal)} = ${fmt(al)}. Sobra ${fmt(resto)}.`, `Mercado: ${fr(u, v)} de ${fmt(resto)} = ${fmt(mer)}.`, pede ? `Mercado = R$ ${fmt(mer)} (que é ${frS(mer, sal)} do salário).` : `Sobra: ${fmt(resto)} − ${fmt(mer)} = R$ ${fmt(resto - mer)}.`],
+        vis: [{ t: "colunas", rot: ["Salário", "Aluguel", "Mercado", "Sobra"], val: [sal, al, mer, resto - mer], foco: pede ? 2 : 3 }] });
+    }),
+    fExpr: comNiveis((r, h, nv) => {
+      const a = r.int(1, 5), b = r.int(2, 6), c = r.int(1, 5), d = r.int(2, 6), e = r.int(1, 5), f = r.int(e + 1, 8);
+      if (nv === 1) { const pn = c * e, pd = d * f, n = a * pd + pn * b, den = b * pd;
+        return Object.assign(frac(n, den, "", `${fr(a, b)} + ${fr(c, d)} × ${fr(e, f)} (simplifique)`), { dica: "Multiplicação antes da soma, como com números inteiros.",
+          como: ["A ordem das operações vale para frações: × e ÷ antes de + e −.", "Multiplicação: em linha. Soma: MMC."],
+          passos: [`${fr(c, d)} × ${fr(e, f)} = ${fr(pn, pd)}${mdc(pn, pd) > 1 ? " = " + frS(pn, pd) : ""}.`, `${fr(a, b)} + ${frS(pn, pd)} = ${frS(n, den)}.`, `Erro comum: somar primeiro, (${fr(a, b)} + ${fr(c, d)}) × ${fr(e, f)}, dá ${frS((a * d + c * b) * e, b * d * f)}.`] }); }
+      if (nv === 2) { const n1 = a * d + c * b, d1 = b * d, n = n1 * f, den = d1 * e;
+        return Object.assign(frac(n, den, "", `(${fr(a, b)} + ${fr(c, d)}) ÷ ${fr(e, f)} (simplifique)`), { dica: "Resolva o parêntese, depois divida (inverso da segunda).",
+          como: ["Parênteses primeiro.", "Divisão: multiplique pelo inverso."],
+          passos: [`Parêntese: ${fr(a, b)} + ${fr(c, d)} = ${frS(n1, d1)}.`, `÷ ${fr(e, f)} = × ${fr(f, e)}: ${frS(n1, d1)} × ${fr(f, e)} = ${frS(n, den)}.`] }); }
+      const [p, q] = r.pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]), [s, t] = r.pick([[1, 3], [1, 6], [1, 4], [1, 5]]), [u, v] = r.pick([[1, 6], [1, 4], [1, 3], [2, 9]]);
+      const cimaN = p * t + s * q, cimaD = q * t, baixoN = v - u, baixoD = v; if (baixoN <= 0) return G.fExpr(r, h, nv);
+      const n = cimaN * baixoD, den = cimaD * baixoN;
+      return Object.assign(frac(n, den, "", `Calcule (${fr(p, q)} + ${fr(s, t)}) ÷ (1 − ${fr(u, v)}), a "fração de frações" que costuma aparecer empilhada. (simplifique)`), { dica: "Resolva o de cima e o de baixo separados. Depois, de cima ÷ de baixo.",
+        como: ["Fração de frações (uma em cima da outra) é uma divisão: (andar de cima) ÷ (andar de baixo).", "Resolva cada andar separado e só no fim divida."],
+        passos: [`Em cima: ${fr(p, q)} + ${fr(s, t)} = ${frS(cimaN, cimaD)}.`, `Embaixo: 1 − ${fr(u, v)} = ${frS(baixoN, baixoD)}.`, `Divida: ${frS(cimaN, cimaD)} ÷ ${frS(baixoN, baixoD)} = ${frS(cimaN, cimaD)} × ${frS(baixoD, baixoN)} = ${frS(n, den)}.`] });
+    }),
     /* ================= Potenciação e radiciação ================= */
     pProp(r) { const b = r.pick([2, 3, 5, 10, "a", "x"]), m = r.int(2, 9), n = r.int(2, 9), k = r.int(0, 2);
       if (k === 0) return num(`${b}${sup(m)} · ${b}${sup(n)} = ${b}^? (diga o expoente)`, m + n, `Multiplicação de mesma base: conserva a base e SOMA os expoentes. ${m} + ${n} = ${m + n}.`);

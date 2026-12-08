@@ -211,7 +211,7 @@
     if (ex.dica) ex.dica = sinais(ex.dica);
     if (ex.como) ex.como = ex.como.map(sinais);
     if (ex.passos) ex.passos = ex.passos.map(sinais);
-    if (ex.porque) { const o = {}; for (const k of Object.keys(ex.porque)) o[k] = sinais(ex.porque[k]); ex.porque = o; }
+    if (ex.porque) { const o = {}; for (const k of Object.keys(ex.porque)) if (!ex.alts || ex.alts.includes(k)) o[k] = sinais(ex.porque[k]); ex.porque = o; }
     if (!ex.t) ex.t = ex.alts ? "alt" : "num";
     return ex;
   }
@@ -233,7 +233,8 @@
   }
   /* ---------- sessão sem repetição ---------- */
   const resposta = ex => (ex.t === "alt" ? ex.alts[ex.c] : ex.t === "frac" ? fracStr(ex.r[0], ex.r[1]) : fmt(ex.r));
-  const chave = ex => plano(ex.p) + "|" + resposta(ex);
+  /* mesma pergunta com as mesmas alternativas (ou a mesma resposta, nas de digitar) conta como repetida */
+  const chave = ex => plano(ex.p) + "|" + (ex.alts ? ex.alts.map(plano).sort().join("¦") : resposta(ex));
   /* aceita o exercício? não repete enunciado+resposta, nem a resposta do anterior, nem a mesma resposta muitas vezes */
   function cabe(ex, l, n, estrito) {
     if (l.some(x => chave(x) === chave(ex) || plano(x.p) === plano(ex.p) && !ex.alts)) return false;
@@ -276,7 +277,7 @@
 
   const api = { MODO, MODOS, modoDe, requisitos, MINQ_MODO, CRIT, estadoTreino, precisaOutroDia, estadoCard, registro, limparHab, mesclarHab,
     ler, conferir, fmt, dinheiro, fracStr, mdc, mmc, rng, GEN, registrar, gerar, lista, alternativas, somaDia, H,
-    fr, plano, comNiveis, temNiveis, NIVEL, nivelInicial, nivelAgora, resposta, sessao, ajustar };
+    fr, plano, comNiveis, temNiveis, NIVEL, nivelInicial, nivelAgora, resposta, chave, sessao, ajustar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Exercicios = api;
 })(typeof window !== "undefined" ? window : this);
