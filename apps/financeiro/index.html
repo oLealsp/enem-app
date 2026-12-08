@@ -119,7 +119,8 @@ th:first-child,td:first-child{text-align:left} th{font-size:12.5px;color:var(--m
 .txt{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 pre.ex{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;white-space:pre-wrap;color:var(--muted)}
-#aviso{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:90;max-width:calc(100vw - 32px)}
+#aviso button{margin-left:6px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
+#aviso{position:fixed;left:50%;width:max-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:90;max-width:calc(100vw - 32px)}
 @media (max-width:860px){.xgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div{border-left:0;border-top:1px solid var(--line)}.hero>div:first-child{border-top:0}.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.item{grid-template-columns:auto minmax(0,1fr) 32px;gap:2px 6px}.item.semtg,.item.faixa{grid-template-columns:minmax(0,1fr) 32px}
@@ -268,6 +269,7 @@ details.como summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
       <p class="lbl">Saldo hoje</p>
       <p id="hSaldo" class="big"></p>
       <p class="line" id="hLim"></p>
+      <p class="line" id="hEm"></p>
       <div class="meter" aria-hidden="true" id="hMeterW"><i id="hMeter"></i></div>
       <div class="hero-acoes"><button class="btn pri" type="button" data-ir="mes">Contas do mês</button><button class="btn ghostiv" type="button" data-ir="planejar">Ajustar valores</button></div>
     </section>
@@ -439,14 +441,20 @@ const CORES_FIN=["#D9B45A","#E9DFC4","#7CC49A","#F0D58C"];
 const VISTO={};
 function contarInicio(){if(!C)return;[["hSaldo",S.saldo],["saldoPior",C.pior]].forEach(([id,v])=>{const el=$(id),a=VISTO[id];VISTO[id]=v;cancelAnimationFrame(el._raf);if(a===undefined||a===v||MV.parado())return;
   const t0=performance.now(),passo=t=>{const k=Math.min(1,(t-t0)/650);el.textContent=F.fmt(a+(v-a)*MV.suave(k));if(k<1)el._raf=requestAnimationFrame(passo)};el._raf=requestAnimationFrame(passo)})}
-function aviso(t){const a=$("aviso");a.textContent=t;a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,3500)}
+function aviso(t,acao){const a=$("aviso");a.textContent=t;
+  if(acao){const b=document.createElement("button");b.type="button";b.textContent=acao.t;b.onclick=()=>{a.hidden=true;acao.f()};a.append(" ",b)}
+  a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,acao?7000:3500)}
+/* saldo de hoje acompanha o mês (08/12/2026): conta deste mês marcada paga sai do saldo, renda recebida entra.
+   O aviso mostra o valor e deixa voltar, para quando o saldo digitado já tinha esse dinheiro. */
+function mexeSaldo(delta,texto,volta){if(!delta)return;S.saldo+=delta;S.saldoEm=F.isoHoje();changed();
+  aviso(texto+": "+((delta>0?"+":"−")+F.fmt(Math.abs(delta))).replace(/\s/g,"\u00a0")+" no saldo",{t:volta,f:()=>{S.saldo-=delta;changed();aviso("Saldo voltou para "+F.fmt(S.saldo))}})}
 
 /* ---------- campos ---------- */
 const CAMPOS=["saldo","extra","dia","limite","meta"];
 const val=k=>k==="meta"?S.meta.v:S[k];
 const setVal=(k,v)=>{if(k==="meta")S.meta.v=v;else S[k]=v};
 CAMPOS.forEach(k=>{const el=$("f-"+k);
-  el.addEventListener("input",()=>{setVal(k,F.parseValor(el.value));changed(true)});
+  el.addEventListener("input",()=>{setVal(k,F.parseValor(el.value));if(k==="saldo")S.saldoEm=F.isoHoje();changed(true)});
   el.addEventListener("blur",()=>{el.value=F.simples(val(k))})});
 $("f-juros").addEventListener("input",()=>{const n=parseFloat($("f-juros").value.replace(",","."));S.juros=isFinite(n)?Math.max(0,Math.min(30,n)):0;changed(true)});
 $("f-juros").addEventListener("blur",()=>{$("f-juros").value=String(S.juros).replace(".",",")});
@@ -661,7 +669,10 @@ function buildMes(){
     const w=document.createElement("div");w.className="rowin";
     w.innerHTML='<label class="lab" for="m-'+esc(r.id)+'"><span>'+esc(r.n||"Renda")+'</span><small>previsto '+F.fmt(r.v)+'</small></label><div class="inp"><span>R$</span><input id="m-'+esc(r.id)+'" inputmode="decimal" autocomplete="off" placeholder="realizado"></div>';
     const inp=w.querySelector("input");inp.value=d.rec[r.id]||"";
+    let antes=F.parseValor(d.rec[r.id]||"");
     inp.addEventListener("input",()=>{d.rec[r.id]=inp.value.slice(0,20);changed(true)});
+    inp.addEventListener("change",()=>{const agora=F.parseValor(d.rec[r.id]||""),dif=agora-antes;antes=agora;
+      if(ym===hojeYM()&&dif)mexeSaldo(dif,(dif>0?"Recebido":"Corrigido")+" · "+(r.n||"renda"),dif>0?"Não somar":"Não tirar")});
     el.appendChild(w)};
   /* cada conta: marcar paga; ✎ abre valor deste mês e observação (07/12/2026) */
   const checkRow=c=>{
@@ -673,6 +684,7 @@ function buildMes(){
     const ed=document.createElement("button");ed.type="button";ed.className="x ed";ed.textContent="✎";ed.setAttribute("aria-label","Valor deste mês e observação de "+c.n);ed.setAttribute("aria-expanded",String(mAbertos.has(c.id)));
     ed.addEventListener("click",e=>{e.preventDefault();if(mAbertos.has(c.id))mAbertos.delete(c.id);else mAbertos.add(c.id);buildMes()});
     i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed();
+      if(ym===hojeYM()){const v=F.hiNoMes(S,c.f,ym);mexeSaldo(i.checked?-v:v,c.n+(i.checked?" paga":" desmarcada"),i.checked?"Não descontar":"Não devolver")}
       if(i.checked){MV.pop(l);MV.vibrar(12);const ck=checks(ym);if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}});
     l.append(i,t,ed);w.appendChild(l);
     if(mAbertos.has(c.id)){
@@ -683,12 +695,16 @@ function buildMes(){
       const vi=box.querySelector(".mv-v"),oi=box.querySelector(".mv-o");
       vi.value=F.simples(vm===null?F.hiNoMes(S,f,ym):vm);vi.setAttribute("aria-label","Valor de "+c.n+" em "+F.nomeMes(ym));oi.value=ob;
       box.querySelector('[data-mv="pago"]').addEventListener("click",()=>{
-        const v=Math.max(0,F.parseValor(vi.value));if(!d.val)d.val={};if(!d.obs)d.obs={};
+        const v=Math.max(0,F.parseValor(vi.value)),velho=F.hiNoMes(S,f,ym),jaPago=!!d.pago[c.id];if(!d.val)d.val={};if(!d.obs)d.obs={};
         if(vm!==null||v!==F.hiNoMes(S,f,ym)||f.tipo==="variavel")d.val[c.id]=v;   // igual ao previsto fixo: não guarda nada
         const o=oi.value.trim().slice(0,200);if(o||d.obs[c.id])d.obs[c.id]=o;
         const novoPago=!d.pago[c.id];d.pago[c.id]=true;mAbertos.delete(c.id);builtTab=null;changed();
-        if(novoPago){MV.vibrar(12)}aviso(c.n+": "+F.fmt(v)+(novoPago?" · paga":" · salvo"))});
-      if(vm!==null)box.querySelector('[data-mv="prev"]').addEventListener("click",()=>{d.val[c.id]=null;mAbertos.delete(c.id);builtTab=null;changed()});
+        if(novoPago){MV.vibrar(12)}
+        const sai=ym!==hojeYM()?0:(jaPago?v-velho:v);
+        if(sai)mexeSaldo(-sai,c.n+": "+F.fmt(v)+(novoPago?" · paga":" · valor corrigido"),sai>0?"Não descontar":"Não devolver");
+        else aviso(c.n+": "+F.fmt(v)+(novoPago?" · paga":" · salvo"))});
+      if(vm!==null)box.querySelector('[data-mv="prev"]').addEventListener("click",()=>{const velho=F.hiNoMes(S,f,ym);d.val[c.id]=null;mAbertos.delete(c.id);builtTab=null;changed();
+        if(d.pago[c.id]&&ym===hojeYM()){const dif=F.hiNoMes(S,f,ym)-velho;if(dif)mexeSaldo(-dif,c.n+": voltou ao previsto",dif>0?"Não descontar":"Não devolver")}});
       w.appendChild(box);
     }
     el.appendChild(w)};
@@ -888,6 +904,7 @@ function paint(){
   setText($("hSaldo"),F.fmt(S.saldo));$("hSaldo").className="big "+(S.saldo<0?"bad":"good");
   const used=Math.max(0,-S.saldo);
   setText($("hLim"),S.limite>0?(used>0?"Limite usado "+F.fmt(used)+" de "+F.fmt(S.limite)+" · livre "+F.fmt(Math.max(0,S.limite-used)):"Fora do cheque especial"):(S.saldo<0?"Conta negativa":"Conta positiva"));
+  setText($("hEm"),!S.saldoEm?"":S.saldoEm===F.isoHoje()?"Atualizado hoje":"Atualizado em "+S.saldoEm.slice(8)+"/"+S.saldoEm.slice(5,7)+" · confira com o banco");
   $("hMeterW").hidden=!(S.limite>0);$("hMeter").style.width=(S.limite>0?Math.min(100,used/S.limite*100):0).toFixed(1)+"%";
   const fim=c.meses[c.N-1];
   setText($("lblFim"),F.nomeMes(fim)+", pior caso");setText($("tagPrev"),"até "+F.nomeMes(fim).toLowerCase());

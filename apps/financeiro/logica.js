@@ -297,12 +297,14 @@
   /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
      mais novo, que entra no fim (bug de 07/12/2026) */
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
     const o = padrao(); if (!src || typeof src !== "object") return o;
     if (src.tipo === "atlas-financeiro" && src.dados) src = src.dados;
     ["saldo", "extra", "limite", "dia"].forEach(k => { o[k] = cent(src[k]); });
+    /* saldoEm: dia em que o saldo de hoje foi digitado ou mexido pelas contas pagas (08/12/2026) */
+    o.saldoEm = okData(src.saldoEm) ? src.saldoEm : "";
     o.juros = num(src.juros) ? Math.max(0, Math.min(30, src.juros)) : 7;
     o.atualizado = num(src.atualizado) ? src.atualizado : 0;
     const mt = src.meta && typeof src.meta === "object" ? src.meta : {};
