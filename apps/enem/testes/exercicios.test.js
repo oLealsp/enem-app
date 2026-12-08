@@ -333,3 +333,12 @@ test("Soluções, estequiometria e orgânica: casos conhecidos", () => {
   assert.equal(E.resposta(acha("quFuncao", 3, /esterificação/)), "Éster");
   for (let s = 1; s < 400; s++) { const ex = E.gerar("quEsteq", s, 3); assert.ok(!/de (O₂|H₂|N₂|CH₄|C₃H₈|CO) com \d+% de pureza/.test(ex.p), "pureza só em reagente sólido ou líquido: " + ex.p); }
 });
+
+test("Operações básicas: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(E.resposta(acha("divResto", 3, /^Hoje é domingo\. .* daqui a 143 dias/)), "quarta", "143 = 20 semanas + 3 dias");
+  assert.equal(acha("div2", 3, /^2\.718 ÷ 9$/).r, 302, "zero no meio do quociente");
+  assert.equal(acha("divisib", 3, /^O número 3_20 é divisível por 9/).r, 4);
+  assert.equal(acha("mult2", 3, /84 × 101/).r, 8484);
+  for (let s = 1; s < 300; s++) { const ex = E.gerar("probMult", s, 3); if (/atacado/.test(ex.p)) assert.ok(ex.r > 0, "atacado sempre mais barato"); }
+});

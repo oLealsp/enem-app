@@ -111,24 +111,46 @@
       const n = r.int(3, 9) * 12, v1 = pv * n, v2 = pa * n;
       return nx(`Uma lata custa R$ ${pv} avulsa. No atacado, a caixa com 12 sai por ${dinheiro(pa * 12)}. Quanto se economiza comprando ${n} latas no atacado, em reais?`, r2(v1 - v2), { dica: "Calcule o preço de cada jeito e subtraia.", como, passos: [`Avulso: ${n} × ${pv} = ${fmt(v1)}.`, `Atacado: ${n / 12} caixas × ${dinheiro(pa * 12)} = ${dinheiro(v2)}.`, `Economia: ${dinheiro(v1)} − ${dinheiro(v2)} = ${dinheiro(r2(v1 - v2))}.`], vis: [{ t: "colunas", rot: ["avulso", "atacado"], val: [v1, r2(v2)], foco: 1 }] });
     }),
-    divResto(r) { const d = r.int(3, 9), q = r.int(12, 140), s = r.int(1, d - 1), n = d * q + s, pedeResto = r.f() < 0.5;
-      return num(`${fmt(n)} ÷ ${d}: qual é o ${pedeResto ? "resto" : "quociente (parte inteira)"}?`, pedeResto ? s : q, `${d} × ${q} = ${fmt(d * q)} e ${fmt(n)} − ${fmt(d * q)} = ${s}. Quociente ${q}, resto ${s}. Prova: ${d} × ${q} + ${s} = ${fmt(n)}.`); },
-    div2(r) { const d = r.int(12, 48), q = r.int(6, 99), n = d * q;
-      return num(`${fmt(n)} ÷ ${d}`, q, `Estime: ${d} cabe quantas vezes nas primeiras casas de ${fmt(n)}? Vá casa por casa, multiplicando e subtraindo. Prova: ${d} × ${q} = ${fmt(n)}.`); },
-    divisib(r) { const k = r.pick([2, 3, 5, 9, 10]), ok = k * r.int(12, 1100);
-      const errs = []; while (errs.length < 4) { const x = r.int(100, 9999); if (x % k && !errs.includes(x) && x !== ok) errs.push(x); }
-      const regra = { 2: "termina em número par (0, 2, 4, 6, 8)", 3: "a soma dos algarismos é múltipla de 3", 5: "termina em 0 ou 5", 9: "a soma dos algarismos é múltipla de 9", 10: "termina em 0" }[k];
-      const soma = String(ok).split("").reduce((a, c) => a + +c, 0);
-      return alt(r, `Qual destes números é divisível por ${k}?`, fmt(ok), errs.map(x => fmt(x)), `Divisível por ${k}: ${regra}. ${fmt(ok)}${k === 3 || k === 9 ? ": soma dos algarismos = " + soma : ""}.`); },
-    probDiv(r) {
-      const k = r.int(0, 2);
-      if (k === 0) { const l = r.pick([12, 15, 16, 20]), n = l * r.int(2, 6) + r.int(1, l - 1), v = Math.ceil(n / l);
-        return num(`${n} pessoas vão viajar em vans de ${l} lugares. Quantas vans são necessárias, no mínimo?`, v, `${n} ÷ ${l} = ${Math.floor(n / l)} e sobra ${n % l}. Quem sobra também precisa ir: ${v} vans (arredonde para cima).`); }
-      if (k === 1) { const p = r.int(3, 8), v = r.int(25, 240), t = p * v;
-        return num(`Uma conta de R$ ${fmt(t)} vai ser dividida igualmente entre ${p} amigos. Quanto paga cada um, em reais?`, v, `${fmt(t)} ÷ ${p} = ${v} reais.`); }
-      const c = r.pick([6, 8, 12, 24]), n = c * r.int(5, 40) + r.int(1, c - 1);
-      return num(`Uma fábrica produziu ${n} ovos de chocolate e embala ${c} por caixa. Quantas caixas ficam completas?`, Math.floor(n / c), `${n} ÷ ${c} = ${Math.floor(n / c)}, com resto ${n % c}. Só contam as caixas cheias: ${Math.floor(n / c)}.`);
-    },
+    /* ---- divisão (3 níveis) ---- */
+    divResto: comNiveis((r, h, nv) => {
+      const como = ["Dividendo = divisor × quociente + resto (prova real).", "O resto é sempre menor que o divisor.", "Ciclos (dias da semana, voltas, filas que se repetem): o resto da divisão diz em que ponto do ciclo você para."];
+      if (nv === 3) { const D = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], hoje = r.int(0, 6), n = r.int(15, 400), c = D[(hoje + n) % 7];
+        return ax(r, `Hoje é ${D[hoje]}-feira`.replace("sábado-feira", "sábado").replace("domingo-feira", "domingo") + `. Que dia da semana será daqui a ${n} dias?`, c, D, { dica: "A semana se repete a cada 7 dias: só o resto de " + n + " ÷ 7 importa.", como, passos: [`${n} ÷ 7 = ${Math.floor(n / 7)} semanas completas e resto ${n % 7}.`, `As semanas completas voltam ao mesmo dia; ande ${n % 7} dia${n % 7 === 1 ? "" : "s"} a partir de ${D[hoje]}: ${c}.`], porque: Object.fromEntries(D.map((d, i) => [d, `Andaria ${(i - hoje + 7) % 7} dia(s), mas o resto é ${n % 7}.`])), vis: [] }); }
+      const d = nv === 1 ? r.int(3, 9) : r.int(12, 35), q = nv === 1 ? r.int(12, 140) : r.int(15, 90), s = r.int(1, d - 1), n = d * q + s, pedeResto = r.f() < 0.5;
+      return nx(`${fmt(n)} ÷ ${d}: qual é o ${pedeResto ? "resto" : "quociente (parte inteira)"}?`, pedeResto ? s : q, { dica: `Ache o maior múltiplo de ${d} que não passa de ${fmt(n)}.`, como, passos: [`${d} × ${q} = ${fmt(d * q)} (o próximo, ${d} × ${q + 1} = ${fmt(d * (q + 1))}, passa).`, `${fmt(n)} − ${fmt(d * q)} = ${s}: quociente ${q}, resto ${s}.`, `Prova: ${d} × ${q} + ${s} = ${fmt(n)}.`], vis: [] });
+    }),
+    div2: comNiveis((r, h, nv) => {
+      const como = ["Divida casa por casa, da esquerda para a direita: quantas vezes o divisor cabe, multiplica, subtrai e desce o próximo algarismo.", "Se o divisor não couber, escreva 0 no quociente e desça mais um algarismo (é aí que se erra).", "Confira: quociente × divisor = dividendo."];
+      if (nv === 1) { const d = r.int(2, 9), q = r.int(12, 99), n = d * q; return nx(`${fmt(n)} ÷ ${d}`, q, { dica: `Quantas vezes ${d} cabe em ${String(n).slice(0, String(n).length - 1)}?`, como, passos: [`Por partes: ${d} × ${q - q % 10} = ${d * (q - q % 10)}; sobram ${n - d * (q - q % 10)}, que é ${d} × ${q % 10}.`, `Quociente: ${q - q % 10} + ${q % 10} = ${q}.`, `Prova: ${d} × ${q} = ${fmt(n)}.`], vis: [] }); }
+      if (nv === 2) { const d = r.int(12, 48), q = r.int(21, 99), n = d * q; return nx(`${fmt(n)} ÷ ${d}`, q, { dica: `Estime: ${d} perto de ${Math.round(d / 10) * 10}.`, como, passos: [`${d} × ${q - q % 10} = ${fmt(d * (q - q % 10))}; sobram ${fmt(n - d * (q - q % 10))}.`, `${fmt(n - d * (q - q % 10))} ÷ ${d} = ${q % 10}.`, `Quociente: ${q}. Prova: ${d} × ${q} = ${fmt(n)}.`], vis: [] }); }
+      const d = r.int(3, 9), q = r.int(1, 9) * 100 + r.int(1, 9), n = d * q;
+      return nx(`${fmt(n)} ÷ ${d}`, q, { dica: "Atenção ao zero no meio do quociente.", como, passos: [`${d} × ${Math.floor(q / 100) * 100} = ${fmt(d * Math.floor(q / 100) * 100)}; sobram ${fmt(n - d * Math.floor(q / 100) * 100)}.`, `${fmt(n - d * Math.floor(q / 100) * 100)} ÷ ${d} = ${q % 100}, que tem um algarismo só: o quociente fica ${Math.floor(q / 100)}0${q % 100}.`, `Erro comum: esquecer o 0 e responder ${Math.floor(q / 100)}${q % 100}. Prova: ${d} × ${q} = ${fmt(n)}.`], vis: [] });
+    }),
+    divisib: comNiveis((r, h, nv) => {
+      const REG = { 2: "termina em número par (0, 2, 4, 6, 8)", 3: "a soma dos algarismos é múltipla de 3", 4: "os dois últimos algarismos formam um múltiplo de 4", 5: "termina em 0 ou 5", 6: "é divisível por 2 e por 3 ao mesmo tempo", 9: "a soma dos algarismos é múltipla de 9", 10: "termina em 0" };
+      const como = ["Por 2: par. Por 5: termina em 0 ou 5. Por 10: termina em 0.", "Por 3 e por 9: some os algarismos. Por 4: olhe os dois últimos algarismos.", "Por 6: precisa ser por 2 e por 3 juntos."];
+      const sa = n => String(n).split("").reduce((a, c) => a + +c, 0);
+      if (nv === 3) { const k = r.pick([3, 9]); let a, b, c, x; do { a = r.int(1, 9); b = r.int(0, 9); c = r.int(0, 9); x = (k - (a + b + c) % k) % k; } while (k === 9 && x === 0);
+        const forma = `${a}_${b}${c}`, soma = a + b + c, ok = Array.from({ length: 10 }, (_, y) => y).filter(y => (soma + y) % k === 0);
+        if (k === 3) return nx(`O número ${forma} é divisível por 3. Qual é o MENOR algarismo que pode ocupar o lugar do _?`, ok[0], { dica: "Some os algarismos que você conhece e veja quanto falta para um múltiplo de 3.", como, passos: [`Soma conhecida: ${a} + ${b} + ${c} = ${soma}.`, `Algarismos que servem: ${ok.join(", ")} (a soma vira múltiplo de 3).`, `O menor: ${ok[0]}.`], vis: [] });
+        return nx(`O número ${forma} é divisível por 9. Que algarismo ocupa o lugar do _?`, x, { dica: "A soma de todos os algarismos tem que dar múltiplo de 9.", como, passos: [`Soma conhecida: ${a} + ${b} + ${c} = ${soma}.`, `Próximo múltiplo de 9: ${soma + x}. Falta ${x}.`, `${a}${x}${b}${c}: soma ${soma + x}.`], vis: [] }); }
+      const k = nv === 1 ? r.pick([2, 5, 10]) : r.pick([3, 4, 6, 9]), ok = k * r.int(12, 1100);
+      const errs = []; while (errs.length < 4) { const x = nv === 2 && r.f() < 0.5 ? ok + r.pick([1, 2, k === 9 ? 3 : 1]) * r.pick([1, -1]) : r.int(100, 9999); if (x % k && !errs.includes(x) && x !== ok && x > 0) errs.push(x); }
+      const pq = n => k === 3 || k === 9 ? `soma dos algarismos ${sa(n)}${sa(n) % k ? "" : " ✓"}` : k === 4 ? `termina em ${String(n).slice(-2)}${+String(n).slice(-2) % 4 ? "" : " ✓"}` : k === 6 ? `${n % 2 ? "ímpar" : "par"}, soma ${sa(n)}` : `termina em ${n % 10}`;
+      return ax(r, `Qual destes números é divisível por ${k}?`, fmt(ok), errs.map(x => fmt(x)), { dica: `Regra do ${k}: ${REG[k]}.`, como, passos: [`Divisível por ${k}: ${REG[k]}.`, `${fmt(ok)}: ${pq(ok)}.`], porque: Object.fromEntries(errs.map(x => [fmt(x), pq(x) + ": não serve."])), vis: [] });
+    }),
+    probDiv: comNiveis((r, h, nv) => {
+      const como = ["Repartir igualmente ou \"quantos cabem\": divisão.", "Olhe o resto e o que a pergunta quer: arredondar para cima (todos precisam ir) ou para baixo (só caixas completas).", "Preço por unidade = preço ÷ quantidade: serve para comparar embalagens."];
+      if (nv === 1) { const p = r.int(3, 8), v = r.int(25, 240), t = p * v; return nx(`Uma conta de R$ ${fmt(t)} vai ser dividida igualmente entre ${p} amigos. Quanto paga cada um, em reais?`, v, { dica: "Repartir igualmente: divida.", como, passos: [`${fmt(t)} ÷ ${p} = ${v} reais.`, `Prova: ${p} × ${v} = ${fmt(t)}.`], vis: [] }); }
+      if (nv === 2) { if (r.f() < 0.5) { const l = r.pick([12, 15, 16, 20]), n = l * r.int(2, 6) + r.int(1, l - 1), v = Math.ceil(n / l);
+          return nx(`${n} pessoas vão viajar em vans de ${l} lugares. Quantas vans são necessárias, no mínimo?`, v, { dica: "Quem sobrar também precisa de lugar.", como, passos: [`${n} ÷ ${l} = ${Math.floor(n / l)}, resto ${n % l}.`, `${n % l === 1 ? "A pessoa que sobra precisa" : `As ${n % l} pessoas que sobram precisam`} de mais uma van: ${v}.`], vis: [] }); }
+        const c = r.pick([6, 8, 12, 24]), n = c * r.int(5, 40) + r.int(1, c - 1);
+        return nx(`Uma fábrica produziu ${n} ovos de chocolate e embala ${c} por caixa. Quantas caixas ficam completas?`, Math.floor(n / c), { dica: "Só contam as caixas cheias.", como, passos: [`${n} ÷ ${c} = ${Math.floor(n / c)}, resto ${n % c}.`, `${n % c === 1 ? "O 1 que sobra não enche" : `Os ${n % c} que sobram não enchem`} uma caixa: ${Math.floor(n / c)} completas.`], vis: [] }); }
+      if (r.f() < 0.5) { const [q1, p1] = [r.pick([2, 3, 4]), r.pick([6, 8, 9, 10])], [q2, p2] = [r.pick([5, 6, 8]), r.pick([14, 15, 18, 20, 22])], u1 = p1 / q1, u2 = p2 / q2, certa = u1 < u2 ? `${q1} unidades por R$ ${p1}` : u2 < u1 ? `${q2} unidades por R$ ${p2}` : "Saem pelo mesmo preço";
+        return ax(r, `Qual embalagem compensa mais: ${q1} unidades por R$ ${p1} ou ${q2} unidades por R$ ${p2}?`, certa, [`${q1} unidades por R$ ${p1}`, `${q2} unidades por R$ ${p2}`, "Saem pelo mesmo preço", "A maior sempre compensa"], { dica: "Ache o preço de uma unidade em cada.", como, passos: [`${p1} ÷ ${q1} = ${dinheiro(u1)} cada.`, `${p2} ÷ ${q2} = ${dinheiro(u2)} cada.`, `Mais barata por unidade: ${certa}.`], porque: { "A maior sempre compensa": "Nem sempre: compare o preço por unidade." }, vis: [{ t: "colunas", rot: [`${q1} un.`, `${q2} un.`], val: [r2(u1), r2(u2)], foco: u1 <= u2 ? 0 : 1, leg: "Preço por unidade, em reais." }] }); }
+      const km = r.int(30, 80) * 10, l = r.pick([25, 32, 40, 50]), kpl = km / l;
+      return nx(`Um carro rodou ${km} km e gastou ${l} litros de gasolina. Quantos km ele faz por litro? (até 2 casas)`, r2(kpl), { dica: "Consumo = distância ÷ litros.", como, passos: [`${km} ÷ ${l} = ${fmt(kpl, 2)} km/L.`], vis: [] }, 0.011);
+    }),
     ordemOps(r) {
       const k = r.int(0, 3), a = r.int(2, 20), b = r.int(2, 9), c = r.int(2, 9), d = r.int(1, 9);
       if (k === 0) return num(`${a} + ${b} × ${c}`, a + b * c, `Primeiro a multiplicação: ${b} × ${c} = ${b * c}. Depois a soma: ${a} + ${b * c} = ${a + b * c}.`);
