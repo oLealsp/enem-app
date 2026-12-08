@@ -536,3 +536,22 @@ test("Áreas e perímetros: casos conhecidos", () => {
   [ex] = acha("arAmpl", 3, /base aumentada em 20% e a altura reduzida em 20%/); assert.equal(ex.r, 4);
   [ex] = acha("arAmpl", 3, /escala 1:100\.000, uma fazenda ocupa (\d+) cm²/); assert.equal(ex.r, Number(E.plano(ex.p).match(/ocupa (\d+) cm²/)[1]), "1 cm² = 1 km²");
 });
+
+test("Geometria espacial: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(x => Number(x.replace(/\./g, "").replace(",", ".")))]; } throw new Error("não achou " + re); };
+  let [ex] = acha("spSolido", 2, /Quantas arestas tem um prisma hexagonal/); assert.equal(ex.r, 18);
+  [ex] = acha("spSolido", 2, /Quantas arestas tem uma pirâmide pentagonal/); assert.equal(ex.r, 10);
+  [ex] = acha("spSolido", 3, /planificação de um sólido tem 1 polígono de 5 lados e 5 triângulos/); assert.equal(E.resposta(ex), "Pirâmide pentagonal");
+  [ex] = acha("spSolido", 3, /Um prisma tem 24 arestas\. Quantas faces/); assert.equal(ex.r, 10);
+  [ex] = acha("spPrisma", 2, /π = 3\. Uma lata cilíndrica tem 10 cm de diâmetro e (\d+) cm de altura/); assert.equal(ex.r, 75 * Number(E.plano(ex.p).match(/e (\d+) cm de altura/)[1]), "usa o raio 5");
+  [ex] = acha("spPrisma", 3, /Todas as medidas de uma caixa foram multiplicadas por 2/); assert.equal(ex.r, 8);
+  [ex] = acha("spPrisma", 3, /O raio de uma lata cilíndrica foi multiplicado por 3/); assert.equal(ex.r, 9);
+  [ex] = acha("spPiram", 3, /lado da base 6 m, e a altura de cada face triangular \(o apótema da pirâmide\) mede 5 m/); assert.equal(ex.r, 48, "altura 4 por Pitágoras");
+  [ex] = acha("spPiram", 3, /casquinhas cônicas de mesmo raio e altura (\d+) cm/); { const H = Number(E.plano(ex.p).match(/altura (\d+) cm\. Quantas/)[1]), hc = Number(E.plano(ex.p).match(/mesmo raio e altura (\d+) cm/)[1]); assert.equal(ex.r, 3 * H / hc); }
+  [ex] = acha("spPiram", 2, /esfera de raio 3 cm/); assert.equal(ex.r, 108);
+  [ex] = acha("spCap", 2, /caixa-d'água tem 2 m × 1,5 m × 1 m/); assert.equal(ex.r, 3000);
+  [ex] = acha("spCap", 3, /piscina de 10 m × 5 m × 1,5 m .* 100 litros por minuto/); assert.equal(ex.r, 12.5);
+  [ex] = acha("spEuler", 2, /6 faces quadrangulares e 8 faces triangulares\. Quantas arestas/); assert.equal(ex.r, 24);
+  [ex] = acha("spEuler", 3, /12 faces pentagonais e 20 faces hexagonais\. Quantos vértices/); assert.equal(ex.r, 60, "bola de futebol");
+  [ex] = acha("spEuler", 3, /20 vértices, e de cada vértice saem 3 arestas\. Quantas faces/); assert.equal(ex.r, 12);
+});

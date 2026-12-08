@@ -314,6 +314,26 @@
         txt(cx + R / 2 + 10, cy + 18, s.lw || "R", { c: "v-rot v-a" }) + txt(cx - ri * 0.35 + 8, cy - ri * 0.35 - 8, s.lc || "r", { a: "start", c: "v-rot v-b" }); H = 160; }
     return svg(W, H, o, "figura plana");
   }
+  /* sólidos: tipo = cil | cone | piram | esfera | prisma (n lados da base); rr = rótulo do raio (ou da base), rh = rótulo da altura; nivel = fração cheia de água (cil/prisma) */
+  function desenhaSolido(s) {
+    const t = s.tipo, cx = 160; let o = "", H = 190;
+    const pont = (x1, y1, x2, y2, c) => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" class="${c || "v-eixo"}" stroke-dasharray="5 4"/>`;
+    const elip = (y, rx, ry, meia) => meia ? `<path d="M${cx - rx} ${y} A${rx} ${ry} 0 0 0 ${cx + rx} ${y}" class="v-fig"/><path d="M${cx - rx} ${y} A${rx} ${ry} 0 0 1 ${cx + rx} ${y}" class="v-eixo" stroke-dasharray="5 4" fill="none"/>` : `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" class="v-fig"/>`;
+    if (t === "cil") { const rx = 70, ry = 16, y1 = 40, y2 = 160; o = (s.nivel ? `<path d="M${cx - rx} ${r1(y2 - (y2 - y1) * s.nivel)} V${y2} A${rx} ${ry} 0 0 0 ${cx + rx} ${y2} V${r1(y2 - (y2 - y1) * s.nivel)} A${rx} ${ry} 0 0 1 ${cx - rx} ${r1(y2 - (y2 - y1) * s.nivel)}Z" class="v-cheio v-b" opacity="0.45"/>` : "") + elip(y1, rx, ry) + elip(y2, rx, ry, true) + `<line x1="${cx - rx}" y1="${y1}" x2="${cx - rx}" y2="${y2}" class="v-fig"/><line x1="${cx + rx}" y1="${y1}" x2="${cx + rx}" y2="${y2}" class="v-fig"/>` +
+        `<line x1="${cx}" y1="${y1}" x2="${cx + rx}" y2="${y1}" class="v-salto v-a"/>` + txt(cx + rx / 2, y1 - 22, s.rr || "r", { c: "v-rot v-a" }) + pont(cx + rx + 14, y1, cx + rx + 14, y2) + txt(cx + rx + 20, (y1 + y2) / 2 + 5, s.rh || "h", { a: "start", c: "v-rot v-b" }); }
+    else if (t === "cone") { const rx = 70, ry = 16, yt = 18, yb = 156; o = elip(yb, rx, ry, true) + `<path d="M${cx - rx} ${yb} L${cx} ${yt} L${cx + rx} ${yb}" class="v-fig"/>` + pont(cx, yt, cx, yb) + `<line x1="${cx}" y1="${yb}" x2="${cx + rx}" y2="${yb}" class="v-salto v-a"/>` +
+        txt(cx + rx / 2, yb + 26, s.rr || "r", { c: "v-rot v-a" }) + txt(cx + 6, (yt + yb) / 2 + 5, s.rh || "h", { a: "start", c: "v-rot v-b" }) + (s.rg ? txt(cx + rx / 2 + 14, (yt + yb) / 2, s.rg, { a: "start", c: "v-rot" }) : ""); H = 192; }
+    else if (t === "piram") { const A = [90, 150], B = [200, 150], C = [240, 112], D = [130, 112], T = [165, 20], M = [165, 131];
+      o = `<path d="M${A} L${B} L${C} M${A} L${T} L${B} M${T} L${C}" class="v-fig"/>` + pont(A[0], A[1], D[0], D[1]) + pont(D[0], D[1], C[0], C[1]) + pont(D[0], D[1], T[0], T[1]) + pont(T[0], T[1], M[0], M[1]) +
+        txt((A[0] + B[0]) / 2, 172, s.rr || "ℓ", { c: "v-rot v-a" }) + txt(M[0] + 6, 80, s.rh || "h", { a: "start", c: "v-rot v-b" }); H = 184; }
+    else if (t === "esfera") { const R = 70, cy = 90; o = `<circle cx="${cx}" cy="${cy}" r="${R}" class="v-fig"/>` + `<path d="M${cx - R} ${cy} A${R} 18 0 0 0 ${cx + R} ${cy}" class="v-fig"/><path d="M${cx - R} ${cy} A${R} 18 0 0 1 ${cx + R} ${cy}" class="v-eixo" stroke-dasharray="5 4" fill="none"/>` +
+        `<line x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${cy}" class="v-salto v-a"/>` + txt(cx + R / 2, cy - 8, s.rr || "r", { c: "v-rot v-a" }); H = 176; }
+    else { const n = s.n || 6, R = 72, ry = 0.28, y1 = 40, y2 = 150, P = (i, y) => [cx + R * Math.cos(2 * Math.PI * i / n + 0.3), y + R * ry * Math.sin(2 * Math.PI * i / n + 0.3)];
+      o = `<path d="M${Array.from({ length: n }, (_, i) => P(i, y1).map(r1).join(" ")).join(" L")} Z" class="v-fig"/>` + Array.from({ length: n }, (_, i) => { const [x, y] = P(i, y2), [xa, ya] = P(i, y1), [xb, yb] = P((i + 1) % n, y2), vis = Math.sin(2 * Math.PI * i / n + 0.3) > -0.05 || Math.sin(2 * Math.PI * (i + 1) / n + 0.3) > -0.05;
+        return `<line x1="${r1(xa)}" y1="${r1(ya)}" x2="${r1(x)}" y2="${r1(y)}" class="${Math.sin(2 * Math.PI * i / n + 0.3) > -0.05 ? "v-fig" : "v-eixo"}"${Math.sin(2 * Math.PI * i / n + 0.3) > -0.05 ? "" : ' stroke-dasharray="5 4"'}/><line x1="${r1(x)}" y1="${r1(y)}" x2="${r1(xb)}" y2="${r1(yb)}" class="${vis ? "v-fig" : "v-eixo"}"${vis ? "" : ' stroke-dasharray="5 4"'}/>`; }).join("") +
+        txt(cx, y1 + 5, s.rr || "", { c: "v-rot v-a", s: 13 }) + pont(cx + R + 14, y1, cx + R + 14, y2) + txt(cx + R + 20, (y1 + y2) / 2 + 5, s.rh || "h", { a: "start", c: "v-rot v-b" }); H = 186; }
+    return svg(320, H, o, "sólido geométrico");
+  }
   function desenhaCaixa(s) {
     const a = 120, b = 70, c = 50, x = 80, y = 60, dx = 40, dy = -30;
     const o = `<path d="M${x} ${y} h${a} v${b} h${-a}Z" class="v-fig"/><path d="M${x} ${y} l${dx} ${dy} h${a} l${-dx} ${-dy}" class="v-fig"/><path d="M${x + a} ${y} l${dx} ${dy} v${b} l${-dx} ${-dy}" class="v-fig"/>` +
@@ -443,7 +463,7 @@
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig,
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales, fig: desenhaFig, solido: desenhaSolido,
     punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
     olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };
