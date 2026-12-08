@@ -490,3 +490,21 @@ test("Ângulos: casos conhecidos", () => {
     const tipo = m1 % 4 === m2 % 4 ? "Correspondentes" : (m1 > 2 && m1 < 7) === (m2 > 2 && m2 < 7) ? ((m1 > 2 && m1 < 7) ? "internos" : "externos") : "?";
     assert.ok(nome.includes(tipo), `${s}: ${m1},${m2} → ${nome}`); }
 });
+
+test("Triângulos: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 8000; s++) { const ex = E.gerar(id, s, nv); const m = E.plano(ex.p).match(re); if (m) return [ex, m.slice(1).map(Number)]; } throw new Error("não achou " + re); };
+  let [ex, v] = acha("trClassif", 3, /lados de (\d+), (\d+), (\d+) cm/); { const [a, b, c] = v.sort((x, y) => x - y), d = c * c - a * a - b * b; assert.equal(E.resposta(ex), c >= a + b ? "Não forma triângulo" : d === 0 ? "Retângulo" : d < 0 ? "Acutângulo" : "Obtusângulo"); }
+  [ex] = acha("trClassif", 3, /lados de (?:25, 24, 7|7, 24, 25|24, 7, 25|25, 7, 24|7, 25, 24|24, 25, 7) cm/); assert.equal(E.resposta(ex), "Retângulo");
+  [ex, v] = acha("trClassif", 2, /medem (\d+)° e (\d+)°\. Pelos ângulos/); { const c = 180 - v[0] - v[1], M = Math.max(...v, c); assert.equal(E.resposta(ex), M < 90 ? "Acutângulo" : M === 90 ? "Retângulo" : "Obtusângulo"); }
+  [ex] = acha("trSoma", 3, /proporcionais a 2, 3 e 4\. Quanto mede o maior/); assert.equal(ex.r, 80);
+  [ex, v] = acha("trSoma", 2, /isósceles, o ângulo entre os lados iguais mede (\d+)°/); assert.equal(ex.r, (180 - v[0]) / 2);
+  [ex, v] = acha("trSoma", 3, /externo mede (\d+)° e um dos internos não adjacentes a ele mede (\d+)°/); assert.equal(ex.r, v[0] - v[1]);
+  [ex] = acha("trPitag", 3, /escada de 25 dm .* pé a 7 dm .* escorrega 4 dm/); assert.equal(ex.r, 8);
+  [ex, v] = acha("trPitag", 3, /caixa tem (\d+) cm × (\d+) cm × (\d+) cm/); assert.equal(ex.r, Math.hypot(...v));
+  [ex] = acha("trPitag", 3, /base de 12 m e altura de 8 m/); assert.equal(ex.r, 10);
+  [ex] = acha("trSemel", 2, /AD = 4, DB = 2 e DE = 6\. Quanto mede BC/); assert.equal(ex.r, 9, "compara AD com AB inteiro");
+  [ex, v] = acha("trSemel", 3, /área de um triângulo é (\d+) vezes .* lado de (\d+) cm/); assert.equal(ex.r, Math.sqrt(v[0]) * v[1], "lado cresce com a raiz da área");
+  [ex] = acha("trSemel", 3, /AD = 2 cm e DB = 2 cm\. O triângulo ADE tem (\d+) cm²/); assert.equal(ex.r, 3 * E.plano(ex.p).match(/ADE tem (\d+)/)[1]);
+  [ex] = acha("trSombra", 3, /pessoa de 1,5 m está a 9 m de um poste de luz de 6 m/); assert.equal(ex.r, 3);
+  [ex] = acha("trSombra", 2, /vareta de 50 cm, .* sombra de 25 cm\. .* sombra de (\d+) m/); assert.equal(ex.r, 2 * E.plano(ex.p).match(/prédio faz sombra de (\d+)/)[1]);
+});

@@ -250,6 +250,42 @@
       o += arco(r1(v0[0]), r1(v0[1]), 16, A1, A2, "a", s.ra, 34) + (s.dentro ? txt(cx, cy + 5, s.dentro, { c: "v-rot v-c", s: 12 }) : ""); H = 176; }
     return svg(320, H, o, "ângulos");
   }
+  /* triângulo qualquer: ângulos da base A (esquerda) e B (direita) em graus; rótulos dos vértices (ra, rb, rc = topo), dos lados (la = base, lb = esquerdo, lc = direito);
+     par: segmento paralelo à base (fração da altura a partir do topo, com rótulo rp); alt: mostra a altura */
+  function desenhaTriG(s) {
+    const A = s.A || 60, B = s.B || 60, W = 230, x0 = 45, tA = Math.tan(A * Math.PI / 180), tB = Math.tan(B * Math.PI / 180);
+    let xT = W * tB / (tA + tB), hT = xT * tA; const k = Math.min(1, 140 / hT); const w = W * k; xT *= k; hT *= k;
+    const y0 = 28 + hT, P0 = [x0, y0], P1 = [x0 + w, y0], PT = [x0 + xT, y0 - hT];
+    let o = `<path d="M${r1(P0[0])} ${r1(P0[1])} L${r1(P1[0])} ${r1(P1[1])} L${r1(PT[0])} ${r1(PT[1])} Z" class="v-fig"/>`;
+    const arco = (c, g1, g2, rot, cor) => { const R = 20, Q = g => [c[0] + R * Math.cos(g * Math.PI / 180), c[1] - R * Math.sin(g * Math.PI / 180)], [a1, b1] = Q(g1), [a2, b2] = Q(g2), m = (g1 + g2) / 2, T = [c[0] + 36 * Math.cos(m * Math.PI / 180), c[1] - 36 * Math.sin(m * Math.PI / 180)];
+      return `<path d="M${r1(a1)} ${r1(b1)} A${R} ${R} 0 0 0 ${r1(a2)} ${r1(b2)}" class="v-salto ${cls(cor)}"/>` + (rot ? txt(T[0], T[1] + 5, rot, { c: "v-rot " + cls(cor), s: 13 }) : ""); };
+    if (s.ra) o += arco(P0, 0, A, s.ra, "a");
+    if (s.rb) o += arco(P1, 180 - B, 180, s.rb, "b");
+    if (s.rc) o += arco(PT, 180 + A, 360 - B, s.rc, "c");
+    if (s.ext) o += `<line x1="${r1(P1[0])}" y1="${r1(y0)}" x2="${r1(P1[0] + 46)}" y2="${r1(y0)}" class="v-eixo"/>` + arco(P1, 0, 180 - B, s.ext, "bad");
+    if (s.alt) o += `<line x1="${r1(PT[0])}" y1="${r1(PT[1])}" x2="${r1(PT[0])}" y2="${r1(y0)}" class="v-eixo"/>`;
+    if (s.par) { const f = s.par, L = [PT[0] + (P0[0] - PT[0]) * f, PT[1] + (P0[1] - PT[1]) * f], R2 = [PT[0] + (P1[0] - PT[0]) * f, PT[1] + (P1[1] - PT[1]) * f];
+      o += `<line x1="${r1(L[0])}" y1="${r1(L[1])}" x2="${r1(R2[0])}" y2="${r1(R2[1])}" class="v-salto v-b"/>` + (s.rp ? txt((L[0] + R2[0]) / 2, L[1] - 6, s.rp, { c: "v-rot v-b", s: 13 }) : "");
+      if (s.lb1) o += txt((PT[0] + L[0]) / 2 - 8, (PT[1] + L[1]) / 2 + 4, s.lb1, { a: "end", c: "v-rot", s: 13 });
+      if (s.lb2) o += txt((L[0] + P0[0]) / 2 - 8, (L[1] + P0[1]) / 2 + 4, s.lb2, { a: "end", c: "v-rot", s: 13 });
+      if (s.lc1) o += txt((PT[0] + R2[0]) / 2 + 8, (PT[1] + R2[1]) / 2 + 4, s.lc1, { a: "start", c: "v-rot", s: 13 });
+      if (s.lc2) o += txt((R2[0] + P1[0]) / 2 + 8, (R2[1] + P1[1]) / 2 + 4, s.lc2, { a: "start", c: "v-rot", s: 13 }); }
+    if (s.la) o += txt((P0[0] + P1[0]) / 2, y0 + 20, s.la, { c: "v-rot v-a" });
+    if (s.lb) o += txt((P0[0] + PT[0]) / 2 - 8, (P0[1] + PT[1]) / 2 + 4, s.lb, { a: "end", c: "v-rot" });
+    if (s.lc) o += txt((P1[0] + PT[0]) / 2 + 8, (P1[1] + PT[1]) / 2 + 4, s.lc, { a: "start", c: "v-rot" });
+    if (s.dentro) o += txt(PT[0], y0 - hT / 3 + 5, s.dentro, { c: "v-rot v-c", s: 12 });
+    return svg(320, y0 + 30, o, "triângulo");
+  }
+  /* Teorema de Tales: retas paralelas (horizontais) cortadas por duas transversais; s1 = medidas na 1ª (definem o espaçamento), r1/r2 = rótulos em cada transversal */
+  function desenhaTales(s) {
+    const m = s.s1 || [2, 3], tot = m.reduce((a, b) => a + b, 0), H = 130, ys = [24]; m.forEach(v => ys.push(ys[ys.length - 1] + H * v / tot));
+    const L = y => 70 + (y - 24) * 0.25, R = y => 230 + (y - 24) * 0.6;
+    let o = ys.map(y => `<line x1="20" y1="${r1(y)}" x2="300" y2="${r1(y)}" class="v-fig"/>`).join("");
+    o += `<line x1="${r1(L(14))}" y1="14" x2="${r1(L(ys.at(-1) + 12))}" y2="${r1(ys.at(-1) + 12)}" class="v-salto v-a"/><line x1="${r1(R(14))}" y1="14" x2="${r1(R(ys.at(-1) + 12))}" y2="${r1(ys.at(-1) + 12)}" class="v-salto v-b"/>`;
+    for (let i = 0; i < m.length; i++) { const ym = (ys[i] + ys[i + 1]) / 2 + 5;
+      o += txt(L(ym) - 8, ym, (s.r1 || m.map(String))[i], { a: "end", c: "v-rot v-a", s: 13 }) + txt(R(ym) + 8, ym, (s.r2 || [])[i] || "", { a: "start", c: "v-rot v-b", s: 13 }); }
+    return svg(320, ys.at(-1) + 26, o, "retas paralelas cortadas por duas transversais");
+  }
   function desenhaCaixa(s) {
     const a = 120, b = 70, c = 50, x = 80, y = 60, dx = 40, dy = -30;
     const o = `<path d="M${x} ${y} h${a} v${b} h${-a}Z" class="v-fig"/><path d="M${x} ${y} l${dx} ${dy} h${a} l${-dx} ${-dy}" class="v-fig"/><path d="M${x + a} ${y} l${dx} ${dy} v${b} l${-dx} ${-dy}" class="v-fig"/>` +
@@ -379,7 +415,7 @@
   const DESENHO = {
     reta: s => svg(320, altReta(s), reta(s), "reta numérica"), mmc: desenhaMmc, barras: desenhaBarras, pizza: desenhaPizza, conjuntos: desenhaConjuntos,
     tabela: desenhaTabela, fatoracao: desenhaFatoracao, conta: desenhaConta, venn: desenhaVenn, grafico: desenhaGrafico, colunas: desenhaColunas,
-    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo,
+    porcento: desenhaPorcento, ret: desenhaRet, tri: desenhaTri, circ: desenhaCirc, caixa: desenhaCaixa, angulo: desenhaAngulo, trig: desenhaTriG, tales: desenhaTales,
     punnett: desenhaPunnett, piramide: desenhaPiramide, ph: desenhaPH, termo: desenhaTermo, atomo: desenhaAtomo, circuito: desenhaCircuito,
     olho: desenhaOlho, onda: desenhaOnda, forcas: desenhaForcas, doacao: desenhaDoacao, fases: desenhaFases, linha: desenhaLinha
   };
