@@ -151,27 +151,40 @@
       const km = r.int(30, 80) * 10, l = r.pick([25, 32, 40, 50]), kpl = km / l;
       return nx(`Um carro rodou ${km} km e gastou ${l} litros de gasolina. Quantos km ele faz por litro? (até 2 casas)`, r2(kpl), { dica: "Consumo = distância ÷ litros.", como, passos: [`${km} ÷ ${l} = ${fmt(kpl, 2)} km/L.`], vis: [] }, 0.011);
     }),
-    ordemOps(r) {
-      const k = r.int(0, 3), a = r.int(2, 20), b = r.int(2, 9), c = r.int(2, 9), d = r.int(1, 9);
-      if (k === 0) return num(`${a} + ${b} × ${c}`, a + b * c, `Primeiro a multiplicação: ${b} × ${c} = ${b * c}. Depois a soma: ${a} + ${b * c} = ${a + b * c}.`);
-      if (k === 1) { const q = b * c; return num(`${a + q} − ${q} ÷ ${c}`, a + q - b, `Primeiro a divisão: ${q} ÷ ${c} = ${b}. Depois: ${a + q} − ${b} = ${a + q - b}.`); }
-      if (k === 2) return num(`${a} × ${b} − ${c} × ${d}`, a * b - c * d, `Multiplicações primeiro: ${a * b} e ${c * d}. Depois: ${a * b} − ${c * d} = ${a * b - c * d}.`);
-      return num(`(${a} + ${b}) × ${c} − ${d}`, (a + b) * c - d, `Parênteses primeiro: ${a + b}. Depois × ${c} = ${(a + b) * c}. Por último − ${d} = ${(a + b) * c - d}.`);
-    },
-    expColchetes(r) {
-      if (r.f() < 0.5) { const a = r.int(40, 90), b = r.int(2, 10), c = r.int(6, 12), d = r.int(1, 5), e = r.int(2, 4), v = a - (b + (c - d) * e);
-        return num(`${a} − [${b} + (${c} − ${d}) × ${e}]`, v, `De dentro para fora. Parênteses: ${c} − ${d} = ${c - d}. Colchetes: ${b} + ${c - d} × ${e} = ${b} + ${(c - d) * e} = ${b + (c - d) * e}. Fim: ${a} − ${b + (c - d) * e} = ${v}.`); }
-      const f = r.int(2, 5), R = r.int(3, 15), b = r.int(2, 4), c = r.int(1, 5), d = r.int(1, 5), e = r.int(1, 9), X = R * f, a = X - b * (c + d) + e;
-      if (a < 1) return G.expColchetes(r);
-      return num(`{${a} + [${b} × (${c} + ${d}) − ${e}]} ÷ ${f}`, R, `Parênteses: ${c + d}. Colchetes: ${b} × ${c + d} − ${e} = ${b * (c + d) - e}. Chaves: ${a} + ${b * (c + d) - e} = ${X}. Fim: ${X} ÷ ${f} = ${R}.`);
-    },
-    quadCubo(r) {
-      const k = r.int(0, 3);
-      if (k === 0) { const n = r.int(2, 20); return num(`${n}${sup(2)}`, n * n, `${n}${sup(2)} = ${n} × ${n} = ${n * n}.`); }
-      if (k === 1) { const n = r.int(1, 10); return num(`${n}${sup(3)}`, n ** 3, `${n}${sup(3)} = ${n} × ${n} × ${n} = ${n ** 3}.`); }
-      if (k === 2) { const n = r.int(2, 9); return num(`(−${n})${sup(2)}`, n * n, `O sinal está dentro do parêntese: (−${n}) × (−${n}) = ${n * n} (menos com menos dá mais).`); }
-      const n = r.int(2, 9); return num(`−${n}${sup(2)}`, -n * n, `Sem parêntese, o expoente vale só para o ${n}: −(${n} × ${n}) = −${n * n}. Pegadinha clássica!`);
-    },
+    ordemOps: comNiveis((r, h, nv) => {
+      const como = ["Ordem: 1º parênteses, 2º potências e raízes, 3º multiplicações e divisões (da esquerda para a direita), 4º somas e subtrações (da esquerda para a direita).", "Resolva uma etapa por vez e reescreva a expressão.", "Erro clássico: fazer a soma antes da multiplicação só porque ela aparece primeiro."];
+      const a = r.int(2, 20), b = r.int(2, 9), c = r.int(2, 9), d = r.int(1, 9);
+      if (nv === 1) { if (r.f() < 0.5) return nx(`${a} + ${b} × ${c}`, a + b * c, { dica: "Multiplicação antes da soma.", como, passos: [`${b} × ${c} = ${b * c}.`, `${a} + ${b * c} = ${a + b * c}.`, `Errado: (${a} + ${b}) × ${c} = ${(a + b) * c}.`], vis: [] });
+        const q = b * c; return nx(`${a + q} − ${q} ÷ ${c}`, a + q - b, { dica: "Divisão antes da subtração.", como, passos: [`${q} ÷ ${c} = ${b}.`, `${a + q} − ${b} = ${a + q - b}.`], vis: [] }); }
+      if (nv === 2) { const k = r.int(0, 2);
+        if (k === 0) return nx(`${a} × ${b} − ${c} × ${d}`, a * b - c * d, { dica: "As duas multiplicações primeiro.", como, passos: [`${a} × ${b} = ${a * b} e ${c} × ${d} = ${c * d}.`, `${a * b} − ${c * d} = ${a * b - c * d}.`], vis: [] });
+        if (k === 1) { const x = c * d * b; return nx(`${x} ÷ ${b} ÷ ${c} + ${a}`, x / b / c + a, { dica: "Divisões seguidas: da esquerda para a direita.", como, passos: [`${x} ÷ ${b} = ${x / b}.`, `${x / b} ÷ ${c} = ${d}.`, `${d} + ${a} = ${d + a}.`, `Errado: ${x} ÷ (${b} ÷ ${c}) mudaria a ordem.`], vis: [] }); }
+        return nx(`(${a} + ${b}) × ${c} − ${d}`, (a + b) * c - d, { dica: "Parênteses primeiro.", como, passos: [`${a} + ${b} = ${a + b}.`, `${a + b} × ${c} = ${(a + b) * c}.`, `${(a + b) * c} − ${d} = ${(a + b) * c - d}.`], vis: [] }); }
+      const e = r.pick([2, 4]), f = r.int(2, 4), g = r.int(1, 4);
+      return nx(`${b} + ${c} × ${e}${sup(2)} ÷ 2 − (${f} + ${g})${sup(2)}`, b + c * e * e / 2 - (f + g) ** 2, { dica: "Parênteses, depois potências, depois × e ÷ da esquerda para a direita, por último + e −.", como,
+        passos: [`Parênteses: ${f} + ${g} = ${f + g}.`, `Potências: ${e}${sup(2)} = ${e * e} e ${f + g}${sup(2)} = ${(f + g) ** 2}.`, `× e ÷: ${c} × ${e * e} ÷ 2 = ${fmt(c * e * e / 2)}.`, `+ e −: ${b} + ${fmt(c * e * e / 2)} − ${(f + g) ** 2} = ${fmt(b + c * e * e / 2 - (f + g) ** 2)}.`], vis: [] }, 1e-9);
+    }),
+    expColchetes: comNiveis((r, h, nv) => {
+      const como = ["Resolva de dentro para fora: parênteses ( ), depois colchetes [ ], depois chaves { }.", "Dentro de cada um, vale a ordem de sempre: potência, × e ÷, + e −.", "Reescreva a expressão a cada etapa; não tente fazer tudo de cabeça."];
+      if (nv === 1) { const b = r.int(2, 9), c = r.int(2, 9), d = r.int(2, 5), a = (b + c) * d + r.int(1, 40); return nx(`${a} − (${b} + ${c}) × ${d}`, a - (b + c) * d, { dica: "Parênteses primeiro, depois a multiplicação.", como, passos: [`(${b} + ${c}) = ${b + c}.`, `${b + c} × ${d} = ${(b + c) * d}.`, `${a} − ${(b + c) * d} = ${a - (b + c) * d}.`], vis: [] }); }
+      if (nv === 2) { const a = r.int(40, 90), b = r.int(2, 10), c = r.int(6, 12), d = r.int(1, 5), e = r.int(2, 4), v = a - (b + (c - d) * e);
+        return nx(`${a} − [${b} + (${c} − ${d}) × ${e}]`, v, { dica: "Comece pelo ( ) que está dentro do [ ].", como, passos: [`( ): ${c} − ${d} = ${c - d}.`, `[ ]: ${b} + ${c - d} × ${e} = ${b} + ${(c - d) * e} = ${b + (c - d) * e}.`, `${a} − ${b + (c - d) * e} = ${v}.`], vis: [] }); }
+      const f = r.int(2, 5), R = r.int(3, 15), b = r.int(2, 4), c = r.int(1, 5), d = r.int(1, 5), e = r.int(1, 3), X = R * f, a = X - b * (c + d) + e * e;
+      if (a < 1) return G.expColchetes(r, h, nv);
+      return nx(`{${a} + [${b} × (${c} + ${d}) − ${e}${sup(2)}]} ÷ ${f}`, R, { dica: "( ) → [ ] → { } e só no fim a divisão.", como, passos: [`( ): ${c} + ${d} = ${c + d}.`, `[ ]: ${b} × ${c + d} − ${e * e} = ${b * (c + d) - e * e}.`, `{ }: ${a} + ${b * (c + d) - e * e} = ${X}.`, `${X} ÷ ${f} = ${R}.`], vis: [] });
+    }),
+    quadCubo: comNiveis((r, h, nv) => {
+      const como = ["Potência é multiplicação repetida: 5³ = 5 × 5 × 5 (não 5 × 3).", "Sinal: (−3)² = 9, mas −3² = −9 (sem parênteses, o expoente vale só para o 3). Base negativa com expoente ímpar fica negativa.", "Vale decorar: quadrados até 15² e cubos até 5³; terminados em 5: 35² = 3 × 4 = 12, seguido de 25 → 1.225."];
+      if (nv === 1) { if (r.f() < 0.65) { const n = r.int(2, 20); return nx(`${n}${sup(2)}`, n * n, { dica: `${n} vezes ele mesmo.`, como, passos: [`${n}${sup(2)} = ${n} × ${n} = ${n * n}.`, `Errado: ${n} × 2 = ${2 * n}.`], vis: n <= 10 ? [{ t: "ret", w: n, h: n, dentro: `${n * n} quadradinhos` }] : [] }); }
+        const n = r.int(2, 10); return nx(`${n}${sup(3)}`, n ** 3, { dica: "Três fatores iguais.", como, passos: [`${n} × ${n} = ${n * n}; × ${n} = ${n ** 3}.`], vis: [] }); }
+      if (nv === 2) { const n = r.int(2, 13), k = r.int(0, 2);
+        if (k === 0) return nx(`(−${n})${sup(2)}`, n * n, { dica: "O sinal está dentro do parêntese.", como, passos: [`(−${n}) × (−${n}) = ${n * n} (menos com menos dá mais).`], vis: [] });
+        if (k === 1) return nx(`−${n}${sup(2)}`, -n * n, { dica: "Sem parênteses, o expoente pega só o número.", como, passos: [`−(${n} × ${n}) = −${n * n}.`, `Pegadinha: (−${n})${sup(2)} seria ${n * n}.`], vis: [] });
+        const m = r.int(2, 7); return nx(`(−${m})${sup(3)}`, -(m ** 3), { dica: "Expoente ímpar mantém o sinal negativo.", como, passos: [`(−${m}) × (−${m}) = ${m * m}; × (−${m}) = −${m ** 3}.`], vis: [] }); }
+      if (r.f() < 0.5) { const d = r.int(1, 9), n = d * 10 + 5; return nx(`Calcule ${n}${sup(2)} de cabeça.`, n * n, { dica: "Terminado em 5: multiplique a dezena pelo seguinte e escreva 25 no fim.", como, passos: [`Dezena ${d}: ${d} × ${d + 1} = ${d * (d + 1)}.`, `Escreva 25 depois: ${fmt(n * n)}.`, `Confere: ${n} × ${n} = ${fmt(n * n)}.`], vis: [] }); }
+      const a = r.int(2, 4), ea = r.int(3, 5), b = r.int(2, 3), eb = r.int(2, 4), c = r.int(2, 10), v = a ** ea + b ** eb - c * c;
+      return nx(`${a}${sup(ea)} + ${b}${sup(eb)} − ${c}${sup(2)}`, v, { dica: "Calcule cada potência separada e só depois some e subtraia.", como, passos: [`${a}${sup(ea)} = ${a ** ea}; ${b}${sup(eb)} = ${b ** eb}; ${c}${sup(2)} = ${c * c}.`, `${a ** ea} + ${b ** eb} − ${c * c} = ${v}.`], vis: [] });
+    }),
     /* ---- primos, MMC e MDC (3 níveis, desde 08/12/2026) ---- */
     primo: comNiveis((r, h, nv) => {
       const testes = n => { const l = []; for (let p = 2; p * p <= n; p++) if (ehPrimo(p)) l.push(p); return l; };
