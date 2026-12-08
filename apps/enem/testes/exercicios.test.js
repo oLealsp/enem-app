@@ -300,3 +300,14 @@ test("Energia: arredondamento certo e conservação", () => {
   assert.equal(acha("fiConserv", 1, /a 80 m de altura numa montanha-russa/).r, 40, "v = √(2gh), a massa não importa");
   assert.equal(acha("fiEnergia", 2, /Se a velocidade ficar 3 vezes maior/).r % 9, 0, "energia × 9");
 });
+
+test("Termologia: contas conferidas em casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("fiRend", 3, /fonte quente a 527 °C e uma fonte fria a 27 °C/).r, 62.5, "Carnot em kelvin, não em °C");
+  assert.equal(acha("fiCalor", 3, /400 g de água a 80 °C com 200 g de água a 20 °C/).r, 60, "média ponderada pelas massas");
+  assert.equal(acha("fiCalor", 3, /200 g de gelo a −10 °C em água a 50 °C/).r, 27000, "três etapas: 1.000 + 16.000 + 10.000");
+  assert.equal(acha("fiDilat", 3, /tanque de aço .* 60 L .* sobe 10 °C/).r, 578.4, "dilatação aparente");
+  assert.equal(acha("fiPrimeiraLei", 2, /recebe 200 J de trabalho e, ao mesmo tempo, cede 800 J/).r, -600, "sinais da 1ª lei");
+  assert.equal(acha("fiTemp", 2, /subiu 50 °C\. Qual foi essa variação em °F/).r, 90, "variação: sem o +32");
+  assert.equal(acha("fiTemp", 3, /marca −20 °X no gelo fundindo e 220 °X .* temperatura é 25 °C/).r, 40);
+});
