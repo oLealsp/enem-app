@@ -399,5 +399,16 @@ test("Escalas e gráficos: casos conhecidos", () => {
   assert.equal(E.resposta(acha("esEscala", 3, /escala 3 vezes maior .* 20 cm²/)), "180", "área × k²");
   assert.equal(E.resposta(acha("esEscala", 2, /^Num mapa, 3 cm representam 3 km reais/)), "1 : 100.000");
   for (let s = 1; s < 300; s++) { const ex = E.gerar("esVariacao", s, 1 + s % 2); assert.ok(!/\d,\d+ (matrículas|em \d{4})/.test(E.plano(ex.p)), "matrículas inteiras: " + ex.p); }
-  for (let s = 1; s < 200; s++) { const ex = E.gerar("esGrafico", s, 3), v = E.plano(ex.p).match(/: (\d+)/g).map(x => +x.slice(2)), pc = v.slice(1).map((x, i) => (x - v[i]) / v[i]), i = pc.indexOf(Math.max(...pc)); assert.equal(E.resposta(ex), ex.alts[0].replace(/De \w+ para \w+/, ex.alts[0]) && `De ${["Jan", "Fev", "Mar", "Abr", "Mai"][i]} para ${["Jan", "Fev", "Mar", "Abr", "Mai"][i + 1]}`); }
+  for (let s = 1; s < 200; s++) { const ex = E.gerar("esGrafico", s, 3), v = E.plano(ex.p).match(/: (\d+)/g).map(x => +x.slice(2)), pc = v.slice(1).map((x, i) => (x - v[i]) / v[i]), i = pc.indexOf(Math.max(...pc)); assert.equal(E.resposta(ex), `De ${["Jan", "Fev", "Mar", "Abr", "Mai"][i]} para ${["Jan", "Fev", "Mar", "Abr", "Mai"][i + 1]}`); }
+});
+
+test("Equações: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("eqTraduzir", 3, /^Plano A: R\$ 50 .* R\$ 0,50 .* Plano B: R\$ 80 .* R\$ 0,25/).r, 120);
+  assert.equal(acha("eqTraduzir", 3, /1\/2 para o filho mais velho, 1\/3 .* R\$ 600 restantes/).r, 3600);
+  assert.equal(acha("eqSistema", 2, /24 cabeças e 84 pés\. Quantas galinhas/).r, 6);
+  assert.equal(acha("eqSistema", 3, /vendeu 60 ingressos e arrecadou R\$ 2\.650\. A inteira custa R\$ 50 .* Quantas inteiras/).r, 46);
+  assert.equal(E.resposta(acha("eqProdNot", 2, /^\(2x \+ 6\)²/)), "4x² + 24x + 36", "o 2 também vai ao quadrado");
+  assert.equal(acha("eqProdNot", 3, /^Calcule de cabeça: 54² − 48²/).r, 612);
+  for (let s = 1; s < 300; s++) for (const nv of [2, 3]) assert.doesNotMatch(E.gerar("eqIsolar", s, nv).passos.join(" "), /[^\d]1x|−1\(/, "sem 1x nem −1(");
 });
