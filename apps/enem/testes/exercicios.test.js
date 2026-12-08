@@ -381,3 +381,14 @@ test("Regra de três composta: casos conhecidos", () => {
   assert.equal(E.resposta(acha("r3cDirInv", 1, /colheita, o número de dias .* aumentarmos o número de trabalhadores/)), "Diminui");
   for (let s = 1; s < 300; s++) assert.equal(E.gerar("r3cDirInv", s, 3).alts.length, 4, "4 contas diferentes");
 });
+
+test("Porcentagem e juros simples: casos conhecidos", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 6000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  assert.equal(acha("pcFator", 3, /desconto de 20%, um produto passou a custar R\$ 192,00/).r, 240, "dividir pelo fator, não somar 20%");
+  assert.equal(acha("pcSucess", 1, /3 aumentos seguidos de 10%/).r, 33.1);
+  assert.equal(acha("pcSucess", 3, /aumento de 25% e, depois, desconto de 25%/).r, -6.25);
+  assert.equal(acha("pcSucess", 3, /redução de 20%\. Que aumento/).r, 25);
+  assert.equal(E.resposta(acha("pcVar", 3, /passou de 8% para 10%/)), "+25%", "2 pontos percentuais = 25%");
+  assert.equal(acha("pcJuros", 3, /a juros simples de 2,5% ao mês, em quantos meses um capital dobra/).r, 40);
+  assert.equal(acha("pcValor", 3, /200 famílias, 25% têm carro, e 20% dessas/).r, 10, "porcentagem de porcentagem");
+});
