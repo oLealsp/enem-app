@@ -259,24 +259,53 @@
         como: ["Passe tudo para a mesma unidade (cm), para trabalhar com inteiros.", ehMmc[1], pedeQtd ? "Quantidade = (lajotas no comprimento) × (lajotas na largura)." : "O lado da lajota é o MDC."],
         passos: [`${fmt(L1 / 100)} m = ${L1} cm e ${fmt(L2 / 100)} m = ${L2} cm.`, `Lado da lajota: MDC(${L1}, ${L2}) = ${G2} cm.`, `Cabem ${L1} ÷ ${G2} = ${L1 / G2} por ${L2} ÷ ${G2} = ${L2 / G2}: ${nL} lajotas.`], vis: [{ t: "ret", w: L1, h: L2, rw: L1 + " cm = " + (L1 / G2) + " lajotas", rh: L2 + " cm", dentro: "lado " + G2 + " cm" }] });
     }),
-    decSoma(r) { const a = r.int(105, 9999) / 100, b = r.int(15, 999) / (r.f() < 0.5 ? 10 : 100), mais = r.f() < 0.5;
-      const x = mais ? a + b : Math.max(a, b) - Math.min(a, b), A = mais ? a : Math.max(a, b), B = mais ? b : Math.min(a, b);
-      return num(`${fmt(A)} ${mais ? "+" : "−"} ${fmt(B)}`, r2(x), `Coloque vírgula embaixo de vírgula e complete com zeros: ${fmt(A, 2)} ${mais ? "+" : "−"} ${fmt(B, 2)} = ${fmt(r2(x))}.`, 1e-9); },
-    decMult(r) { const a = r.int(12, 99) / 10, b = r.f() < 0.5 ? r.int(2, 9) : r.int(11, 39) / 10, ca = 1, cb = Number.isInteger(b) ? 0 : 1;
-      const v = Math.round(a * b * 100) / 100;
-      return num(`${fmt(a)} × ${fmt(b)}`, v, `Multiplique sem vírgula: ${Math.round(a * 10)} × ${Math.round(b * 10 ** cb)} = ${Math.round(a * 10) * Math.round(b * 10 ** cb)}. Depois conte as casas decimais (${ca + cb}) e ponha a vírgula: ${fmt(v)}.`, 1e-9); },
-    decDiv(r) { const b = r.pick([2, 4, 5, 8, 0.5, 0.2, 0.25]), q = r.int(3, 90) / (r.f() < 0.5 ? 1 : 10), a = Math.round(q * b * 1000) / 1000;
-      return num(`${fmt(a)} ÷ ${fmt(b)}`, q, Number.isInteger(b) ? `Divida normalmente e ponha a vírgula no resultado quando passar pela vírgula do dividendo: ${fmt(a)} ÷ ${b} = ${fmt(q)}.` : `Multiplique os dois por ${b === 0.25 ? 100 : 10} para o divisor ficar inteiro: ${fmt(a * (b === 0.25 ? 100 : 10))} ÷ ${fmt(b * (b === 0.25 ? 100 : 10))} = ${fmt(q)}.`, 1e-9); },
-    decComp(r) {
-      if (r.f() < 0.5) { const d = r.int(1, 9), e = r.int(0, 9), base = [`0,${d}`, `0,${d}${e}`, `0,0${d}${e}`, `0,${e}${d}`, `0,${d}0${e}`];
-        const num_ = s => parseFloat(s.replace(",", ".")), vals = base.filter((v, i) => base.findIndex(w => num_(w) === num_(v)) === i), maior = vals.slice().sort((x, y) => num_(y) - num_(x))[0];
-        if (vals.length < 4) return G.decComp(r);
-        return alt(r, "Qual é o maior número?", maior, vals.filter(v => v !== maior), `Complete com zeros para ficarem com as mesmas casas: ${vals.map(v => v.padEnd(5, "0")).join(" · ")}. Compare casa por casa: o maior é ${maior}.`); }
-      const n = r.int(1000, 99999), ent = Math.floor(n / 100), c = n % 100, d1 = Math.floor(c / 10), d2 = c % 10, arr = (ent * 10 + d1 + (d2 >= 5 ? 1 : 0)) / 10;
-      return num(`Arredonde ${fmt(n / 100, 2)} para uma casa decimal.`, arr, `Olhe a segunda casa (${d2}): ${d2 >= 5 ? "5 ou mais, sobe 1 na primeira casa" : "menor que 5, mantém"}. Resultado: ${fmt(arr)}.`, 1e-9);
-    },
-    dec10(r) { const x = r.int(11, 9999) / r.pick([10, 100]), p = r.pick([10, 100, 1000]), vezes = r.f() < 0.5, z = String(p).length - 1, v = vezes ? x * p : x / p;
-      return num(`${fmt(x)} ${vezes ? "×" : "÷"} ${fmt(p)}`, Math.round(v * 1e6) / 1e6, `${vezes ? "Multiplicar" : "Dividir"} por ${fmt(p)} é andar com a vírgula ${z} casa${z > 1 ? "s" : ""} para a ${vezes ? "direita" : "esquerda"}: ${fmt(v, 6)}.`, 1e-9); },
+    decSoma: comNiveis((r, h, nv) => {
+      const como = ["Vírgula embaixo de vírgula; complete com zeros para as casas ficarem iguais (3,5 = 3,50).", "Número inteiro tem vírgula escondida no fim: 12 = 12,00.", "Depois some ou subtraia como inteiros e desça a vírgula no mesmo lugar."];
+      const f2 = x => { const [a, b = ""] = fmt(x, 2).split(","); return a + "," + (b + "00").slice(0, 2); }, conta = (A, B, op, R) => [{ t: "conta", a: f2(A), b: f2(B), op, r: f2(R) }];
+      if (nv === 1) { const a = r.int(105, 999) / 100, b = r.int(15, 99) / 10, mais = r.f() < 0.5, A = mais ? a : Math.max(a, b), B = mais ? b : Math.min(a, b), x = r2(mais ? A + B : A - B);
+        return nx(`${fmt(A)} ${mais ? "+" : "−"} ${fmt(B)}`, x, { dica: "Vírgula embaixo de vírgula.", como, passos: [`${fmt(A, 2)} ${mais ? "+" : "−"} ${fmt(B)}0 (completando com zero).`, `= ${fmt(x)}.`], vis: conta(A, B, mais ? "+" : "−", x) }, 1e-9); }
+      if (nv === 2) { const a = r.int(5, 50), b = r.int(105, a * 100 - 5) / 100, x = r2(a - b);
+        return nx(`${a} − ${fmt(b)}`, x, { dica: `${a} = ${a},00.`, como, passos: [`Escreva ${a} como ${a},00.`, `${a},00 − ${fmt(b, 2)} = ${fmt(x)} (empréstimos passando pelos zeros).`, `Prova: ${fmt(x)} + ${fmt(b)} = ${a}.`], vis: conta(a, b, "−", x) }, 1e-9); }
+      const itens = r.emb([["pão", r.int(5, 15) + r.pick([0.5, 0.9, 0.25, 0.75])], ["leite", r.int(4, 7) + r.pick([0.49, 0.99, 0.29])], ["café", r.int(12, 25) + r.pick([0.9, 0.5, 0.79])], ["queijo", r.int(18, 40) + r.pick([0.35, 0.9, 0.6])]]).slice(0, 3), tot = r2(itens.reduce((a, i) => a + i[1], 0)), nota = tot < 50 ? 50 : 100;
+      return nx(`Uma compra teve ${itens.map(([n, v]) => `${n} ${dinheiro(v)}`).join(", ")}. Pagando com uma nota de R$ ${nota}, qual é o troco, em reais?`, r2(nota - tot), { dica: "Some tudo (vírgula embaixo de vírgula) e tire da nota.", como, passos: [`Total: ${itens.map(i => f2(i[1])).join(" + ")} = ${dinheiro(tot)}.`, `Troco: ${nota},00 − ${fmt(tot, 2)} = ${dinheiro(r2(nota - tot))}.`], vis: conta(nota, tot, "−", r2(nota - tot)) }, 0.001);
+    }),
+    decMult: comNiveis((r, h, nv) => {
+      const como = ["Multiplique como se não houvesse vírgula.", "Conte quantas casas decimais há nos dois fatores juntos; o resultado tem essa quantidade de casas.", "Estime: 2,9 × 4,1 é perto de 3 × 4 = 12."];
+      const casas = x => (String(x).split(".")[1] || "").length;
+      if (nv === 3) { const kg = r.pick([0.5, 1.5, 2.5, 0.75, 1.2, 3.5]), p = r.pick([7.9, 12.5, 4.98, 29.9, 15.8, 39.9]), v = r2(kg * p);
+        return nx(`Um produto custa ${dinheiro(p)} o quilo. Quanto se paga por ${fmt(kg)} kg, em reais? (até 2 casas)`, v, { dica: "Preço do quilo × quilos.", como, passos: [`${fmt(kg)} × ${fmt(p)}: sem vírgula, ${Math.round(kg * 10 ** casas(kg))} × ${Math.round(p * 10 ** casas(p))} = ${fmt(Math.round(kg * 10 ** casas(kg)) * Math.round(p * 10 ** casas(p)))}.`, `${casas(kg) + casas(p)} casas decimais: ${fmt(kg * p, 4)} ≈ ${dinheiro(v)}.`], vis: [] }, 0.011); }
+      const a = r.int(12, 99) / 10, b = nv === 1 ? r.int(2, 9) : r.pick([11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 25, 27, 35]) / (r.f() < 0.5 ? 10 : 100), v = Math.round(a * b * 1e6) / 1e6, ca = casas(a), cb = casas(b);
+      const A = Math.round(a * 10 ** ca), B = Math.round(b * 10 ** cb);
+      return nx(`${fmt(a)} × ${fmt(b)}`, v, { dica: `Faça ${A} × ${B} e depois ponha ${ca + cb} casa${ca + cb > 1 ? "s decimais" : " decimal"}.`, como, passos: [`Sem vírgula: ${A} × ${B} = ${fmt(A * B)}.`, `Casas: ${ca} + ${cb} = ${ca + cb} → ${fmt(v)}.`, `Estimativa: ${Math.round(a)} × ${fmt(Math.round(b * 10) / 10)} ≈ ${fmt(Math.round(a) * Math.round(b * 10) / 10)}.`], vis: [] }, 1e-9);
+    }),
+    decDiv: comNiveis((r, h, nv) => {
+      const como = ["Divisor inteiro: divida normalmente e ponha a vírgula no quociente quando passar pela vírgula do dividendo.", "Divisor decimal: multiplique os dois números por 10, 100… até o divisor ficar inteiro (a divisão não muda).", "Dividir por 0,5 é dobrar; por 0,25 é multiplicar por 4."];
+      if (nv === 1) { const b = r.pick([2, 4, 5, 8]), q = r.pick([11, 13, 17, 23, 26, 34, 45, 57, 68, 79, 82, 91, 96]) / 10, a = Math.round(q * b * 1000) / 1000; return nx(`${fmt(a)} ÷ ${b}`, q, { dica: "Divida e ponha a vírgula quando chegar nela.", como, passos: [`${fmt(a)} ÷ ${b} = ${fmt(q)}.`, `Prova: ${b} × ${fmt(q)} = ${fmt(a)}.`], vis: [] }, 1e-9); }
+      if (nv === 2) { const b = r.pick([0.5, 0.2, 0.25, 0.4, 1.5]), q = r.int(3, 90), a = Math.round(q * b * 1000) / 1000, m = b === 0.25 ? 100 : 10;
+        return nx(`${fmt(a)} ÷ ${fmt(b)}`, q, { dica: `Multiplique os dois por ${m} para o divisor ficar inteiro.`, como, passos: [`${fmt(a)} ÷ ${fmt(b)} = ${fmt(a * m)} ÷ ${fmt(b * m)}.`, `= ${q}.`, b < 1 ? `O resultado é maior que ${fmt(a)} porque o divisor é menor que 1.` : `Prova: ${fmt(b)} × ${q} = ${fmt(a)}.`], vis: [] }, 1e-9); }
+      if (r.f() < 0.5) { const L = r.pick([1, 1.5, 2, 2.5, 3, 4, 5]), c = r.pick([0.15, 0.2, 0.25, 0.3]), n = Math.floor(L / c + 1e-9);
+        return nx(`Quantos copos de ${fmt(c * 1000)} mL dá para encher completamente com ${fmt(L)} L de suco?`, n, { dica: `${fmt(c * 1000)} mL = ${fmt(c)} L.`, como, passos: [`${fmt(L)} ÷ ${fmt(c)} = ${fmt(L / c, 2)}.`, Number.isInteger(r2(L / c)) ? `${n} copos.` : `Só copos cheios contam: ${n}.`], vis: [] }); }
+      const p = r.pick([2, 3, 4, 5]), t = p * r.int(500, 5000) / 100; return nx(`Uma conta de ${dinheiro(t)} vai ser dividida igualmente por ${p} pessoas. Quanto paga cada uma, em reais?`, r2(t / p), { dica: "Divida e acompanhe a vírgula.", como, passos: [`${fmt(t, 2)} ÷ ${p} = ${dinheiro(r2(t / p))}.`, `Prova: ${p} × ${fmt(r2(t / p), 2)} = ${dinheiro(r2(t / p) * p)}.`], vis: [] }, 0.011);
+    }),
+    decComp: comNiveis((r, h, nv) => {
+      const como = ["Compare primeiro a parte inteira; se for igual, compare casa por casa depois da vírgula.", "Complete com zeros para todos terem as mesmas casas: 0,5 = 0,50 > 0,45.", "Mais algarismos não quer dizer maior: 0,125 < 0,13."];
+      const nm = s => parseFloat(s.replace(",", "."));
+      if (nv === 2) { const n = r.int(1000, 99999), c = r.pick([1, 2]), v = n / 1000, f = 10 ** c, arr = Math.round(v * f + 1e-9) / f, prox = Math.floor(v * f * 10 + 1e-9) % 10;
+        return nx(`Arredonde ${fmt(v, 3)} para ${c} casa${c > 1 ? "s decimais" : " decimal"}.`, arr, { dica: `Olhe a casa logo depois da ${c}ª.`, como, passos: [`Casa seguinte: ${prox}.`, `${prox >= 5 ? "5 ou mais: sobe 1" : "menor que 5: mantém"} → ${fmt(arr)}.`], vis: [] }, 1e-9); }
+      const d = r.int(1, 8), e = r.int(1, 9), base = [`0,${d}`, `0,${d}${e}`, `0,0${d}${e}`, `0,${e}${d}`, `0,${d}0${e}`, `0,${d + 1}`].filter((v, i, l) => l.findIndex(w => nm(w) === nm(v)) === i).slice(0, 4);
+      if (base.length < 4) return G.decComp(r, h, nv);
+      const ord = base.slice().sort((a, b) => nm(a) - nm(b)), maior = ord[3];
+      if (nv === 1) return ax(r, "Qual é o maior número?", maior, base.filter(v => v !== maior), { dica: "Complete com zeros até todos terem 3 casas.", como, passos: [`Com 3 casas: ${base.map(v => v.padEnd(5, "0")).join(" · ")}.`, `O maior é ${maior}.`], porque: Object.fromEntries(base.map(v => [v, `= ${v.padEnd(5, "0")}.`])), vis: [{ t: "reta", min: 0, max: 1, passo: 0.1, pts: base.map(v => ({ x: nm(v), cor: v === maior ? "b" : "a" })) }] });
+      const certa = ord.join(" < "), errs = [base.slice().sort((a, b) => b.length - a.length || nm(a) - nm(b)).join(" < "), base.slice().sort((a, b) => a.length - b.length || nm(a) - nm(b)).join(" < "), ord.slice().reverse().join(" < "), [ord[1], ord[0], ord[2], ord[3]].join(" < ")];
+      return ax(r, `Ordene do menor para o maior: ${r.emb(base.slice()).join("; ")}.`, certa, errs, { dica: "Escreva todos com 3 casas e compare como inteiros.", como, passos: [`Com 3 casas: ${base.map(v => v.padEnd(5, "0")).join(" · ")}.`, `Em ordem: ${certa}.`], porque: Object.fromEntries(errs.map(e => [e, "Comparou pela quantidade de algarismos ou na ordem errada."])), vis: [{ t: "reta", min: 0, max: 1, passo: 0.1, pts: ord.map((v, i) => ({ x: nm(v), cor: "a" })) }] });
+    }),
+    dec10: comNiveis((r, h, nv) => {
+      const como = ["× 10, 100, 1.000: a vírgula anda 1, 2, 3 casas para a direita.", "÷ 10, 100, 1.000: a vírgula anda para a esquerda; se faltar algarismo, complete com zeros (3 ÷ 100 = 0,03).", "Serve para preço unitário: 100 unidades por R$ 23 → R$ 0,23 cada."];
+      if (nv === 3) { const n = r.pick([10, 100, 1000]), p = r.int(150, 9999) / 100, u = Math.round(p / n * 1e6) / 1e6;
+        return nx(`Um pacote com ${fmt(n)} unidades custa ${dinheiro(p)}. Quanto custa cada unidade, em reais? (sem arredondar)`, u, { dica: `Dividir por ${fmt(n)}: vírgula para a esquerda.`, como, passos: [`${fmt(p)} ÷ ${fmt(n)}: vírgula ${String(n).length - 1} casa(s) para a esquerda.`, `= ${fmt(u, 6)} reais por unidade.`], vis: [] }, 1e-9); }
+      const x = nv === 1 ? r.int(11, 999) / 10 : r.int(1, 99) / r.pick([1, 10]), p = nv === 1 ? r.pick([10, 100]) : r.pick([100, 1000]), vezes = nv === 1 ? r.f() < 0.5 : r.f() < 0.3, z = String(p).length - 1, v = Math.round((vezes ? x * p : x / p) * 1e8) / 1e8;
+      return nx(`${fmt(x)} ${vezes ? "×" : "÷"} ${fmt(p)}`, v, { dica: `A vírgula anda ${z} casa${z > 1 ? "s" : ""} para a ${vezes ? "direita" : "esquerda"}.`, como, passos: [`${vezes ? "Direita" : "Esquerda"}, ${z} casa${z > 1 ? "s" : ""}: ${fmt(x)} → ${fmt(v, 8)}.`, vezes ? "Faltou algarismo? Complete com zero." : "Faltou algarismo à esquerda? Complete com zeros e ponha 0, na frente."], vis: [] }, 1e-12);
+    }),
     uComp(r) { const U = [["km", 1000], ["m", 1], ["cm", 0.01], ["mm", 0.001]]; let i = r.int(0, 3), j = r.int(0, 3); while (j === i) j = r.int(0, 3);
       const v = r.f() < 0.5 ? r.int(2, 95) : r.int(12, 950) / 10, res = Math.round(v * U[i][1] / U[j][1] * 1e6) / 1e6;
       return num(`${fmt(v)} ${U[i][0]} = quantos ${U[j][0]}?`, res, `Escada km → hm → dam → m → dm → cm → mm: cada degrau vale × 10 descendo e ÷ 10 subindo. ${fmt(v)} ${U[i][0]} = ${fmt(res, 6)} ${U[j][0]}.`, 1e-9); },
