@@ -60,7 +60,19 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok((await est(pg)).fixos[1].tipo === "variavel" && (await est(pg)).fixos[1].max === 60000, "despesa variável com mínimo e máximo");
   // acompanhamento do mês
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(200);
-  await pg.check("#mes .chk input"); await pg.fill("#mes .rowin input", "1.900,00"); await pg.waitForTimeout(400);
+  // saldo de hoje acompanha o mês (08/12/2026): conta paga sai, renda recebida entra, e o aviso deixa voltar
+  ok((await pg.textContent("#hEm")) === "Atualizado hoje", "o cartão diz quando o saldo foi atualizado");
+  await pg.check("#mes .chk input"); await pg.waitForTimeout(300);
+  { const s1 = (await est(pg)).saldo; ok(s1 < -20000 && (await pg.textContent("#aviso")).includes("Não descontar"), "conta deste mês marcada paga sai do saldo: " + s1); }
+  await pg.click("#aviso button"); await pg.waitForTimeout(200);
+  ok((await est(pg)).saldo === -20000, "Não descontar volta o saldo");
+  await pg.uncheck("#mes .chk input"); await pg.waitForTimeout(200);
+  ok((await est(pg)).saldo > -20000, "desmarcar devolve ao saldo"); await pg.click("#aviso button"); await pg.waitForTimeout(200);
+  await pg.check("#mes .chk input"); await pg.waitForTimeout(200); await pg.click("#aviso button"); await pg.waitForTimeout(200);
+  await pg.fill("#mes .rowin input", "1.900,00"); await pg.press("#mes .rowin input", "Tab"); await pg.waitForTimeout(400);
+  ok((await est(pg)).saldo === 170000 && (await pg.textContent("#aviso")).includes("Não somar"), "renda recebida neste mês entra no saldo");
+  await pg.click("#aviso button"); await pg.waitForTimeout(200);
+  ok((await est(pg)).saldo === -20000, "Não somar volta o saldo");
   ok((await pg.textContent("#mDif")).includes("Abaixo do previsto em R$ 100,00"), "previsto x realizado do mês");
   // gasto fixo "a partir de" (07/12/2026): não aparece no mês atual, aparece do mês dele em diante e entra na previsão só a partir dele
   const mesQueVem = await pg.evaluate(() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); });
@@ -102,7 +114,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const grupos = await pg.$$eval("#mes .mgrp", e => e.map(x => x.textContent));
   ok(grupos.length === 2 && grupos[1].startsWith("Adiantamento"), "Mês separado por campo: " + grupos.join(" | "));
   // ✎: valor deste mês e observação, e já marca paga (07/12/2026)
-  { const st = await est(pg), id = st.fixos[0].id, ym = st.tab, sel = '#mes [data-mid="' + id + '"]';
+  { const st = await est(pg), id = st.fixos[0].id, ym = st.tab, sel = '#mes [data-mid="' + id + '"]', s0 = st.saldo, pago0 = !!(st.meses[ym] || { pago: {} }).pago[id];
     await pg.click(sel + " .ed"); await pg.waitForTimeout(150);
     ok((await pg.inputValue(sel + " .mv-v")) === "800,00", "✎ abre com o valor previsto");
     await pg.fill(sel + " .mv-v", "823,40"); await pg.fill(sel + " .mv-o", "paguei na conta da sobrinha");
@@ -111,9 +123,14 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     ok(m.val[id] === 82340 && m.obs[id] === "paguei na conta da sobrinha" && m.pago[id] === true, "salvar guarda valor do mês, observação e marca paga");
     ok((await pg.textContent(sel)).includes("Obs.: paguei na conta da sobrinha") && (await pg.textContent(sel)).includes("R$ 823,40 (previsto R$ 800,00)"), "a conta mostra o valor do mês e a observação");
     ok((await pg.isChecked(sel + " input[type=checkbox]")), "fica marcada como paga");
+    ok((await est(pg)).saldo === s0 - (pago0 ? 2340 : 82340), "✎ tira do saldo o valor pago (ou só a diferença, se já estava paga)");
     await pg.click(sel + " .ed"); await pg.waitForTimeout(150); await pg.click(sel + ' [data-mv="prev"]'); await pg.waitForTimeout(250);
     ok((await est(pg)).meses[ym].val[id] === null && !(await pg.textContent(sel)).includes("previsto"), "voltar ao previsto");
-    await pg.uncheck(sel + " input[type=checkbox]"); await pg.waitForTimeout(150); }
+    ok((await est(pg)).saldo === s0 - (pago0 ? 0 : 80000), "voltar ao previsto acerta o saldo pela diferença");
+    await pg.uncheck(sel + " input[type=checkbox]"); await pg.waitForTimeout(150);
+    ok((await est(pg)).saldo === s0 + (pago0 ? 80000 : 0), "desmarcar devolve ao saldo");
+    if ((await est(pg)).saldo !== s0) { await pg.click("#aviso button"); await pg.waitForTimeout(200); }
+    ok((await est(pg)).saldo === s0, "Não devolver mantém o saldo"); }
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
   { const id = (await est(pg)).fixos[2].id; await pg.click('[data-f="' + id + ':n"] ~ .acoes .perigo'); await pg.waitForTimeout(200); }
   ok((await est(pg)).fixos.length === 2, "remover o gasto de teste");

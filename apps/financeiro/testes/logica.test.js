@@ -56,6 +56,7 @@ test("resumo do extrato: categorias por saída líquida, meses, dias no vermelho
 
 test("limpar descarta lixo; mesclar junta pagamentos e extratos", () => {
   const o = F.limpar({ tipo: "atlas-financeiro", dados: { saldo: 1.7, meta: { v: 100, mes: "2027-13" }, fixos: [{ n: "x", v: "abc" }, "lixo"], extrato: [{ d: "2026-10-01", n: "a", v: -1 }, { d: "ruim", v: 1 }] } });
+  assert.equal(F.limpar({ saldoEm: "2026-12-08" }).saldoEm, "2026-12-08"); assert.equal(F.limpar({ saldoEm: "2026-13-40" }).saldoEm, "");
   assert.equal(o.saldo, 2); assert.equal(o.meta.mes, ""); assert.equal(o.fixos.length, 1); assert.equal(o.fixos[0].v, 0); assert.equal(o.extrato.length, 1);
   const a = F.limpar({ atualizado: 5, meses: { "2026-12": { pago: { tim: true }, rec: {} } }, extrato: [{ d: "2026-10-01", n: "a", v: -1 }] });
   const b = F.limpar({ atualizado: 9, saldo: 500, meses: { "2026-12": { pago: { claro: true }, rec: { r1: "840,00" } } }, extrato: [{ d: "2026-10-02", n: "b", v: -2 }] });
