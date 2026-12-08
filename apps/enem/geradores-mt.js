@@ -18,7 +18,8 @@
   const par = x => (x < 0 ? "(" + fmt(x) + ")" : fmt(x));
   const fat = n => (n <= 1 ? 1 : n * fat(n - 1));
   const comb = (n, k) => fat(n) / (fat(k) * fat(n - k));
-  const r2 = x => Math.round(x * 100) / 100;
+  // o 1e-9 corrige erros de ponto flutuante (28,875 guardado como 28,87499…)
+  const r2 = x => Math.round((x + Math.sign(x) * 1e-9) * 100) / 100;
   const frac = (n, d, sol, p, extra) => Object.assign({ p, t: "frac", r: [n, d], sol }, extra || {});
   const num = (p, r, sol, tol) => (tol == null ? { p, r, sol } : { p, r, sol, tol });
   const alt = (r, p, certa, erradas, sol) => Object.assign({ p, sol }, alternativas(r, certa, erradas));

@@ -292,3 +292,11 @@ test("Física e Química: contas conferidas em casos conhecidos", () => {
   const iso = acha("quIso", 2, /¹²C \(Z = 6\) é isótono de um átomo de N/); assert.equal(iso.r, 6, "isótonos: mesmo número de nêutrons");
   const fa = acha("quMistura", 2, /^Num recipiente há: água, óleo e areia\. Quantas fases/); assert.equal(fa.r, 3);
 });
+
+test("Energia: arredondamento certo e conservação", () => {
+  const acha = (id, nv, re) => { for (let s = 1; s < 4000; s++) { const ex = E.gerar(id, s, nv); if (re.test(E.plano(ex.p))) return ex; } throw new Error("não achou " + re); };
+  // 2,75 kW × 15 h × 0,70 = 28,875 → 28,88 (antes o ponto flutuante dava 28,87)
+  assert.equal(acha("fiConta", 3, /5\.500 W na posição inverno.*30 minutos.*R\$ 0,70/).r, 28.88);
+  assert.equal(acha("fiConserv", 1, /a 80 m de altura numa montanha-russa/).r, 40, "v = √(2gh), a massa não importa");
+  assert.equal(acha("fiEnergia", 2, /Se a velocidade ficar 3 vezes maior/).r % 9, 0, "energia × 9");
+});
