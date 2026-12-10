@@ -60,21 +60,23 @@
   const hiNoMes = (S, f, ym) => { const x = valMes(S, f, ym); return x === null ? vMax(f) : x; };
   /* quanto sai no mês: fix (fixas, parceladas e únicas), lo e hi (variáveis no mínimo e no máximo), med (variáveis pela média).
      pagos: ids já pagos, que ficam de fora. Gastos que variam do formato antigo (faixas) também contam. */
-  function custoMes(S, ym, pagos) {
-    let fix = 0, lo = 0, hi = 0, med = 0; pagos = pagos || {};
+  function custoMes(S, ym, pagos, gasto) {
+    let fix = 0, lo = 0, hi = 0, med = 0; pagos = pagos || {}; gasto = gasto || {};
     fixosDoMes(S, ym).forEach(f => {
-      if (pagos[f.id]) return; const a = loNoMes(S, f, ym), b = hiNoMes(S, f, ym);
+      if (pagos[f.id]) return; const g = gasto[f.id] || 0, a = Math.max(0, loNoMes(S, f, ym) - g), b = Math.max(0, hiNoMes(S, f, ym) - g);
       if (f.tipo === "variavel") { lo += a; hi += b; med += Math.round((a + b) / 2); } else fix += b;
     });
     (S.faixas || []).forEach(f => { if (pagos[f.id]) return; lo += Math.min(f.min, f.max); hi += Math.max(f.min, f.max); med += Math.round((f.min + f.max) / 2); });
     return { fix, lo, hi, med };
   }
   const somaFixos = (S, ym) => custoMes(S, ym).fix;
-  /* o que ainda falta neste mês: renda sem valor recebido anotado e despesas não marcadas como pagas */
+  /* o que ainda falta neste mês: renda sem valor recebido anotado e despesas não marcadas como pagas.
+     Despesa ligada a uma categoria de gasto rápido (10/12/2026): o que já foi lançado nela no mês sai do que falta,
+     porque esse dinheiro já saiu do saldo (sem isso a previsão contava o gasto duas vezes). */
   function restoDoMes(S, ym) {
     const d = (S.meses && S.meses[ym]) || { rec: {}, pago: {} };
     const receber = S.renda.reduce((a, r) => a + (String(d.rec[r.id] || "").trim() ? 0 : r.v), 0);
-    const c = custoMes(S, ym, d.pago);
+    const c = custoMes(S, ym, d.pago, gastoLigado(S, ym));
     return { receber, fix: c.fix, lo: c.lo, hi: c.hi };
   }
 
@@ -289,6 +291,61 @@
   ];
   const okLink = s => (typeof s === "string" && /^https?:\/\/\S+$/i.test(s.trim()) ? s.trim().slice(0, 500) : "");
 
+  /* ---------- lançamento rápido, categorias e histórico do saldo (10/12/2026) ----------
+     lanc: gastos e receitas lançados no Início: {id, d (AAAA-MM-DD), v (centavos; negativo = gasto), cat, obs, em (quando foi lançado)}.
+     cats: categorias {id, n, tipo: "gasto"|"receita", desp}; desp = id da despesa do planejamento que a categoria vai gastando.
+     movs: o resto do que mexeu no saldo (conta paga, renda recebida, saldo corrigido à mão): {id, d, em, v, t: "conta"|"renda"|"ajuste", txt}.
+     apagados: ids de lançamentos e movimentos apagados de propósito (a junção com o outro aparelho não traz de volta). */
+  const catsPadrao = () => [
+    ["cg-alim", "Alimentação"], ["cg-merc", "Mercado"], ["cg-transp", "Transporte"], ["cg-lazer", "Lazer"], ["cg-saude", "Saúde"], ["cg-casa", "Casa"], ["cg-outros", "Outros"]
+  ].map(([id, n]) => ({ id, n, tipo: "gasto", desp: "" })).concat([
+    ["cr-extra", "Salário extra"], ["cr-freela", "Freela"], ["cr-presente", "Presente"], ["cr-outros", "Outros"]
+  ].map(([id, n]) => ({ id, n, tipo: "receita", desp: "" })));
+  const lancDoMes = (S, ym) => (S.lanc || []).filter(l => l.d.slice(0, 7) === ym);
+  /* quanto já foi lançado em cada despesa ligada, no mês: {idDespesa: centavos gastos} (receita na categoria desconta) */
+  function gastoLigado(S, ym) {
+    const out = {}, desp = {};
+    (S.cats || []).forEach(c => { if (c.tipo === "gasto" && c.desp && (S.fixos || []).some(f => f.id === c.desp)) desp[c.id] = c.desp; });
+    lancDoMes(S, ym).forEach(l => { const k = desp[l.cat]; if (k) out[k] = (out[k] || 0) - l.v; });
+    Object.keys(out).forEach(k => { if (out[k] <= 0) delete out[k]; });
+    return out;
+  }
+  /* orçamento do mês: cada despesa ligada com o que já foi gasto e o máximo; e os gastos fora do orçamento */
+  function orcamento(S, ym) {
+    const g = gastoLigado(S, ym), pago = ((S.meses || {})[ym] || {}).pago || {}, ligadas = {};
+    (S.cats || []).forEach(c => { if (c.tipo === "gasto" && c.desp) (ligadas[c.desp] = ligadas[c.desp] || []).push(c); });
+    const itens = (S.fixos || []).filter(f => ligadas[f.id] && ativoNoMes(f, ym)).map(f => {
+      const gasto = g[f.id] || 0, lo = loNoMes(S, f, ym), hi = hiNoMes(S, f, ym);
+      return { desp: f.id, n: f.n, cats: ligadas[f.id].map(c => c.id), nomes: ligadas[f.id].map(c => c.n), gasto, lo, hi, falta: Math.max(0, hi - gasto), passou: Math.max(0, gasto - hi), pago: !!pago[f.id] };
+    });
+    const dentro = {}; itens.forEach(i => i.cats.forEach(c => { dentro[c] = 1; }));
+    const ls = lancDoMes(S, ym);
+    const fora = ls.filter(l => l.v < 0 && !dentro[l.cat]).reduce((a, l) => a - l.v, 0);
+    const receitas = ls.filter(l => l.v > 0).reduce((a, l) => a + l.v, 0);
+    return { itens, fora, receitas, gastos: ls.filter(l => l.v < 0).reduce((a, l) => a - l.v, 0) };
+  }
+  /* uso de cada categoria (para pôr as mais usadas primeiro) */
+  function usoCats(S) { const u = {}; (S.lanc || []).forEach(l => { u[l.cat] = (u[l.cat] || 0) + 1; }); return u; }
+  /* Histórico do saldo: lançamentos + movimentos, do mais novo para o mais antigo (por dia e, no mesmo dia, pela hora em que
+     foi registrado). O saldo depois de cada linha é calculado de trás para frente a partir do saldo de hoje, então sempre
+     bate com ele, mesmo depois de apagar ou corrigir um lançamento. inicio = o saldo antes da primeira linha. */
+  function historico(S) {
+    const nomeCat = id => { const c = (S.cats || []).find(x => x.id === id); return c ? c.n : "Sem categoria"; };
+    const its = (S.lanc || []).map(l => ({ id: l.id, d: l.d, em: l.em, v: l.v, tipo: "lanc", cat: l.cat, txt: nomeCat(l.cat), obs: l.obs }))
+      .concat((S.movs || []).map(m => ({ id: m.id, d: m.d, em: m.em, v: m.v, tipo: m.t, cat: "", txt: m.txt, obs: "" })))
+      .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.em - a.em));
+    let s = S.saldo;
+    its.forEach(i => { i.saldo = s; s -= i.v; });
+    return { itens: its, inicio: { saldo: s, d: its.length ? its[its.length - 1].d : "" } };
+  }
+  /* resumo de um mês do histórico: o que entrou, o que saiu (ajustes à mão ficam de fora) e saídas por categoria */
+  function resumoHist(itens, ym) {
+    const doMes = itens.filter(i => i.d.slice(0, 7) === ym && i.tipo !== "ajuste"), cats = {};
+    doMes.forEach(i => { if (i.v >= 0) return; const k = i.tipo === "lanc" ? i.txt : i.tipo === "conta" ? "Contas do mês" : i.txt; cats[k] = (cats[k] || 0) - i.v; });
+    return { entrou: doMes.filter(i => i.v > 0).reduce((a, i) => a + i.v, 0), saiu: doMes.filter(i => i.v < 0).reduce((a, i) => a - i.v, 0),
+      cats: Object.keys(cats).map(n => ({ n, v: cats[n] })).sort((a, b) => b.v - a.v), n: doMes.length };
+  }
+
   /* ---------- dados ---------- */
   const num = x => typeof x === "number" && isFinite(x);
   const cent = x => (num(x) ? Math.round(x) : 0);
@@ -297,7 +354,7 @@
   /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
      mais novo, que entra no fim (bug de 07/12/2026) */
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [] });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], apagados: [] });
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
     const o = padrao(); if (!src || typeof src !== "object") return o;
@@ -341,6 +398,15 @@
     o.cenCfg = { cons: { r: pc((cc.cons || {}).r, 3, 90), c: pc((cc.cons || {}).c, 10, 300) }, pess: { r: pc((cc.pess || {}).r, 25, 90), c: pc((cc.pess || {}).c, 50, 300) } };
     o.verba = lista(src.verba, r => { const modo = r.modo === "pct" ? "pct" : "valor"; return { id: str(r.id, 20) || uid(), n: str(r.n, 40), modo, v: modo === "pct" ? pc(r.v, 0, 100) : Math.max(0, cent(r.v)), compra: r.compra === true }; });
     o.compras = (Array.isArray(src.compras) ? src.compras : []).filter(r => r && typeof r === "object").slice(0, 5000).map(r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 80), preco: Math.max(0, cent(r.preco)), link: okLink(r.link), cat: str(r.cat, 20), feito: okData(r.feito) ? r.feito : "" }));
+    /* lançamento rápido, categorias e histórico (10/12/2026). Sem a lista de categorias (arquivo antigo), entram as padrão,
+       sempre com os mesmos ids (dois aparelhos chegam às mesmas). Lista vazia de propósito continua vazia. */
+    const em = x => (num(x) && x > 0 ? Math.round(x) : 0);
+    o.lanc = (Array.isArray(src.lanc) ? src.lanc : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-10000)
+      .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, v: Math.round(r.v), cat: str(r.cat, 20), obs: str(r.obs, 200), em: em(r.em) }));
+    o.cats = Array.isArray(src.cats) ? lista(src.cats, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 40), tipo: r.tipo === "receita" ? "receita" : "gasto", desp: r.tipo === "receita" ? "" : str(r.desp, 20) })).slice(0, 100) : catsPadrao();
+    o.movs = (Array.isArray(src.movs) ? src.movs : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-10000)
+      .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, em: em(r.em), v: Math.round(r.v), t: ["conta", "renda", "ajuste"].indexOf(r.t) > -1 ? r.t : "ajuste", txt: str(r.txt, 120) }));
+    o.apagados = (Array.isArray(src.apagados) ? src.apagados : []).filter(x => typeof x === "string" && x).map(x => x.slice(0, 20)).slice(-20000);
     return o;
   }
   /* Junta dois aparelhos: valores e listas do mais recente; meses juntam os pagamentos marcados; extratos se somam sem repetir. */
@@ -352,10 +418,23 @@
       o.meses[k] = n ? { rec: Object.assign({}, v.rec, n.rec), pago: Object.assign({}, v.pago, n.pago), val: Object.assign({}, v.val, n.val), obs: Object.assign({}, v.obs, n.obs) } : JSON.parse(JSON.stringify(v));
     });
     o.extrato = juntarExtrato(velho.extrato || [], o.extrato || []);
+    /* lançamentos e movimentos juntam pelo id; o apagado num aparelho continua apagado. O saldo é o do aparelho mais recente:
+       o que só o outro lançou (ou só o outro apagou) acerta o saldo pela diferença, senão o dinheiro sumiria ou contaria duas vezes. */
+    const apN = new Set(novo.apagados || []), apV = new Set(velho.apagados || []), apag = new Set([...apN, ...apV]);
+    let delta = 0;
+    ["lanc", "movs"].forEach(k => {
+      const nov = o[k] || [], idsN = new Set(nov.map(x => x.id));
+      // só o outro aparelho lançou: entra, e o valor entra no saldo
+      (velho[k] || []).forEach(x => { if (!idsN.has(x.id) && !apag.has(x.id)) { nov.push(JSON.parse(JSON.stringify(x))); delta += x.v; } });
+      // só o outro aparelho apagou: sai, e o valor sai do saldo (lá ele já tinha sido devolvido)
+      o[k] = nov.filter(x => { if (!apag.has(x.id)) return true; if (apV.has(x.id) && !apN.has(x.id)) delta -= x.v; return false; });
+    });
+    o.saldo = (o.saldo || 0) + delta;
+    o.apagados = [...apag].slice(-20000);
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
   }
 
-  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);
