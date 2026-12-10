@@ -30,7 +30,7 @@ test("Inglês: unidades, questões, revisões, textos, dias, calibração e prov
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
 });
 
-test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba e compras sobrevivem", () => {
+test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba, compras, lançamentos, categorias e histórico sobrevivem", () => {
   const F = require("../../apps/financeiro/logica.js");
   const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
     renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [],
@@ -44,7 +44,11 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
     extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
     cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },
     verba: [{ id: "v1", n: "Investir", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
-    compras: [{ id: "k1", n: "Relógio", preco: 30000, link: "https://loja.exemplo/relogio", cat: "v2", feito: "" }, { id: "k2", n: "Creme", preco: 4000, link: "", cat: "v2", feito: "2026-12-05" }] };
+    compras: [{ id: "k1", n: "Relógio", preco: 30000, link: "https://loja.exemplo/relogio", cat: "v2", feito: "" }, { id: "k2", n: "Creme", preco: 4000, link: "", cat: "v2", feito: "2026-12-05" }],
+    lanc: [{ id: "l1", d: "2026-12-10", v: -4590, cat: "g1", obs: "almoço com o pessoal", em: 1796900000000 }, { id: "l2", d: "2026-12-09", v: 10000, cat: "r9", obs: "freela", em: 1796800000000 }],
+    cats: [{ id: "g1", n: "Restaurante", tipo: "gasto", desp: "x3" }, { id: "g2", n: "Ônibus", tipo: "gasto", desp: "" }, { id: "r9", n: "Freela", tipo: "receita", desp: "" }],
+    movs: [{ id: "m1", d: "2026-12-08", em: 1796700000000, v: -8650, t: "conta", txt: "TIM paga" }, { id: "m2", d: "2026-12-08", em: 1796700001000, v: 86033, t: "renda", txt: "Recebido · Salário" }, { id: "m3", d: "2026-12-09", em: 1796750000000, v: -120, t: "ajuste", txt: "Saldo corrigido à mão" }],
+    apagados: ["l0", "m0"] };
   const o = F.limpar(x);
   assert.deepEqual(ida(F, "limpar", x), o);
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
@@ -87,6 +91,18 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.goals, x.goals, "metas, mural, submetas e indicadores");
   assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
+  assert.deepEqual(o.apps, x.apps, "apps (o Diário já vem no padrão)"); assert.deepEqual(o.oferecidos, ["diario"]);
+});
+
+test("Diário: dias (humor, emoções, texto, coisa boa), páginas com etiquetas e margem, tranca e apagados sobrevivem", () => {
+  const D = require("../../apps/diario/logica.js");
+  const x = { v: 1, atualizado: 9, trancar: 0, apagados: ["d0"],
+    dias: { "2026-12-10": { humor: 4, emo: ["focado", "grato", "uma palavra minha"], txt: "Estudei de manhã.\nTreinei à tarde.", bom: "Almoço com a família", em: 1796900000000 },
+      "2026-12-09": { humor: 0, emo: [], txt: "Só escrevi.", bom: "", em: 1796800000000 } },
+    paginas: [{ id: "p1", t: "Máquina de voar", txt: "Asas como as do [[Morcego]].", tags: ["ideias", "invenções"], margem: [{ id: "m1", t: "olhar o voo à noite", em: 1796900000000 }], fixa: true, criada: 1796700000000, editada: 1796900000000 }] };
+  const o = D.limpar(x);
+  assert.deepEqual(ida(D, "limpar", x), o);
+  for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
 });
 
 test("Trilha (enem): registro de treino com n3 (acertos no nível 3) e registros antigos sobrevivem à validação e à junção", () => {

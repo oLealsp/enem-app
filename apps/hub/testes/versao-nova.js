@@ -1,4 +1,4 @@
-// Teste do aviso de versão nova em todos os apps (bug de 05/12/2026: o ATLAS, o Financeiro, o Treino e o Inglês não avisavam,
+// Teste do aviso de versão nova em todos os apps (o Diário entrou em 10/12/2026) (bug de 05/12/2026: o ATLAS, o Financeiro, o Treino e o Inglês não avisavam,
 // e a Trilha só procurava ao abrir; o app aberto no celular ficava na versão velha).
 // Rodar na raiz do repositório: node apps/hub/testes/versao-nova.js
 // O servidor imita o GitHub Pages e, quando pedido, serve um sw.js diferente, como se uma versão nova tivesse sido publicada.
@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
   /* GitHub falso: anota se o pedido chegou com a chave (bug de 07/12/2026: o modo offline da Trilha tirava a chave) */
   let chaveGH = [];
   await ctx.route("https://api.github.com/**", rt => { chaveGH.push(rt.request().headers().authorization || ""); rt.fulfill({ status: 404, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "{}" }); });
-  for (const [app, nome, chave] of [["hub", "ATLAS", "atlas:hub"], ["financeiro", "Financeiro", "atlas:financeiro"], ["treino", "Treino", "atlas:treino"], ["ingles", "Inglês", "atlas:ingles"], ["enem", "Trilha", null]]) {
+  for (const [app, nome, chave] of [["hub", "ATLAS", "atlas:hub"], ["financeiro", "Financeiro", "atlas:financeiro"], ["treino", "Treino", "atlas:treino"], ["ingles", "Inglês", "atlas:ingles"], ["diario", "Diário", "atlas:diario"], ["enem", "Trilha", null]]) {
     const pg = await ctx.newPage(); pg.on("pageerror", e => erros.push(nome + ": " + e)); pg.on("dialog", d => d.accept());
     const url = BASE + "apps/" + app + "/";
     await pg.goto(url); if (app === "enem") await pg.evaluate("localStorage.setItem('quem','adm')");

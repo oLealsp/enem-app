@@ -321,6 +321,14 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     ok(pg.url().includes("/apps/hub/"), nome + ": ← ATLAS volta ao hub");
   }
 
+  // Diário (10/12/2026): já vem em Meus apps, abre dentro do ATLAS com a senha e volta
+  { const tile = await pg.$("a.app[href='../diario/']");
+    ok(tile && !(await tile.getAttribute("target")) && (await tile.textContent()).includes("Diário"), "Diário em Meus apps, abre dentro do ATLAS");
+    if (tile) { await tile.click(); await pg.waitForURL("**/apps/diario/**"); await pg.waitForTimeout(400);
+      ok(await pg.isVisible("#tranca") && await pg.isHidden("#app"), "o Diário abre pedindo senha");
+      await pg.click("#tranca a.voltar"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(200); }
+    ok(pg.url().includes("/apps/hub/"), "Diário: ← ATLAS na tela da senha volta ao hub"); }
+
   // 7. modo offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(BASE + "apps/hub/").catch(() => { }); await p2.waitForTimeout(600);

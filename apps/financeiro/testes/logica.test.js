@@ -291,3 +291,92 @@ test("junção dos aparelhos: valor e observação do mês somam, e o apagado (n
   const m = F.mesclar(a, b).meses["2026-12"];
   assert.deepEqual(m.val, { tim: null, luz: 5000 }); assert.deepEqual(m.obs, { fer: "conta da sobrinha", tim: "" }); assert.equal(m.pago.fer, true);
 });
+
+/* ---------- lançamento rápido, categorias ligadas ao previsto e histórico do saldo (10/12/2026) ---------- */
+const base = () => F.limpar({ saldo: 100000, renda: [{ id: "r1", n: "Salário", v: 200000 }],
+  fixos: [{ id: "al", n: "Alimentação", v: 30000, max: 50000, tipo: "variavel", on: true }, { id: "lz", n: "Aluguel", v: 80000, tipo: "fixa", on: true }],
+  cats: [{ id: "c1", n: "Restaurante", tipo: "gasto", desp: "al" }, { id: "c2", n: "Lanche", tipo: "gasto", desp: "al" }, { id: "c3", n: "Lazer", tipo: "gasto", desp: "" }, { id: "c4", n: "Freela", tipo: "receita", desp: "x" }] });
+
+test("arquivo antigo ganha as categorias padrão, sempre com os mesmos ids; lista vazia de propósito fica vazia", () => {
+  const a = F.limpar({ saldo: 1 }), b = F.limpar({ saldo: 2 });
+  assert.deepEqual(a.cats, b.cats); assert.ok(a.cats.some(c => c.n === "Alimentação" && c.tipo === "gasto"));
+  assert.ok(a.cats.some(c => c.n === "Freela" && c.tipo === "receita"));
+  assert.deepEqual(F.limpar({ cats: [] }).cats, []);
+  assert.deepEqual(a.lanc, []); assert.deepEqual(a.movs, []); assert.deepEqual(a.apagados, []);
+});
+
+test("receita não liga com despesa; lançamento sem data ou com valor zero é descartado", () => {
+  const S = base(); assert.equal(S.cats.find(c => c.id === "c4").desp, "");
+  const o = F.limpar({ lanc: [{ id: "a", d: "2026-12-10", v: -1000, cat: "c1" }, { id: "b", d: "xx", v: -1 }, { id: "c", d: "2026-12-10", v: 0 }] });
+  assert.deepEqual(o.lanc.map(l => l.id), ["a"]);
+});
+
+test("gasto lançado numa categoria ligada sai do que falta da despesa, e a previsão não conta duas vezes", () => {
+  const S = base(), antes = F.calcular(S, "2026-12");
+  S.lanc.push({ id: "l1", d: "2026-12-10", v: -4000, cat: "c1", obs: "almoço", em: 1 }, { id: "l2", d: "2026-12-11", v: -1000, cat: "c2", obs: "", em: 2 });
+  S.saldo -= 5000;   // a tela tira do saldo ao lançar
+  assert.deepEqual(F.gastoLigado(S, "2026-12"), { al: 5000 });
+  const r = F.restoDoMes(S, "2026-12"); assert.equal(r.lo, 25000); assert.equal(r.hi, 45000);
+  const depois = F.calcular(S, "2026-12");
+  assert.equal(depois.pior, antes.pior, "gastar dentro do orçamento não muda o fim do período");
+  assert.equal(depois.melhor, antes.melhor);
+  // gasto fora do orçamento (sem despesa ligada) baixa a previsão
+  S.lanc.push({ id: "l3", d: "2026-12-11", v: -2000, cat: "c3", obs: "", em: 3 }); S.saldo -= 2000;
+  assert.equal(F.calcular(S, "2026-12").pior, antes.pior - 2000);
+  // mês seguinte não é afetado
+  assert.deepEqual(F.gastoLigado(S, "2027-01"), {});
+});
+
+test("passou do orçamento: o excesso baixa a previsão; despesa paga não desconta mais nada", () => {
+  const S = base(), antes = F.calcular(S, "2026-12");
+  S.lanc.push({ id: "l1", d: "2026-12-10", v: -60000, cat: "c1", obs: "", em: 1 }); S.saldo -= 60000;
+  assert.equal(F.restoDoMes(S, "2026-12").hi, 0, "não fica negativo");
+  assert.equal(F.calcular(S, "2026-12").pior, antes.pior - 10000, "só os R$ 100 acima do máximo pesam");
+  const o = F.orcamento(S, "2026-12");
+  assert.equal(o.itens.length, 1); assert.equal(o.itens[0].gasto, 60000); assert.equal(o.itens[0].passou, 10000); assert.deepEqual(o.itens[0].nomes, ["Restaurante", "Lanche"]);
+});
+
+test("orçamento do mês: dentro, fora e receitas", () => {
+  const S = base();
+  S.lanc.push({ id: "a", d: "2026-12-01", v: -4000, cat: "c1", em: 1, obs: "" }, { id: "b", d: "2026-12-02", v: -1500, cat: "c3", em: 2, obs: "" },
+    { id: "c", d: "2026-12-03", v: 10000, cat: "c4", em: 3, obs: "" }, { id: "d", d: "2026-11-30", v: -999, cat: "c3", em: 0, obs: "" });
+  const o = F.orcamento(S, "2026-12");
+  assert.equal(o.itens[0].gasto, 4000); assert.equal(o.itens[0].falta, 46000); assert.equal(o.fora, 1500); assert.equal(o.receitas, 10000); assert.equal(o.gastos, 5500);
+  // despesa ligada que foi apagada: a categoria vira fora do orçamento
+  S.fixos = S.fixos.filter(f => f.id !== "al");
+  assert.equal(F.orcamento(S, "2026-12").fora, 5500); assert.deepEqual(F.gastoLigado(S, "2026-12"), {});
+});
+
+test("histórico do saldo: lançamentos e movimentos em ordem, e o saldo de cada linha bate com o de hoje", () => {
+  const S = base();
+  S.lanc = [{ id: "a", d: "2026-12-10", v: -4000, cat: "c1", obs: "almoço", em: 30 }, { id: "b", d: "2026-12-08", v: 10000, cat: "c4", obs: "", em: 10 }];
+  S.movs = [{ id: "m", d: "2026-12-09", em: 20, v: -80000, t: "conta", txt: "Aluguel paga" }, { id: "n", d: "2026-12-10", em: 40, v: 500, t: "ajuste", txt: "Saldo corrigido à mão" }];
+  const h = F.historico(S);
+  assert.deepEqual(h.itens.map(i => i.id), ["n", "a", "m", "b"]);
+  assert.equal(h.itens[0].saldo, 100000); assert.equal(h.itens[1].saldo, 99500); assert.equal(h.itens[2].saldo, 103500); assert.equal(h.itens[3].saldo, 183500);
+  assert.equal(h.inicio.saldo, 173500); assert.equal(h.inicio.d, "2026-12-08");
+  assert.equal(h.itens[1].txt, "Restaurante"); assert.equal(h.itens[1].obs, "almoço");
+  const r = F.resumoHist(h.itens, "2026-12");
+  assert.equal(r.entrou, 10000); assert.equal(r.saiu, 84000, "ajuste à mão não conta como gasto");
+  assert.deepEqual(r.cats, [{ n: "Contas do mês", v: 80000 }, { n: "Restaurante", v: 4000 }]);
+});
+
+test("junção: lançamento feito só num aparelho entra e acerta o saldo; o apagado continua apagado", () => {
+  const A = base(), B = base();
+  A.lanc.push({ id: "x", d: "2026-12-10", v: -3000, cat: "c1", obs: "", em: 1 }); A.saldo -= 3000; A.atualizado = 10;
+  B.lanc.push({ id: "y", d: "2026-12-10", v: -2000, cat: "c3", obs: "", em: 2 }); B.saldo -= 2000; B.atualizado = 20;
+  B.movs.push({ id: "m", d: "2026-12-10", em: 3, v: -80000, t: "conta", txt: "Aluguel paga" }); B.saldo -= 80000;
+  const M = F.limpar(F.mesclar(A, B));
+  assert.deepEqual(M.lanc.map(l => l.id).sort(), ["x", "y"]); assert.equal(M.movs.length, 1);
+  assert.equal(M.saldo, 100000 - 3000 - 2000 - 80000, "os dois gastos e a conta saem uma vez só");
+  assert.equal(F.limpar(F.mesclar(B, A)).saldo, M.saldo, "a ordem não importa");
+  // juntar de novo o resultado com qualquer um dos dois não muda nada
+  M.atualizado = 30; assert.equal(F.limpar(F.mesclar(M, A)).saldo, M.saldo); assert.equal(F.limpar(F.mesclar(M, B)).saldo, M.saldo);
+  // A apaga "x" (devolve ao saldo) e é o mais velho; B (mais novo) ainda tem "x"
+  const A2 = JSON.parse(JSON.stringify(M)), B2 = JSON.parse(JSON.stringify(M));
+  A2.lanc = A2.lanc.filter(l => l.id !== "x"); A2.saldo += 3000; A2.apagados.push("x"); A2.atualizado = 40;
+  B2.lanc.push({ id: "z", d: "2026-12-11", v: -100, cat: "c3", obs: "", em: 5 }); B2.saldo -= 100; B2.atualizado = 50;
+  const M2 = F.limpar(F.mesclar(A2, B2));
+  assert.deepEqual(M2.lanc.map(l => l.id).sort(), ["y", "z"]); assert.equal(M2.saldo, M.saldo + 3000 - 100); assert.ok(M2.apagados.includes("x"));
+  assert.equal(F.limpar(F.mesclar(B2, A2)).saldo, M2.saldo);
+});
