@@ -147,7 +147,7 @@ test("previsão: começa com o que falta receber e pagar neste mês, e cada mês
     pend: [{ v: 60000 }],
     meses: { "2026-12": { rec: { sal: "1.114,30" }, pago: {} } } });
   const c = F.calcular(S, "2026-12");
-  assert.deepEqual(c.resto, { receber: 84000, fix: 8650, lo: 0, hi: 0 }, "falta o adiantamento e a TIM; o aluguel ainda não começou");
+  assert.deepEqual(c.resto, { receber: 84000, fix: 8650, lo: 0, hi: 0, plan: 0 }, "falta o adiantamento e a TIM; o aluguel ainda não começou");
   assert.equal(c.P.acc[0], 50000 + 100000 + 84000 - 8650);
   assert.equal(c.P.acc[1] - c.P.acc[0], 179000 - 8650 - 70000, "janeiro: com aluguel, sem Luis");
   assert.equal(c.P.acc[2] - c.P.acc[1], 179000 - 8650 - 70000 - 34700, "fevereiro: com os dois");
@@ -379,4 +379,109 @@ test("junção: lançamento feito só num aparelho entra e acerta o saldo; o apa
   const M2 = F.limpar(F.mesclar(A2, B2));
   assert.deepEqual(M2.lanc.map(l => l.id).sort(), ["y", "z"]); assert.equal(M2.saldo, M.saldo + 3000 - 100); assert.ok(M2.apagados.includes("x"));
   assert.equal(F.limpar(F.mesclar(B2, A2)).saldo, M2.saldo);
+});
+
+/* ---------- gasto planejado e "Dá para gastar?" (10/12/2026) ---------- */
+const baseViavel = extra => F.limpar(Object.assign({
+  saldo: 100000, limite: 50000, juros: 8,
+  renda: [{ id: "sal", n: "Salário", v: 200000 }, { id: "adi", n: "Adiantamento", v: 100000 }],
+  campos: [{ id: "cs", n: "Salário", tipo: "util", d: 5, renda: "sal" }, { id: "ca", n: "Adiantamento", tipo: "dia", d: 20, renda: "adi" }],
+  fixos: [{ id: "alu", n: "Aluguel", v: 80000, venc: 5, campo: "cs" }, { id: "luz", n: "Luz", v: 15000, venc: 15, campo: "cs" },
+    { id: "car", n: "Cartão", v: 50000, venc: 25, campo: "ca" }, { id: "laz", n: "Lazer", tipo: "variavel", v: 0, max: 30000, campo: "ca" }],
+  cats: [{ id: "cg-lazer", n: "Lazer", tipo: "gasto", desp: "laz" }, { id: "cg-outros", n: "Outros", tipo: "gasto" }],
+  meses: { "2026-12": { rec: { sal: "2.000,00" }, pago: { alu: true, laz: true } } }
+}, extra || {}));
+
+test("planejado: validação (sempre gasto, data pode ser futura) e junção sem mexer no saldo", () => {
+  const S = F.limpar({ saldo: 1000, plan: [{ id: "p1", d: "2027-01-09", v: 20000, cat: "cg-lazer", obs: "rolê", em: 5 }, { id: "x", d: "ontem", v: -1 }, { id: "z", d: "2026-12-12", v: 0 }] });
+  assert.deepEqual(S.plan, [{ id: "p1", d: "2027-01-09", v: -20000, cat: "cg-lazer", obs: "rolê", em: 5 }]);
+  assert.deepEqual(F.limpar({}).plan, []);
+  const a = F.limpar({ saldo: 1000, atualizado: 2, plan: [{ id: "p1", d: "2026-12-12", v: -100 }], apagados: ["p2"] });
+  const b = F.limpar({ saldo: 1000, atualizado: 1, plan: [{ id: "p2", d: "2026-12-13", v: -200 }, { id: "p3", d: "2026-12-14", v: -300 }] });
+  const m = F.mesclar(a, b);
+  assert.deepEqual(m.plan.map(p => p.id).sort(), ["p1", "p3"], "o do outro aparelho entra; o cancelado aqui não volta");
+  assert.equal(m.saldo, 1000, "planejado não mexe no saldo");
+  assert.deepEqual(F.mesclar(m, b).plan.map(p => p.id).sort(), ["p1", "p3"]);
+});
+
+test("planejado na previsão: fora do orçamento sai inteiro; dentro do orçamento não muda nada; só o excesso pesa", () => {
+  const S = baseViavel(), p0 = F.calcular(S, "2026-12");
+  const comPlan = (v, cat, d) => F.limpar(Object.assign({}, S, { plan: [{ id: "p", d: d || "2026-12-12", v: -v, cat }] }));
+  assert.equal(F.calcular(comPlan(20000, "cg-outros"), "2026-12").pior, p0.pior - 20000);
+  assert.equal(F.restoDoMes(comPlan(20000, "cg-outros"), "2026-12").plan, 20000);
+  // dezembro: Lazer marcado como pago (fechado), então o planejado nele sai inteiro; em janeiro ele gasta o orçamento
+  assert.equal(F.calcular(comPlan(20000, "cg-lazer", "2027-01-09"), "2026-12").pior, p0.pior, "dentro do orçamento de janeiro");
+  assert.equal(F.calcular(comPlan(40000, "cg-lazer", "2027-01-09"), "2026-12").pior, p0.pior - 10000, "só os R$ 100 acima do máximo");
+  assert.equal(F.calcular(comPlan(20000, "cg-outros", "2027-01-09"), "2026-12").pior, p0.pior - 20000, "mês seguinte também conta");
+  assert.equal(F.calcular(comPlan(20000, "cg-outros", "2026-11-30"), "2026-12").pior, p0.pior - 20000, "atrasado conta no mês de hoje");
+  const o = F.orcamento(comPlan(20000, "cg-lazer", "2027-01-09"), "2027-01", "2026-12").itens[0];
+  assert.equal(o.plan, 20000); assert.equal(o.falta, 10000); assert.equal(o.gasto, 0);
+  assert.equal(F.orcamento(comPlan(5000, "cg-outros"), "2026-12", "2026-12").planFora, 5000);
+});
+
+test("saldo dia a dia até o próximo pagamento: contas no vencimento, planejados, pagamento no meio do caminho", () => {
+  const S = baseViavel();
+  const r = F.saldoAte(S, "2026-12-10");
+  assert.deepEqual(r.pag, { d: "2026-12-20", n: "Adiantamento", campo: "ca" });
+  assert.equal(r.fim, "2026-12-19"); assert.equal(r.dias.length, 10);
+  assert.deepEqual(r.min, { d: "2026-12-15", s: 85000 }); assert.equal(r.negativo, false);
+  const P = F.limpar(Object.assign({}, S, { plan: [{ id: "p", d: "2026-12-12", v: -20000, cat: "cg-outros" }, { id: "q", d: "2026-12-26", v: -1 }] }));
+  assert.deepEqual(F.saldoAte(P, "2026-12-10").min, { d: "2026-12-15", s: 65000 }, "o do dia 26 fica fora da janela");
+  // depois do dia 22: vai até a véspera do salário de janeiro (5º dia útil, 1º de janeiro é feriado)
+  const j = F.saldoAte(S, "2026-12-10", "2026-12-22");
+  assert.equal(j.pag.d, "2027-01-08"); assert.equal(j.fim, "2027-01-07");
+  assert.equal(j.dias.find(x => x.d === "2026-12-20").s, 185000, "adiantamento entra");
+  assert.equal(j.dias.find(x => x.d === "2026-12-25").s, 135000, "cartão sai");
+  assert.equal(j.dias.find(x => x.d === "2027-01-05").s, 55000 - Math.round(30000 * 5 / 31), "aluguel de janeiro (e o Lazer de janeiro espalhado pelo mês)");
+  assert.deepEqual(j.min, { d: "2027-01-07", s: 55000 - Math.round(30000 * 7 / 31) });
+  // dia a dia espalhado pelos dias que faltam no mês (22 dias a partir do dia 10)
+  const D = F.limpar(Object.assign({}, S, { dia: 31000 }));
+  assert.equal(F.saldoAte(D, "2026-12-10").dias[9].s, 85000 - 10000);
+  // conta atrasada (não marcada como paga) sai hoje; cheque especial e juros
+  const N = F.limpar(Object.assign({}, S, { saldo: 10000, meses: { "2026-12": { pago: { laz: true } } } }));
+  const n = F.saldoAte(N, "2026-12-10");
+  assert.equal(n.dias[0].s, 10000 - 80000); assert.equal(n.passaLimite, true);
+  const C = F.saldoAte(F.limpar(Object.assign({}, S, { saldo: 5000 })), "2026-12-10");
+  assert.equal(C.negativo, true); assert.equal(C.passaLimite, false); assert.ok(C.juros > 0);
+});
+
+test("Dá para gastar?: verde, cheque especial, passa do limite, teto redondo", () => {
+  const S = baseViavel(), hoje = "2026-12-10";
+  const ok = F.viabilidade(S, { v: 10000, d: hoje, cat: "cg-outros" }, hoje);
+  assert.equal(ok.nivel, 0); assert.ok(ok.itens.find(i => i.k === "saldo").t.includes("Adiantamento"));
+  const am = F.viabilidade(S, { v: 90000, d: hoje, cat: "cg-outros" }, hoje);
+  assert.equal(am.itens.find(i => i.k === "saldo").nivel, 1); assert.match(am.itens.find(i => i.k === "saldo").t, /Entra no cheque especial/);
+  assert.match(am.itens.find(i => i.k === "saldo").txt, /quando sai Luz/);
+  const vm = F.viabilidade(S, { v: 200000, d: hoje, cat: "cg-outros" }, hoje);
+  assert.equal(vm.nivel, 2); assert.equal(vm.itens[0].k, "saldo");
+  assert.ok(ok.teto > 0 && ok.teto <= 85000 && ok.teto % 1000 === 0, "teto de R$ 10 em R$ 10: " + ok.teto);
+  assert.equal(F.viabilidade(S, { v: ok.teto, d: hoje, cat: "cg-outros" }, hoje).nivel, 0);
+  assert.ok(F.viabilidade(S, { v: ok.teto + 1000, d: hoje, cat: "cg-outros" }, hoje).nivel > 0);
+  assert.equal(S.plan.length, 0, "não grava nada");
+  // já no vermelho antes de gastar: nenhum valor fica no verde
+  const N = F.limpar(Object.assign({}, S, { saldo: 10000, meses: { "2026-12": { pago: { laz: true } } } }));
+  const z = F.viabilidade(N, { v: 1000, d: hoje }, hoje);
+  assert.equal(z.teto, 0); assert.equal(z.nivel, 2); assert.match(z.itens[0].txt, /Mesmo sem esse gasto/);
+});
+
+test("Dá para gastar?: meta, orçamento da categoria e sobra livre do mês", () => {
+  const hoje = "2026-12-10", S0 = baseViavel(), p0 = F.calcular(baseViavel({ meta: { v: 1, mes: "2027-02" } }), "2026-12").pior;
+  const S = F.limpar(Object.assign({}, S0, { meta: { v: p0 - 5000, mes: "2027-02" } }));
+  assert.equal(F.viabilidade(S, { v: 4000, d: hoje }, hoje).itens.find(i => i.k === "meta").nivel, 0);
+  const at = F.viabilidade(S, { v: 10000, d: hoje }, hoje);
+  assert.equal(at.nivel, 2); assert.match(at.itens.find(i => i.k === "meta").txt, /R\$ 50,00/);
+  // janeiro: Lazer com R$ 300 de máximo e R$ 200 já planejados
+  const L = F.limpar(Object.assign({}, S0, { plan: [{ id: "p", d: "2027-01-03", v: -20000, cat: "cg-lazer" }] }));
+  const cabe = F.viabilidade(L, { v: 5000, d: "2027-01-09", cat: "cg-lazer" }, hoje);
+  assert.equal(cabe.d, "2027-01-09");
+  assert.equal(cabe.itens.find(i => i.k === "orc").nivel, 0); assert.match(cabe.itens.find(i => i.k === "orc").txt, /R\$ 50,00/);
+  assert.equal(cabe.itens.find(i => i.k === "livre").t, "Não mexe na sobra livre do mês");
+  const passa = F.viabilidade(L, { v: 15000, d: "2027-01-09", cat: "cg-lazer" }, hoje);
+  assert.equal(passa.itens.find(i => i.k === "orc").nivel, 1); assert.match(passa.itens.find(i => i.k === "orc").txt, /Passa R\$ 50,00/);
+  // sobra livre: o "Pode gastar" menos o que já foi fora do orçamento
+  const lv = F.livreMes(S0, "2026-12", "2026-12");
+  const fora = F.limpar(Object.assign({}, S0, { lanc: [{ id: "l", d: "2026-12-05", v: -(lv.resta - 1000), cat: "cg-outros" }] }));
+  assert.equal(F.livreMes(fora, "2026-12", "2026-12").resta, 1000);
+  const li = F.viabilidade(fora, { v: 3000, d: hoje, cat: "cg-outros" }, hoje).itens.find(i => i.k === "livre");
+  assert.equal(li.nivel, 1); assert.match(li.txt, /Passa R\$ 20,00/);
 });

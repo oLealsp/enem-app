@@ -73,11 +73,14 @@
   /* o que ainda falta neste mês: renda sem valor recebido anotado e despesas não marcadas como pagas.
      Despesa ligada a uma categoria de gasto rápido (10/12/2026): o que já foi lançado nela no mês sai do que falta,
      porque esse dinheiro já saiu do saldo (sem isso a previsão contava o gasto duas vezes). */
+  /* Gasto planejado (10/12/2026): ainda não saiu do saldo, então sai aqui (plan); se a categoria é ligada a uma despesa, ele também
+     gasta o orçamento dela, como um lançamento (dentro do orçamento, a previsão não muda; só o que passar pesa). */
   function restoDoMes(S, ym) {
     const d = (S.meses && S.meses[ym]) || { rec: {}, pago: {} };
     const receber = S.renda.reduce((a, r) => a + (String(d.rec[r.id] || "").trim() ? 0 : r.v), 0);
-    const c = custoMes(S, ym, d.pago, gastoLigado(S, ym));
-    return { receber, fix: c.fix, lo: c.lo, hi: c.hi };
+    const pl = planMes(S, ym, true);
+    const c = custoMes(S, ym, d.pago, gastoLigado(S, ym, pl));
+    return { receber, fix: c.fix, lo: c.lo, hi: c.hi, plan: somaPlan(pl) };
   }
 
   /* ---------- campos de pagamento (salário, adiantamento...) ----------
@@ -168,10 +171,12 @@
     const taxa = (S.juros || 0) / 100;
     const sobra = c => renda - fix - c - S.dia;
     const resto = restoDoMes(S, hojeYM);
-    const custos = meses.map(m => custoMes(S, m));
+    /* gastos planejados de cada mês (os deste mês já estão em resto.plan) */
+    const planos = meses.map(m => planMes(S, m, false));
+    const custos = meses.map((m, i) => custoMes(S, m, {}, gastoLigado(S, m, planos[i])));
     function serie(pior) {
-      let a = S.saldo + S.extra + resto.receber - resto.fix - (pior ? resto.hi : resto.lo), j = 0; const acc = [a];
-      for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + renda - custos[i].fix - (pior ? custos[i].hi : custos[i].lo) - S.dia - ji; acc.push(a); }
+      let a = S.saldo + S.extra + resto.receber - resto.fix - (pior ? resto.hi : resto.lo) - resto.plan, j = 0; const acc = [a];
+      for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + renda - custos[i].fix - (pior ? custos[i].hi : custos[i].lo) - S.dia - ji - somaPlan(planos[i]); acc.push(a); }
       return { acc, fin: acc.map(v => v - pend), j };
     }
     const P = serie(true), M = serie(false), meta = (S.meta && S.meta.v) || 0;
@@ -303,26 +308,29 @@
   ].map(([id, n]) => ({ id, n, tipo: "receita", desp: "" })));
   const lancDoMes = (S, ym) => (S.lanc || []).filter(l => l.d.slice(0, 7) === ym);
   /* quanto já foi lançado em cada despesa ligada, no mês: {idDespesa: centavos gastos} (receita na categoria desconta) */
-  function gastoLigado(S, ym) {
+  /* extra: outros gastos que contam no mês (os planejados) */
+  function gastoLigado(S, ym, extra) {
     const out = {}, desp = {};
     (S.cats || []).forEach(c => { if (c.tipo === "gasto" && c.desp && (S.fixos || []).some(f => f.id === c.desp)) desp[c.id] = c.desp; });
-    lancDoMes(S, ym).forEach(l => { const k = desp[l.cat]; if (k) out[k] = (out[k] || 0) - l.v; });
+    lancDoMes(S, ym).concat(extra || []).forEach(l => { const k = desp[l.cat]; if (k) out[k] = (out[k] || 0) - l.v; });
     Object.keys(out).forEach(k => { if (out[k] <= 0) delete out[k]; });
     return out;
   }
   /* orçamento do mês: cada despesa ligada com o que já foi gasto e o máximo; e os gastos fora do orçamento */
-  function orcamento(S, ym) {
-    const g = gastoLigado(S, ym), pago = ((S.meses || {})[ym] || {}).pago || {}, ligadas = {};
+  /* hojeYM: mês de hoje (os planejados atrasados contam nele). plan = planejado na despesa; falta já desconta o planejado */
+  function orcamento(S, ym, hojeYM) {
+    const pl = planMes(S, ym, ym === hojeYM), gp = gastoLigado(S, ym, pl), g = gastoLigado(S, ym), pago = ((S.meses || {})[ym] || {}).pago || {}, ligadas = {};
     (S.cats || []).forEach(c => { if (c.tipo === "gasto" && c.desp) (ligadas[c.desp] = ligadas[c.desp] || []).push(c); });
     const itens = (S.fixos || []).filter(f => ligadas[f.id] && ativoNoMes(f, ym)).map(f => {
-      const gasto = g[f.id] || 0, lo = loNoMes(S, f, ym), hi = hiNoMes(S, f, ym);
-      return { desp: f.id, n: f.n, cats: ligadas[f.id].map(c => c.id), nomes: ligadas[f.id].map(c => c.n), gasto, lo, hi, falta: Math.max(0, hi - gasto), passou: Math.max(0, gasto - hi), pago: !!pago[f.id] };
+      const gasto = g[f.id] || 0, plan = Math.max(0, (gp[f.id] || 0) - gasto), lo = loNoMes(S, f, ym), hi = hiNoMes(S, f, ym);
+      return { desp: f.id, n: f.n, cats: ligadas[f.id].map(c => c.id), nomes: ligadas[f.id].map(c => c.n), gasto, plan, lo, hi, falta: Math.max(0, hi - gasto - plan), passou: Math.max(0, gasto - hi), pago: !!pago[f.id] };
     });
     const dentro = {}; itens.forEach(i => i.cats.forEach(c => { dentro[c] = 1; }));
     const ls = lancDoMes(S, ym);
     const fora = ls.filter(l => l.v < 0 && !dentro[l.cat]).reduce((a, l) => a - l.v, 0);
     const receitas = ls.filter(l => l.v > 0).reduce((a, l) => a + l.v, 0);
-    return { itens, fora, receitas, gastos: ls.filter(l => l.v < 0).reduce((a, l) => a - l.v, 0) };
+    const planFora = pl.filter(l => !dentro[l.cat]).reduce((a, l) => a - l.v, 0);
+    return { itens, fora, receitas, gastos: ls.filter(l => l.v < 0).reduce((a, l) => a - l.v, 0), planFora, plan: somaPlan(pl) };
   }
   /* uso de cada categoria (para pôr as mais usadas primeiro) */
   function usoCats(S) { const u = {}; (S.lanc || []).forEach(l => { u[l.cat] = (u[l.cat] || 0) + 1; }); return u; }
@@ -346,6 +354,127 @@
       cats: Object.keys(cats).map(n => ({ n, v: cats[n] })).sort((a, b) => b.v - a.v), n: doMes.length };
   }
 
+  /* ---------- gasto planejado e "Dá para gastar?" (10/12/2026) ----------
+     plan: gastos que a pessoa pretende fazer, com data: {id, d, v (centavos, negativo), cat, obs, em}. Não mexem no saldo de hoje;
+     entram na previsão, no saldo até o próximo pagamento e no orçamento da categoria. No dia, o app pergunta se saiu: confirmar
+     vira lançamento (e o planejado vai para apagados); "não gastei" só apaga. Planejado com data que já passou conta como de hoje. */
+  const planMes = (S, ym, atual) => (S.plan || []).filter(p => (atual ? p.d.slice(0, 7) <= ym : p.d.slice(0, 7) === ym));
+  const somaPlan = ps => ps.reduce((a, p) => a - p.v, 0);
+  const nomeCatDe = (S, id) => { const c = (S.cats || []).find(x => x.id === id); return c ? c.n || "Sem nome" : "Sem categoria"; };
+  const diasNoMes = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
+  const somaDia = (d, n) => { const [a, m, x] = d.split("-").map(Number); return isoHoje(new Date(a, m - 1, x + n)); };
+  /* próximo dia de pagamento depois de "depois" (campos com renda ligada; o Extra, que entra uma vez, não conta) */
+  function proximoPag(S, depois) {
+    const cs = (S.campos || []).filter(c => c.renda && c.renda !== "extra" && temRenda(S, c)); if (!cs.length) return null;
+    let ym = depois.slice(0, 7);
+    for (let k = 0; k < 3; k++, ym = somaMes(ym, 1)) {
+      const ds = cs.map(c => ({ d: ym + "-" + pad(diaDoCampo(c, ym)), c })).filter(x => x.d > depois).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+      if (ds.length) return { d: ds[0].d, n: ds[0].c.n || "Pagamento", campo: ds[0].c.id };
+    }
+    return null;
+  }
+  /* Saldo dia a dia de hoje até a véspera do próximo pagamento depois de "apos" (sem campos de pagamento: até o fim do mês).
+     Sai cada conta não paga no dia do vencimento (atrasada ou sem mês pago: hoje), no máximo (pior caso), menos o que já foi
+     lançado ou planejado na categoria ligada; contas sem dia e o dia a dia se espalham pelos dias do mês; os planejados saem no dia
+     deles; pagamentos no meio do caminho entram (se a renda daquele mês ainda não foi anotada). Ponto mais baixo e juros do limite. */
+  function saldoAte(S, hoje, apos) {
+    apos = okData(apos) && apos > hoje ? apos : hoje;
+    const pag = proximoPag(S, apos), hYM = hoje.slice(0, 7);
+    let fim = pag ? somaDia(pag.d, -1) : apos.slice(0, 7) + "-" + pad(diasNoMes(apos.slice(0, 7)));
+    const teto = somaDia(hoje, 75); if (fim > teto) fim = teto; if (fim < hoje) fim = hoje;
+    const ev = {}, add = (d, n, v, t) => { if (v) (ev[d] = ev[d] || []).push({ n, v, t }); };
+    const espalha = (de, ate, ult, v, n, t) => {   // reparte v pelos dias de "de" até o fim do mês, e soma só os que caem até "ate"
+      const ym = de.slice(0, 7), d0 = +de.slice(8), qt = ult - d0 + 1;
+      for (let i = 0; i < qt; i++) { const d = ym + "-" + pad(d0 + i); if (d > ate) break; add(d, n, -(Math.round(v * (i + 1) / qt) - Math.round(v * i / qt)), t); }
+    };
+    for (let ym = hYM; ym <= fim.slice(0, 7); ym = somaMes(ym, 1)) {
+      const m = (S.meses && S.meses[ym]) || {}, pago = m.pago || {}, rec = m.rec || {}, ult = diasNoMes(ym), primeiro = ym === hYM ? hoje : ym + "-01";
+      const g = gastoLigado(S, ym, planMes(S, ym, ym === hYM));
+      fixosDoMes(S, ym).forEach(f => {
+        if (pago[f.id]) return; const v = Math.max(0, hiNoMes(S, f, ym) - (g[f.id] || 0)); if (!v) return;
+        if (!f.venc) { espalha(primeiro, fim, ult, v, "Gastos sem dia", "dia"); return; }
+        let d = ym + "-" + pad(Math.min(f.venc, ult)); if (d < primeiro) d = primeiro;
+        if (d <= fim) add(d, f.n || "Conta sem nome", -v, "conta");
+      });
+      if (S.dia > 0) espalha(primeiro, fim, ult, ym === hYM ? Math.round(S.dia * (ult - +hoje.slice(8) + 1) / ult) : S.dia, "Dia a dia", "dia");
+      (S.campos || []).forEach(c => {
+        const d = ym + "-" + pad(diaDoCampo(c, ym)); if (d <= hoje || d > fim) return;
+        if (c.renda === "extra") { if (ym === hYM && S.extra > 0) add(d, c.n || "Extra", S.extra, "renda"); return; }
+        const r = S.renda.find(x => x.id === c.renda); if (!r || !r.v || String(rec[r.id] || "").trim()) return;
+        add(d, c.n || r.n || "Renda", r.v, "renda");
+      });
+    }
+    (S.plan || []).forEach(p => { const d = p.d < hoje ? hoje : p.d; if (d <= fim) add(d, nomeCatDe(S, p.cat) + (p.obs ? " · " + p.obs : ""), p.v, p.id === "__teste" ? "teste" : "plan"); });
+    const taxa = (S.juros || 0) / 100 / 30, dias = []; let s = S.saldo, juros = 0, min = null;
+    for (let d = hoje; d <= fim; d = somaDia(d, 1)) {
+      const es = ev[d] || [], v = es.reduce((a, e) => a + e.v, 0); s += v; dias.push({ d, v, s, ev: es });
+      if (!min || s < min.s) min = { d, s };
+      if (s < 0) juros += Math.round((S.limite > 0 ? Math.min(-s, S.limite) : -s) * taxa);
+    }
+    return { hoje, fim, pag, dias, min, juros, negativo: min.s < 0, passaLimite: min.s < -(S.limite || 0) };
+  }
+  /* Sobra livre do mês: o "Pode gastar" do cenário escolhido, menos os gastos fora do orçamento (lançados e planejados) e o que passou
+     do máximo nas despesas ligadas, mais as receitas lançadas. */
+  function livreMes(S, ym, hYM) {
+    const base = cenario(S, S.cen, ym).livre, lig = {}, pl = planMes(S, ym, ym === hYM);
+    (S.cats || []).forEach(c => { if (c.tipo === "gasto" && c.desp && (S.fixos || []).some(f => f.id === c.desp)) lig[c.id] = 1; });
+    let fora = 0, receitas = 0, passou = 0;
+    lancDoMes(S, ym).concat(pl).forEach(l => { if (l.v < 0 && !lig[l.cat]) fora -= l.v; else if (l.v > 0) receitas += l.v; });
+    const g = gastoLigado(S, ym, pl);
+    Object.keys(g).forEach(id => { const f = S.fixos.find(x => x.id === id); if (f && ativoNoMes(f, ym)) passou += Math.max(0, g[id] - hiNoMes(S, f, ym)); });
+    return { base, fora, passou, receitas, resta: base - fora - passou + receitas };
+  }
+  const ddmm = d => d.slice(8) + "/" + d.slice(5, 7);
+  /* Dá para gastar? g = {v (centavos), d (dia), cat}. Responde nível 0 (não prejudica), 1 (dá, mas tem custo) ou 2 (prejudica),
+     com os motivos, e o teto: o maior valor (redondo) que fica todo no verde. Não grava nada. */
+  function viabilidade(S, g, hoje) {
+    const d = okData(g.d) && g.d > hoje ? g.d : hoje, ym = d.slice(0, 7), hYM = hoje.slice(0, 7), lim = S.limite || 0;
+    const com = x => Object.assign({}, S, { plan: (S.plan || []).concat(x > 0 ? [{ id: "__teste", d, v: -x, cat: g.cat || "", obs: "", em: 0 }] : []) });
+    const cat = (S.cats || []).find(c => c.id === g.cat && c.tipo === "gasto");
+    const desp = cat && cat.desp ? (S.fixos || []).find(f => f.id === cat.desp && ativoNoMes(f, ym)) : null;
+    const a = saldoAte(S, hoje, d), p0 = calcular(S, hYM), l0 = livreMes(S, ym, hYM), meta = (S.meta && S.meta.v) || 0;
+    const g0 = desp ? gastoLigado(S, ym, planMes(S, ym, ym === hYM))[desp.id] || 0 : 0, falta = desp ? Math.max(0, hiNoMes(S, desp, ym) - g0) : 0;
+    const ateTxt = a.pag ? "até o " + a.pag.n + " (" + ddmm(a.pag.d) + ")" : "até o fim do mês";
+    function avaliar(x) {
+      const S2 = com(x), it = [], b = saldoAte(S2, hoje, d);
+      // 1. dinheiro até o próximo pagamento
+      const contaNoDia = (b.dias.find(z => z.d === b.min.d) || { ev: [] }).ev.filter(e => e.t === "conta").map(e => e.n)[0];
+      const onde = fmt(b.min.s) + " em " + ddmm(b.min.d) + (contaNoDia ? ", quando sai " + contaNoDia : "");
+      if (!b.negativo) it.push({ k: "saldo", nivel: 0, t: "Contas em dia " + ateTxt, txt: "O saldo não fica negativo. Ponto mais baixo: " + fmt(b.min.s) + " em " + ddmm(b.min.d) + "." });
+      else if (b.passaLimite) it.push({ k: "saldo", nivel: 2, t: lim > 0 ? "Passa do limite do cheque especial" : "Falta dinheiro para as contas", txt: (a.passaLimite ? "Mesmo sem esse gasto já faltava. " : "") + "O saldo chega a " + onde + (lim > 0 ? " (limite de " + fmt(lim) + ")." : ".") });
+      else it.push({ k: "saldo", nivel: 1, t: a.negativo ? "Aumenta o uso do cheque especial" : "Entra no cheque especial", txt: "O saldo chega a " + onde + ". Juros de cerca de " + fmt(Math.max(0, b.juros - a.juros)) + " a mais " + ateTxt + "." });
+      // 2. meta
+      if (meta > 0) {
+        const p1 = x > 0 ? calcular(S2, hYM).pior : p0.pior, mm = nomeMes(p0.meses[p0.N - 1]);
+        if (p1 >= meta) it.push({ k: "meta", nivel: 0, t: "Mantém a meta", txt: "No pior caso ainda sobra " + fmt(p1 - meta) + " acima da meta em " + mm + "." });
+        else if (p1 === p0.pior) it.push({ k: "meta", nivel: 0, t: "Não mexe na meta", txt: "Este gasto fica depois de " + mm + "." });
+        else if (p0.pior >= meta) it.push({ k: "meta", nivel: 2, t: "Atrasa a meta", txt: "No pior caso passa a faltar " + fmt(meta - p1) + " para a meta em " + mm + "." });
+        else it.push({ k: "meta", nivel: 1, t: "A meta fica mais longe", txt: "Ela já não fechava no pior caso (faltavam " + fmt(meta - p0.pior) + "); passa a faltar " + fmt(meta - p1) + "." });
+      }
+      // 3. orçamento da categoria
+      if (desp) {
+        if (x <= falta) it.push({ k: "orc", nivel: 0, t: "Cabe no orçamento de " + (desp.n || "Sem nome"), txt: "Ainda sobram " + fmt(falta - x) + " nele em " + nomeMes(ym).toLowerCase() + "." });
+        else it.push({ k: "orc", nivel: 1, t: "Passa do orçamento de " + (desp.n || "Sem nome"), txt: "Passa " + fmt(x - falta) + " (faltavam " + fmt(falta) + " em " + nomeMes(ym).toLowerCase() + ")." });
+      }
+      // 4. sobra livre do mês
+      const l1 = x > 0 ? livreMes(S2, ym, hYM) : l0;
+      if (l1.resta === l0.resta) { if (desp) it.push({ k: "livre", nivel: 0, t: "Não mexe na sobra livre do mês", txt: "Sai do orçamento da categoria." }); }
+      else if (l1.resta >= 0) it.push({ k: "livre", nivel: 0, t: "Cabe na sobra livre do mês", txt: "Ficam " + fmt(l1.resta) + " livres em " + nomeMes(ym).toLowerCase() + "." });
+      else if (l0.resta > 0) it.push({ k: "livre", nivel: 1, t: "Passa da sobra livre do mês", txt: "Passa " + fmt(-l1.resta) + " do que sobra livre em " + nomeMes(ym).toLowerCase() + " (pode gastar " + fmt(l0.base) + ", já foram " + fmt(l0.fora + l0.passou) + ")." });
+      else it.push({ k: "livre", nivel: 1, t: "A sobra livre do mês já acabou", txt: "Em " + nomeMes(ym).toLowerCase() + " já não sobrava nada livre (" + fmt(l0.resta) + ")." });
+      return { nivel: it.reduce((m, i) => Math.max(m, i.nivel), 0), itens: it.sort((p, q) => q.nivel - p.nivel), ate: b };
+    }
+    const v = Math.max(0, Math.round(g.v || 0)), r = avaliar(v);
+    // teto: maior valor que fica no verde (de real em real), arredondado para baixo
+    let teto = 0;
+    if (avaliar(100).nivel === 0) {
+      let lo = 1, hi = 2; while (hi < 10000000 && avaliar(hi * 100).nivel === 0) { lo = hi; hi *= 2; }
+      while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (avaliar(mid * 100).nivel === 0) lo = mid; else hi = mid; }
+      teto = (lo >= 100 ? Math.floor(lo / 10) * 10 : lo >= 20 ? Math.floor(lo / 5) * 5 : lo) * 100;
+    }
+    return { nivel: r.nivel, itens: r.itens, ate: r.ate, teto, d, v };
+  }
+
   /* ---------- dados ---------- */
   const num = x => typeof x === "number" && isFinite(x);
   const cent = x => (num(x) ? Math.round(x) : 0);
@@ -354,7 +483,7 @@
   /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
      mais novo, que entra no fim (bug de 07/12/2026) */
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], apagados: [] });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], plan: [], apagados: [] });
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
     const o = padrao(); if (!src || typeof src !== "object") return o;
@@ -406,6 +535,9 @@
     o.cats = Array.isArray(src.cats) ? lista(src.cats, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 40), tipo: r.tipo === "receita" ? "receita" : "gasto", desp: r.tipo === "receita" ? "" : str(r.desp, 20) })).slice(0, 100) : catsPadrao();
     o.movs = (Array.isArray(src.movs) ? src.movs : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-10000)
       .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, em: em(r.em), v: Math.round(r.v), t: ["conta", "renda", "ajuste"].indexOf(r.t) > -1 ? r.t : "ajuste", txt: str(r.txt, 120) }));
+    /* gastos planejados (10/12/2026): sempre gasto (v negativo); a data pode ser futura */
+    o.plan = (Array.isArray(src.plan) ? src.plan : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-2000)
+      .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, v: -Math.abs(Math.round(r.v)), cat: str(r.cat, 20), obs: str(r.obs, 200), em: em(r.em) }));
     o.apagados = (Array.isArray(src.apagados) ? src.apagados : []).filter(x => typeof x === "string" && x).map(x => x.slice(0, 20)).slice(-20000);
     return o;
   }
@@ -430,11 +562,15 @@
       o[k] = nov.filter(x => { if (!apag.has(x.id)) return true; if (apV.has(x.id) && !apN.has(x.id)) delta -= x.v; return false; });
     });
     o.saldo = (o.saldo || 0) + delta;
+    /* planejados: juntam pelo id, sem mexer no saldo (ainda não saíram); confirmado ou cancelado num aparelho não volta */
+    const pn = o.plan || [], idsP = new Set(pn.map(x => x.id));
+    (velho.plan || []).forEach(x => { if (!idsP.has(x.id)) pn.push(JSON.parse(JSON.stringify(x))); });
+    o.plan = pn.filter(x => !apag.has(x.id));
     o.apagados = [...apag].slice(-20000);
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
   }
 
-  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);
