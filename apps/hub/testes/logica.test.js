@@ -98,7 +98,7 @@ test("validação: aceita o estado do artefato antigo (v2) e o arquivo exportado
   const antigo = { v: 2, apps: [{ id: "x", n: "X", u: "https://exemplo.com", i: "wallet", c: "#123456" }, { id: "mau", n: "Mau", u: "javascript:alert(1)" }], tasks: [{ id: "t1", t: "Tarefa", l: "hoje" }], review: { week: "2026-11-30", done: { entrada: true, inexistente: true } } };
   const o = L.clean(antigo);
   assert.equal(o.v, 3);
-  assert.equal(o.apps.length, 1, "link perigoso é descartado");
+  assert.equal(o.apps.filter(a => a.id !== "diario").length, 1, "link perigoso é descartado (o Diário entra como app novo)");
   assert.equal(o.apps[0].k, "app");
   assert.equal(o.tasks[0].t, "Tarefa");
   assert.deepEqual(o.review.done, { entrada: true });
@@ -190,12 +190,12 @@ test("links dos artefatos de Financeiro, Treino e Inglês viram os apps do repos
     { id: "p", n: "Valdória", u: "https://claude.ai/artifact/DDD", i: "shield", c: "#334155", k: "proj" },
     { id: "s", n: "Site", u: "https://exemplo.com/", i: "link", c: "#334155", k: "app" }
   ] });
-  assert.deepEqual(o.apps.map(a => a.u), ["../financeiro/", "../treino/", "../ingles/", "https://claude.ai/artifact/DDD", "https://exemplo.com/"]);
+  assert.deepEqual(o.apps.map(a => a.u), ["../financeiro/", "../treino/", "../ingles/", "https://claude.ai/artifact/DDD", "https://exemplo.com/", "../diario/"]);
   assert.ok(o.apps.slice(0, 3).every(a => L.linkInterno(a.u)), "abrem dentro do ATLAS");
 });
 
-test("aparelho novo já vem com os quatro apps", () => {
-  assert.deepEqual(L.padrao().apps.map(a => a.u), ["../enem/", "../financeiro/", "../treino/", "../ingles/"]);
+test("aparelho novo já vem com os cinco apps (Diário desde 10/12/2026)", () => {
+  assert.deepEqual(L.padrao().apps.map(a => a.u), ["../enem/", "../financeiro/", "../treino/", "../ingles/", "../diario/"]);
 });
 
 /* ---------- metas: mural, submetas e indicadores ---------- */
@@ -378,4 +378,22 @@ test("contagem: caminho percorrido desde o começo (areia da ampulheta)", () => 
   assert.equal(L.caminhoContagem({ d: "2027-01-11", h: "", ini: "" }, momentoLocal(2027, 1, 6)), null, "contagem antiga, sem começo");
   assert.equal(L.caminhoContagem({ d: "2027-01-01", h: "", ini: "2027-01-01" }, momentoLocal(2026, 12, 1)), 1, "começo no próprio dia");
   assert.equal(L.clean(Object.assign(L.padrao(), { contagens: [{ id: "c", t: "x", d: "2027-01-11", ini: "2027-01-01" }] })).contagens[0].ini, "2027-01-01", "o começo é guardado");
+});
+
+test("Diário (10/12/2026): entra uma vez em Meus apps de quem já usa o ATLAS; tirado, não volta", () => {
+  const velho = { v: 3, apps: [{ id: "trilha", n: "Trilha", u: "../enem/", i: "owl", c: "#14295F", k: "app" }, { id: "p1", n: "Barbearia", u: "https://exemplo.com/", i: "scissors", c: "#334155", k: "proj" }] };
+  const o = L.clean(velho);
+  assert.deepEqual(o.apps.map(a => a.id), ["trilha", "p1", "diario"]);
+  assert.deepEqual(o.apps[2], { id: "diario", n: "Diário", u: "../diario/", i: "quill", c: "#3A2350", k: "app" });
+  assert.deepEqual(o.oferecidos, ["diario"]);
+  assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
+  // tirou o Diário: não volta, nem depois de validar de novo
+  const t = JSON.parse(JSON.stringify(o)); t.apps = t.apps.filter(a => a.id !== "diario"); t.apagados = { diario: 5 };
+  assert.ok(!L.clean(t).apps.some(a => a.id === "diario"));
+  delete t.apagados.diario; assert.ok(!L.clean(t).apps.some(a => a.id === "diario"), "já oferecido: não volta mesmo sem o registro de apagado");
+  // aparelho que já tinha um link para ../diario/ não ganha outro
+  assert.equal(L.clean({ v: 3, apps: [{ id: "x", n: "Meu diário", u: "../diario/", i: "book", c: "#334155" }] }).apps.length, 1);
+  // junção: oferecidos se somam
+  const a = Object.assign(L.padrao(), { atualizado: 2, oferecidos: [] }), b = Object.assign(L.padrao(), { atualizado: 1 });
+  assert.deepEqual(L.mesclar(a, b).oferecidos, ["diario"]);
 });

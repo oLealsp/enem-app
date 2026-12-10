@@ -19,13 +19,14 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 - Botão + captura rápido; ditado por voz pelo próprio Chrome.
 
 ## Apps
-- **Meus apps** abrem dentro do ATLAS: Trilha (`../enem/`), Financeiro (`../financeiro/`), Treino (`../treino/`) e Inglês (`../ingles/`). Aparelho novo já vem com os quatro.
+- **Meus apps** abrem dentro do ATLAS: Trilha (`../enem/`), Financeiro (`../financeiro/`), Treino (`../treino/`), Inglês (`../ingles/`) e Diário (`../diario/`). Aparelho novo já vem com os cinco.
+- **App novo para quem já usa** (desde 10/12/2026): `APPS_NOVOS` no `logica.js` lista os apps criados depois. O `clean` acrescenta cada um uma vez só no fim de Meus apps (se não houver app com o mesmo id ou endereço e se não foi apagado) e anota o id em `oferecidos`; apagou, não volta. Na sincronização, `oferecidos` se soma.
 - Links antigos salvos para os artefatos do claude.ai (Financeiro, Treino, Inglês) viram os apps daqui sozinhos (`linkApp` em `logica.js`, pelo nome ou pelo emblema). Projetos continuam abrindo fora.
 
 ## Visual (Gravura)
 - Carvão quente (#1A1917), títulos em Fraunces, texto em Figtree, botões em pílula, escuro como padrão.
 - Abertura com a gravura e o lema "O sonho é impossível até se tornar inevitável." (uma vez por sessão). O lema também fica no topo do Início.
-- Emblemas dos apps (`EMB` no index.html): moeda (Financeiro), coruja (Trilha), pergaminho (Inglês), luva (Treino), blocos (Projetos), cada um sobre a cor profunda do app.
+- Emblemas dos apps (`EMB` no index.html): moeda (Financeiro), coruja (Trilha), pergaminho (Inglês), luva (Treino), papiro com pena e tinteiro (`quill`, Diário), blocos (Projetos), cada um sobre a cor profunda do app.
 - O botão + fica dentro da barra de baixo, para não cobrir nada.
 
 ## Animações
@@ -52,12 +53,12 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/hub/`. O `index.html` da raiz do 
 
 ## Testes
 - Lógica: `node --test` na raiz do repositório (roda `apps/hub/testes/*.test.js` e `shared/testes/*.test.js`).
-- Versão nova em todos os apps: `node apps/hub/testes/versao-nova.js` (serve um sw.js diferente e confere o aviso, que nada recarrega sozinho e que tocar atualiza; confere também que, com o modo offline ativo, o pedido ao GitHub chega com a chave).
-- Navegador: `node apps/hub/testes/navegador.js` (tela de celular, dados fictícios, GitHub simulado). Testa abrir, tarefas, Ajustes, importar, metas (destaque com foto, submeta pelo modelo com números da Trilha, mural Ir, recarregar), exportar (com fotos), abrir a Trilha e voltar, modo offline e a sincronização entre dois aparelhos.
+- Versão nova em todos os apps (Diário incluído): `node apps/hub/testes/versao-nova.js` (serve um sw.js diferente e confere o aviso, que nada recarrega sozinho e que tocar atualiza; confere também que, com o modo offline ativo, o pedido ao GitHub chega com a chave).
+- Navegador: `node apps/hub/testes/navegador.js` (tela de celular, dados fictícios, GitHub simulado). Testa abrir, tarefas, Ajustes, importar, metas (destaque com foto, submeta pelo modelo com números da Trilha, mural Ir, recarregar), exportar (com fotos), abrir a Trilha e voltar, modo offline, a sincronização entre dois aparelhos e abrir o Diário (tela da senha) e voltar.
 
 ## O que não existe fora do claude.ai
 - "Organizar com IA" (precisa do claude.ai): os botões não aparecem.
 
 ## Como usar (tutorial das abas)
 - Cada aba abre com um "Como usar" fechado no topo (desde 05/12/2026): passos curtos em `AJUDA_ABAS`, no `index.html`. Só texto; nada é salvo (aberto ou fechado vale só enquanto o app está aberto).
-- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 5 apps).
+- Mudou um botão ou uma função de uma aba? Atualize o texto dela. Teste: `node apps/hub/testes/ajuda.js` (os 6 apps: hub, Trilha, Financeiro, Treino, Inglês e Diário).

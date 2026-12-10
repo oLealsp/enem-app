@@ -91,6 +91,18 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.goals, x.goals, "metas, mural, submetas e indicadores");
   assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
+  assert.deepEqual(o.apps, x.apps, "apps (o Diário já vem no padrão)"); assert.deepEqual(o.oferecidos, ["diario"]);
+});
+
+test("Diário: dias (humor, emoções, texto, coisa boa), páginas com etiquetas e margem, tranca e apagados sobrevivem", () => {
+  const D = require("../../apps/diario/logica.js");
+  const x = { v: 1, atualizado: 9, trancar: 0, apagados: ["d0"],
+    dias: { "2026-12-10": { humor: 4, emo: ["focado", "grato", "uma palavra minha"], txt: "Estudei de manhã.\nTreinei à tarde.", bom: "Almoço com a família", em: 1796900000000 },
+      "2026-12-09": { humor: 0, emo: [], txt: "Só escrevi.", bom: "", em: 1796800000000 } },
+    paginas: [{ id: "p1", t: "Máquina de voar", txt: "Asas como as do [[Morcego]].", tags: ["ideias", "invenções"], margem: [{ id: "m1", t: "olhar o voo à noite", em: 1796900000000 }], fixa: true, criada: 1796700000000, editada: 1796900000000 }] };
+  const o = D.limpar(x);
+  assert.deepEqual(ida(D, "limpar", x), o);
+  for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
 });
 
 test("Trilha (enem): registro de treino com n3 (acertos no nível 3) e registros antigos sobrevivem à validação e à junção", () => {

@@ -1,4 +1,4 @@
-// Teste do "Como usar" (tutorial curto no topo de cada aba) nos 5 apps.
+// Teste do "Como usar" (tutorial curto no topo de cada aba) nos 6 apps.
 // Rodar na raiz do repositório: node apps/hub/testes/ajuda.js
 const { chromium } = require("playwright");
 const { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.js");
@@ -8,7 +8,8 @@ const APPS = [
   ["financeiro", "Financeiro", "hash", ["inicio", "mes", "planejar", "compras", "extrato", "dados"]],
   ["treino", "Treino", "tab", ["trilha", "treino", "lib", "dados"]],
   ["ingles", "Inglês", "tab", ["hoje", "trilha", "leitura", "progresso", "metodo"]],
-  ["enem", "Trilha", "hash", ["hoje", "trilha", "inicio", "desempenho", "dados"]]
+  ["enem", "Trilha", "hash", ["hoje", "trilha", "inicio", "desempenho", "dados"]],
+  ["diario", "Diário", "hash", ["hoje", "dias", "cadernos", "padroes", "dados"]]
 ];
 
 (async () => {
@@ -21,6 +22,10 @@ const APPS = [
     if (app === "enem") await ctx.addInitScript(() => localStorage.setItem("quem", "adm"));
     const pg = await ctx.newPage(); pg.on("pageerror", e => R.erros.push(nome + ": " + e)); pg.on("dialog", d => d.accept());
     await pg.goto(base + "apps/" + app + "/"); await pg.waitForTimeout(app === "hub" ? 2600 : 700);
+    if (app === "diario") { // o Diário abre com senha: cria uma de teste
+      await pg.fill("#cSenha", "1234"); await pg.fill("#cSenha2", "1234"); await pg.click("#fCriar button[type=submit]"); await pg.waitForTimeout(900);
+      await pg.check("#codOk"); await pg.click("#codSeguir"); await pg.waitForTimeout(300);
+    }
     const ir = async k => { if (modo === "hash") await pg.evaluate(h => { location.hash = h }, k); else await pg.click("#tabs [data-tab=" + k + "]"); await pg.waitForTimeout(250); };
     for (const k of abas) {
       await ir(k);

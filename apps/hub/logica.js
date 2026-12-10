@@ -21,7 +21,10 @@
   const AREAS = ["Casa", "Estudo", "Trabalho", "Finanças", "Saúde", "Pessoal"];
   const CATS = [["estudo", "Estudo", "#2340D8"], ["trabalho", "Trabalho", "#475569"], ["saude", "Saúde e treino", "#C2410C"], ["financas", "Finanças", "#0D6A5A"], ["casa", "Casa", "#0E7C86"], ["pessoal", "Pessoal", "#7C3AED"], ["", "Sem categoria", "#7D8391"]];
   const HCOL = ["#0E9AA7", "#2F7BEA", "#E0533D", "#B04BC4", "#7B61D9", "#2E9E5B", "#E08A00", "#D6336C", "#8D6E63", "#5F7A8A"];
-  const ICONES_APP = ["link", "wallet", "book", "dumbbell", "spark", "shield", "scissors", "glass", "globe", "car", "coin", "owl", "glove", "scroll", "grid"];
+  const ICONES_APP = ["link", "wallet", "book", "dumbbell", "spark", "shield", "scissors", "glass", "globe", "car", "coin", "owl", "glove", "scroll", "grid", "quill"];
+  /* Apps novos do repositório: entram uma vez em "Meus apps" de quem já usa o ATLAS (o id fica em "oferecidos").
+     Se a pessoa tirar o app depois, ele não volta. */
+  const APPS_NOVOS = [{ id: "diario", n: "Diário", u: "../diario/", i: "quill", c: "#3A2350", k: "app" }];
   /* Itens neutros. Os do dono ficam no aparelho (Ajustes) e no arquivo de importação, nunca aqui. */
   const REVISAO_PADRAO = [
     ["financas", "Olhar as finanças da semana"],
@@ -66,7 +69,8 @@
         { id: "fin", n: "Financeiro", u: "../financeiro/", i: "coin", c: "#5A4410", k: "app" },
         { id: "treino", n: "Treino", u: "../treino/", i: "glove", c: "#5E2210", k: "app" },
         { id: "ingles", n: "Inglês", u: "../ingles/", i: "scroll", c: "#0C4A4C", k: "app" }
-      ],
+      ].concat(APPS_NOVOS.map(a => Object.assign({}, a))),
+      oferecidos: APPS_NOVOS.map(a => a.id),
       tasks: [], events: [], goals: [], habits: [],
       review: { week: "", done: {} },
       revisao: REVISAO_PADRAO.map(r => r.slice()),
@@ -282,6 +286,13 @@
     const ct = arr(src.contagens, 200); o.contagens = ct ? ct.map(cleanContagem).filter(Boolean) : [];
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
+    /* app novo (Diário, 10/12/2026) aparece uma vez para quem já tinha o ATLAS */
+    o.oferecidos = (strs(src.oferecidos, 50, 20) || []).filter((x, i, a) => a.indexOf(x) === i);
+    APPS_NOVOS.forEach(n => {
+      if (o.oferecidos.includes(n.id)) return;
+      if (!o.apps.some(a => a.id === n.id || a.u === n.u) && !o.apagados[n.id]) o.apps.push(Object.assign({}, n));
+      o.oferecidos.push(n.id);
+    });
     o.atualizado = num(src.atualizado) ? src.atualizado : 0;
     return o;
   }
@@ -393,6 +404,7 @@
     const pNovo = (novo.contagens || []).find(c => c.p);
     if (pNovo) o.contagens.forEach(c => { if (c.id !== pNovo.id) c.p = false; });
     o.apagados = apagados;
+    o.oferecidos = [...new Set((novo.oferecidos || []).concat(velho.oferecidos || []))];
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
   }
