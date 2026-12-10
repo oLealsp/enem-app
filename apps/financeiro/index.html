@@ -253,6 +253,27 @@ html.oculto #saldoPior,html.oculto #vLivre,html.oculto .hist .hv,html.oculto .or
 .rapido button b{font:650 26px var(--fd);line-height:1}
 .rapido .rg b{color:var(--bad)} .rapido .rr b{color:var(--good)}
 #hSaldo{cursor:pointer}
+.viavel{width:100%;min-height:52px;border-radius:18px;border:1.5px dashed var(--accent);background:none;color:var(--accent);font:700 16px var(--fb);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.viavel svg{width:22px;height:22px}
+.sinal{display:inline-block;width:12px;height:12px;border-radius:99px;flex:none;background:var(--good)} .sinal.n1{background:var(--warn)} .sinal.n2{background:var(--bad)}
+.vres{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.vres.n0{border-color:var(--good);background:var(--good-bg)} .vres.n1{border-color:var(--warn);background:var(--warn-bg)} .vres.n2{border-color:var(--bad);background:var(--bad-bg)}
+.vres .vsin{display:flex;align-items:center;gap:10px;font:650 22px var(--fd)} .vres .vsin .sinal{width:16px;height:16px}
+.vres ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vres li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:2px 10px;align-items:baseline} .vres li b{font-size:14.5px} .vres li span:last-child{grid-column:2;color:var(--muted);font-size:13.5px}
+.vteto{font-weight:700} .vperg{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px} .vperg b{color:var(--ink)}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;align-items:baseline}
+button.plan{cursor:pointer;min-height:52px}
+.plan .pt{font-weight:600;overflow-wrap:anywhere} .plan .pv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums} .plan small{grid-column:1/-1;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.plan.vence{border-left:3px solid var(--accent);padding-left:10px}
+.plan .pacoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.plan .pacoes button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.plan .pacoes button.sim{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ate3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .ate3 .k{font-size:12.5px;color:var(--muted)} .ate3 .n{font:650 18px var(--fd);font-variant-numeric:tabular-nums}
+.ated{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline;font-size:14px}
+.ated .ad{color:var(--muted);font-size:12.5px;font-weight:700} .ated .as{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ated .ae{overflow-wrap:anywhere} .ated.min{background:var(--surface2);border-radius:10px;padding-left:6px;padding-right:6px}
+html.oculto .vres,html.oculto .ated .as{color:var(--ink)!important}
 .orc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
 .orc .on{font-weight:700;overflow-wrap:anywhere} .orc .on small{font-weight:400;color:var(--muted);font-size:12.5px;display:block}
 .orc .ov{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -307,6 +328,11 @@ button.hist{cursor:pointer;min-height:52px}
     </section>
 
     <div class="rapido"><button type="button" class="rg" data-lancar="gasto"><b>−</b> Gasto</button><button type="button" class="rr" data-lancar="receita"><b>+</b> Receita</button></div>
+    <button type="button" class="viavel" id="irViavel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg>Dá para gastar?</button>
+    <section class="card" id="cPlan" aria-labelledby="h-plan" hidden>
+      <div class="card-head"><h2 id="h-plan">A sair</h2><span class="tag" id="planTag"></span></div>
+      <div id="planLista"></div>
+    </section>
 
     <section class="card pode" id="cPode" aria-labelledby="h-pode">
       <div class="cens" role="group" aria-label="Cenário"></div>
@@ -350,6 +376,13 @@ button.hist{cursor:pointer;min-height:52px}
 
   <!-- ===== Mês ===== -->
   <div class="tela" id="t-mes" hidden>
+    <section class="card" id="cAte" aria-labelledby="h-ate">
+      <div class="card-head"><h2 id="h-ate">Até o próximo pagamento</h2><span class="tag" id="ateTag"></span></div>
+      <div class="ate3"><div><p class="k">Hoje</p><p class="n" id="ateHoje"></p></div><div><p class="k">Ponto mais baixo</p><p class="n" id="ateMin"></p><p class="k" id="ateMinD"></p></div><div><p class="k" id="ateFimK">Na véspera</p><p class="n" id="ateFim"></p></div></div>
+      <p class="line" id="ateAviso"></p>
+      <div id="ateLista"></div>
+      <p class="hint">Contas não pagas no vencimento e no valor máximo (pior caso), menos o que já foi lançado na categoria ligada; contas sem dia e o dia a dia divididos pelos dias do mês; gastos planejados no dia deles. Marque as contas pagas aqui embaixo para o cálculo ficar certo.</p>
+    </section>
     <section class="card" aria-labelledby="h-mes">
       <div class="card-head"><h2 id="h-mes">Contas do mês</h2><span class="hint">Previsto x realizado</span></div>
       <div class="tabs" id="tabs" role="tablist" aria-label="Mês"></div>
@@ -483,7 +516,7 @@ button.hist{cursor:pointer;min-height:52px}
   </div>
   <div class="folha" id="folha" hidden role="dialog" aria-modal="true" aria-labelledby="fTit">
     <div class="folha-fundo" id="fFundo"></div>
-    <form class="folha-c" id="fForm" autocomplete="off">
+    <form class="folha-c" id="fForm" autocomplete="off" novalidate>
       <div class="fh"><h2 id="fTit">Novo gasto</h2><button type="button" class="x" id="fFechar" aria-label="Fechar">×</button></div>
       <div class="seg" role="group" aria-label="Tipo"><button type="button" data-ft="gasto">− Gasto</button><button type="button" data-ft="receita">+ Receita</button></div>
       <div class="inp grande"><span>R$</span><input id="fValor" inputmode="decimal" placeholder="0,00" aria-label="Valor"></div>
@@ -492,6 +525,19 @@ button.hist{cursor:pointer;min-height:52px}
       <div class="frow"><label for="fData">Dia</label><input type="date" id="fData"></div>
       <p class="hint" id="fInfo"></p>
       <div class="btns"><button class="btn pri" type="submit" id="fOk">Lançar</button><button class="btn perigo" type="button" id="fApagar" hidden>Apagar</button></div>
+    </form>
+  </div>
+  <div class="folha" id="vFolha" hidden role="dialog" aria-modal="true" aria-labelledby="vTit">
+    <div class="folha-fundo" data-vfecha></div>
+    <form class="folha-c" id="vForm" autocomplete="off" novalidate>
+      <div class="fh"><h2 id="vTit">Dá para gastar?</h2><button type="button" class="x" data-vfecha aria-label="Fechar">×</button></div>
+      <div class="inp grande"><span>R$</span><input id="vValor" inputmode="decimal" placeholder="0,00" aria-label="Quanto pretende gastar"></div>
+      <div class="chips" id="vQuando" role="group" aria-label="Quando"></div>
+      <div class="frow" id="vDataW" hidden><label for="vData">Dia</label><input type="date" id="vData"></div>
+      <div class="chips" id="vCats" role="group" aria-label="Categoria"></div>
+      <input class="txt" id="vObs" maxlength="200" placeholder="O que é (ex.: rolê de sábado)" aria-label="O que é">
+      <div id="vRes" aria-live="polite"></div>
+      <div class="btns"><button class="btn pri" type="submit" id="vPlanejar">Planejar</button><button class="btn" type="button" id="vLancar">Já gastei: lançar</button></div>
     </form>
   </div>
   <input type="file" id="impf" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden>
@@ -1001,56 +1047,145 @@ document.querySelectorAll("[data-cen]").forEach(el=>{
 $("irVerba").addEventListener("click",()=>{location.hash="planejar";setTimeout(()=>$("cVerba").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"start"}),250)});
 
 /* ---------- lançamento rápido (10/12/2026): gasto ou receita em segundos, direto no saldo ---------- */
-let fTipo="gasto",fCat="",fEdit=null;
+let fTipo="gasto",fCat="",fEdit=null,fPlan=null;
+const DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
+const dsem=d=>{const [a,m,x]=d.split("-").map(Number);return DSEM[new Date(a,m-1,x).getDay()]};
+const quando=d=>d===F.isoHoje()?"hoje":dsem(d)+" "+ddmm(d);
 const catDe=id=>S.cats.find(c=>c.id===id);
 function catsDoTipo(t){const u=F.usoCats(S);return S.cats.filter(c=>c.tipo===t).map((c,i)=>({c,i})).sort((a,b)=>(u[b.c.id]||0)-(u[a.c.id]||0)||a.i-b.i).map(x=>x.c)}
-function abrirFolha(tipo,lanc){
-  fEdit=lanc||null;fTipo=lanc?(lanc.v<0?"gasto":"receita"):tipo;
-  const cs=catsDoTipo(fTipo);fCat=lanc?lanc.cat:(cs[0]||{}).id||"";
-  $("fValor").value=lanc?F.simples(Math.abs(lanc.v)):"";$("fObs").value=lanc?lanc.obs:"";$("fData").value=lanc?lanc.d:F.isoHoje();$("fData").max=F.isoHoje();
-  $("fApagar").hidden=!lanc;setText($("fOk"),lanc?"Salvar":"Lançar");
+/* lanc: corrigir um lançamento; plan: um gasto planejado (salvar, confirmar que saiu ou cancelar) */
+function abrirFolha(tipo,lanc,plan){
+  fEdit=lanc||null;fPlan=plan||null;const it=lanc||plan;fTipo=it?(it.v<0?"gasto":"receita"):tipo;
+  const cs=catsDoTipo(fTipo);fCat=it?it.cat:(cs[0]||{}).id||"";
+  $("fValor").value=it?F.simples(Math.abs(it.v)):"";$("fObs").value=it?it.obs:"";$("fData").value=it?it.d:F.isoHoje();
+  $("fApagar").hidden=!it;setText($("fApagar"),plan?"Não vou gastar":"Apagar");
   pintaFolha();$("folha").hidden=false;document.body.style.overflow="hidden";
   setTimeout(()=>$("fValor").focus(),60)}
-function fecharFolha(){$("folha").hidden=true;document.body.style.overflow="";fEdit=null}
+function fecharFolha(){$("folha").hidden=true;document.body.style.overflow="";fEdit=null;fPlan=null}
+/* data futura: só gasto novo (vira planejado); receita e lançamento corrigido ficam com o dia em que aconteceram (bug de 10/12/2026:
+   uma data futura tirava o valor do saldo na hora) */
+const podeFuturo=()=>fTipo==="gasto"&&!fEdit;
 function pintaFolha(){
-  setText($("fTit"),fEdit?(fTipo==="gasto"?"Editar gasto":"Editar receita"):(fTipo==="gasto"?"Novo gasto":"Nova receita"));
+  const hoje=F.isoHoje(),dd=F.okData($("fData").value)?$("fData").value:hoje,fut=dd>hoje;
+  $("fData").max=podeFuturo()?"":hoje;$("fForm").querySelector(".seg").hidden=!!fPlan;
+  setText($("fTit"),fPlan?"Gasto planejado":fEdit?(fTipo==="gasto"?"Editar gasto":"Editar receita"):(fTipo==="gasto"?"Novo gasto":"Nova receita"));
+  setText($("fOk"),fut&&podeFuturo()?(fPlan?"Salvar para "+quando(dd):"Planejar para "+quando(dd)):fPlan?"Saiu: lançar":fEdit?"Salvar":"Lançar");
   document.querySelectorAll("[data-ft]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ft===fTipo)));
   const cs=catsDoTipo(fTipo);if(!cs.some(c=>c.id===fCat))fCat=(cs[0]||{}).id||"";
   $("fCats").innerHTML=cs.map(c=>'<button type="button" data-fc="'+esc(c.id)+'" aria-pressed="'+(c.id===fCat)+'">'+esc(c.n||"Sem nome")+'</button>').join("")+'<button type="button" class="mais" data-fc="+">Editar categorias</button>';
   /* quanto já foi do orçamento ligado a essa categoria, neste mês */
-  const c=catDe(fCat),o=c&&c.desp?F.orcamento(S,hojeYM()).itens.find(i=>i.desp===c.desp):null;
-  setText($("fInfo"),fTipo==="gasto"&&o?o.n+": "+F.fmt(o.gasto)+" de "+F.fmt(o.hi)+" este mês"+(o.passou?" · passou "+F.fmt(o.passou):" · faltam "+F.fmt(o.falta))+(o.pago?" · já marcada como paga":""):fTipo==="gasto"&&c?"Fora do orçamento (sem despesa ligada).":"")}
+  const c=catDe(fCat),o=c&&c.desp?F.orcamento(S,dd.slice(0,7),hojeYM()).itens.find(i=>i.desp===c.desp):null;
+  setText($("fInfo"),(fut&&podeFuturo()?"Não sai do saldo hoje: entra na previsão e, no dia, o app pergunta se saiu. ":fut?(fTipo==="receita"?"Receita só com o dia de hoje ou antes. ":"Lançamento fica com o dia em que saiu (hoje ou antes). "):"")+(fTipo==="gasto"&&o?o.n+": "+F.fmt(o.gasto)+" de "+F.fmt(o.hi)+" este mês"+(o.passou?" · passou "+F.fmt(o.passou):" · faltam "+F.fmt(o.falta))+(o.plan?" · "+F.fmt(o.plan)+" planejado":"")+(o.pago?" · já marcada como paga":""):fTipo==="gasto"&&c?"Fora do orçamento (sem despesa ligada).":""))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lancar]");if(b)abrirFolha(b.dataset.lancar)});
 document.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{fTipo=b.dataset.ft;pintaFolha()}));
+$("fData").addEventListener("change",pintaFolha);
 $("fCats").addEventListener("click",e=>{const b=e.target.closest("[data-fc]");if(!b)return;
   if(b.dataset.fc==="+"){fecharFolha();location.hash="planejar";setTimeout(()=>$("cCats").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"start"}),250);return}
   fCat=b.dataset.fc;MV.vibrar(8);pintaFolha()});
 $("fFechar").addEventListener("click",fecharFolha);$("fFundo").addEventListener("click",fecharFolha);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("folha").hidden)fecharFolha()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("folha").hidden)fecharFolha();if(!$("vFolha").hidden)fecharViavel()});
 $("fForm").addEventListener("submit",e=>{e.preventDefault();
   const abs=Math.abs(F.parseValor($("fValor").value));if(!abs){aviso("Digite o valor.");$("fValor").focus();return}
   const v=fTipo==="gasto"?-abs:abs,d=F.okData($("fData").value)?$("fData").value:F.isoHoje(),obs=$("fObs").value.trim().slice(0,200),c=catDe(fCat);
+  if(d>F.isoHoje()&&!podeFuturo()){aviso(fTipo==="receita"?"Receita só com o dia de hoje ou antes.":"O lançamento fica com o dia em que saiu (hoje ou antes).");$("fData").focus();return}
+  if(fPlan){const p=S.plan.find(x=>x.id===fPlan.id);fecharFolha();if(!p)return;
+    if(d>F.isoHoje()){Object.assign(p,{v,d,cat:fCat,obs});builtTab=null;changed();aviso("Planejado para "+quando(d)+" · "+F.fmt(abs));return}
+    confirmaPlan(p,{v,d,cat:fCat,obs});return}
+  if(d>F.isoHoje()){fecharFolha();criaPlan({d,v,cat:fCat,obs});return}
   if(fEdit){const l=S.lanc.find(x=>x.id===fEdit.id);if(!l){fecharFolha();return}
     const dif=v-l.v;Object.assign(l,{v,d,cat:fCat,obs});S.saldo+=dif;builtTab=null;if(dif)S.saldoEm=F.isoHoje();fecharFolha();changed();aviso("Lançamento salvo"+(dif?" · saldo "+(dif>0?"+":"−")+F.fmt(Math.abs(dif)):""));return}
   const l={id:F.uid(),d,v,cat:fCat,obs,em:Date.now()};S.lanc.push(l);S.saldo+=v;builtTab=null;S.saldoEm=F.isoHoje();fecharFolha();MV.vibrar(12);changed();
-  const o=c&&c.desp&&fTipo==="gasto"?F.orcamento(S,hojeYM()).itens.find(i=>i.desp===c.desp):null;
+  const o=c&&c.desp&&fTipo==="gasto"?F.orcamento(S,hojeYM(),hojeYM()).itens.find(i=>i.desp===c.desp):null;
   aviso((fTipo==="gasto"?"−":"+")+F.fmt(abs)+" · "+(c?c.n:"lançado")+(o?(o.passou?" · passou "+F.fmt(o.passou)+" do orçamento":" · faltam "+F.fmt(o.falta)):""),
     {t:"Desfazer",f:()=>{const i=S.lanc.indexOf(l);if(i<0)return;S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;builtTab=null;changed();aviso("Lançamento desfeito")}})});
-$("fApagar").addEventListener("click",()=>{const l=fEdit&&S.lanc.find(x=>x.id===fEdit.id);if(!l)return;if(!confirm("Apagar este lançamento? O valor volta para o saldo."))return;
+$("fApagar").addEventListener("click",()=>{if(fPlan){const p=S.plan.find(x=>x.id===fPlan.id);fecharFolha();if(p)naoGastei(p);return}
+  const l=fEdit&&S.lanc.find(x=>x.id===fEdit.id);if(!l)return;if(!confirm("Apagar este lançamento? O valor volta para o saldo."))return;
   const i=S.lanc.indexOf(l);S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;builtTab=null;fecharFolha();changed();
   aviso("Lançamento apagado",{t:"Desfazer",f:()=>{S.lanc.splice(Math.min(i,S.lanc.length),0,l);S.apagados=S.apagados.filter(x=>x!==l.id);S.saldo+=l.v;builtTab=null;changed()}})});
 $("hSaldo").addEventListener("click",()=>{location.hash="extrato"});
 $("hSaldo").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();location.hash="extrato"}});
 
+/* ---------- gasto planejado (10/12/2026): não mexe no saldo até sair; no dia, "Saiu?" ---------- */
+function criaPlan(o){const p={id:F.uid(),d:o.d,v:-Math.abs(o.v),cat:o.cat||"",obs:o.obs||"",em:Date.now()};S.plan.push(p);builtTab=null;MV.vibrar(12);changed();
+  aviso("Planejado para "+quando(p.d)+" · "+F.fmt(-p.v),{t:"Desfazer",f:()=>{tiraPlan(p);changed();aviso("Planejado desfeito")}})}
+function tiraPlan(p){const i=S.plan.indexOf(p);if(i>-1)S.plan.splice(i,1);if(S.apagados.indexOf(p.id)<0)S.apagados.push(p.id);builtTab=null}
+function voltaPlan(p){if(S.plan.indexOf(p)<0)S.plan.push(p);S.apagados=S.apagados.filter(x=>x!==p.id);builtTab=null}
+/* saiu: vira lançamento (mexe no saldo e entra no histórico); mud = valor, dia, categoria ou observação corrigidos */
+function confirmaPlan(p,mud){const hoje=F.isoHoje(),m=mud||{},d=(m.d||p.d)>hoje?hoje:(m.d||p.d);
+  const l={id:F.uid(),d,v:m.v!=null?m.v:p.v,cat:m.cat!=null?m.cat:p.cat,obs:m.obs!=null?m.obs:p.obs,em:Date.now()};
+  tiraPlan(p);S.lanc.push(l);S.saldo+=l.v;S.saldoEm=hoje;MV.vibrar(12);changed();const c=catDe(l.cat);
+  aviso("−"+F.fmt(-l.v)+" · "+(c?c.n:"lançado")+" · saiu do saldo",{t:"Desfazer",f:()=>{const i=S.lanc.indexOf(l);if(i<0)return;S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;voltaPlan(p);changed();aviso("Voltou para A sair")}})}
+function naoGastei(p){tiraPlan(p);changed();aviso("Planejado cancelado · nada saiu do saldo",{t:"Desfazer",f:()=>{voltaPlan(p);changed()}})}
+const dsemCap=d=>{const t=quando(d);return t.charAt(0).toUpperCase()+t.slice(1)};
+function paintPlan(){
+  const hoje=F.isoHoje(),ps=S.plan.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.em-b.em);
+  $("cPlan").hidden=!ps.length;if(!ps.length)return;
+  setText($("planTag"),F.fmt(ps.reduce((a,p)=>a-p.v,0))+" planejado");
+  $("planLista").innerHTML=ps.map(p=>{const nome=esc((catDe(p.cat)||{}).n||"Sem categoria"),id=esc(p.id);
+    return p.d<=hoje?'<div class="plan vence"><span class="pt">Saiu? '+nome+'</span><span class="pv">−'+F.fmt(-p.v)+'</span><small>'+(p.d===hoje?"Planejado para hoje":"Era para "+quando(p.d))+(p.obs?" · "+esc(p.obs):"")+'</small>'+
+      '<div class="pacoes"><button type="button" class="sim" data-pc="'+id+'">Saiu, confirmar</button><button type="button" data-pm="'+id+'">Mudar valor</button><button type="button" data-pn="'+id+'">Não gastei</button></div></div>'
+      :'<button type="button" class="plan" data-pe="'+id+'"><span class="pt">'+esc(dsemCap(p.d))+' · '+nome+'</span><span class="pv">−'+F.fmt(-p.v)+'</span><small>'+(p.obs?esc(p.obs)+" · ":"")+'ainda não saiu do saldo</small></button>'}).join("")}
+$("planLista").addEventListener("click",e=>{const b=e.target.closest("[data-pc],[data-pm],[data-pn],[data-pe]");if(!b)return;
+  const p=S.plan.find(x=>x.id===(b.dataset.pc||b.dataset.pm||b.dataset.pn||b.dataset.pe));if(!p)return;
+  if(b.dataset.pc)confirmaPlan(p);else if(b.dataset.pn)naoGastei(p);else abrirFolha(null,null,p)});
+
+/* ---------- Dá para gastar? (10/12/2026): só calcula; nada é gravado até tocar em Planejar ---------- */
+let vQ="hoje",vD="",vCat="",vT=0;
+const ocultaTxt=t=>OCULTO?t.replace(/−?R\$\s?[\d.]+(,\d{2})?/g,"R$ ••••"):t;
+function sabado(){const h=new Date(),n=(6-h.getDay()+7)%7;return n?F.isoHoje(new Date(h.getFullYear(),h.getMonth(),h.getDate()+n)):""}
+function abrirViavel(){vQ="hoje";vD=F.isoHoje();vCat="";$("vValor").value="";$("vObs").value="";$("vData").min=F.isoHoje();$("vData").value=F.isoHoje();
+  pintaViavel();$("vFolha").hidden=false;document.body.style.overflow="hidden";setTimeout(()=>$("vValor").focus(),60)}
+function fecharViavel(){$("vFolha").hidden=true;document.body.style.overflow=""}
+function pintaViavel(){
+  const hoje=F.isoHoje(),sab=sabado();
+  vD=vQ==="hoje"?hoje:vQ==="sab"&&sab?sab:(F.okData($("vData").value)&&$("vData").value>=hoje?$("vData").value:hoje);
+  $("vDataW").hidden=vQ!=="outro";
+  $("vQuando").innerHTML=[["hoje","Hoje"]].concat(sab?[["sab","Sábado "+ddmm(sab)]]:[]).concat([["outro","Outro dia"]]).map(([k,n])=>'<button type="button" data-vq="'+k+'" aria-pressed="'+(vQ===k)+'">'+n+'</button>').join("");
+  $("vCats").innerHTML=catsDoTipo("gasto").map(c=>'<button type="button" data-vc="'+esc(c.id)+'" aria-pressed="'+(c.id===vCat)+'">'+esc(c.n||"Sem nome")+'</button>').join("");
+  const abs=Math.abs(F.parseValor($("vValor").value)),r=F.viabilidade(S,{v:abs,d:vD,cat:vCat},hoje);
+  const teto=r.teto>0?"Até "+F.fmt0(r.teto)+" fica tudo no verde"+(vD===hoje?" hoje":" em "+quando(vD))+".":"Nenhum valor fica no verde agora.";
+  const lis=its=>'<ul>'+its.map(i=>'<li><span class="sinal n'+i.nivel+'"></span><b>'+esc(ocultaTxt(i.t))+'</b><span>'+esc(ocultaTxt(i.txt))+'</span></li>').join("")+'</ul>';
+  $("vRes").innerHTML=!abs?'<div class="vres"><p class="vteto">'+teto+'</p>'+(r.teto?"":lis(r.itens.filter(i=>i.nivel>0)))+'<p class="hint">Digite quanto pretende gastar para ver o que muda.</p></div>'
+    :'<div class="vres n'+r.nivel+'"><p class="vsin"><span class="sinal n'+r.nivel+'"></span>'+["Pode gastar","Dá, mas tem custo","Melhor não"][r.nivel]+'</p>'+lis(r.itens)+'<p class="vteto">'+teto+'</p>'+
+      (r.nivel?'<p class="vperg"><b>Antes de decidir:</b> é vontade ou necessidade? Daqui a uma semana vou achar que valeu? Tem jeito mais barato?</p>':'')+'</div>';
+  setText($("vPlanejar"),"Planejar para "+quando(vD));$("vPlanejar").disabled=!abs;
+  $("vLancar").hidden=vD!==hoje;$("vLancar").disabled=!abs}
+$("irViavel").addEventListener("click",abrirViavel);
+document.querySelectorAll("[data-vfecha]").forEach(b=>b.addEventListener("click",fecharViavel));
+$("vValor").addEventListener("input",()=>{clearTimeout(vT);vT=setTimeout(pintaViavel,180)});
+$("vData").addEventListener("change",pintaViavel);
+$("vQuando").addEventListener("click",e=>{const b=e.target.closest("[data-vq]");if(!b)return;vQ=b.dataset.vq;MV.vibrar(8);pintaViavel();if(vQ==="outro")$("vData").focus()});
+$("vCats").addEventListener("click",e=>{const b=e.target.closest("[data-vc]");if(!b)return;vCat=vCat===b.dataset.vc?"":b.dataset.vc;MV.vibrar(8);pintaViavel()});
+$("vForm").addEventListener("submit",e=>{e.preventDefault();pintaViavel();const abs=Math.abs(F.parseValor($("vValor").value));if(!abs){$("vValor").focus();return}
+  fecharViavel();criaPlan({d:vD,v:-abs,cat:vCat,obs:$("vObs").value.trim().slice(0,200)})});
+$("vLancar").addEventListener("click",()=>{const abs=Math.abs(F.parseValor($("vValor").value));if(!abs)return;const obs=$("vObs").value.trim().slice(0,200),cat=vCat;
+  fecharViavel();abrirFolha("gasto");$("fValor").value=F.simples(abs);$("fObs").value=obs;if(cat)fCat=cat;pintaFolha()});
+
+/* ---------- saldo dia a dia até o próximo pagamento (aba Mês) ---------- */
+function paintAte(){
+  const r=F.saldoAte(S,F.isoHoje()),ult=r.dias[r.dias.length-1];
+  setText($("ateTag"),r.pag?r.pag.n+" em "+ddmm(r.pag.d):"até o fim do mês");
+  const pn=(id,v)=>{const el=$(id);setText(el,F.fmt(v));el.className="n "+(v<0?"bad":"")};
+  pn("ateHoje",S.saldo);pn("ateMin",r.min.s);setText($("ateMinD"),quando(r.min.d));pn("ateFim",ult.s);
+  setText($("ateFimK"),r.pag?"Véspera ("+ddmm(r.fim)+")":"Fim do mês");
+  const neg=r.dias.find(x=>x.s<0),av=$("ateAviso");
+  setText(av,r.passaLimite?(S.limite>0?"Passa do limite do cheque especial em "+ddmm(r.min.d)+" (chega a "+F.fmt(r.min.s)+"). Abaixo do limite o banco pode recusar pagamentos.":"O saldo fica negativo em "+ddmm(neg.d)+" (chega a "+F.fmt(r.min.s)+")."):
+    r.negativo?"Entra no cheque especial em "+ddmm(neg.d)+"; juros de cerca de "+F.fmt(r.juros)+" até o pagamento.":"Não fica negativo "+(r.pag?"até o "+r.pag.n:"até o fim do mês")+".");
+  av.className="line "+(r.passaLimite?"bad":r.negativo?"warn":"good");
+  const ds=r.dias.filter(x=>x.d===r.min.d||x.ev.some(e=>e.t!=="dia"));
+  $("ateLista").innerHTML=ds.map(x=>{const evs=x.ev.filter(e=>e.t!=="dia"),dia=x.ev.filter(e=>e.t==="dia").reduce((a,e)=>a+e.v,0);
+    return '<div class="ated'+(x.d===r.min.d?" min":"")+'"><span class="ad">'+esc(x.d===F.isoHoje()?"hoje":dsem(x.d)+" "+ddmm(x.d))+'</span><span class="ae">'+
+      (evs.map(e=>esc(e.n)+" "+(e.v>0?"+":"−")+F.fmt(Math.abs(e.v))).join(" · ")||"Ponto mais baixo")+(dia?' <small class="hint">(+ '+F.fmt(-dia)+' de gastos sem dia)</small>':"")+'</span><span class="as'+(x.s<0?" bad":"")+'">'+F.fmt(x.s)+'</span></div>'}).join("")}
+
 /* ---------- orçamento do mês no Início ---------- */
 function paintOrc(){
-  const ym=hojeYM(),o=F.orcamento(S,ym),box=$("orc");
+  const ym=hojeYM(),o=F.orcamento(S,ym,ym),box=$("orc");
   $("cOrc").hidden=!o.itens.length&&!o.gastos&&!o.receitas;if($("cOrc").hidden)return;
   setText($("orcTag"),F.nomeMes(ym).toLowerCase());
   box.innerHTML=o.itens.map(i=>'<div class="orc'+(i.passou?" passou":"")+'"><span class="on">'+esc(i.n||"Sem nome")+'<small>'+esc(i.nomes.join(", "))+'</small></span><span class="ov">'+F.fmt(i.gasto)+' <span class="hint">de '+F.fmt(i.hi)+'</span></span>'+
-      '<span class="bar"><i style="width:'+(i.hi?Math.min(100,i.gasto/i.hi*100):i.gasto?100:0).toFixed(1)+'%"></i></span><small class="os">'+(i.passou?"Passou "+F.fmt(i.passou)+" do máximo":"Faltam "+F.fmt(i.falta))+(i.pago?" · marcada como paga":"")+'</small></div>').join("")+
+      '<span class="bar"><i style="width:'+(i.hi?Math.min(100,i.gasto/i.hi*100):i.gasto?100:0).toFixed(1)+'%"></i></span><small class="os">'+(i.passou?"Passou "+F.fmt(i.passou)+" do máximo":"Faltam "+F.fmt(i.falta))+(i.plan?" · "+F.fmt(i.plan)+" planejado":"")+(i.pago?" · marcada como paga":"")+'</small></div>').join("")+
     (o.itens.length?"":'<p class="hint">Ligue as categorias às despesas em <b>Planejar › Categorias</b> para acompanhar o orçamento aqui.</p>')+
-    '<div class="orcpe"><span>Fora do orçamento: <b>'+F.fmt(o.fora)+'</b></span><span>Receitas: <b>'+F.fmt(o.receitas)+'</b></span></div>'}
+    '<div class="orcpe"><span>Fora do orçamento: <b>'+F.fmt(o.fora)+'</b>'+(o.planFora?' (+ '+F.fmt(o.planFora)+' planejado)':'')+'</span><span>Receitas: <b>'+F.fmt(o.receitas)+'</b></span></div>'}
 
 /* ---------- histórico do saldo (aba Extrato) ---------- */
 let hYM=null;
@@ -1098,7 +1233,7 @@ const OLHO_FECHADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 function pintaOlho(){document.documentElement.classList.toggle("oculto",OCULTO);const b=$("olho");b.setAttribute("aria-pressed",String(OCULTO));
   b.setAttribute("aria-label",OCULTO?"Mostrar os valores":"Esconder os valores");b.innerHTML=OCULTO?OLHO_FECHADO:OLHO_ABERTO}
 $("olho").addEventListener("click",()=>{OCULTO=!OCULTO;try{localStorage.setItem("atlas:financeiro:oculto",OCULTO?"1":"0")}catch(e){}
-  pintaOlho();Object.keys(VISTO).forEach(k=>delete VISTO[k]);tudo();if(!$("folha").hidden)pintaFolha();MV.vibrar(10);aviso(OCULTO?"Valores escondidos":"Valores à mostra")});
+  pintaOlho();Object.keys(VISTO).forEach(k=>delete VISTO[k]);tudo();if(!$("folha").hidden)pintaFolha();if(!$("vFolha").hidden)pintaViavel();MV.vibrar(10);aviso(OCULTO?"Valores escondidos":"Valores à mostra")});
 pintaOlho();
 
 /* ---------- pintura ---------- */
@@ -1132,7 +1267,7 @@ function paint(){
   if($("mBar")){$("mBar").style.width=(ck.length?n*100/ck.length:0)+"%";setText($("mPag"),n+" de "+ck.length);setText($("mRec"),F.fmt(rec)+" de "+F.fmt(prev));
     const algum=S.renda.some(r=>d.rec[r.id]);setText($("mDif"),!algum?"":(rec>=prev?"Acima do previsto em "+F.fmt(rec-prev):"Abaixo do previsto em "+F.fmt(prev-rec)))}
   const k=S.conf.filter(x=>x.ok).length;$("confBar").style.width=(S.conf.length?k*100/S.conf.length:0)+"%";setText($("confTxt"),S.conf.length?k+" de "+S.conf.length+" confirmados":"");
-  drawProj(c);paintVerba();paintOrc();renderHist();
+  drawProj(c);paintVerba();paintOrc();paintPlan();paintAte();renderHist();if(!$("vFolha").hidden)pintaViavel();
 }
 
 /* ---------- salvar e sincronizar ---------- */
@@ -1194,6 +1329,8 @@ var AJUDA_ABAS={
 "<b>Pode gastar este mês</b>: o que sobra da renda depois das contas. Troque o cenário com 1 toque: <b>Conservador</b> (padrão, com uma margem pequena), <b>Previsto</b> ou <b>Pessimista</b>.",
 "Os envelopes mostram para onde vai esse dinheiro, na ordem. \"Não cabe\" quer dizer que o dinheiro acabou antes daquele envelope.",
 "<b>− Gasto</b> e <b>+ Receita</b>: digite o valor, toque na categoria, escreva uma observação se quiser e toque em <b>Lançar</b>. O saldo, a previsão e o orçamento mudam na hora. Errou? <b>Desfazer</b> no aviso.",
+"<b>Dá para gastar?</b>: digite quanto, escolha quando (hoje, sábado ou outro dia) e, se quiser, a categoria. Verde: não prejudica nada. Amarelo: dá, mas tem custo (cheque especial, passa do orçamento ou da sobra do mês). Vermelho: falta para as contas ou atrasa a meta. Embaixo, até quanto fica tudo no verde.",
+"<b>Planejar</b> guarda o gasto em <b>A sair</b> sem mexer no saldo; a previsão e as próximas consultas já contam com ele. No dia, toque em <b>Saiu, confirmar</b> (ou Mudar valor, ou Não gastei). Na folha de gasto, escolher um dia futuro também planeja.",
 "<b>Orçamento do mês</b>: quanto cada despesa ligada já gastou (ex.: Alimentação R$ 140 de R$ 500) e o que foi gasto fora do orçamento.",
 "<b>Saldo hoje</b> e o cartão do pior caso mostram como a conta termina até o mês da meta. Toque no saldo para ver o <b>histórico</b>.",
 "O <b>olhinho</b> no topo esconde todos os valores, para mostrar o app a alguém.",
@@ -1204,6 +1341,7 @@ var AJUDA_ABAS={
 "mes": {
 "t": "o Mês",
 "p": [
+"<b>Até o próximo pagamento</b>: o saldo dia a dia até a véspera do próximo salário ou adiantamento, com o ponto mais baixo e o aviso do cheque especial. As contas saem no vencimento; os gastos planejados, no dia deles.",
 "Escolha o mês nas abas do topo.",
 "Digite o que entrou de verdade em cada renda e marque cada conta quando pagar. A previsão conta o que ainda falta neste mês.",
 "Conta veio diferente (celular, luz)? Toque em <b>✎</b>, troque o valor daquele mês e toque em <b>Salvar e marcar pago</b>. Ali também vai uma <b>observação</b> (ex.: paguei na conta da sobrinha).",
