@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-app="diario"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diário · ATLAS</title>
+<meta name="theme-color" content="#1A1917">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../shared/fontes.css">
+<link rel="stylesheet" href="../../shared/gravura.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<style>
+/* VOICE: caderno de anotações, íntimo e calmo; escreve-se como num caderno do da Vinci.
+   COLOUR and TYPE: Gravura do ATLAS (carvão quente, Fraunces nos títulos e no que se escreve, Figtree na interface);
+   cor profunda do emblema (papiro e pena) em ameixa de tinta #3A2350, acento lavanda #C3A6E8.
+   LAYOUT: uma coluna no celular; abas embaixo: Hoje, Dias, Cadernos, Padrões, Dados. */
+[data-app=diario]{--g-deep:#3A2350;--g-acc:#C3A6E8}
+:root{color-scheme:dark;--bg:var(--g-bg);--card:var(--g-card);--soft:var(--g-soft);--ink:var(--g-ink);--muted:var(--g-muted);--line:var(--g-line);--acc:var(--g-acc);--deep:var(--g-deep);
+  --fd:var(--g-fd);--fb:var(--g-fb);--h1:#E8806F;--h2:#E9B14C;--h3:#B8B0A2;--h4:#A8CF8A;--h5:#7CC49A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--fd);font-variation-settings:"SOFT" 100;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:30px;font-weight:650;line-height:1.1} h2{font-size:21px;font-weight:650} h3{font-size:16px;font-weight:600}
+p{margin:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.voltar{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.04em}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topo .dir{display:flex;align-items:center;gap:8px}
+.status{font-size:12.5px;color:var(--muted)}
+.ib{width:44px;height:44px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib svg{width:20px;height:20px}
+.tela{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--g-r-card);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13.5px}
+.sm{font-size:13px;color:var(--muted)}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px var(--fb);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--g-pill);border-color:var(--g-pill);color:var(--g-pill-ink)}
+.btn.perigo{color:var(--g-bad)}
+.btn.lev{border-color:transparent;background:none;color:var(--acc);padding:0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.txt{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.txt:focus{outline:none;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1A1917}
+/* cartão principal: a data, na cor do emblema */
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:20px;color:var(--g-iv);background:radial-gradient(120% 90% at 90% 0%,#5A3A78 0,#3A2350 55%,#24152F 100%);display:flex;flex-direction:column;gap:6px}
+.hero .emb{position:absolute;right:-14px;top:-10px;width:128px;height:128px;opacity:.2;z-index:-1}
+.hero .lbl{font-size:13px;font-weight:600;color:rgba(233,223,196,.8)}
+.hero h2{font-size:clamp(26px,7.5vw,34px);color:var(--g-iv);line-height:1.1}
+.hero .nav{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.hero .ib{border-color:rgba(233,223,196,.35);color:var(--g-iv)}
+.hero .btn{background:transparent;border-color:rgba(233,223,196,.35);color:var(--g-iv);min-height:40px}
+.hero .sq{font-size:13.5px;color:rgba(233,223,196,.85)}
+/* humor: 5 rostos em traço */
+.humores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.hum{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:16px;border:1.5px solid var(--line);background:none;color:var(--muted);font:600 12px var(--fb);cursor:pointer;min-height:84px;line-height:1.15;text-align:center}
+.hum svg{width:40px;height:40px}
+.hum[aria-pressed=true]{color:var(--ink);background:var(--soft)}
+.hum.h1[aria-pressed=true]{border-color:var(--h1)} .hum.h1 svg{color:var(--h1)}
+.hum.h2[aria-pressed=true]{border-color:var(--h2)} .hum.h2 svg{color:var(--h2)}
+.hum.h3[aria-pressed=true]{border-color:var(--h3)} .hum.h3 svg{color:var(--h3)}
+.hum.h4[aria-pressed=true]{border-color:var(--h4)} .hum.h4 svg{color:var(--h4)}
+.hum.h5[aria-pressed=true]{border-color:var(--h5)} .hum.h5 svg{color:var(--h5)}
+/* onde se escreve */
+.escrita{width:100%;min-height:220px;resize:none;overflow:hidden;font:400 17.5px/1.65 var(--fd);font-variation-settings:"SOFT" 100;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;
+  background-image:linear-gradient(transparent calc(1.65em - 1px),rgba(195,166,232,.10) 0);background-size:100% 1.65em;background-attachment:local;background-position:0 14px}
+.escrita:focus{outline:none;border-color:var(--acc)}
+.conta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.habs{display:flex;flex-wrap:wrap;gap:6px}
+.hab{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.hab.ok{color:var(--ink);border-color:var(--g-good);background:rgba(124,196,154,.1)}
+.hab i{font-style:normal;font-weight:700}
+/* calendário */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ds{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}
+.cal button,.cal span.v{aspect-ratio:1;border-radius:12px;border:1px solid transparent;background:var(--soft);color:var(--ink);font:600 14px var(--fb);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;min-height:40px}
+.cal span.v{background:none;cursor:default}
+.cal button i{width:8px;height:8px;border-radius:50%;background:transparent}
+.cal button.tem{border-color:var(--line)}
+.cal button.hoje{border-color:var(--acc)}
+.cal button:disabled{opacity:.35;cursor:default}
+.dot1{background:var(--h1)!important}.dot2{background:var(--h2)!important}.dot3{background:var(--h3)!important}.dot4{background:var(--h4)!important}.dot5{background:var(--h5)!important}.dot0{background:var(--muted)!important;opacity:.6}
+.mnav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ent .ed{font:650 22px var(--fd);line-height:1;text-align:center;min-width:34px} .ent .ed small{display:block;font:600 11.5px var(--fb);color:var(--muted);margin-top:3px}
+.ent .et{font-family:var(--fd);font-size:15.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ent .eh{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center} .ent .eh i{width:9px;height:9px;border-radius:50%;display:inline-block}
+/* cadernos */
+.pag{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pag b{font:650 17px var(--fd);overflow-wrap:anywhere} .pag .pt{font-size:14px;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pag .pm{font-size:12.5px;color:var(--muted)}
+.tit{width:100%;border:0;border-bottom:1.5px solid var(--line);background:none;color:var(--ink);font:650 24px var(--fd);font-variation-settings:"SOFT" 100;padding:6px 0}
+.tit:focus{outline:none;border-bottom-color:var(--acc)}
+.marg{border-left:3px solid var(--acc);padding:6px 0 6px 12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.marg p{font:italic 15px/1.45 var(--fd);color:var(--ink);opacity:.9;overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sec{display:flex;flex-direction:column;gap:4px;padding-top:8px;border-top:1px solid var(--line)}
+.x{width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer;border-radius:8px;flex:none}
+.liga{display:flex;flex-wrap:wrap;gap:6px}
+.liga button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font:600 14px var(--fb);cursor:pointer}
+.liga button.nova{color:var(--muted);border-style:dashed;background:none}
+/* padrões */
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.strip div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.strip .k{font-size:12.5px;color:var(--muted)} .strip .n{font:650 22px var(--fd)}
+.fig{position:relative;height:170px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.svgt{fill:var(--muted);font:12px var(--fb)}
+.hp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.hp b{overflow-wrap:anywhere} .hp .hd{font-weight:700;white-space:nowrap} .hp .hd.mais{color:var(--h5)} .hp .hd.menos{color:var(--h1)}
+.hp .barras{grid-column:1/-1;display:grid;grid-template-columns:62px minmax(0,1fr) 34px;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.hp .barras span.b{height:7px;border-radius:99px;background:var(--soft);overflow:hidden} .hp .barras span.b i{display:block;height:100%;background:var(--acc)} .hp .barras span.b.s i{background:var(--muted)}
+/* tranca */
+.tranca{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));overflow:auto}
+.tranca .trv{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px))}
+.tranca .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
+.tranca .emb{width:96px;height:96px;margin:0 auto;border-radius:24px;overflow:hidden}
+.tranca form{display:flex;flex-direction:column;gap:10px}
+.tranca .erro{color:var(--g-bad);font-size:14px;min-height:20px}
+.codigo{font:700 24px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--card);border:1.5px dashed var(--acc);border-radius:14px;padding:14px;color:var(--ink);user-select:all}
+.chk{display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;font-size:14.5px}
+.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+#aviso{position:fixed;left:50%;width:max-content;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:90;max-width:calc(100vw - 32px)}
+#aviso button{margin-left:6px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
+.g-nav{grid-template-columns:repeat(5,1fr)} .g-nav a{text-decoration:none}
+#nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:110;min-height:44px;padding:0 18px;border-radius:99px;background:#D9D3C7;color:#1A1917;border:0;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+/* Como usar */
+.ajuda{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px;margin:0}
+.ajuda summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font:600 14px var(--fb);color:var(--muted)}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::after{content:"+";margin-left:auto;font-size:20px;line-height:1}
+.ajuda[open] summary::after{content:"−"} .ajuda[open] summary{color:var(--ink)}
+.ajuda .aj-i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--fb);color:var(--ink)}
+.ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--fb);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+
+<!-- ===== tranca: senha para abrir ===== -->
+<div class="tranca" id="tranca" role="dialog" aria-modal="true" aria-labelledby="trTit">
+  <a class="voltar trv" href="../hub/">← ATLAS</a>
+  <div class="box">
+    <div class="emb" id="trEmb"></div>
+    <h1 id="trTit">Diário</h1>
+    <!-- abrir -->
+    <form id="fAbrir" hidden>
+      <p class="hint">Digite a senha para abrir.</p>
+      <input class="txt" id="tSenha" type="password" autocomplete="current-password" aria-label="Senha" placeholder="Senha">
+      <p class="erro" id="tErro" role="alert"></p>
+      <button class="btn pri" type="submit">Abrir</button>
+      <button class="btn lev" type="button" id="irEsqueci">Esqueci a senha</button>
+    </form>
+    <!-- criar -->
+    <form id="fCriar" hidden>
+      <p class="hint">Crie uma senha. Ela fica só neste aparelho e é pedida sempre que o diário abre.</p>
+      <input class="txt" id="cSenha" type="password" autocomplete="new-password" aria-label="Nova senha" placeholder="Senha (pelo menos 4 caracteres)">
+      <input class="txt" id="cSenha2" type="password" autocomplete="new-password" aria-label="Repita a senha" placeholder="Repita a senha">
+      <p class="erro" id="cErro" role="alert"></p>
+      <button class="btn pri" type="submit">Criar senha</button>
+      <button class="btn lev" type="button" id="cVoltar" hidden>Cancelar</button>
+    </form>
+    <!-- código de recuperação -->
+    <div id="fCodigo" hidden style="display:flex;flex-direction:column;gap:12px">
+      <p class="hint">Anote este <b>código de recuperação</b> num lugar seguro (papel, ou as notas do celular). Se esquecer a senha, ele cria uma nova. Ele não aparece de novo.</p>
+      <p class="codigo" id="codTxt"></p>
+      <label class="chk"><input type="checkbox" id="codOk"> Anotei o código</label>
+      <button class="btn pri" type="button" id="codSeguir" disabled>Abrir o diário</button>
+    </div>
+    <!-- esqueci -->
+    <form id="fEsqueci" hidden>
+      <p class="hint">Digite o código de recuperação e a senha nova.</p>
+      <input class="txt" id="eCodigo" autocomplete="off" autocapitalize="characters" aria-label="Código de recuperação" placeholder="XXXX-XXXX-XXXX">
+      <input class="txt" id="eSenha" type="password" autocomplete="new-password" aria-label="Senha nova" placeholder="Senha nova">
+      <p class="erro" id="eErro" role="alert"></p>
+      <button class="btn pri" type="submit">Trocar a senha</button>
+      <details class="sm" style="text-align:left"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Perdi o código também</summary>
+        <p class="hint" style="padding-bottom:8px">Nada do que você escreveu se perde. Peça para tirar a senha: daqui a 24 horas o diário abre sem senha, e você cria outra. Se alguém digitar a senha certa antes disso, o pedido é cancelado.</p>
+        <p class="hint" id="eReset"></p>
+        <button class="btn" type="button" id="pedeReset">Tirar a senha daqui a 24 horas</button>
+      </details>
+      <button class="btn lev" type="button" id="eVoltar">Voltar</button>
+    </form>
+    <p class="hint" id="semCripto" hidden>Este navegador não deixa usar senha aqui (precisa abrir pelo endereço https do ATLAS). O diário abre sem senha.</p>
+  </div>
+</div>
+
+<main class="wrap" id="app" hidden>
+  <header>
+    <a class="voltar" href="../hub/">← ATLAS</a>
+    <div class="topo"><h1>Diário</h1><div class="dir"><span class="status" id="status">Só neste aparelho</span>
+      <button class="ib" type="button" id="trancarJa" aria-label="Trancar agora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div></div>
+  </header>
+
+  <!-- ===== Hoje ===== -->
+  <div class="tela" id="t-hoje">
+    <section class="hero" aria-live="polite">
+      <svg class="emb" viewBox="0 0 100 100" aria-hidden="true" id="heroEmb"></svg>
+      <p class="lbl" id="hLbl">Hoje</p>
+      <h2 id="hData"></h2>
+      <p class="sq" id="hSeq"></p>
+      <div class="nav"><button class="ib" type="button" id="diaAnt" aria-label="Dia anterior">‹</button><button class="ib" type="button" id="diaProx" aria-label="Dia seguinte">›</button><button class="btn" type="button" id="diaHoje" hidden>Voltar para hoje</button></div>
+    </section>
+    <section class="card" aria-labelledby="h-hum">
+      <h2 id="h-hum">Como você está?</h2>
+      <div class="humores" id="humores" role="group" aria-label="Humor"></div>
+      <div class="chips" id="emocoes" role="group" aria-label="O que você sentiu"></div>
+    </section>
+    <section class="card" aria-labelledby="h-dia">
+      <div class="card-head"><h2 id="h-dia">O dia</h2><span class="sm" id="salvo"></span></div>
+      <textarea class="escrita" id="dTxt" aria-label="Escreva sobre o dia" placeholder="O que aconteceu, o que você pensou, o que quer lembrar…"></textarea>
+      <div class="conta"><span id="dPal"></span><span>Salva enquanto você escreve</span></div>
+      <input class="txt" id="dBom" maxlength="2000" aria-label="Uma coisa boa do dia" placeholder="Uma coisa boa de hoje">
+    </section>
+    <section class="card" aria-labelledby="h-habs">
+      <div class="card-head"><h2 id="h-habs">Hábitos do dia</h2><a class="btn lev" href="../hub/">Marcar no ATLAS</a></div>
+      <div class="habs" id="habs"></div>
+    </section>
+  </div>
+
+  <!-- ===== Dias ===== -->
+  <div class="tela" id="t-dias" hidden>
+    <section class="card" aria-labelledby="h-cal">
+      <div class="mnav"><button class="ib" type="button" id="mAnt" aria-label="Mês anterior">‹</button><h2 id="h-cal"></h2><button class="ib" type="button" id="mProx" aria-label="Próximo mês">›</button></div>
+      <div class="cal" id="cal"></div>
+      <p class="sm">Cor de cada dia: o humor marcado. Toque num dia para ler ou escrever.</p>
+    </section>
+    <section class="card" aria-labelledby="h-ents"><h2 id="h-ents">Escritos do mês</h2><div id="ents"></div></section>
+  </div>
+
+  <!-- ===== Cadernos ===== -->
+  <div class="tela" id="t-cadernos" hidden>
+    <div id="cLista" class="tela">
+      <section class="card">
+        <div class="card-head"><h2>Cadernos</h2><button class="btn pri" type="button" id="novaPag">+ Página</button></div>
+        <input class="txt" id="busca" type="search" placeholder="Buscar nas páginas" aria-label="Buscar nas páginas">
+        <div class="chips" id="tags"></div>
+        <div id="pags"></div>
+      </section>
+    </div>
+    <div id="cPag" class="tela" hidden>
+      <section class="card">
+        <div class="btns" style="justify-content:space-between"><button class="btn lev" type="button" id="pVoltar">‹ Cadernos</button><div class="btns"><button class="btn" type="button" id="pFixa" aria-pressed="false">Fixar</button><button class="btn perigo" type="button" id="pApaga">Apagar</button></div></div>
+        <input class="tit" id="pTit" maxlength="120" placeholder="Título" aria-label="Título da página">
+        <textarea class="escrita" id="pTxt" aria-label="Texto da página" placeholder="Escreva. Para ligar a outra página, ponha o nome entre colchetes duplos: [[Nome da página]]"></textarea>
+        <div class="conta"><span id="pPal"></span><span id="pEm"></span></div>
+        <input class="txt" id="pTags" maxlength="400" placeholder="Etiquetas, separadas por vírgula (ex.: ideias, redação)" aria-label="Etiquetas">
+      </section>
+      <section class="card" aria-labelledby="h-marg">
+        <h3 id="h-marg">Na margem</h3>
+        <div id="pMarg" style="display:flex;flex-direction:column;gap:8px"></div>
+        <form class="btns" id="fMarg" style="flex-wrap:nowrap"><input class="txt" id="mTxt" maxlength="500" placeholder="Uma nota ao lado do texto" aria-label="Nota na margem"><button class="btn" type="submit">Anotar</button></form>
+      </section>
+      <section class="card" aria-labelledby="h-liga"><h3 id="h-liga">Ligações</h3><div id="pLiga"></div></section>
+    </div>
+  </div>
+
+  <!-- ===== Padrões ===== -->
+  <div class="tela" id="t-padroes" hidden>
+    <div class="strip" id="pRes"></div>
+    <section class="card" aria-labelledby="h-graf"><div class="card-head"><h2 id="h-graf">Humor nos últimos 30 dias</h2></div><div class="fig"><svg id="graf" role="img"></svg></div></section>
+    <section class="card" aria-labelledby="h-hxh"><h2 id="h-hxh">Hábitos e humor</h2><p class="hint">Humor médio nos dias em que você fez cada hábito do ATLAS e nos dias em que não fez (últimos 90 dias).</p><div id="hxh"></div></section>
+    <section class="card" aria-labelledby="h-emo"><h2 id="h-emo">O que você mais sentiu</h2><div id="emoFreq"></div></section>
+  </div>
+
+  <!-- ===== Dados ===== -->
+  <div class="tela" id="t-dados" hidden>
+    <section class="card" aria-labelledby="h-dd">
+      <h2 id="h-dd">Seus dados</h2>
+      <p class="hint">O diário fica <b>só neste aparelho</b>: não vai para a sincronização nem para o GitHub. Exporte de vez em quando para ter uma cópia.</p>
+      <div class="sec"><h3>Senha</h3>
+        <p class="sm" style="margin:6px 0">Trancar quando sair do app e voltar depois de:</p>
+        <div class="chips" id="trancarOp" role="group" aria-label="Trancar depois de"></div>
+        <div class="btns" style="margin-top:10px"><button class="btn" type="button" id="mudaSenha">Mudar a senha</button></div>
+      </div>
+      <div class="sec"><h3>Cópia</h3><div class="btns" style="margin-top:6px"><button class="btn" type="button" id="expBtn">Exportar JSON</button><button class="btn" type="button" id="impBtn">Importar JSON</button></div>
+        <p class="sm" style="margin-top:6px">Importar junta com o que já está aqui (nada some); o estado atual vira cópia antes.</p></div>
+      <div class="sec" id="copSec"></div>
+      <div class="sec"><h3>Toque</h3><label class="chk"><input type="checkbox" id="vibOn"> Vibração ao tocar (Android)</label></div>
+      <div class="sec"><button class="btn lev" type="button" id="zerar" style="color:var(--g-bad)">Apagar tudo e começar do zero</button></div>
+    </section>
+  </div>
+  <input type="file" id="impf" accept=".json,application/json" hidden>
+</main>
+<nav class="g-nav" id="nav" aria-label="Seções" hidden>
+  <a href="#hoje" data-t="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Hoje</a>
+  <a href="#dias" data-t="dias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dias</a>
+  <a href="#cadernos" data-t="cadernos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11M8 8h6"/></svg>Cadernos</a>
+  <a href="#padroes" data-t="padroes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/></svg>Padrões</a>
+  <a href="#dados" data-t="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Dados</a>
+</nav>
+<div id="aviso" role="status" hidden></div>
+
+<script src="../../shared/seguranca.js"></script>
+<script src="../../shared/movimento.js"></script>
+<script src="logica.js"></script>
+<script>
+(function(){
+const L=window.DiarioLogica,KEY="atlas:diario",KSENHA="atlas:diario:senha",KRESET="atlas:diario:reset",KABERTO="atlas:diario:aberto";
+const MV=window.AtlasMovimento||{pop(){},vibrar(){},sequencia(){},iniciar(){},parado:()=>true,vibracaoAtiva:()=>true,ligarVibracao(){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const setText=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
+let S=L.padrao();
+try{const r=localStorage.getItem(KEY);if(r)S=L.limpar(JSON.parse(r))}catch(e){}
+/* onde a pessoa estava (tela, dia e página abertos): volta igual se o app fechar */
+let ABERTO={t:"hoje",dia:"",pag:""};try{const a=JSON.parse(localStorage.getItem(KABERTO)||"{}");ABERTO=Object.assign(ABERTO,a)}catch(e){}
+const guardaAberto=()=>{try{localStorage.setItem(KABERTO,JSON.stringify(ABERTO))}catch(e){}};
+
+/* ---------- emblema: papiro com esboço, pena e tinteiro ---------- */
+const IV="#E9DFC4",DEEP="#3A2350";
+const EMB=F=>'<path d="M24 25h42v53H24z" fill="'+IV+'"/><rect x="19" y="18" width="52" height="10" rx="5" fill="'+IV+'" stroke="'+F+'" stroke-width="1.6"/><path d="M24 78c5 3 9 3 14 0s9-3 14 0 9 3 14 0" fill="none" stroke="'+F+'" stroke-width="1.6"/>'+
+  '<g stroke="'+F+'" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M30 36h26M30 42h20M30 48h24"/><circle cx="41" cy="63" r="8.5"/><rect x="34.5" y="56.5" width="13" height="13"/><path d="M41 54.5v17M32.5 63h17" opacity=".55"/></g>'+
+  '<path d="M60 77h21l-2.5 10h-16z" fill="'+IV+'" stroke="'+F+'" stroke-width="1.6" stroke-linejoin="round"/><rect x="64.5" y="72" width="12" height="6" rx="2" fill="'+IV+'" stroke="'+F+'" stroke-width="1.6"/>'+
+  '<path d="M92 7c-13 7-19 21-21 35l-1.2 31 2.6.2 3.6-30c8-11 13-22 16-36.2z" fill="'+IV+'" stroke="'+F+'" stroke-width="1.6" stroke-linejoin="round"/><path d="M88 13c-7 11-11 24-13.5 40" stroke="'+F+'" stroke-width="1.1" fill="none"/>'+
+  '<g stroke="'+F+'" stroke-width="1" opacity=".6" stroke-linecap="round"><path d="M86 18l-6-1M84 24l-6-1M82 30l-6-1M80 36l-6-1"/></g>';
+$("heroEmb").innerHTML=EMB(DEEP);
+$("trEmb").innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="'+DEEP+'"/>'+EMB(DEEP)+'</svg>';
+
+/* ---------- humor em traço ---------- */
+const BOCAS=["","M13 27q7-7 14 0","M14 26q6-3.5 12 0","M14 25h12","M14 24q6 3.5 12 0","M12.5 23q7.5 8 15 0"];
+const rosto=n=>'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/>'+
+  (n===5?'<path d="M13 16q2-2.5 4 0M23 16q2-2.5 4 0"/>':n===1?'<path d="M13 15.5l4 1.5M27 15.5l-4 1.5"/><circle cx="15" cy="18" r=".8" fill="currentColor"/><circle cx="25" cy="18" r=".8" fill="currentColor"/>':'<circle cx="15" cy="17" r="1.2" fill="currentColor"/><circle cx="25" cy="17" r="1.2" fill="currentColor"/>')+
+  '<path d="'+BOCAS[n]+'"/></svg>';
+
+/* ---------- avisos e salvar ---------- */
+function aviso(t,acao){const a=$("aviso");a.textContent=t;
+  if(acao){const b=document.createElement("button");b.type="button";b.textContent=acao.t;b.onclick=()=>{a.hidden=true;acao.f()};a.append(" ",b)}
+  a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,acao?7000:3000)}
+let saveT=null;
+function guardar(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){aviso("Não deu para salvar: o aparelho está sem espaço.")}}
+function mudou(digitando){S.atualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(guardar,digitando?300:0)}
+
+/* ---------- Hoje (e qualquer dia) ---------- */
+const hoje=()=>L.isoHoje();
+let DIA=ABERTO.dia&&L.okData(ABERTO.dia)&&ABERTO.dia<=hoje()?ABERTO.dia:hoje();
+const entrada=d=>S.dias[d]||(S.dias[d]=L.limparDia({}));
+/* dia vazio não fica guardado */
+function enxuga(d){const e=S.dias[d];if(e&&!e.humor&&!e.emo.length&&!e.txt&&!e.bom)delete S.dias[d]}
+function autoAltura(t){t.style.height="auto";t.style.height=Math.max(220,t.scrollHeight+4)+"px"}
+function rHoje(){
+  const e=S.dias[DIA]||L.limparDia({}),eh=DIA===hoje();
+  setText($("hLbl"),eh?"Hoje":DIA===L.somaDias(hoje(),-1)?"Ontem":"Dia");
+  const ext=L.porExtenso(DIA);setText($("hData"),ext.charAt(0).toUpperCase()+ext.slice(1));
+  rSeq();
+  $("diaProx").disabled=eh;$("diaHoje").hidden=eh;
+  $("humores").innerHTML=[1,2,3,4,5].map(n=>'<button type="button" class="hum h'+n+'" data-hum="'+n+'" aria-pressed="'+(e.humor===n)+'">'+rosto(n)+L.HUMORES[n]+'</button>').join("");
+  const emos=L.EMOCOES.concat(e.emo.filter(x=>!L.EMOCOES.includes(x)));
+  $("emocoes").innerHTML=emos.map(k=>'<button type="button" class="chip" data-emo="'+esc(k)+'" aria-pressed="'+e.emo.includes(k)+'">'+esc(k)+'</button>').join("");
+  const t=$("dTxt");if(document.activeElement!==t){t.value=e.txt;autoAltura(t)}
+  if(document.activeElement!==$("dBom"))$("dBom").value=e.bom;
+  setText($("dPal"),palTxt(L.palavras(e.txt)));setText($("salvo"),e.em?"salvo":"");
+  rHabs();
+}
+/* dias seguidos: muda assim que o dia ganha (ou perde) o que foi escrito ou marcado */
+function rSeq(){const sq=L.sequencia(S,hoje());setText($("hSeq"),sq>1?sq+" dias seguidos escrevendo":sq===1?"1 dia escrito na sequência":"Comece a sequência hoje")}
+const palTxt=n=>n===1?"1 palavra":n+" palavras";
+function rHabs(){
+  let hub=null;try{hub=JSON.parse(localStorage.getItem("atlas:hub")||"null")}catch(e){}
+  const hs=L.habitosDoHub(hub);
+  $("habs").innerHTML=hs.length?hs.map(h=>{const ok=L.feito(h,DIA);return '<span class="hab'+(ok?" ok":"")+'"><i aria-hidden="true">'+(ok?"✓":"○")+'</i>'+esc(h.n)+'<span class="sr">'+(ok?" feito":" não feito")+'</span></span>'}).join("")
+    :'<p class="hint">Os hábitos do ATLAS (aba Rotina) aparecem aqui, marcados ou não neste dia. Com o tempo, a aba Padrões mostra como eles mexem no seu humor.</p>'}
+$("humores").addEventListener("click",ev=>{const b=ev.target.closest("[data-hum]");if(!b)return;const e=entrada(DIA),n=+b.dataset.hum;e.humor=e.humor===n?0:n;e.em=Date.now();enxuga(DIA);mudou();
+  $("humores").querySelectorAll("[data-hum]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.hum===e.humor)));if(e.humor){MV.pop(b);MV.vibrar(10)}setText($("salvo"),"salvo");rSeq()});
+$("emocoes").addEventListener("click",ev=>{const b=ev.target.closest("[data-emo]");if(!b)return;const e=entrada(DIA),k=b.dataset.emo,i=e.emo.indexOf(k);if(i>-1)e.emo.splice(i,1);else e.emo.push(k);e.em=Date.now();enxuga(DIA);mudou();
+  b.setAttribute("aria-pressed",String(i<0));MV.vibrar(8);setText($("salvo"),"salvo");rSeq()});
+$("dTxt").addEventListener("input",()=>{const e=entrada(DIA),t=$("dTxt");e.txt=t.value.slice(0,100000);e.em=Date.now();enxuga(DIA);mudou(true);autoAltura(t);setText($("dPal"),palTxt(L.palavras(e.txt)));setText($("salvo"),"salvo");rSeq()});
+$("dBom").addEventListener("input",()=>{const e=entrada(DIA);e.bom=$("dBom").value.slice(0,2000);e.em=Date.now();enxuga(DIA);mudou(true);setText($("salvo"),"salvo");rSeq()});
+function irDia(d){guardar();DIA=d>hoje()?hoje():d;ABERTO.dia=DIA===hoje()?"":DIA;guardaAberto();rHoje();if(location.hash!=="#hoje")location.hash="hoje"}
+$("diaAnt").addEventListener("click",()=>irDia(L.somaDias(DIA,-1)));
+$("diaProx").addEventListener("click",()=>irDia(L.somaDias(DIA,1)));
+$("diaHoje").addEventListener("click",()=>irDia(hoje()));
+
+/* ---------- Dias: calendário e escritos do mês ---------- */
+let MES=hoje().slice(0,7);
+function rDias(){
+  setText($("h-cal"),L.nomeMes(MES));$("mProx").disabled=MES>=hoje().slice(0,7);
+  $("cal").innerHTML=["D","S","T","Q","Q","S","S"].map(x=>'<span class="ds" aria-hidden="true">'+x+'</span>').join("")+L.gradeMes(MES).map(d=>{
+    if(!d)return '<span class="v"></span>';const e=S.dias[d],fut=d>hoje();
+    return '<button type="button" data-dia="'+d+'" class="'+(e?"tem":"")+(d===hoje()?" hoje":"")+'"'+(fut?" disabled":"")+' aria-label="'+esc(L.porExtenso(d))+(e&&e.humor?", "+L.HUMORES[e.humor]:"")+'">'+(+d.slice(8))+'<i class="'+(e?"dot"+(e.humor||0):"")+'"></i></button>'}).join("");
+  const ds=Object.keys(S.dias).filter(d=>d.slice(0,7)===MES).sort().reverse();
+  $("ents").innerHTML=ds.length?ds.map(d=>{const e=S.dias[d],t=(e.txt||e.bom||e.emo.join(", ")||"").trim();
+    return '<button type="button" class="ent" data-dia="'+d+'"><span class="ed">'+(+d.slice(8))+'<small>'+L.porExtenso(d).split(",")[0].slice(0,3)+'</small></span><span><span class="eh">'+(e.humor?'<i class="dot'+e.humor+'"></i>'+L.HUMORES[e.humor]:"sem humor")+(e.txt?" · "+palTxt(L.palavras(e.txt)):"")+'</span><span class="et">'+esc(t.slice(0,300)||"—")+'</span></span></button>'}).join("")
+    :'<p class="hint">Nada escrito em '+L.nomeMes(MES).toLowerCase()+'.</p>'}
+$("mAnt").addEventListener("click",()=>{MES=L.somaMes(MES,-1);rDias()});
+$("mProx").addEventListener("click",()=>{MES=L.somaMes(MES,1);rDias()});
+$("t-dias").addEventListener("click",ev=>{const b=ev.target.closest("[data-dia]");if(b&&!b.disabled)irDia(b.dataset.dia)});
+
+/* ---------- Cadernos ---------- */
+let PAG=ABERTO.pag&&S.paginas.some(p=>p.id===ABERTO.pag)?ABERTO.pag:"",TAG="";
+const pagAtual=()=>S.paginas.find(p=>p.id===PAG);
+const quando=ms=>{if(!ms)return "";const d=new Date(ms),i=L.isoHoje(d);return i===hoje()?"hoje":i===L.somaDias(hoje(),-1)?"ontem":i.slice(8)+"/"+i.slice(5,7)+(i.slice(0,4)!==hoje().slice(0,4)?"/"+i.slice(0,4):"")};
+function rCadernos(){$("cLista").hidden=!!PAG;$("cPag").hidden=!PAG;if(PAG)rPagina();else rLista()}
+function rLista(){
+  const tg=L.etiquetas(S.paginas);
+  $("tags").innerHTML=tg.length?tg.map(t=>'<button type="button" class="chip" data-tag="'+esc(t.t)+'" aria-pressed="'+(L.tiraAcento(TAG)===L.tiraAcento(t.t))+'">'+esc(t.t)+' · '+t.n+'</button>').join(""):"";
+  const ps=L.buscar(S.paginas,$("busca").value,TAG);
+  $("pags").innerHTML=ps.length?ps.map(p=>'<button type="button" class="pag" data-pag="'+esc(p.id)+'"><b>'+(p.fixa?"★ ":"")+esc(p.t||"Sem título")+'</b><span class="pt">'+esc(p.txt.slice(0,200)||"Página em branco")+'</span><span class="pm">'+quando(p.editada)+' · '+palTxt(L.palavras(p.txt))+(p.tags.length?" · "+esc(p.tags.join(", ")):"")+(p.margem.length?" · "+p.margem.length+" na margem":"")+'</span></button>').join("")
+    :'<p class="hint">'+(S.paginas.length?"Nada encontrado.":"Seus textos, ideias e esboços em palavras. Cada página pode ter etiquetas, notas na margem e ligações para outras páginas, como nos cadernos do da Vinci. Toque em + Página.")+'</p>'}
+function rPagina(){
+  const p=pagAtual();if(!p){PAG="";rCadernos();return}
+  if(document.activeElement!==$("pTit"))$("pTit").value=p.t;
+  const t=$("pTxt");if(document.activeElement!==t){t.value=p.txt;autoAltura(t)}
+  if(document.activeElement!==$("pTags"))$("pTags").value=p.tags.join(", ");
+  $("pFixa").setAttribute("aria-pressed",String(p.fixa));setText($("pFixa"),p.fixa?"Fixada":"Fixar");
+  rPalPag();rMargem();rLigas()}
+function rPalPag(){const p=pagAtual();if(!p)return;setText($("pPal"),palTxt(L.palavras(p.txt)));setText($("pEm"),p.editada?"editada "+quando(p.editada):"")}
+function rMargem(){const p=pagAtual();if(!p)return;
+  $("pMarg").innerHTML=p.margem.length?p.margem.map(m=>'<div class="marg"><p>'+esc(m.t)+'</p><button type="button" class="x" data-mx="'+esc(m.id)+'" aria-label="Tirar esta nota">×</button></div>').join(""):'<p class="sm">Comentários curtos sobre o texto, como nas margens dos cadernos dele.</p>'}
+function rLigas(){const p=pagAtual();if(!p)return;const l=L.ligacoes(S.paginas,p.id);
+  $("pLiga").innerHTML=(l.vai.length?'<p class="sm">Esta página liga para:</p><div class="liga">'+l.vai.map(x=>x.id?'<button type="button" data-ir="'+esc(x.id)+'">'+esc(x.n)+'</button>':'<button type="button" class="nova" data-criar="'+esc(x.n)+'">+ '+esc(x.n)+'</button>').join("")+'</div>':"")+
+    (l.vem.length?'<p class="sm" style="margin-top:8px">Ligam para esta:</p><div class="liga">'+l.vem.map(x=>'<button type="button" data-ir="'+esc(x.id)+'">'+esc(x.n||"Sem título")+'</button>').join("")+'</div>':"")+
+    (!l.vai.length&&!l.vem.length?'<p class="sm">Escreva [[Nome de outra página]] no texto para ligar as duas. Se ela ainda não existir, aparece aqui para criar.</p>':"")}
+function abrePag(id){guardar();PAG=id;ABERTO.pag=id;guardaAberto();rCadernos();scrollTo(0,0)}
+function novaPag(t){const p=L.limparPagina({id:L.uid(),t:t||"",criada:Date.now(),editada:Date.now()});S.paginas.push(p);mudou();abrePag(p.id);if(!t)setTimeout(()=>$("pTit").focus(),50);else setTimeout(()=>$("pTxt").focus(),50);return p}
+$("novaPag").addEventListener("click",()=>novaPag(""));
+$("busca").addEventListener("input",rLista);
+$("tags").addEventListener("click",ev=>{const b=ev.target.closest("[data-tag]");if(!b)return;TAG=L.tiraAcento(TAG)===L.tiraAcento(b.dataset.tag)?"":b.dataset.tag;rLista()});
+$("pags").addEventListener("click",ev=>{const b=ev.target.closest("[data-pag]");if(b)abrePag(b.dataset.pag)});
+$("pVoltar").addEventListener("click",()=>{guardar();PAG="";ABERTO.pag="";guardaAberto();rCadernos()});
+const editou=p=>{p.editada=Date.now();mudou(true)};
+let ligT=null;
+$("pTit").addEventListener("input",()=>{const p=pagAtual();if(!p)return;p.t=$("pTit").value.slice(0,120);editou(p);rPalPag()});
+$("pTxt").addEventListener("input",()=>{const p=pagAtual();if(!p)return;const t=$("pTxt");p.txt=t.value.slice(0,100000);editou(p);autoAltura(t);rPalPag();clearTimeout(ligT);ligT=setTimeout(rLigas,500)});
+$("pTags").addEventListener("input",()=>{const p=pagAtual();if(!p)return;p.tags=L.lerTags($("pTags").value);editou(p)});
+$("pTags").addEventListener("change",()=>{const p=pagAtual();if(p)$("pTags").value=p.tags.join(", ")});
+$("pFixa").addEventListener("click",()=>{const p=pagAtual();if(!p)return;p.fixa=!p.fixa;mudou();rPagina()});
+$("pApaga").addEventListener("click",()=>{const p=pagAtual();if(!p)return;if(!confirm("Apagar a página "+(p.t||"sem título")+"?"))return;
+  const i=S.paginas.indexOf(p);S.paginas.splice(i,1);S.apagados.push(p.id);PAG="";ABERTO.pag="";guardaAberto();mudou();rCadernos();
+  aviso("Página apagada",{t:"Desfazer",f:()=>{S.paginas.splice(Math.min(i,S.paginas.length),0,p);S.apagados=S.apagados.filter(x=>x!==p.id);mudou();abrePag(p.id)}})});
+$("fMarg").addEventListener("submit",ev=>{ev.preventDefault();const p=pagAtual(),t=$("mTxt").value.trim();if(!p||!t)return;p.margem.push({id:L.uid(),t:t.slice(0,500),em:Date.now()});$("mTxt").value="";editou(p);guardar();rMargem()});
+$("pMarg").addEventListener("click",ev=>{const b=ev.target.closest("[data-mx]");const p=pagAtual();if(!b||!p)return;const i=p.margem.findIndex(m=>m.id===b.dataset.mx);if(i<0)return;const m=p.margem.splice(i,1)[0];editou(p);guardar();rMargem();
+  aviso("Nota tirada",{t:"Desfazer",f:()=>{p.margem.splice(i,0,m);editou(p);rMargem()}})});
+$("pLiga").addEventListener("click",ev=>{const a=ev.target.closest("[data-ir]"),c=ev.target.closest("[data-criar]");if(a)abrePag(a.dataset.ir);else if(c)novaPag(c.dataset.criar)});
+
+/* ---------- Padrões ---------- */
+const v1=x=>x===null?"—":String(x).replace(".",",");
+function rPadroes(){
+  const r=L.resumo(S,hoje());
+  $("pRes").innerHTML='<div><p class="k">Humor, 7 dias</p><p class="n">'+v1(r.media7)+'</p></div><div><p class="k">Humor, 30 dias</p><p class="n">'+v1(r.media30)+'</p></div><div><p class="k">Dias seguidos</p><p class="n">'+r.sequencia+'</p></div><div><p class="k">Palavras escritas</p><p class="n">'+r.palavras.toLocaleString("pt-BR")+'</p></div>';
+  rGraf();
+  let hub=null;try{hub=JSON.parse(localStorage.getItem("atlas:hub")||"null")}catch(e){}
+  const hs=L.habitosDoHub(hub),hx=L.humorPorHabito(S,hs,hoje(),90);
+  $("hxh").innerHTML=!hs.length?'<p class="sm">Nenhum hábito no ATLAS ainda.</p>':hx.map(x=>x.ok?
+    '<div class="hp"><b>'+esc(x.n)+'</b><span class="hd '+(x.dif>0?"mais":x.dif<0?"menos":"")+'">'+(x.dif>0?"+":x.dif<0?"−":"")+v1(Math.abs(x.dif))+'</span><span class="barras"><span>Com</span><span class="b"><i style="width:'+(x.com/5*100)+'%"></i></span><span>'+v1(x.com)+'</span><span>Sem</span><span class="b s"><i style="width:'+(x.sem/5*100)+'%"></i></span><span>'+v1(x.sem)+'</span></span><span class="sm" style="grid-column:1/-1">'+x.nCom+' dias com, '+x.nSem+' sem</span></div>'
+    :'<div class="hp"><b>'+esc(x.n)+'</b><span class="hd">—</span><span class="sm" style="grid-column:1/-1">Ainda poucos dias com humor marcado ('+x.nCom+' com, '+x.nSem+' sem; precisa de 3 de cada lado)</span></div>').join("");
+  const em=L.emocoesFrequentes(S,hoje(),90);
+  $("emoFreq").innerHTML=em.length?'<div class="chips">'+em.slice(0,12).map(x=>'<span class="hab">'+esc(x.e)+' · '+x.n+(x.humor?' <span class="sm">(humor '+v1(x.humor)+')</span>':'')+'</span>').join("")+'</div>':'<p class="sm">Marque o que sentiu na aba Hoje.</p>'}
+function rGraf(){
+  const s=$("graf"),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const j=L.humorJanela(S,hoje(),30),pl=26,pr=8,pt=10,pb=22,X=i=>pl+i*(W-pl-pr)/29,Y=h=>pt+(5-h)*(H-pt-pb)/4;
+  let g="";[1,3,5].forEach(h=>{g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(h)+'" y2="'+Y(h)+'" stroke="var(--line)" stroke-dasharray="3 4"/><text class="svgt" x="4" y="'+(Y(h)+4)+'">'+h+'</text>'});
+  let p="";j.forEach((x,i)=>{if(!x.h){p+=" ";return}p+=(p&&!/ $/.test(p)?"L":"M")+X(i).toFixed(1)+" "+Y(x.h).toFixed(1)});
+  g+='<path d="'+p.replace(/ +/g," ").trim()+'" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>';
+  j.forEach((x,i)=>{if(x.h)g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.h).toFixed(1)+'" r="4" fill="var(--h'+x.h+')"/>'});
+  [0,14,29].forEach(i=>{const d=j[i].d;g+='<text class="svgt" text-anchor="'+(i?i===29?"end":"middle":"start")+'" x="'+X(i).toFixed(1)+'" y="'+(H-5)+'">'+(i===29?"hoje":d.slice(8)+"/"+d.slice(5,7))+'</text>'});
+  s.innerHTML=g;s.setAttribute("aria-label","Humor de 1 a 5 nos últimos 30 dias: "+j.filter(x=>x.h).length+" dias marcados")}
+new ResizeObserver(()=>{if(!$("t-padroes").hidden)rGraf()}).observe($("graf"));
+
+/* ---------- Dados ---------- */
+function rDados(){
+  $("trancarOp").innerHTML=L.TRANCAR.map(m=>'<button type="button" class="chip" data-tr="'+m+'" aria-pressed="'+(S.trancar===m)+'">'+(m?m+" min":"na hora")+'</button>').join("");
+  renderCopias();$("vibOn").checked=MV.vibracaoAtiva()}
+$("trancarOp").addEventListener("click",ev=>{const b=ev.target.closest("[data-tr]");if(!b)return;S.trancar=+b.dataset.tr;mudou();rDados()});
+$("vibOn").addEventListener("change",e=>{MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20)});
+$("expBtn").addEventListener("click",()=>{guardar();
+  const txt=JSON.stringify({tipo:"atlas-diario",versao:1,exportado:new Date().toISOString(),dados:S},null,1);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="atlas-diario-"+hoje()+".json";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);aviso("Arquivo exportado. Guarde em lugar seguro: ele não tem senha.")});
+$("impBtn").addEventListener("click",()=>{const f=$("impf");f.value="";f.click()});
+$("impf").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{let j;try{j=JSON.parse(String(fr.result))}catch(x){aviso("Esse arquivo não é um JSON válido.");return}
+  const n=L.limpar(j);if(!Object.keys(n.dias).length&&!n.paginas.length){aviso("Não achei nada do diário nesse arquivo.");return}
+  try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(x){}
+  S=L.juntar(S,n);S.atualizado=Date.now();guardar();tudo();aviso("Importado: "+Object.keys(n.dias).length+" dias e "+n.paginas.length+" páginas juntados.")};fr.readAsText(f)});
+function renderCopias(){const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
+  $("copSec").innerHTML='<h3>Cópias automáticas</h3><p class="sm" style="margin:6px 0">Uma por dia, dos últimos 3 dias, neste aparelho. Restaurar guarda o estado atual como cópia antes.</p>'+
+    (cps.length?cps.map((c,i)=>'<div class="btns" style="justify-content:space-between"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn" type="button" data-copia="'+i+'">Restaurar</button></div>').join(""):'<p class="sm">A primeira cópia aparece amanhã.</p>')}
+$("copSec").addEventListener("click",e=>{const b=e.target.closest("[data-copia]");if(!b)return;const cp=AtlasSeguranca.copias(KEY)[+b.dataset.copia];if(!cp)return;
+  if(!confirm("Voltar o diário para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia."))return;
+  AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar");S=L.limpar(cp.dados);S.atualizado=Date.now();guardar();tudo();aviso("Diário restaurado.")});
+$("zerar").addEventListener("click",()=>{if(!confirm("Apagar todo o diário deste aparelho? Ele fica guardado como cópia (Dados › Cópias automáticas). A senha continua."))return;
+  try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=L.padrao();S.atualizado=Date.now();guardar();PAG="";DIA=hoje();tudo()});
+
+/* ---------- abas ---------- */
+var AJUDA_ABAS={
+"hoje":{"t":"o Hoje","p":["Toque no rosto que mostra como você está e nas palavras do que sentiu.","Escreva sobre o dia no caderno pautado. Tudo é salvo enquanto você escreve, e volta se o app fechar.","<b>Uma coisa boa de hoje</b>: uma linha só, para lembrar.","<b>Hábitos do dia</b> vêm do ATLAS, como você marcou lá. ‹ › trocam o dia, para completar um dia que passou."],"d":"O diário fica só neste aparelho, com senha."},
+"dias":{"t":"os Dias","p":["O calendário mostra a cor do humor de cada dia.","Toque num dia para ler ou continuar o que escreveu.","Embaixo, os escritos do mês, do mais novo para o mais antigo."]},
+"cadernos":{"t":"os Cadernos","p":["<b>+ Página</b> cria uma página para os seus textos e ideias.","Escreva <b>[[Nome de outra página]]</b> para ligar as duas. Se ela não existir, aparece em Ligações para criar.","<b>Na margem</b>: notas curtas ao lado do texto. <b>Etiquetas</b> agrupam as páginas (ex.: ideias, redação).","Busque por qualquer palavra. <b>Fixar</b> deixa a página no topo."]},
+"padroes":{"t":"os Padrões","p":["Humor médio da semana e do mês, dias seguidos escrevendo e palavras escritas.","<b>Hábitos e humor</b>: o humor nos dias em que você fez cada hábito do ATLAS e nos que não fez. Aparece depois de 3 dias de cada lado.","<b>O que você mais sentiu</b>: as palavras que você marcou, com o humor médio desses dias."]},
+"dados":{"t":"os Dados","p":["<b>Senha</b>: escolha depois de quanto tempo fora o diário tranca de novo. O cadeado no topo tranca na hora.","<b>Exportar JSON</b> guarda uma cópia (sem senha: guarde em lugar seguro). <b>Importar</b> junta com o que já está aqui.","<b>Cópias automáticas</b>: uma por dia, dos últimos 3 dias. Toque em Restaurar se algo der errado."]}};
+var AJUDA_ABERTA={};
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
+function ajudaHTML(k){var a=AJUDA_ABAS[k];return '<details class="ajuda" data-k="'+k+'"><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
+const TELAS=["hoje","dias","cadernos","padroes","dados"];
+TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("afterbegin",ajudaHTML(t)));
+const RENDER={hoje:rHoje,dias:rDias,cadernos:rCadernos,padroes:rPadroes,dados:rDados};
+function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"hoje";
+  TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
+  document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  RENDER[t]();if(rota.ult&&rota.ult!==t)MV.sequencia($("t-"+t));rota.ult=t;ABERTO.t=t;guardaAberto()}
+addEventListener("hashchange",()=>{guardar();rota();scrollTo(0,0)});
+function tudo(){if(!S.paginas.some(p=>p.id===PAG))PAG="";rota()}
+
+/* ---------- senha e tranca ---------- */
+const CR=window.crypto&&window.crypto.subtle?window.crypto:null;
+let CFG=null;try{const c=JSON.parse(localStorage.getItem(KSENHA)||"null");if(L.okCfgSenha(c))CFG=c}catch(e){}
+let aberto=false,escondeuEm=0,erros=0,esperaAte=0;
+function mostra(qual){["fAbrir","fCriar","fCodigo","fEsqueci"].forEach(f=>{$(f).hidden=f!==qual});
+  const foco={fAbrir:"tSenha",fCriar:"cSenha",fEsqueci:"eCodigo"}[qual];if(foco)setTimeout(()=>$(foco).focus(),60)}
+function trancar(){if(!CR||!CFG)return;guardar();aberto=false;$("app").hidden=true;$("nav").hidden=true;$("tranca").hidden=false;$("tSenha").value="";setText($("tErro"),"");setText($("trTit"),"Diário");mostra("fAbrir");rReset()}
+function abrir(){aberto=true;$("tranca").hidden=true;$("app").hidden=false;$("nav").hidden=false;
+  if(!location.hash&&ABERTO.t&&ABERTO.t!=="hoje")location.hash=ABERTO.t;tudo()}
+/* pedido de tirar a senha: 24 horas depois o diário abre sem senha; nada do que foi escrito se perde */
+const DIA_MS=24*3600*1000;
+function rReset(){const r=+localStorage.getItem(KRESET)||0;
+  if(r&&Date.now()>=r+DIA_MS){localStorage.removeItem(KSENHA);localStorage.removeItem(KRESET);CFG=null;setText($("trTit"),"Crie uma senha nova");$("cVoltar").hidden=true;mostra("fCriar");return true}
+  setText($("eReset"),r?"Pedido feito: a senha sai em "+Math.ceil((r+DIA_MS-Date.now())/3600000)+" h.":"");$("pedeReset").hidden=!!r;return false}
+$("fAbrir").addEventListener("submit",async ev=>{ev.preventDefault();
+  if(Date.now()<esperaAte){setText($("tErro"),"Espere "+Math.ceil((esperaAte-Date.now())/1000)+" s e tente de novo.");return}
+  const ok=await L.confere(CR,CFG,$("tSenha").value);
+  if(ok){erros=0;localStorage.removeItem(KRESET);abrir();return}
+  erros++;if(erros>=5){esperaAte=Date.now()+30000;erros=0}
+  setText($("tErro"),"Senha errada.");$("tSenha").select();MV.vibrar([20,40,20])});
+let codigoNovo="";
+$("fCriar").addEventListener("submit",async ev=>{ev.preventDefault();const a=$("cSenha").value,b=$("cSenha2").value;
+  if(a.length<4){setText($("cErro"),"Use pelo menos 4 caracteres.");return}
+  if(a!==b){setText($("cErro"),"As duas senhas estão diferentes.");return}
+  codigoNovo=L.novoCodigo(CR);CFG=await L.criarSenha(CR,a,codigoNovo);localStorage.setItem(KSENHA,JSON.stringify(CFG));localStorage.removeItem(KRESET);
+  $("cSenha").value=$("cSenha2").value="";setText($("cErro"),"");mostraCodigo()});
+function mostraCodigo(){setText($("codTxt"),codigoNovo);$("codOk").checked=false;$("codSeguir").disabled=true;$("tranca").hidden=false;$("app").hidden=true;$("nav").hidden=true;setText($("trTit"),"Código de recuperação");mostra("fCodigo")}
+$("codOk").addEventListener("change",()=>{$("codSeguir").disabled=!$("codOk").checked});
+$("codSeguir").addEventListener("click",()=>{codigoNovo="";setText($("codTxt"),"");abrir();aviso("Senha criada. O diário tranca quando você sai.")});
+$("irEsqueci").addEventListener("click",()=>{setText($("eErro"),"");rReset();mostra("fEsqueci")});
+$("eVoltar").addEventListener("click",()=>mostra("fAbrir"));
+$("fEsqueci").addEventListener("submit",async ev=>{ev.preventDefault();const s=$("eSenha").value;
+  if(s.length<4){setText($("eErro"),"A senha nova precisa de pelo menos 4 caracteres.");return}
+  if(!(await L.confereCodigo(CR,CFG,$("eCodigo").value))){setText($("eErro"),"Código errado.");return}
+  codigoNovo=L.novoCodigo(CR);CFG=await L.criarSenha(CR,s,codigoNovo);localStorage.setItem(KSENHA,JSON.stringify(CFG));localStorage.removeItem(KRESET);
+  $("eCodigo").value=$("eSenha").value="";mostraCodigo()});
+$("pedeReset").addEventListener("click",()=>{if(!confirm("Tirar a senha daqui a 24 horas? Nada do que você escreveu se perde."))return;localStorage.setItem(KRESET,String(Date.now()));rReset()});
+$("mudaSenha").addEventListener("click",()=>{if(!CR){aviso("Este navegador não deixa usar senha aqui.");return}
+  $("tranca").hidden=false;$("app").hidden=true;$("nav").hidden=true;setText($("trTit"),"Nova senha");$("cVoltar").hidden=false;mostra("fCriar")});
+$("cVoltar").addEventListener("click",()=>{setText($("cErro"),"");$("cVoltar").hidden=true;abrir()});
+$("trancarJa").addEventListener("click",()=>{if(!CFG){aviso("Crie uma senha em Dados.");return}trancar()});
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){guardar();escondeuEm=Date.now();if(aberto&&S.trancar===0)trancar()}
+  else if(aberto&&CFG&&escondeuEm&&Date.now()-escondeuEm>=S.trancar*60000)trancar()});
+addEventListener("pagehide",guardar);
+
+/* ---------- começo ---------- */
+try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
+MV.iniciar({onda:"button,.g-nav a",avisos:["aviso"]});
+if(!CR){$("semCripto").hidden=false;["fAbrir","fCriar","fCodigo","fEsqueci"].forEach(f=>$(f).hidden=true);setTimeout(abrir,1200)}
+else if(!CFG){setText($("trTit"),Object.keys(S.dias).length||S.paginas.length?"Crie uma senha nova":"Bem-vindo ao seu diário");mostra("fCriar")}
+else if(!rReset()){mostra("fAbrir")}
+
+/* Versão nova: nunca recarrega sozinho (poderia interromper o que está sendo escrito). Mostra um aviso e só atualiza quando a pessoa toca, depois de salvar. */
+function avisoVersao(){if(document.getElementById("nova-versao"))return;var b=document.createElement("button");b.id="nova-versao";b.type="button";b.textContent="Versão nova pronta · Atualizar";b.onclick=function(){try{guardar()}catch(e){}setTimeout(function(){location.reload()},200)};document.body.appendChild(b)}
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){var tinhaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update().catch(function(){})})}).catch(function(){});navigator.serviceWorker.addEventListener("controllerchange",function(){if(tinhaSW)avisoVersao()})}}catch(e){}
+window.__diario={S:()=>S};
+})();
+</script>
+</body></html>
