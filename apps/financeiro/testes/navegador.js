@@ -206,6 +206,80 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     ok((await pg.textContent("#hLista")).includes("Saldo corrigido à mão") && (await pg.textContent("#hLista")).includes("saldo −R$ 200,00"), "o histórico mostra as correções e termina no saldo de hoje");
   }
 
+  // Dá para gastar?, gasto planejado e saldo até o próximo pagamento (10/12/2026). Estado conhecido, depois volta o de antes.
+  {
+    const antes = await pg.evaluate(() => localStorage.getItem("atlas:financeiro"));
+    const hoje = await pg.evaluate(() => FinLogica.isoHoje()), ym = hoje.slice(0, 7);
+    const amanha = await pg.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return FinLogica.isoHoje(d); });
+    // grava fora do app (o app salva o que tem na memória ao sair da página)
+    const grava = async t => { await pg.goto(URL + "logica.js"); await pg.evaluate(t => localStorage.setItem("atlas:financeiro", t), t); await pg.goto(URL); await pg.waitForTimeout(500); };
+    await grava(JSON.stringify({ saldo: 100000, limite: 50000, juros: 8, cen: "conservador",
+      renda: [{ id: "sal", n: "Salário", v: 300000 }], fixos: [{ id: "alu", n: "Aluguel", v: 80000, venc: 5 }],
+      meses: { [ym]: { rec: { sal: "3.000,00" }, pago: { alu: true } } } }));
+    await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+    await pg.click("#irViavel"); await pg.waitForTimeout(250);
+    ok(await pg.isVisible("#vFolha") && await pg.evaluate(() => document.activeElement.id === "vValor"), "Dá para gastar? abre com o valor em foco");
+    ok((await pg.textContent("#vRes")).includes("Até R$ 1.000 fica tudo no verde hoje"), "sem valor, já mostra até quanto dá: " + await pg.textContent("#vRes"));
+    const sinal = async v => { await pg.fill("#vValor", v); await pg.waitForTimeout(350); return pg.getAttribute("#vRes .vres", "class"); };
+    ok((await sinal("200")).includes("n0") && (await pg.textContent("#vRes")).includes("Pode gastar"), "R$ 200: verde, pode gastar");
+    ok((await pg.textContent("#vRes")).includes("Contas em dia") && await pg.isHidden("#vRes .vperg"), "verde explica o motivo e não faz as perguntas");
+    ok((await sinal("1200")).includes("n1") && (await pg.textContent("#vRes")).includes("Entra no cheque especial"), "R$ 1.200: amarelo, entra no cheque especial");
+    ok(await pg.isVisible("#vRes .vperg"), "amarelo mostra as 3 perguntas antes de decidir");
+    ok((await sinal("2000")).includes("n2") && (await pg.textContent("#vRes")).includes("Passa do limite"), "R$ 2.000: vermelho, passa do limite");
+    await pg.click("#vFolha .fh .x"); await pg.click("#olho"); await pg.waitForTimeout(250);
+    await pg.click("#irViavel"); await pg.fill("#vValor", "2000"); await pg.waitForTimeout(350);
+    ok(!(await pg.textContent("#vRes")).match(/\d,\d\d|R\$ \d/), "olhinho esconde os valores da resposta: " + (await pg.textContent("#vRes")).slice(0, 80));
+    await pg.click("#vFolha .fh .x"); await pg.click("#olho"); await pg.waitForTimeout(250); await pg.click("#irViavel"); await pg.waitForTimeout(200);
+    // planejar para amanhã
+    await pg.fill("#vValor", "300"); await pg.click("#vCats [data-vc=cg-lazer]"); await pg.fill("#vObs", "rolê com o pessoal");
+    await pg.click("#vQuando [data-vq=outro]"); await pg.fill("#vData", amanha); await pg.dispatchEvent("#vData", "change"); await pg.waitForTimeout(300);
+    ok((await pg.textContent("#vPlanejar")).startsWith("Planejar para ") && await pg.isHidden("#vLancar"), "dia futuro: só planejar (" + await pg.textContent("#vPlanejar") + ")");
+    const pior0 = await pg.textContent("#saldoPior");
+    await pg.click("#vPlanejar"); await pg.waitForTimeout(300);
+    let e = await est(pg);
+    ok(await pg.isHidden("#vFolha") && e.plan.length === 1 && e.plan[0].v === -30000 && e.plan[0].d === amanha && e.plan[0].cat === "cg-lazer" && e.plan[0].obs === "rolê com o pessoal", "Planejar grava o gasto planejado");
+    ok(e.saldo === 100000, "planejado não mexe no saldo de hoje");
+    ok(await pg.isVisible("#cPlan") && (await pg.textContent("#planLista")).includes("ainda não saiu do saldo") && (await pg.textContent("#planLista")).includes("R$ 300,00"), "aparece em A sair");
+    ok((await pg.textContent("#saldoPior")) !== pior0, "a previsão já conta com o planejado (" + pior0 + " → " + await pg.textContent("#saldoPior") + ")");
+    // tocar abre para mudar; dia de hoje = saiu
+    await pg.click("#planLista [data-pe]"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#fTit")) === "Gasto planejado" && (await pg.inputValue("#fValor")) === "300,00" && (await pg.textContent("#fOk")).startsWith("Salvar para"), "tocar no planejado abre para mudar");
+    await pg.fill("#fValor", "280"); await pg.fill("#fData", hoje); await pg.dispatchEvent("#fData", "change"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#fOk")) === "Saiu: lançar", "com o dia de hoje vira Saiu: lançar");
+    const idP = e.plan[0].id; await pg.click("#fOk"); await pg.waitForTimeout(300); e = await est(pg);
+    ok(e.plan.length === 0 && e.apagados.includes(idP) && e.lanc.length === 1 && e.lanc[0].v === -28000 && e.saldo === 72000, "confirmar vira lançamento com o valor de verdade e sai do saldo");
+    await pg.click("#aviso button"); await pg.waitForTimeout(250); e = await est(pg);
+    ok(e.plan.length === 1 && !e.apagados.includes(idP) && e.lanc.length === 0 && e.saldo === 100000, "Desfazer volta para A sair e devolve o saldo");
+    // planejado para hoje: Saiu? / Não gastei / Saiu, confirmar
+    await pg.click("#irViavel"); await pg.waitForTimeout(200); await pg.fill("#vValor", "50"); await pg.waitForTimeout(250);
+    ok(await pg.isVisible("#vLancar"), "hoje: dá para lançar direto");
+    await pg.click("#vPlanejar"); await pg.waitForTimeout(300);
+    ok(await pg.isVisible("#planLista .vence [data-pc]") && (await pg.textContent("#planLista")).includes("Saiu?"), "planejado do dia pergunta se saiu");
+    await pg.click("#planLista .vence [data-pn]"); await pg.waitForTimeout(250); e = await est(pg);
+    ok(e.plan.length === 1 && e.saldo === 100000, "Não gastei cancela sem mexer no saldo");
+    await pg.click("#aviso button"); await pg.waitForTimeout(250);
+    await pg.click("#planLista .vence [data-pc]"); await pg.waitForTimeout(250); e = await est(pg);
+    ok(e.plan.length === 1 && e.lanc.length === 1 && e.lanc[0].v === -5000 && e.saldo === 95000 && (await pg.textContent("#hLista")).includes("R$ 50,00"), "Saiu, confirmar lança e entra no histórico");
+    // folha de gasto com dia futuro planeja; receita com dia futuro é recusada (bug de 10/12/2026)
+    await pg.click("#t-inicio .rapido [data-lancar=gasto]"); await pg.waitForTimeout(200);
+    await pg.fill("#fValor", "40"); await pg.fill("#fData", amanha); await pg.dispatchEvent("#fData", "change"); await pg.waitForTimeout(150);
+    ok((await pg.textContent("#fOk")).startsWith("Planejar para") && (await pg.textContent("#fInfo")).includes("Não sai do saldo hoje"), "gasto com dia futuro vira planejar");
+    await pg.click("#fOk"); await pg.waitForTimeout(250); e = await est(pg);
+    ok(e.plan.length === 2 && e.saldo === 95000, "e não mexe no saldo");
+    await pg.click("#t-inicio .rapido [data-lancar=receita]"); await pg.waitForTimeout(200);
+    await pg.fill("#fValor", "100"); await pg.evaluate(d => { const i = document.getElementById("fData"); i.value = d; i.dispatchEvent(new Event("change")); }, amanha);
+    await pg.click("#fOk"); await pg.waitForTimeout(250); e = await est(pg);
+    ok(e.saldo === 95000 && e.lanc.length === 1 && (await pg.textContent("#aviso")).includes("Receita só com o dia de hoje"), "receita com dia futuro não entra no saldo antes da hora: " + JSON.stringify([e.saldo, e.lanc.length, await pg.textContent("#aviso"), await pg.inputValue("#fData")]));
+    await pg.click("#fFechar");
+    await R.semRolagem(pg, "Início com A sair");
+    // aba Mês: saldo até o próximo pagamento
+    await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(300);
+    ok(await pg.isVisible("#cAte") && (await pg.textContent("#ateHoje")).includes("950,00") && (await pg.textContent("#ateAviso")).includes("Não fica negativo"), "Mês mostra o saldo até o próximo pagamento: " + await pg.textContent("#ateAviso"));
+    ok((await pg.textContent("#ateLista")).includes("Lazer") || (await pg.textContent("#ateLista")).includes("Ponto mais baixo"), "com os planejados no dia deles");
+    await R.semRolagem(pg, "Mês com saldo até o pagamento");
+    await grava(antes);
+  }
+
   // extrato CSV (agora recolhido embaixo do histórico)
   const csv = path.join(os.tmpdir(), "extrato-teste.csv");
   fs.writeFileSync(csv, "data;descrição;valor;categoria\n01/11/2026;Juros limite;-15,00;juros\n06/11/2026;Salário;2.000,00;salario\n07/11/2026;Mercado;-150,00;comida\n09/11/2026;Aluguel;-800,00;moradia\n");
