@@ -143,10 +143,73 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const e1 = await est(pg);
   ok(e1.saldo === -20000 && e1.renda[0].v === 200000 && e1.fixos[1].max === 60000 && e1.conf.length === 1, "tudo continua depois de recarregar");
 
-  // extrato CSV
+  // lançamento rápido, orçamento, histórico do saldo e olhinho (10/12/2026)
+  {
+    await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+    const cartao = (await est(pg)).fixos.find(f => f.tipo === "variavel").id;
+    await pg.selectOption("#lCatG .catrow:first-child select", cartao); await pg.waitForTimeout(200);
+    ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === cartao, "categoria Alimentação ligada à despesa Cartão");
+    await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+    const pagoCartao = !!((await est(pg)).meses[await pg.evaluate(() => new Date().toISOString().slice(0, 7))] || { pago: {} }).pago[cartao];
+    const pior0 = await pg.textContent("#saldoPior");
+    await pg.click("#t-inicio .rapido [data-lancar=gasto]"); await pg.waitForTimeout(200);
+    ok(await pg.isVisible("#folha") && await pg.evaluate(() => document.activeElement.id === "fValor"), "− Gasto abre a folha com o valor em foco");
+    await pg.fill("#fValor", "45,90"); await pg.click("#fCats [data-fc=cg-alim]"); await pg.waitForTimeout(100);
+    ok((await pg.textContent("#fInfo")).includes(": R$ 0,00 de R$ 600,00"), "a folha mostra quanto já foi do orçamento: " + await pg.textContent("#fInfo"));
+    await pg.fill("#fObs", "almoço com o pessoal"); await pg.click("#fOk"); await pg.waitForTimeout(300);
+    let e = await est(pg);
+    ok(await pg.isHidden("#folha") && e.lanc.length === 1 && e.lanc[0].v === -4590 && e.lanc[0].obs === "almoço com o pessoal", "Lançar grava o gasto com categoria e observação");
+    ok(e.saldo === -24590 && (await pg.textContent("#hSaldo")).includes("245,90"), "o saldo muda na hora");
+    ok((await pg.textContent("#aviso")).includes("faltam R$ 554,10"), "o aviso diz quanto falta no orçamento: " + await pg.textContent("#aviso"));
+    ok(await pg.isVisible("#cOrc") && (await pg.textContent("#orc")).includes("R$ 45,90 de R$ 600,00"), "Início mostra o orçamento do mês: " + await pg.textContent("#orc"));
+    const pior1 = await pg.textContent("#saldoPior");
+    ok(pagoCartao ? pior1 !== pior0 : pior1 === pior0, "gasto dentro do orçamento não conta duas vezes na previsão (" + pior0 + " → " + pior1 + ")");
+    await pg.click("#t-inicio .rapido [data-lancar=receita]"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#fTit")) === "Nova receita" && (await pg.$$eval("#fCats [data-fc]", bs => bs.map(b => b.textContent))).includes("Freela"), "+ Receita mostra as categorias de receita");
+    await pg.fill("#fValor", "100"); await pg.click("#fCats [data-fc=cr-freela]"); await pg.fill("#fObs", "conserto do PC"); await pg.click("#fOk"); await pg.waitForTimeout(300);
+    ok((await est(pg)).saldo === -14590, "receita soma no saldo"); const e0 = (await est(pg)).lanc[1];
+    await pg.click("#aviso button"); await pg.waitForTimeout(250); e = await est(pg);
+    ok(e.saldo === -24590 && e.lanc.length === 1 && e.apagados.includes(e0.id), "Desfazer tira a receita e devolve o saldo");
+    await pg.click("#hSaldo"); await pg.waitForTimeout(300);
+    ok(await pg.isVisible("#t-extrato") && await pg.isVisible("#cHist"), "tocar no saldo abre o histórico");
+    const hl = await pg.textContent("#hLista");
+    ok(hl.includes("Alimentação") && hl.includes("almoço com o pessoal") && hl.includes("−R$ 45,90") && hl.includes("saldo −R$ 245,90"), "histórico mostra o gasto, a observação e o saldo depois: " + hl.slice(0, 120));
+    ok((await pg.textContent("#hResumo")).includes("R$ 45,90"), "resumo do mês: o que saiu");
+    await pg.click("#hLista [data-hl]"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#fTit")) === "Editar gasto" && (await pg.inputValue("#fValor")) === "45,90", "tocar na linha abre para corrigir");
+    await pg.fill("#fValor", "50"); await pg.click("#fOk"); await pg.waitForTimeout(250);
+    ok((await est(pg)).saldo === -25000 && (await est(pg)).lanc[0].v === -5000, "corrigir o valor acerta o saldo pela diferença");
+    await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
+    ok((await pg.textContent("#mes")).includes("já lançado R$ 50,00"), "a conta ligada mostra no Mês o que já foi lançado");
+    // olhinho
+    await pg.click("#olho"); await pg.waitForTimeout(250); await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(900);
+    ok((await pg.textContent("#hSaldo")).includes("••••") && !(await pg.textContent("#t-inicio")).match(/\d,\d\d/), "olhinho esconde todos os valores do Início");
+    ok(!(await pg.textContent("#cHist")).match(/\d,\d\d/), "e do histórico: " + ((await pg.textContent("#cHist")).match(/.{30}\d,\d\d.{10}/) || [""])[0]);
+    ok((await pg.evaluate(() => getComputedStyle(document.getElementById("f-saldo")).webkitTextSecurity)) === "disc", "campos de valor ficam com bolinhas");
+    await pg.reload(); await pg.waitForTimeout(400);
+    ok((await pg.textContent("#hSaldo")).includes("••••") && (await pg.getAttribute("#olho", "aria-pressed")) === "true", "continua escondido ao reabrir");
+    ok((await est(pg)).saldo === -25000, "esconder não mexe nos dados");
+    await pg.click("#olho"); await pg.waitForTimeout(250);
+    ok((await pg.textContent("#hSaldo")).includes("250,00"), "tocar de novo mostra os valores");
+    await R.semRolagem(pg, "Início com orçamento");
+    // apagar o lançamento devolve o saldo; saldo corrigido à mão entra no histórico
+    await pg.click("#hSaldo"); await pg.waitForTimeout(250); await pg.click("#hLista [data-hl]"); await pg.waitForTimeout(200);
+    await pg.click("#fApagar"); await pg.waitForTimeout(250);
+    ok((await est(pg)).saldo === -20000 && (await est(pg)).lanc.length === 0, "apagar o lançamento devolve o valor ao saldo");
+    await R.semRolagem(pg, "histórico");
+    await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+    await pg.fill("#f-saldo", "-210,00"); await pg.click("h1"); await pg.waitForTimeout(200);
+    e = await est(pg); const aj = e.movs.find(m => m.t === "ajuste");
+    ok(aj && aj.v === -1000, "saldo corrigido à mão entra no histórico pela diferença");
+    await pg.fill("#f-saldo", "-200,00"); await pg.click("h1"); await pg.waitForTimeout(200);
+    await pg.click("#nav [data-t=extrato]"); await pg.waitForTimeout(200);
+    ok((await pg.textContent("#hLista")).includes("Saldo corrigido à mão") && (await pg.textContent("#hLista")).includes("saldo −R$ 200,00"), "o histórico mostra as correções e termina no saldo de hoje");
+  }
+
+  // extrato CSV (agora recolhido embaixo do histórico)
   const csv = path.join(os.tmpdir(), "extrato-teste.csv");
   fs.writeFileSync(csv, "data;descrição;valor;categoria\n01/11/2026;Juros limite;-15,00;juros\n06/11/2026;Salário;2.000,00;salario\n07/11/2026;Mercado;-150,00;comida\n09/11/2026;Aluguel;-800,00;moradia\n");
-  await pg.click("#nav [data-t=extrato]"); await pg.waitForTimeout(200);
+  await pg.click("#nav [data-t=extrato]"); await pg.waitForTimeout(200); await pg.click("#csvBox summary"); await pg.waitForTimeout(200);
   await pg.click("[data-imp=csv]"); await pg.setInputFiles("#impf", csv); await pg.waitForTimeout(500);
   ok(await pg.isVisible("#extCheio"), "extrato importado aparece");
   ok((await pg.textContent("#cats")).includes("Moradia") && (await pg.textContent("#kpis")).includes("R$ 15,00"), "categorias e juros calculados do extrato");
