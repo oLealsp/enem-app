@@ -39,5 +39,6 @@ Fila atual: 1. hub e trilha (ativo) · 2. lista de compras com verba no financei
 - treino: veja apps/treino/CLAUDE.md (migrado do artefato do claude.ai)
 - ingles: veja apps/ingles/CLAUDE.md (migrado do artefato do claude.ai)
 - financeiro: veja apps/financeiro/CLAUDE.md (substitui o artefato do claude.ai)
+- diario: veja apps/diario/CLAUDE.md (diário e cadernos, só no aparelho, com senha)
 - Estética: Gravura do ATLAS em todos os apps (tema escuro; área da Fátima no claro). Kit e guia em shared/gravura.css e shared/GRAVURA.md.
 - Projetos (Valdória, Barbearia, Bar, Garagem, Curso de IA) não entram no repositório: são só links no hub.
