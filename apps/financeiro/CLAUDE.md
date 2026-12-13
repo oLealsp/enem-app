@@ -60,6 +60,16 @@ Quando o dono pedir para atualizar o Financeiro (atualização semanal), siga se
 - Gasto que começa num mês futuro: despesa com `desde`, nunca pendência repetida. Parcelas: `parcelada` com `parc`. Dívida com data: despesa `unica` no campo que paga. Pendência só para dívida sem data.
 - Ler as observações das contas (`meses[AAAA-MM].obs`) e os valores de verdade (`val`): dizem como o dono pagou de fato (outra conta, valor diferente) e entram no levantamento.
 - Antes de enviar: ler o arquivo atual do `enem-dados`, mudar só o que foi pedido, conferir com `limpar` que nada se perde e com `calcular` que as contas batem.
+- Extrato no arquivo: não renomear linhas que já foram sincronizadas (a junção usa data + nome + valor; outro nome vira linha repetida). Categoria pode mudar. Texto (`n`, notas) tem no máximo 80 caracteres no `limpar`.
+- Não gravar `lanc` nem `movs` direto no arquivo: na junção, o que só um lado tem acerta o saldo pela diferença e contaria duas vezes. O banco vai em `extrato`; o saldo, direto em `saldo`/`saldoEm`.
+
+## Fechamento de sexta (padrão desde 13/12/2026)
+Toda sexta o dono corrige os valores com o Claude e recebe uma apresentação da semana.
+1. O dono manda o saldo do banco, o extrato da semana e o que gastou fora do banco (fiado, dinheiro).
+2. O Claude compara com o que já está lançado (saldo corrigido à mão, extrato, contas pagas, observações) e pergunta o que não tiver nome. Nada é inventado: o que ele não souber fica "a identificar" em `conf`.
+3. Atualiza `atlas/financeiro.json` seguindo a seção acima.
+4. Gera a apresentação com o gerador do `enem-dados` (`relatorios/financeiro/`, veja o LEIAME de lá): a semana em números, onde acertou, onde errou, onde se cuidar, o que saiu do plano ou ficou prejudicado, o mês por categoria, rolê e juros, o resto do mês, um semáforo de quanto pode gastar, as próximas 4 semanas e os próximos 3 meses. Um arquivo HTML só, enviado ao dono pela conversa (ele não quer artefato do claude.ai).
+5. Commit e push no `enem-dados` (dados e relatório; ficam lá porque têm valores do dono, nunca neste repositório).
 
 ## Testes
 - Lógica: `node --test` na raiz.
