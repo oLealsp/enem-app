@@ -850,6 +850,10 @@ function ultima(){
 }
 const pendentes=()=>Object.entries(S.rev).filter(([id,r])=>r.p<=hoje()&&IDX.has(id)&&!IDX.get(id).anulada).map(([id])=>id);
 
+/* "Recuperar as fáceis" (13/12/2026): última resposta errada em questão fácil ou média (dificuldade do INEP) */
+const FACEIS_N=15;
+function faceisErradas(){const u=ultima();return porNivel(LIST.filter(x=>x._p!=='exemplo'&&u[x.id]&&!u[x.id].ok&&['f','m'].includes(difDe(x))))}
+
 /* ================= revisão espaçada (escada 1-3-7-14-30 decidida pela certeza) ================= */
 function registrar(x,alt,conf,m,seg){
   const ok=alt===x.gabarito;
@@ -1049,10 +1053,12 @@ function vTrilha(){
   const row=(c,n)=>{const st=stOf(c),e=etapas(c),ne=e.feito,NE=e.req.length,g=qa[c],f=FIN.includes(st),em=!f&&(st!=='Não iniciado'||ne);
     const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?(e.prox==='hab'?`Em estudo · ${e.habDom} de ${e.habN} itens dominados`:`Em estudo · etapa ${Math.min(ne+1,NE)} de ${NE}`):e.habN&&e.req.includes('hab')&&semQEnem(c)?e.habN+' itens para dominar':(e.nq?e.nq+(e.nq===1?' questão no banco':' questões no banco'):e.nt?'Questões de assuntos ligados':'Sem questões no banco');
     return `<button class="tr-row ${f?'fin':''} ${c===prox?'prox':''}" data-act="cont" data-v="${esc(c)}"><span class="tr-num">${f?'✓':n}</span><span class="tr-txt"><span class="tr-nome">${esc(c)}</span><span class="tr-sub">${inc(e.nq)?`<b class="tr-inc">${inc(e.nq)}</b> · `:''}${esc(sub)}</span>${em?`<span class="tr-et">${e.req.map((_,k)=>`<i class="${k<ne?'on':''}"></i>`).join('')}</span>`:''}</span><span class="tr-chev">›</span></button>`};
+  const pri=prioridade(A,qa);
   return `<div class="card tr-top"><h2>Trilha</h2><p class="mut" style="margin:4px 0 0">${fin} de ${todos.length} conteúdos finalizados · ${ini} iniciados · ${dur(min7)} de estudo em 7 dias</p></div>
   ${PACKS.length?'':`<div class="card" id="sem-provas"><p style="margin:0 0 10px">As questões dos conteúdos vêm das provas oficiais do ENEM. Baixe pelo menos uma prova para ter questões aqui (as que aparecem agora são só exemplos).</p><a class="btn" href="#inicio">Baixar provas</a></div>`}
   <div class="tabs" role="tablist">${ars.map(([k,n])=>`<button role="tab" class="tab ${k===A?'on':''}" data-act="tr-area" data-v="${k}">${n}</button>`).join('')}</div>
   ${discs.length>1?`<div class="tabs sub" role="tablist">${discs.map(d=>`<button role="tab" class="tab ${d===D?'on':''}" data-act="tr-disc" data-v="${esc(d)}">${esc(nomeD(d))}</button>`).join('')}</div>`:''}
+  ${pri.length?`<details class="card dobra" id="prioridade"><summary>Prioridade no ENEM <span class="mut">${esc(AREAS[A]||A)}</span></summary><p class="mut" style="margin:0 0 8px">O que mais cai na prova e onde você mais erra, entre os conteúdos que ainda não finalizou. Peso = parte das questões da área que são desse conteúdo.</p>${pri.map((r,k)=>`<button class="tr-row" data-act="cont" data-v="${esc(r.c)}"><span class="tr-num">${k+1}</span><span class="tr-txt"><span class="tr-nome">${esc(r.c)}</span><span class="tr-sub">peso ${r.peso}% · ${r.n?'você acertou '+r.ac+'%':'ainda sem questões feitas'}</span></span><span class="tr-chev">›</span></button>`).join('')}</details>`:''}
   <div class="card tr-lista"><div class="tr-head"><h3>${esc(nomeD(D))}</h3><span class="mut">${nf}/${l.length}</span></div><div class="bar"><i style="width:${Math.round(100*nf/l.length)}%"></i></div>
    <p class="mut" style="margin:10px 0 4px">Na ordem: do básico ao avançado. <b class="tr-inc">Cai muito</b> marca o que mais aparece no ENEM.</p>${EX?(()=>{const md_=EX.MODOS[EX.modoDe(D)];return `<p class="modo-d"><b>${esc(md_.nome)}</b> · ${esc(md_.como)}</p>`})():''}
    ${l.map((c,k)=>row(c,k+1)).join('')}</div>
@@ -1061,6 +1067,14 @@ function vTrilha(){
   <details class="card dobra"><summary>Diário de estudos <span class="mut">${dur(min7)} em 7 dias</span></summary>
    <div class="row"><input id="rg-t" type="search" maxlength="120" placeholder="O que estudou" style="flex:2 1 160px"><input id="rg-m" type="number" min="1" max="600" placeholder="min" style="width:84px"><button data-act="reg">Registrar</button></div>
    <table style="margin-top:10px"><tbody>${[...S.estudo].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,12).map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}${e.resultado?`<div class="mut">${esc(e.resultado)}</div>`:''}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')||'<tr><td class="mut">Nada registrado ainda.</td></tr>'}</tbody></table></details>`;
+}
+
+/* prioridade por peso (13/12/2026): peso = parte das questões oficiais da área ligadas ao conteúdo;
+   nota = peso × (1 − acerto) (sem questões feitas, o acerto conta como 0). Só conteúdos não finalizados, 6 primeiros. */
+function prioridade(A,qa){
+  const da=LIST.filter(x=>x.area===A&&x._p!=='exemplo'),tot=da.length;if(tot<40)return [];
+  const n={};for(const x of da)if(x.assunto)n[x.assunto]=(n[x.assunto]||0)+1;
+  return Object.entries(n).filter(([c])=>!FIN.includes(stOf(c))&&discDe(c)).map(([c,k])=>{const g=qa[c]||{n:0,ok:0},ac=g.n?g.ok/g.n:0;return {c,peso:Math.round(100*k/tot),ac:Math.round(100*ac),n:g.n,nota:(k/tot)*(1-ac)}}).sort((a,b)=>b.nota-a.nota).slice(0,6);
 }
 
 /* ================= Conteúdo: texto → vídeo → resumo → questões ================= */
@@ -4188,6 +4202,7 @@ function vInicio(){
   }
   return `${vOficiais()}${semBk?`<div class="card warn"><b>Faça um backup do progresso.</b> <span class="mut">Seu histórico fica só neste aparelho.</span> <a href="#dados">Ir para Dados</a></div>`:''}${cont1}
   ${pend?`<div class="card"><h3>${pend} questão(ões) para revisar hoje</h3><button class="pri" data-act="revisar">Revisar agora</button></div>`:''}
+  ${(()=>{const fz=faceisErradas();return fz.length?`<div class="card" id="faceis"><h3>Recuperar as fáceis <span class="mut">${fz.length}</span></h3><p class="mut" style="margin:0 0 10px">Pela TRI, errar questão fácil derruba mais a nota do que errar difícil. Estas são as fáceis e médias que você errou da última vez, da mais fácil à mais difícil.</p><button class="pri" data-act="faceis">Refazer ${Math.min(fz.length,FACEIS_N)}</button></div>`:''})()}
   <div class="card"><h2>O que vamos treinar?</h2>
   <label>Área</label><div class="row">${Object.entries(AREAS).map(([k,v])=>`<button class="chip ${f.areas.includes(k)?'on':''}" data-act="area" data-v="${k}">${v}</button>`).join('')}</div>
   ${sel('f-di','Disciplina',f.disc,[['','Todas as disciplinas'],...discs.map(([k,v])=>[k||'__none',`${nomeDisc(k)} (${v})`])])}
@@ -4404,6 +4419,7 @@ var AJUDA_ABAS={
 "Escolha a área e a disciplina nas abas do topo. Os conteúdos vêm na ordem, do básico ao avançado (✓ = finalizado).",
 "Cada matéria tem o seu jeito, escrito no topo da lista: <b>Treino pesado</b> (Matemática), <b>Conceito e memória</b> (Natureza), <b>Ver e aplicar</b> (Humanas, Redação) e <b>Interpretação</b> (Linguagens).",
 "Comece por <b>Matemática básica</b>. Toque num conteúdo para abrir as etapas dele.",
+"<b>Prioridade no ENEM</b> (acima da lista) mostra os 6 conteúdos da área que mais caem na prova e onde você mais erra, entre os que ainda não finalizou.",
 "<b>Lacunas e dúvidas</b> guarda o que ficou em aberto, para voltar depois."
 ]
 },
@@ -4423,6 +4439,7 @@ var AJUDA_ABAS={
 "inicio": {
 "t": "as Questões",
 "p": [
+"<b>Recuperar as fáceis</b> aparece quando você errou questões fáceis ou médias: pela TRI, elas pesam mais na nota. Refaça até 15 por vez, da mais fácil.",
 "Se aparecer <b>Revisar agora</b>, faça primeiro: são as questões do dia na revisão espaçada.",
 "<b>Provas oficiais</b>: baixe uma vez com internet. <b>Dia 1</b> e <b>Dia 2</b> abrem a prova inteira, com o tempo oficial.",
 "<b>O que vamos treinar?</b> filtre por área, disciplina, assunto, prova, situação (inéditas, erradas, revisão de hoje…) e dificuldade.",
@@ -4613,6 +4630,7 @@ $('#app').addEventListener('click',async ev=>{
   if(a==='area'){f.areas=f.areas.includes(v)?f.areas.filter(z=>z!==v):[...f.areas,v];f.disc='';f.assunto='';save();render()}
   else if(a==='status'){f.status=v;save();render()}
   else if(a==='limpar'){S.filtro=novo().filtro;save();render()}
+  else if(a==='faceis'){const l=faceisErradas();if(l.length)iniciar('treino',l.slice(0,FACEIS_N))}
   else if(a==='treino'){const l=ordena(filtrar(f));iniciar('treino',f.ord==='facil'?porNivel(l):l)}
   else if(a==='dif'){f.dif=f.dif===v?'':v;save();render()}
   else if(a==='ord'){f.ord=v;save();render()}
