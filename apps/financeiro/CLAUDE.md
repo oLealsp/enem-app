@@ -63,8 +63,8 @@ Quando o dono pedir para atualizar o Financeiro (atualização semanal), siga se
 - Extrato no arquivo: não renomear linhas que já foram sincronizadas (a junção usa data + nome + valor; outro nome vira linha repetida). Categoria pode mudar. Texto (`n`, notas) tem no máximo 80 caracteres no `limpar`.
 - Não gravar `lanc` nem `movs` direto no arquivo: na junção, o que só um lado tem acerta o saldo pela diferença e contaria duas vezes. O banco vai em `extrato`; o saldo, direto em `saldo`/`saldoEm`.
 
-## Fechamento de sexta (padrão desde 13/12/2026)
-Toda sexta o dono corrige os valores com o Claude e recebe uma apresentação da semana.
+## Fechamento de domingo (padrão desde 13/12/2026)
+Todo domingo às 18h (atividade programada na conversa do dono) o Claude abre o fechamento: chega com as dúvidas da semana (pendências "a identificar" em `conf`, valores que faltam) e pede o extrato. O dono corrige os valores e recebe uma apresentação da semana (segunda a domingo).
 1. O dono manda o saldo do banco, o extrato da semana e o que gastou fora do banco (fiado, dinheiro).
 2. O Claude compara com o que já está lançado (saldo corrigido à mão, extrato, contas pagas, observações) e pergunta o que não tiver nome. Nada é inventado: o que ele não souber fica "a identificar" em `conf`.
 3. Atualiza `atlas/financeiro.json` seguindo a seção acima.
