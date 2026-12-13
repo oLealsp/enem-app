@@ -76,7 +76,7 @@
       revisao: REVISAO_PADRAO.map(r => r.slice()),
       evitar: EVITAR_PADRAO.slice(),
       impulso: { nome: "", dicas: [], ajuda: "" },
-      restarts: [], mission: "", resets: [], refocos: [], contagens: [],
+      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [],
       apagados: {}, atualizado: 0
     };
   }
@@ -259,6 +259,66 @@
   /* Limites altos de propósito: só protegem contra arquivo quebrado. Os antigos (500 tarefas, 500 eventos, 60 metas…)
      cortavam o que era criado por último, porque item novo entra no fim da lista (bug de 07/12/2026). */
   /* Aceita o estado salvo (v3), o do artefato antigo (v2) e o arquivo exportado ({tipo, dados} ou {s}). */
+  /* ---------- Destino: largar hábitos (sigiloso, 13/12/2026) ----------
+     Cada item: { id, n (nome ou apelido), ini (ms: começo da contagem atual), rec (ms: maior tempo limpo já feito),
+     quedas: [ms das recaídas], criado (ms) }. Recaída zera a contagem e guarda o recorde; as conquistas ganhas ficam.
+     Sincroniza com o resto do ATLAS: junta pelo id, as recaídas dos dois aparelhos se somam. */
+  const DIA_MS = 864e5;
+  const CONQUISTAS = [[1, "1 dia"], [3, "3 dias"], [7, "1 semana"], [14, "2 semanas"], [30, "1 mês"], [60, "2 meses"], [90, "3 meses"], [180, "6 meses"], [365, "1 ano"], [730, "2 anos"]];
+  const msOk = x => num(x) && x > 0 && x < 8.64e15;
+  function cleanDestino(x) {
+    if (!x || typeof x !== "object") return null;
+    const n = str(x.n, 40).trim(); if (!n || !msOk(x.ini)) return null;
+    const quedas = [...new Set((Array.isArray(x.quedas) ? x.quedas : []).filter(msOk))].sort((a, b) => a - b).slice(-3000);
+    return { id: str(x.id, 20) || uid(), n, ini: x.ini, rec: num(x.rec) && x.rec > 0 ? x.rec : 0, quedas, criado: msOk(x.criado) ? x.criado : x.ini };
+  }
+  /* tempo limpo agora: { ms, dias, horas, min } (relógio do aparelho; início no futuro conta como zero) */
+  function tempoLimpo(x, agora) {
+    const ms = Math.max(0, agora - x.ini);
+    return { ms, dias: Math.floor(ms / DIA_MS), horas: Math.floor(ms % DIA_MS / 36e5), min: Math.floor(ms % 36e5 / 6e4) };
+  }
+  const melhorTempo = (x, agora) => Math.max(x.rec || 0, tempoLimpo(x, agora).ms);
+  /* conquistas: ganha quando o melhor tempo (recorde ou contagem atual) passa do marco; recaída não tira o que foi ganho */
+  function conquistas(x, agora) { const m = melhorTempo(x, agora); return CONQUISTAS.map(([d, t]) => ({ d, t, ok: m >= d * DIA_MS })); }
+  /* próximo marco da contagem atual: { d, t, falta (ms), pct 0..1 desde o marco anterior } ou null depois do último */
+  function proximoMarco(x, agora) {
+    const ms = tempoLimpo(x, agora).ms, i = CONQUISTAS.findIndex(([d]) => ms < d * DIA_MS);
+    if (i < 0) return null;
+    const ant = i ? CONQUISTAS[i - 1][0] * DIA_MS : 0, alvo = CONQUISTAS[i][0] * DIA_MS;
+    return { d: CONQUISTAS[i][0], t: CONQUISTAS[i][1], falta: alvo - ms, pct: (ms - ant) / (alvo - ant) };
+  }
+  /* registra a recaída agora: guarda o recorde, anota a data, recomeça a contagem */
+  function recair(x, agora) {
+    const o = JSON.parse(JSON.stringify(x));
+    o.rec = Math.max(o.rec || 0, Math.max(0, agora - o.ini)); o.quedas = o.quedas.concat(agora).slice(-3000); o.ini = Math.max(o.ini, agora);
+    return o;
+  }
+  /* recaídas nos últimos n dias (para o resumo) */
+  const quedasEm = (x, agora, n) => x.quedas.filter(q => q > agora - n * DIA_MS && q <= agora).length;
+  /* mesmo item mudado nos dois aparelhos: nome do mais novo, a contagem mais recente, o maior recorde, todas as recaídas */
+  function juntaDestino(novo, velho) {
+    const o = JSON.parse(JSON.stringify(novo));
+    o.ini = Math.max(novo.ini, velho.ini); o.rec = Math.max(novo.rec || 0, velho.rec || 0);
+    o.quedas = [...new Set(novo.quedas.concat(velho.quedas))].sort((a, b) => a - b).slice(-3000);
+    o.criado = Math.min(novo.criado || novo.ini, velho.criado || velho.ini);
+    return o;
+  }
+  /* PIN do Destino: só o resumo fica no aparelho (PBKDF2 com sal), nunca o PIN. Não sincroniza. */
+  const PIN_ITER = 150000;
+  const hexB = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const deHexB = h => new Uint8Array((String(h).match(/../g) || []).map(x => parseInt(x, 16)));
+  async function resumoPin(subtle, pin, sal, iter) {
+    const k = await subtle.importKey("raw", new TextEncoder().encode(String(pin).normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+    return hexB(await subtle.deriveBits({ name: "PBKDF2", salt: deHexB(sal), iterations: iter || PIN_ITER, hash: "SHA-256" }, k, 256));
+  }
+  async function criarPin(cr, pin) { const sal = hexB(cr.getRandomValues(new Uint8Array(16))); return { v: 1, iter: PIN_ITER, sal, hash: await resumoPin(cr.subtle, pin, sal) }; }
+  async function conferePin(cr, cfg, pin) { return okPin(cfg) && (await resumoPin(cr.subtle, pin, cfg.sal, cfg.iter)) === cfg.hash; }
+  const okPin = c => !!c && typeof c === "object" && /^[0-9a-f]{32}$/.test(c.sal) && /^[0-9a-f]{64}$/.test(c.hash) && num(c.iter);
+  const pinValido = p => /^\d{4,8}$/.test(String(p || ""));
+  /* esqueceu o PIN: o pedido de tirar o PIN libera um novo depois de 24 h (a contagem não se perde) */
+  const PIN_ESPERA = DIA_MS;
+  const pinLiberado = (pedido, agora) => msOk(pedido) && agora - pedido >= PIN_ESPERA;
+
   function clean(src) {
     const D = padrao();
     if (src && typeof src === "object" && src.dados && typeof src.dados === "object") src = src.dados;
@@ -284,6 +344,7 @@
     o.resets = Array.isArray(src.resets) ? src.resets.filter(okDate).slice(-5000) : [];
     o.refocos = Array.isArray(src.refocos) ? src.refocos.filter(okDate).slice(-5000) : [];
     const ct = arr(src.contagens, 200); o.contagens = ct ? ct.map(cleanContagem).filter(Boolean) : [];
+    const dt = arr(src.destino, 50); o.destino = dt ? dt.map(cleanDestino).filter(Boolean) : [];
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
     /* app novo (Diário, 10/12/2026) aparece uma vez para quem já tinha o ATLAS */
@@ -398,6 +459,9 @@
       }
       return x;
     });
+    /* Destino: pelo id; se os dois aparelhos mexeram no mesmo item, nada se perde (juntaDestino) */
+    const dv = new Map((velho.destino || []).map(x => [x.id, x])), dn = new Map((novo.destino || []).map(x => [x.id, x]));
+    o.destino = lista(novo.destino || [], velho.destino || []).map(x => (dn.has(x.id) && dv.has(x.id) ? juntaDestino(dn.get(x.id), dv.get(x.id)) : JSON.parse(JSON.stringify(x))));
     /* Reset, Refoco e recomeço: registros de datas dos dois aparelhos (no mesmo dia, vale a maior contagem) */
     ["restarts", "resets", "refocos"].forEach(k => { o[k] = juntarDatas(a[k], b[k]); });
     /* só uma principal: vale a do aparelho que mudou por último */
@@ -423,6 +487,7 @@
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
     okDate, okHM, okHex, okLink, linkInterno, linkTrilha, linkApp,
     newHabit, newEvent, padrao, clean, cleanHabit, cleanEvent,
+    DIA_MS, CONQUISTAS, cleanDestino, tempoLimpo, melhorTempo, conquistas, proximoMarco, recair, quedasEm, juntaDestino, criarPin, conferePin, okPin, pinValido, pinLiberado, PIN_ESPERA,
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
