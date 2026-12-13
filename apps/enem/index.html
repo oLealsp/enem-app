@@ -316,15 +316,23 @@ header h1 br{display:none}
 header small{display:none}
 .voltar-atlas{margin:0;min-height:44px;font-size:13px;letter-spacing:.08em;opacity:.8;flex:none}
 .troca-hd{top:14px!important;min-height:40px;padding:0 14px!important;border-radius:99px!important;font-size:12.5px!important;letter-spacing:.06em!important}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;max-width:none;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;max-width:none;display:grid;grid-template-columns:repeat(6,1fr);gap:0;
  background:rgba(26,25,23,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 nav a,nav a.on{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:56px;justify-content:center;border:0;margin:0;
  font:600 12px var(--sans);letter-spacing:0;text-transform:none;color:var(--mut);border-radius:14px}
 nav a svg{width:22px;height:22px}
+nav a{position:relative}.nbdg{position:absolute;top:5px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#8FA9E0;color:#14295F;font:700 10.5px/17px var(--sans);letter-spacing:0;text-align:center}
+/* Revisão (13/12/2026) */
+.rv-top .big{font-family:var(--disp);font-size:44px;line-height:1;margin:4px 0}.rv-l{display:grid;gap:8px}
+.rv-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:var(--paper2,rgba(255,255,255,.03));border:1px solid var(--line);color:inherit;font:inherit;min-height:56px}
+.rv-it b{font-family:var(--disp);font-size:24px;min-width:36px;text-align:center}.rv-it span{flex:1}.rv-it small{display:block;color:var(--mut);font-size:13px}
+.rv-dk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rv-dk button{text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;min-height:72px}
+.rv-dk b{display:block;font-size:15px}.rv-dk small{color:var(--mut);font-size:12.5px}.rv-dk .bar{height:4px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.rv-dk .bar i{display:block;height:100%;background:#8FA9E0}
+.rv-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.rv-sem div{padding:8px 0;border-radius:12px;border:1px solid var(--line)}.rv-sem small{display:block;font-size:11.5px;color:var(--mut)}.rv-sem b{font-size:16px}
 nav a.on{color:var(--ink);background:var(--paper);border-bottom:0}
 body.sessao nav{display:none}body.sessao{padding-bottom:24px}
 /* dez/2026: na resolução o cabeçalho sai (a barra da sessão cobria o título) e sobra tela para a questão */
-body.sessao header{display:none}
+body.sessao header{display:none}body.sessao .ajuda{display:none}
 /* tabelas largas (ex.: Progresso › Fátima) rolam dentro do cartão, sem empurrar a tela */
 .tab-rola{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}.tab-rola table{min-width:100%}
 main{padding-top:12px}
@@ -529,7 +537,7 @@ body.modo-fatima{background:#F4F0E8}
 <script>try{var q=localStorage.getItem('quem');document.body.className+=q==='fatima'?' modo-fatima':q==='adm'?'':' modo-gate'}catch(e){}</script>
 <header>
   <div class="top"><a class="voltar-atlas" href="../hub/" aria-label="Voltar ao ATLAS">← ATLAS</a><h1>Trilha do<br> Conhecimento</h1><small>Estude · Evolua · Conquiste</small></div>
-  <nav id="nav"><a href="#hoje" data-r="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoje</a><a href="#trilha" data-r="trilha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg>Trilha</a><a href="#inicio" data-r="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Questões</a><a href="#desempenho" data-r="desempenho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</a><a href="#dados" data-r="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Dados</a></nav>
+  <nav id="nav"><a href="#hoje" data-r="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoje</a><a href="#trilha" data-r="trilha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg>Trilha</a><a href="#revisao" data-r="revisao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/><path d="M7.5 13.5l2 2 4-4"/></svg>Revisão<b class="nbdg" id="nbdg" hidden></b></a><a href="#inicio" data-r="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Questões</a><a href="#desempenho" data-r="desempenho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</a><a href="#dados" data-r="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Dados</a></nav>
 </header>
 <main id="app"></main>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -603,7 +611,7 @@ const FIG={
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='13/12 · revisão de tela'
+const VERSAO='13/12 · Revisão e cards'
 /* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
 /* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
 function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)||Object.keys((S.mapa[c]||{}).hab||{}).length>0}
@@ -1037,7 +1045,7 @@ function vTrilha(){
   const totA=LIST.filter(x=>x.area===A).length||1;
   const inc=n=>n/totA>=0.08?'Cai muito':n/totA>=0.03?'Cai bastante':'';
   const row=(c,n)=>{const st=stOf(c),e=etapas(c),ne=e.feito,NE=e.req.length,g=qa[c],f=FIN.includes(st),em=!f&&(st!=='Não iniciado'||ne);
-    const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?(e.prox==='hab'?`Em estudo · ${e.habDom} de ${e.habN} itens dominados`:`Em estudo · etapa ${Math.min(ne+1,NE)} de ${NE}`):e.habN&&semQEnem(c)?e.habN+' itens para dominar':(e.nq?e.nq+(e.nq===1?' questão no banco':' questões no banco'):e.nt?'Questões de assuntos ligados':'Sem questões no banco');
+    const sub=f?`${st}${g?' · '+g.ok+'/'+g.n+' questões':''}`:em?(e.prox==='hab'?`Em estudo · ${e.habDom} de ${e.habN} itens dominados`:`Em estudo · etapa ${Math.min(ne+1,NE)} de ${NE}`):e.habN&&e.req.includes('hab')&&semQEnem(c)?e.habN+' itens para dominar':(e.nq?e.nq+(e.nq===1?' questão no banco':' questões no banco'):e.nt?'Questões de assuntos ligados':'Sem questões no banco');
     return `<button class="tr-row ${f?'fin':''} ${c===prox?'prox':''}" data-act="cont" data-v="${esc(c)}"><span class="tr-num">${f?'✓':n}</span><span class="tr-txt"><span class="tr-nome">${esc(c)}</span><span class="tr-sub">${inc(e.nq)?`<b class="tr-inc">${inc(e.nq)}</b> · `:''}${esc(sub)}</span>${em?`<span class="tr-et">${e.req.map((_,k)=>`<i class="${k<ne?'on':''}"></i>`).join('')}</span>`:''}</span><span class="tr-chev">›</span></button>`};
   return `<div class="card tr-top"><h2>Trilha</h2><p class="mut" style="margin:4px 0 0">${fin} de ${todos.length} conteúdos finalizados · ${ini} iniciados · ${dur(min7)} de estudo em 7 dias</p></div>
   ${PACKS.length?'':`<div class="card" id="sem-provas"><p style="margin:0 0 10px">As questões dos conteúdos vêm das provas oficiais do ENEM. Baixe pelo menos uma prova para ter questões aqui (as que aparecem agora são só exemplos).</p><a class="btn" href="#inicio">Baixar provas</a></div>`}
@@ -1060,6 +1068,8 @@ function codigo(c){const t=arvore();for(const A in t)for(const [d,l] of Object.e
 async function comprime(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,1400/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',0.6)}finally{URL.revokeObjectURL(url)}}
 async function pintaFotos(){for(const el of document.querySelectorAll('img[data-foto]')){if(el.src&&el.src.startsWith('data:'))continue;const d=await pegaFoto(el.dataset.foto);if(d)el.src=d;else el.alt='Foto ainda não chegou neste aparelho'}}
 const INTC=[1,3,7,14,30];
+/* todos os cards de um baralho (revisão livre, quando nada vence) */
+const cardsDe0=d=>{const o=[];for(const c of Object.keys(HAB))if(discDe(c)===d)(HAB[c]||[]).forEach((h,i)=>{if(h.f)o.push({k:'h',c,i})});return o};
 const cartoesHoje=()=>{const o=[];for(const [c,m] of Object.entries(S.mapa))for(const q of m.perg||[])if((q.due||'')<=hoje())o.push([c,q.id]);return o};
 const MOT=[['conceito','Não sabia o conteúdo'],['atencao','Falta de atenção'],['calculo','Erro de conta'],['interp','Não entendi o enunciado'],['chute','Chutei']];
 const DICA_MOT={conceito:'Volte ao texto do conteúdo e reescreva o conceito no caderno, de outra cor.',atencao:'Antes de marcar, releia o comando e sublinhe o que ele pede.',calculo:'Refaça a conta no caderno de exercícios, sem pular passos.',interp:'Leia o enunciado duas vezes e diga com suas palavras o que a questão quer.',chute:'Estude o conteúdo na Trilha antes de refazer.'};
@@ -1120,7 +1130,7 @@ function vConteudo(){
     q:n=>passo(n,e.q,'Resolver questões',e.nt?`<p class="mut">${e.nq===e.nt?e.nt+' questões do ENEM classificadas neste assunto':e.nq?e.nq+' questões deste assunto e '+(e.nt-e.nq)+' de assuntos ligados':e.nt+' questões de assuntos ligados (este conteúdo quase não cai sozinho no ENEM, mas é base para eles)'}, da mais fácil à mais difícil. Resolva pelo menos ${e.alvo}. Feitas: <b>${e.feitas}</b>${e.feitas?` · acertos ${e.ok}/${e.feitas}`:''}.</p><div class="row"><button class="${e.q?'':'pri'}" data-act="cont-q">${e.feitas?'Resolver mais':'Resolver questões'}</button></div>`:`<p class="mut">Ainda não há questões do banco neste assunto. Faça pelo menos ${e.minq} questões em livro ou site e marque abaixo.</p><button class="${e.q?'':'pri'}" data-act="et" data-v="qfora">${e.q?'Feitas fora do app ✓':'Fiz as questões'}</button>`),
     hab:n=>passo(n,e.hab,`${e.modo==='treino'?'Treinar até dominar':'Lembrar e praticar'} <span class="mut">${e.habDom}/${e.habN}</span>`,cardHab(c))};
   const opc=['texto','video','resumo','q'].filter(k=>!e.req.includes(k)&&(k!=='q'||e.nt));
-  const corpoEt=e.req.map((k,j)=>B[k](j+1)).join('')+(opc.length?`<details class="card dobra apoio" data-c="${esc(c)}" ${APOIO[c]?'open':''}><summary>Material de apoio <span class="mut">opcional</span></summary><p class="mut" style="margin:6px 0 0">${e.req.includes('hab')?'Use quando travar num item: outra explicação, a videoaula, seu resumo e suas perguntas.':'Não conta para finalizar, mas ajuda.'}</p>${opc.map(k=>B[k](0)).join('')}</details>`:'');
+  const corpoEt=e.req.map((k,j)=>B[k](j+1)).join('')+(e.habN&&!e.req.includes('hab')?`<div class="card etapa opc ${e.hab?'feita':''}"><h3><span class="num">${e.hab?'✓':'✦'}</span>Cards de memória <span class="mut">${e.habDom}/${e.habN} · opcional</span></h3><p class="mut" style="margin:0 0 10px">Um card por item do roteiro. Depois que você começa o conteúdo, eles entram na aba Revisão e voltam em 1, 3, 7, 21 e 60 dias.</p>${cardHab(c)}</div>`:'')+(opc.length?`<details class="card dobra apoio" data-c="${esc(c)}" ${APOIO[c]?'open':''}><summary>Material de apoio <span class="mut">opcional</span></summary><p class="mut" style="margin:6px 0 0">${e.req.includes('hab')?'Use quando travar num item: outra explicação, a videoaula, seu resumo e suas perguntas.':'Não conta para finalizar, mas ajuda.'}</p>${opc.map(k=>B[k](0)).join('')}</details>`:'');
   return `<div class="card"><button class="lnk mut" data-act="cont-voltar">← ${esc(disc&&disc!=='Geral'?disc:'Trilha')}</button><h2 style="margin:8px 0 4px">${esc(c)}</h2><p class="mut" style="margin:0">${codigo(c)?`<b class="tr-inc">Caderno: ${codigo(c)}</b> · `:''}${esc(AREA_NOME[info.area]||m.area||'')}${disc&&disc!=='Geral'&&disc!==(AREA_NOME[info.area]||m.area)?' · '+esc(disc):''}</p><div class="row" style="margin-top:12px"><button class="chip ${st!=='Não iniciado'?'on':''}" data-act="tr-st" data-v="${esc(c)}" title="Tocar muda o status">${esc(st)}</button><button class="chip" data-act="foco" data-rot="${esc(c)}" data-disc="${esc(disc)}" data-v="map:${esc(c)}">${S.foco?'Sessão em andamento':'Começar sessão aqui'}</button></div></div>
   ${(()=>{const r=revDe(c);if(!r||r.em>hoje())return '';return `<div class="card go"><h3>Revisão ${r.k+1} de ${REVC.length}</h3><p style="margin:0 0 8px">Sem olhar o texto, tente lembrar as ideias principais. Depois confira com seu resumo:</p>${SABER[c]?cardSaber(c,m,'rev').replace('class="card saber"','class="saber"'):''}<div class="txt-c" style="border-left:2px solid var(--line);padding-left:12px;margin:0 0 12px">${md(m.resumo||'')}</div>${(m.fotos||[]).length?`<div class="fotos">${m.fotos.map(f=>`<figure><img data-foto="${esc(f.id)}" data-act="zoom" alt="Página do caderno"></figure>`).join('')}</div>`:''}${(m.perg||[]).length?`<div class="row" style="margin:0 0 10px"><button data-act="cards" data-v="${esc(c)}">Suas ${m.perg.length} perguntas</button></div>`:''}${questoesDe(c).length?'<p class="mut" style="margin:0 0 10px">Então resolva 5 questões. As que você errou antes vêm primeiro.</p>':''}${(habDe(c)||{}).nG?`<p class="mut" style="margin:0 0 10px">E um treino misturado: ${EX.CRIT.revN} exercícios de todos os itens, embaralhados.</p><div class="row" style="margin:0 0 10px"><button data-act="ex-rev">Treino misturado</button></div>`:''}<div class="row">${questoesDe(c).length?'<button class="pri" data-act="revc-q">Resolver 5 questões</button>':''}<button data-act="revc-ok">Revisão feita</button></div></div>`})()}
   ${(()=>{const r=revDe(c);return r&&r.em<=hoje()||e.req.includes('hab')?'':cardSaber(c,m)})()}
@@ -2424,6 +2434,1532 @@ const HAB={
 "f": "Que soluções químicas existem para problemas ambientais?",
 "v": "Trocar combustíveis fósseis por **renováveis** (etanol, biodiesel, energia solar e eólica); **catalisadores** nos escapamentos (transformam CO e NOₓ em CO₂ e N₂); filtros e lavadores de gases nas chaminés; **tratamento de esgoto** e de efluentes industriais; **reciclagem** (latas, plásticos, papel) e **descarte correto** de pilhas, baterias e óleo de cozinha; **coleta seletiva**; biorremediação (micro-organismos que degradam poluentes); química verde (processos com menos resíduos tóxicos); calagem (calcário) para corrigir solos ácidos."
 }
+],
+"Baixa Idade Média": [
+{
+"f": "O que foi o renascimento comercial e urbano da Baixa Idade Média?",
+"v": "A partir do século XI, com mais produção agrícola e o fim das invasões, o **comércio voltou**: surgiram **feiras** e cresceram os **burgos** (cidades). Quem vivia do comércio nos burgos era a **burguesia**."
+},
+{
+"f": "Quais foram os motivos das Cruzadas?",
+"v": "**Religiosos**: retomar Jerusalém (Terra Santa) dos muçulmanos, com perdão dos pecados. **Econômicos**: abrir rotas de comércio com o Oriente (interesse de cidades como Veneza e Gênova) e dar terras a nobres sem herança."
+},
+{
+"f": "O que eram as corporações de ofício?",
+"v": "Associações de artesãos **da mesma profissão** numa cidade (sapateiros, ferreiros…). Controlavam **preço, qualidade e quem podia trabalhar**, com hierarquia de **mestre, oficial (companheiro) e aprendiz**."
+},
+{
+"f": "Quais as três causas da crise do século XIV?",
+"v": "**Fome** (colheitas ruins e frio), **peste negra** (matou cerca de um terço da Europa, a partir de 1347) e **guerra** (sobretudo a Guerra dos Cem Anos, entre França e Inglaterra)."
+},
+{
+"f": "Como a crise do século XIV mexeu com o poder de senhores e reis?",
+"v": "Com menos trabalhadores, servos fugiram e se revoltaram (as **jacqueries**), e os **senhores feudais enfraqueceram**. Os **reis se fortaleceram**, com exército e impostos próprios: começa a centralização que levará ao Estado moderno."
+},
+{
+"f": "Por que a ideia de \"Idade das Trevas\" é contestada?",
+"v": "Porque a Idade Média produziu muito: as primeiras **universidades** (Bolonha, Paris, Oxford), as **catedrais góticas**, a filosofia escolástica, técnicas agrícolas novas. O rótulo foi criado por renascentistas e iluministas para valorizar a própria época."
+}
+],
+"História Antiga e Medieval": [
+{
+"f": "Por que as primeiras civilizações nasceram perto de rios?",
+"v": "Os rios davam **água e solo fértil** (cheias). Isso gerou **excedente** de alimentos, que precisava ser guardado, contado e defendido: surgiram o **Estado**, os impostos e a **escrita**."
+},
+{
+"f": "Onde ficavam a Mesopotâmia e o Egito, e quais povos viveram na Mesopotâmia?",
+"v": "**Mesopotâmia**: entre os rios **Tigre e Eufrates** (atual Iraque). Povos: **sumérios, acádios, babilônios, assírios e caldeus**. **Egito**: às margens do **Nilo**, no nordeste da África."
+},
+{
+"f": "O que foi o Código de Hamurabi?",
+"v": "Um dos primeiros conjuntos de **leis escritas** (Babilônia, cerca de 1750 a.C.). Seguia a **Lei de Talião**, \"olho por olho, dente por dente\": a pena igual ao dano, mas variando conforme a posição social de quem sofreu o crime."
+},
+{
+"f": "Como era a sociedade egípcia?",
+"v": "Uma **pirâmide**: no topo o **faraó**, visto como **deus vivo** (governo **teocrático**); depois sacerdotes, nobres e escribas; embaixo camponeses (a maioria, que pagava impostos e fazia trabalhos para o Estado) e escravizados."
+},
+{
+"f": "O que hebreus e fenícios deixaram de herança?",
+"v": "**Hebreus**: o **monoteísmo** (crença em um só Deus), base do judaísmo, cristianismo e islamismo. **Fenícios**: o **alfabeto** fonético (que deu origem ao grego e ao latino) e uma grande rede de **comércio marítimo**."
+},
+{
+"f": "Como funcionava o feudalismo?",
+"v": "Economia rural e quase sem comércio. O **senhor** era dono do feudo; o **servo** ficava preso à terra e devia **corveia** (trabalho nas terras do senhor), **talha** (parte da produção) e **banalidades** (taxa pelo moinho, forno). A **Igreja** era a maior proprietária e dava a justificativa religiosa da ordem."
+}
+],
+"História Clássica": [
+{
+"f": "O que era a pólis grega?",
+"v": "A **cidade-Estado** grega: cada uma com governo, leis, exército e moeda próprios (Atenas, Esparta, Tebas…). Os gregos dividiam língua e religião, mas **não formavam um país** unificado."
+},
+{
+"f": "Compare Esparta e Atenas.",
+"v": "**Esparta**: sociedade **militarizada**, governo de poucos (**oligarquia**, com dois reis e a Gerúsia), educação para a guerra. **Atenas**: comércio, filosofia e **democracia direta** na Assembleia (Eclésia), a partir das reformas de Clístenes (508 a.C.)."
+},
+{
+"f": "Quem era cidadão em Atenas?",
+"v": "Só **homens livres, adultos, filhos de pai e mãe atenienses**. Ficavam de fora **mulheres, estrangeiros (metecos) e escravizados**, a maioria da população. Por isso a democracia ateniense era **restrita**."
+},
+{
+"f": "Quais as três fases de Roma?",
+"v": "**Monarquia** (753–509 a.C.), **República** (509–27 a.C., governada pelo Senado e cônsules) e **Império** (27 a.C.–476 d.C. no Ocidente, começando com Otávio Augusto)."
+},
+{
+"f": "O que plebeus conquistaram na luta contra os patrícios?",
+"v": "Os **plebeus** (maioria, sem direitos políticos) pressionaram com revoltas e retiradas e conseguiram: os **tribunos da plebe** (podiam vetar leis), a **Lei das Doze Tábuas** (leis escritas, iguais para todos), o fim da escravidão por dívida e o casamento com patrícios."
+},
+{
+"f": "Quais heranças greco-romanas temos hoje?",
+"v": "Dos gregos: **democracia**, **filosofia**, teatro, a ideia de cidadania. Dos romanos: o **direito romano** (base do nosso), o **latim** (de onde vem o português), a república, arquitetura e engenharia (arcos, aquedutos, estradas)."
+},
+{
+"f": "O que foi a política do pão e circo?",
+"v": "Estratégia dos governantes romanos de distribuir **trigo (pão)** e oferecer **espetáculos** (lutas de gladiadores, corridas) para a plebe pobre de Roma, evitando revoltas e ganhando apoio político."
+}
+],
+"Era Vargas": [
+{
+"f": "Quais as causas da Revolução de 1930?",
+"v": "A **crise de 1929** derrubou o café; o presidente Washington Luís **rompeu a política do café com leite** indicando outro paulista (Júlio Prestes); a oposição (Aliança Liberal, com MG, RS e PB) perdeu a eleição e o assassinato de **João Pessoa** detonou o movimento que levou **Vargas** ao poder."
+},
+{
+"f": "Quais as fases da Era Vargas?",
+"v": "**Governo Provisório** (1930–1934), **Governo Constitucional** (1934–1937), **Estado Novo** (1937–1945, ditadura) e, depois, o **segundo governo**, eleito (1951–1954), que terminou com o suicídio de Vargas."
+},
+{
+"f": "O que o Código Eleitoral de 1932 trouxe?",
+"v": "O **voto secreto**, o **voto feminino** e a **Justiça Eleitoral**, para combater as fraudes e o voto de cabresto da República Velha."
+},
+{
+"f": "Como o Estado Novo funcionava como ditadura?",
+"v": "Golpe em 1937 com a **Constituição \"Polaca\"** (autoritária). **Congresso fechado**, partidos proibidos, **censura** e propaganda pelo **DIP** (Departamento de Imprensa e Propaganda), polícia política e prisão de opositores."
+},
+{
+"f": "O que foi o trabalhismo de Vargas e quais seus limites?",
+"v": "**CLT** (1943), **salário mínimo**, férias, jornada de 8 horas, carteira de trabalho. Limites: **sindicatos controlados pelo Estado** (atrelados ao Ministério do Trabalho) e **trabalhadores rurais e domésticos excluídos**."
+},
+{
+"f": "Que marcas de industrialização e nacionalismo Vargas deixou?",
+"v": "Indústria de base **estatal**: **CSN** (siderurgia, Volta Redonda), Vale do Rio Doce e, no segundo governo, a **Petrobras** (1953), com a campanha \"o petróleo é nosso\"."
+},
+{
+"f": "Por que se fala em ambiguidade de Vargas?",
+"v": "Ele ampliou **direitos sociais** (leis trabalhistas) ao mesmo tempo que governou de forma **autoritária** (Estado Novo). Ficou conhecido como \"**pai dos pobres**\", mas também censurou, prendeu e controlou os sindicatos."
+}
+],
+"Revolução Francesa e Industrial": [
+{
+"f": "Como era dividida a sociedade francesa antes de 1789?",
+"v": "Em três **estados**: 1º **clero**, 2º **nobreza** (com privilégios, quase sem pagar impostos) e 3º estado (**burguesia, camponeses e trabalhadores urbanos**, cerca de 97% da população), que **pagava os impostos**."
+},
+{
+"f": "Quais as causas da Revolução Francesa?",
+"v": "**Crise financeira** do Estado (dívidas de guerras e da corte), **fome** (colheitas ruins e pão caro), as **ideias iluministas** e o **absolutismo** de Luís XVI, com os privilégios do clero e da nobreza."
+},
+{
+"f": "Quais as três fases da Revolução Francesa?",
+"v": "**Assembleia** (1789–1792): Bastilha, fim dos privilégios, Declaração dos Direitos, monarquia constitucional. **Convenção** (1792–1795): república, **jacobinos** de Robespierre, rei executado, **Terror**. **Diretório** (1795–1799): alta burguesia; termina com o golpe de **Napoleão** (18 Brumário)."
+},
+{
+"f": "Qual a importância da Declaração dos Direitos do Homem e do Cidadão (1789) e seus limites?",
+"v": "Afirmou **igualdade perante a lei, liberdade e propriedade** como direitos de todos, base dos direitos civis modernos. Limites: **excluiu as mulheres** (Olympe de Gouges protestou e foi guilhotinada) e não acabou de imediato com a escravidão nas colônias."
+},
+{
+"f": "Por que a Revolução Industrial começou na Inglaterra?",
+"v": "**Capital** acumulado no comércio, **carvão e ferro** em abundância, mão de obra barata expulsa do campo pelos **cercamentos** e uma burguesia no poder desde a Revolução Gloriosa (1688)."
+},
+{
+"f": "Como eram as condições nas primeiras fábricas?",
+"v": "Jornadas de **14 a 16 horas**, **crianças e mulheres** com salários menores, sem direitos, acidentes frequentes e **cidades insalubres** (cortiços, poluição, doenças)."
+},
+{
+"f": "Qual a diferença entre ludismo, cartismo e sindicatos?",
+"v": "**Ludismo**: operários **quebravam máquinas**, vistas como culpadas pelo desemprego. **Cartismo**: luta **política** por direitos, como o voto para os trabalhadores (a Carta do Povo). **Sindicatos** (trade unions): organização permanente para negociar salários e condições."
+}
+],
+"História da América": [
+{
+"f": "Caracterize maias, astecas e incas.",
+"v": "**Maias** (sul do México e América Central): cidades-Estado, escrita, calendário e matemática com o zero. **Astecas** (México, capital Tenochtitlán): império guerreiro que cobrava tributos. **Incas** (Andes, capital Cusco): império centralizado, estradas, terraços agrícolas e o *quipu* (cordas com nós para contar)."
+},
+{
+"f": "Por que a conquista espanhola foi tão rápida?",
+"v": "**Doenças** trazidas da Europa (varíola) mataram milhões; **alianças** com povos inimigos dos astecas e incas; **armas** de aço e fogo e cavalos; além de disputas internas nos impérios (a guerra civil inca)."
+},
+{
+"f": "O que eram a encomienda e a mita, e como era a sociedade da América espanhola?",
+"v": "**Encomienda**: o colono recebia indígenas para trabalhar em troca de \"cristianizá-los\". **Mita**: trabalho obrigatório e rotativo, sobretudo nas **minas** (Potosí). Sociedade: **chapetones** (espanhóis, com os cargos), **criollos** (filhos de espanhóis nascidos na América), mestiços, indígenas e africanos escravizados."
+},
+{
+"f": "Compare as colônias inglesas do Norte e do Sul.",
+"v": "**Norte**: colônias de **povoamento**, pequenas propriedades, trabalho livre, comércio e manufaturas. **Sul**: colônias de **exploração**, **plantations** (tabaco, algodão), latifúndio e **mão de obra escravizada**, produzindo para exportar."
+},
+{
+"f": "Quais as causas da Independência dos EUA (1776)?",
+"v": "Depois da Guerra dos Sete Anos, a Inglaterra criou **impostos** (Lei do Açúcar, do Selo, do Chá) sem que os colonos tivessem representantes no Parlamento: \"**sem representação, sem tributação**\". Somou-se a influência **iluminista**. Houve o Motim do Chá em Boston e a guerra."
+},
+{
+"f": "Por que os criollos lideraram as independências na América espanhola, e o que o Haiti teve de especial?",
+"v": "Os **criollos** eram ricos, mas **excluídos dos altos cargos**, e queriam comércio livre; aproveitaram a invasão da Espanha por Napoleão. Mantiveram a elite no poder. O **Haiti** (1804) foi a única independência feita por **escravizados**, que acabaram com a escravidão: a primeira república negra."
+}
+],
+"Brasil Colônia, Império e República": [
+{
+"f": "Como era a plantation açucareira?",
+"v": "**Latifúndio** (grandes terras), **monocultura** (só cana), **mão de obra escravizada** (africanos) e produção para **exportação** (Europa). Centro: o **engenho**, no Nordeste (Pernambuco, Bahia), nos séculos XVI e XVII."
+},
+{
+"f": "Cite formas de resistência de escravizados e indígenas.",
+"v": "**Quilombos** (o maior, **Palmares**, em Alagoas, com Zumbi), **fugas**, revoltas (Revolta dos Malês, Bahia, 1835), sabotagem do trabalho e preservação da cultura e da religião. Indígenas: guerras (Confederação dos Tamoios), fugas para o interior."
+},
+{
+"f": "Compare a Inconfidência Mineira e a Conjuração Baiana.",
+"v": "**Inconfidência Mineira** (1789): movimento de **elite** (contra a **derrama**, cobrança de impostos atrasados do ouro); não propunha acabar com a escravidão; Tiradentes enforcado. **Conjuração Baiana** (1798): **popular** (alfaiates, soldados, escravizados e libertos), queria república e **fim da escravidão**; os mais pobres foram executados."
+},
+{
+"f": "Quais as consequências da vinda da família real em 1808?",
+"v": "**Abertura dos portos** às nações amigas (fim do pacto colonial), Rio de Janeiro vira sede do império português, criação do **Banco do Brasil**, imprensa, escolas e o Jardim Botânico. Em 1815 o Brasil vira **Reino Unido** a Portugal: passo para a independência."
+},
+{
+"f": "Por que a independência do Brasil (1822) foi conservadora?",
+"v": "Foi feita pela **elite** e por **D. Pedro**, herdeiro de Portugal, com pouca participação popular. Manteve a **escravidão**, o **latifúndio** e a **monarquia**: mudou a relação com Portugal, mas não a estrutura social."
+},
+{
+"f": "Ordene as leis abolicionistas. E o que fez a Lei de Terras?",
+"v": "**Eusébio de Queirós** (1850, fim do tráfico), **Ventre Livre** (1871), **Sexagenários** (1885) e **Lei Áurea** (1888). A **Lei de Terras** (1850) só permitia obter terra **comprando**: ex-escravizados e imigrantes pobres ficaram **sem acesso à terra**."
+},
+{
+"f": "O que foram coronelismo, voto de cabresto e política do café com leite?",
+"v": "**Coronelismo**: poder local dos grandes fazendeiros (coronéis). **Voto de cabresto**: o coronel controlava o voto (aberto) dos dependentes, com fraude e violência. **Café com leite**: revezamento de presidentes de **São Paulo** (café) e **Minas Gerais** (leite) na República Velha."
+},
+{
+"f": "Cite revoltas da República Velha.",
+"v": "**Canudos** (1896–1897, Bahia): comunidade de Antônio Conselheiro, massacrada pelo Exército. **Revolta da Vacina** (1904, Rio): contra a vacinação obrigatória e as reformas urbanas. **Revolta da Chibata** (1910): marinheiros, liderados por João Cândido, contra os castigos físicos."
+}
+],
+"Ditadura Militar": [
+{
+"f": "Qual o contexto do golpe de 1964?",
+"v": "**Guerra Fria**: medo do comunismo. O presidente **João Goulart (Jango)** propunha as **reformas de base** (agrária, urbana, educacional). Militares, empresários, parte da classe média e da Igreja, com apoio dos **EUA**, derrubaram o governo em 31 de março/1º de abril de 1964."
+},
+{
+"f": "O que eram os Atos Institucionais e por que o AI-5 foi o mais duro?",
+"v": "Decretos com força acima da Constituição, usados para dar poderes aos militares. O **AI-5** (dezembro de 1968) permitiu **fechar o Congresso**, cassar mandatos, **suspender o habeas corpus** e endureceu a **censura**: abriu os \"anos de chumbo\"."
+},
+{
+"f": "Quais as formas de repressão da ditadura?",
+"v": "**Censura** a jornais, músicas e filmes; polícia política (**DOI-CODI**, DOPS); **tortura**, mortes e desaparecimentos de presos; **cassações** de políticos; exílio."
+},
+{
+"f": "O que foi o milagre econômico e qual o seu custo?",
+"v": "Entre 1968 e 1973 o PIB cresceu cerca de **10% ao ano**, com obras gigantes e crédito externo. O custo: **concentração de renda** (o bolo crescia, mas não era repartido), arrocho salarial e **dívida externa**, que explodiu nos anos 1980."
+},
+{
+"f": "Como houve resistência à ditadura?",
+"v": "**Estudantes** (Passeata dos Cem Mil, 1968), **artistas** (canções de protesto, Chico Buarque, Geraldo Vandré), parte da Igreja, a guerrilha armada e, no fim dos anos 1970, as **greves operárias do ABC** paulista (Lula)."
+},
+{
+"f": "Ordene a abertura política.",
+"v": "Abertura \"lenta, gradual e segura\" (Geisel). **Lei da Anistia** (1979) e **volta do pluripartidarismo** (1979); campanha das **Diretas Já** (1984, derrotada no Congresso); eleição indireta de Tancredo (1985); **Constituição de 1988**, a \"Constituição Cidadã\"."
+}
+],
+"Primeira e Segunda Guerra Mundial": [
+{
+"f": "Quais as causas e qual o estopim da Primeira Guerra (1914)?",
+"v": "Causas: **imperialismo** (disputa por colônias e mercados), **nacionalismos** e a **política de alianças** (Tríplice Aliança x Tríplice Entente), além da corrida armamentista. Estopim: o assassinato do arquiduque austríaco **Francisco Ferdinando em Sarajevo**."
+},
+{
+"f": "O que foi o Tratado de Versalhes e por que ele ajudou a causar a Segunda Guerra?",
+"v": "Tratado de 1919 que pôs a **culpa na Alemanha**: perda de territórios e colônias, exército limitado e **indenizações** enormes. A humilhação e a crise econômica alimentaram o ressentimento que o **nazismo** explorou."
+},
+{
+"f": "O que foi a crise de 1929 e o New Deal?",
+"v": "A **quebra da Bolsa de Nova York** (1929), por superprodução e especulação, gerou desemprego em massa no mundo. O **New Deal** de Roosevelt respondeu com **intervenção do Estado**: obras públicas, controle da produção e seguridade social (ideias keynesianas)."
+},
+{
+"f": "Quais as características comuns do fascismo e do nazismo?",
+"v": "**Totalitarismo** (Estado controla tudo), **partido único** e líder carismático, **nacionalismo** extremo, **anticomunismo** e antiliberalismo, militarismo, propaganda e repressão. O nazismo acrescentou o **racismo e o antissemitismo** como centro da ideologia."
+},
+{
+"f": "Quem formava o Eixo e os Aliados na Segunda Guerra?",
+"v": "**Eixo**: **Alemanha, Itália e Japão**. **Aliados**: principalmente **Reino Unido, França, União Soviética (a partir de 1941) e EUA (a partir de 1941)**, além de outros, inclusive o **Brasil** (FEB, na Itália)."
+},
+{
+"f": "O que foi o Holocausto?",
+"v": "O **genocídio planejado** pelo Estado nazista: cerca de **6 milhões de judeus** assassinados, sobretudo em **campos de extermínio**, além de ciganos (roma e sinti), pessoas com deficiência, homossexuais, opositores políticos e outros grupos."
+},
+{
+"f": "Quais as consequências da Segunda Guerra?",
+"v": "Criação da **ONU** (1945), a **Declaração Universal dos Direitos Humanos** (1948) e a divisão do mundo na **Guerra Fria** (EUA x URSS), com a Europa dividida e o início da descolonização da Ásia e da África."
+}
+],
+"Cidadania e direitos humanos": [
+{
+"f": "Diferencie direitos civis, políticos e sociais.",
+"v": "**Civis**: liberdades individuais (ir e vir, expressão, propriedade, igualdade perante a lei). **Políticos**: votar, ser votado, se organizar em partidos. **Sociais**: educação, saúde, trabalho, previdência (o bem-estar)."
+},
+{
+"f": "Por que no Brasil se fala em cidadania incompleta?",
+"v": "Na Inglaterra a ordem foi civis → políticos → sociais (T. H. Marshall). No Brasil, os **direitos sociais vieram antes**, com **Vargas**, numa ditadura, e os civis e políticos ficaram frágeis. José Murilo de Carvalho chama isso de cidadania \"de cima para baixo\", incompleta."
+},
+{
+"f": "Quais os marcos dos direitos humanos?",
+"v": "**Declaração dos Direitos do Homem e do Cidadão** (França, 1789), **Declaração Universal dos Direitos Humanos** (ONU, 1948) e, no Brasil, a **Constituição de 1988**, a \"Constituição Cidadã\"."
+},
+{
+"f": "Como o direito de voto se ampliou no Brasil?",
+"v": "No Império o voto era **censitário** (por renda). A República (1891) tirou a renda, mas excluiu analfabetos e mulheres. **1932**: voto **feminino** e secreto. **1985/1988**: voto dos **analfabetos** e facultativo aos 16 anos."
+},
+{
+"f": "Que leis protegem cada grupo?",
+"v": "**ECA** (1990): crianças e adolescentes. **Lei Maria da Penha** (2006): mulheres contra a violência doméstica. **Estatuto do Idoso** (2003): pessoas com 60 anos ou mais. Também: Estatuto da Pessoa com Deficiência (2015) e Estatuto da Igualdade Racial (2010)."
+},
+{
+"f": "Qual a diferença entre igualdade formal e igualdade real?",
+"v": "**Formal**: todos são iguais **perante a lei** (está escrito). **Real** (ou material): as pessoas têm de fato **as mesmas oportunidades**. Para chegar nela, o Estado trata desiguais de forma desigual, por exemplo com **ações afirmativas** como as cotas."
+}
+],
+"Cultura afro-brasileira e indígena": [
+{
+"f": "Cite contribuições indígenas e africanas à cultura brasileira.",
+"v": "**Indígenas**: mandioca, milho, rede, palavras de origem tupi (pipoca, capim, Paraná), conhecimento de plantas. **Africanas**: feijoada e o dendê, palavras (moleque, caçula, samba), **religiões** (candomblé, umbanda), **samba**, capoeira, técnicas de mineração e agricultura."
+},
+{
+"f": "Por que não se deve falar de \"o índio\" ou \"o africano\" como um povo só?",
+"v": "Há **mais de 300 povos indígenas** no Brasil, com cerca de **270 línguas**, e os africanos trazidos vieram de povos muito diferentes (iorubás, bantos, jejes, haussás…). Tratar todos como iguais apaga essa **diversidade**."
+},
+{
+"f": "Cite formas de resistência negra e indígena.",
+"v": "**Quilombos** (Palmares), **irmandades** religiosas negras (que compravam alforrias), **revoltas** (Malês, 1835), fugas e a **preservação cultural** (religião, música, língua). Hoje: a luta por **terra**, demarcação e contra o racismo."
+},
+{
+"f": "O que a Constituição de 1988 garante a indígenas e quilombolas?",
+"v": "Aos **indígenas**, o direito às **terras que tradicionalmente ocupam** (demarcadas pela União) e à sua organização social, línguas e costumes. Aos **quilombolas**, o direito à **propriedade definitiva** das terras que ocupam."
+},
+{
+"f": "O que é o mito da democracia racial e o racismo estrutural?",
+"v": "O **mito da democracia racial** é a ideia de que no Brasil a mistura acabou com o racismo, o que esconde a desigualdade. **Racismo estrutural**: o racismo está nas **instituições e na sociedade**, não só em atitudes individuais, e aparece em renda, emprego, violência policial e acesso à educação."
+},
+{
+"f": "Quais leis tratam da questão racial no Brasil?",
+"v": "**Lei 10.639** (2003): ensino de história e cultura **afro-brasileira** nas escolas; a **11.645** (2008) incluiu a **indígena**. **Lei de Cotas** (2012) nas universidades federais. **Racismo é crime** inafiançável e imprescritível (Constituição de 1988 e Lei 7.716/1989)."
+}
+],
+"Cultura e Sociedade na Idade Moderna": [
+{
+"f": "O que foram o antropocentrismo e o humanismo do Renascimento?",
+"v": "**Antropocentrismo**: o **ser humano no centro** das preocupações (em oposição ao teocentrismo medieval). **Humanismo**: valorização da razão, da capacidade humana e do estudo dos **clássicos gregos e romanos**."
+},
+{
+"f": "Qual o papel dos mecenas e quem foram artistas e cientistas renascentistas?",
+"v": "**Mecenas** eram ricos (como os **Médici** de Florença) e papas que **financiavam artistas** em troca de prestígio. Artistas: **Leonardo da Vinci, Michelangelo, Rafael**. Ciência: **Copérnico** (heliocentrismo), **Galileu**."
+},
+{
+"f": "O que criticaram Lutero e Calvino?",
+"v": "**Lutero** (1517, 95 teses) criticou a venda de **indulgências** (perdão dos pecados pago) e defendeu a salvação **pela fé** e a leitura da Bíblia por todos. **Calvino** defendeu a **predestinação**: Deus já escolheu os salvos, e o sucesso no trabalho seria um sinal disso."
+},
+{
+"f": "Qual a diferença entre Reforma e Contrarreforma?",
+"v": "**Reforma**: o rompimento protestante (luteranos, calvinistas, anglicanos). **Contrarreforma**: a reação da Igreja Católica com o **Concílio de Trento**, a ordem dos **jesuítas** (catequese, inclusive no Brasil), a **Inquisição** e o Índice de livros proibidos."
+},
+{
+"f": "Associe cada iluminista à sua ideia.",
+"v": "**Locke**: direitos naturais (vida, liberdade, propriedade). **Montesquieu**: **três poderes**. **Rousseau**: **vontade geral** e soberania do povo. **Voltaire**: **liberdade de expressão** e tolerância religiosa. **Adam Smith**: **liberalismo econômico** (\"mão invisível\" do mercado)."
+},
+{
+"f": "Como o Iluminismo se relaciona com o mundo atual?",
+"v": "Inspirou a **Independência dos EUA**, a **Revolução Francesa** e movimentos no Brasil (Inconfidência). Dele vêm a **separação dos poderes**, os **direitos individuais**, a laicidade e a ideia de governo com consentimento do povo das democracias de hoje."
+}
+],
+"Conceitos e Cultura": [
+{
+"f": "Qual a diferença entre tempo cronológico e tempo histórico?",
+"v": "**Cronológico**: o tempo do relógio e do calendário, igual para todos. **Histórico**: o ritmo das mudanças na sociedade. Braudel: **curta duração** (acontecimentos), **média** (conjunturas, ciclos econômicos) e **longa duração** (estruturas que mudam devagar, como mentalidades)."
+},
+{
+"f": "Por que a divisão Antiga/Medieval/Moderna/Contemporânea é eurocêntrica?",
+"v": "Porque os marcos são **eventos da Europa** (queda de Roma, tomada de Constantinopla, Revolução Francesa) e não servem para a história da África, da Ásia ou dos povos indígenas da América."
+},
+{
+"f": "Que perguntas fazer ao ler uma fonte histórica?",
+"v": "**Quem** produziu, **quando**, **para quem** e **por quê** (com que interesse). Toda fonte tem um ponto de vista: o historiador a **critica**, não aceita como verdade pronta."
+},
+{
+"f": "Dê exemplos de fontes históricas não escritas.",
+"v": "**Orais** (depoimentos, entrevistas), **objetos** (ferramentas, roupas, construções), **imagens** (pinturas, fotos, charges), músicas, filmes e vestígios arqueológicos."
+},
+{
+"f": "O que é anacronismo?",
+"v": "Julgar o passado **com valores e ideias de hoje**, ou colocar algo fora do seu tempo. Ex.: chamar os romanos de \"capitalistas\". Nas respostas, é preciso entender cada época pelo seu contexto."
+},
+{
+"f": "Qual a diferença entre patrimônio material e imaterial?",
+"v": "**Material**: bens concretos (prédios, cidades históricas, objetos). Ex.: o centro histórico de **Ouro Preto**. **Imaterial**: saberes, festas e modos de fazer. Ex.: o **samba de roda** do Recôncavo, o **ofício das baianas de acarajé**, o frevo."
+}
+],
+"Formação dos Estados Modernos": [
+{
+"f": "Por que rei e burguesia se aliaram no fim da Idade Média?",
+"v": "A **burguesia** queria **moeda, leis e impostos únicos** e segurança para o comércio, sem as taxas de cada senhor. O **rei** queria **dinheiro** para formar exército e burocracia e enfraquecer os senhores feudais. A aliança centralizou o poder."
+},
+{
+"f": "O que é absolutismo?",
+"v": "Regime em que o **rei concentra todos os poderes** (fazer leis, julgar, governar), sem limites. Exemplo clássico: **Luís XIV** da França, o \"Rei Sol\" (\"O Estado sou eu\")."
+},
+{
+"f": "Diferencie as ideias de Maquiavel, Hobbes e Bossuet.",
+"v": "**Maquiavel** (*O Príncipe*): política separada da moral; o governante faz o que for preciso para manter o poder. **Hobbes** (*Leviatã*): sem Estado forte, guerra de todos contra todos; as pessoas entregam a liberdade ao soberano em troca de segurança. **Bossuet**: **direito divino** dos reis (o poder vem de Deus)."
+},
+{
+"f": "Quais as práticas mercantilistas?",
+"v": "**Metalismo** (riqueza = ouro e prata), **balança comercial favorável** (exportar mais que importar), **protecionismo** (taxar importados) e **pacto colonial** (a colônia só comercia com a metrópole)."
+},
+{
+"f": "Por que Portugal foi pioneiro nas grandes navegações?",
+"v": "**Centralização política** precoce (Revolução de Avis, 1385), **burguesia** mercantil interessada, **posição geográfica** voltada para o Atlântico, conhecimento náutico (caravela, astrolábio, Escola de Sagres) e a busca de especiarias e ouro."
+},
+{
+"f": "O que foi o Tratado de Tordesilhas?",
+"v": "Acordo de **1494** entre **Portugal e Espanha** que dividiu as terras \"descobertas e a descobrir\" por uma linha a **370 léguas** a oeste de Cabo Verde: o leste para Portugal, o oeste para a Espanha."
+}
+],
+"Energia, transportes e economia global": [
+{
+"f": "Qual a diferença entre matriz energética e matriz elétrica, e como o Brasil se compara?",
+"v": "**Energética**: todas as fontes usadas (transporte, indústria, casas). **Elétrica**: só a geração de eletricidade. O Brasil tem matriz **mais renovável** que a média mundial: na elétrica, a maior parte vem de **hidrelétricas**, com eólica e solar crescendo; no mundo predominam combustíveis fósseis."
+},
+{
+"f": "Vantagens e problemas das fontes de energia.",
+"v": "**Petróleo e carvão**: muita energia e infraestrutura pronta, mas **poluem** e emitem CO₂ (efeito estufa). **Hidrelétrica**: renovável e barata, mas **alaga** áreas e desloca populações. **Nuclear**: não emite CO₂, mas tem **lixo radioativo** e risco de acidente. **Eólica e solar**: limpas, mas **intermitentes**. **Biomassa** (etanol): renovável, mas disputa terra com alimentos."
+},
+{
+"f": "Quais os impactos socioambientais das hidrelétricas?",
+"v": "**Alagamento** de florestas e terras, **remoção de populações** (ribeirinhos, indígenas), perda de biodiversidade, mudança no fluxo do rio e nos peixes e emissão de metano pela vegetação apodrecida. Ex.: **Belo Monte**."
+},
+{
+"f": "Por que o Brasil depende do transporte rodoviário e por que isso é um problema?",
+"v": "A opção pelas **rodovias** veio com a indústria automobilística (governo **JK**, anos 1950). Problema: o caminhão é **caro em longas distâncias**, gasta mais combustível, polui mais e tem mais acidentes; o país fica refém de greves de caminhoneiros."
+},
+{
+"f": "Quando ferrovias e hidrovias são mais vantajosas?",
+"v": "Para **cargas pesadas** e de **baixo valor** (grãos, minério) em **longas distâncias**: o frete por tonelada é muito mais barato e se emite menos CO₂. O custo de construção é maior no começo."
+},
+{
+"f": "Qual o papel das commodities na economia brasileira?",
+"v": "**Commodities** são produtos primários com preço mundial (soja, minério de ferro, petróleo, carne). São a maior parte da **exportação brasileira**; geram dólares, mas deixam o país **vulnerável aos preços** internacionais e pouco industrializado (reprimarização)."
+}
+],
+"Demografia": [
+{
+"f": "Qual a diferença entre país populoso e país povoado?",
+"v": "**Populoso**: tem **população absoluta** grande (muita gente no total). **Povoado**: tem **densidade demográfica** alta (muitos habitantes por km²). O Brasil é **populoso, mas pouco povoado** (área enorme)."
+},
+{
+"f": "Como se calcula o crescimento vegetativo e por que a fecundidade caiu no Brasil?",
+"v": "Crescimento vegetativo = **natalidade − mortalidade**. A fecundidade caiu (de cerca de 6 filhos por mulher nos anos 1960 para menos de 2 hoje) por causa da **urbanização**, da entrada da **mulher no mercado de trabalho**, do acesso a **métodos contraceptivos** e do custo de criar filhos."
+},
+{
+"f": "Quais as fases da transição demográfica e onde está o Brasil?",
+"v": "1) natalidade e mortalidade **altas**; 2) a mortalidade **cai** e a população cresce rápido; 3) a natalidade **cai** também; 4) as duas **baixas** e a população estabiliza e envelhece. O Brasil está **entre a 3ª e a 4ª fase**."
+},
+{
+"f": "O que mostra uma pirâmide etária envelhecida?",
+"v": "Base (jovens) **mais estreita** e topo (idosos) **mais largo**: menos nascimentos e vida mais longa. A pirâmide do Brasil está **estreitando na base e alargando no meio e no topo**."
+},
+{
+"f": "O que é bônus demográfico e qual o desafio da previdência?",
+"v": "**Bônus demográfico**: período em que há **muita gente em idade de trabalhar** e poucos dependentes, uma chance de crescer economicamente. Com o envelhecimento, há **menos contribuintes para mais aposentados**: o desafio de financiar a **previdência**."
+},
+{
+"f": "Compare as teorias de Malthus, neomalthusianos e reformistas.",
+"v": "**Malthus**: a população cresce em progressão **geométrica** e os alimentos em **aritmética**, então viria a fome. **Neomalthusianos**: países pobres são pobres porque têm muitos filhos; defendem **controle de natalidade**. **Reformistas**: é o contrário, a **pobreza causa** a alta natalidade; defendem **reformas sociais** (renda, educação)."
+},
+{
+"f": "Quais os principais fluxos migratórios do Brasil?",
+"v": "**Êxodo rural** (do campo para a cidade, sobretudo de 1950 a 1980); **Nordeste → Sudeste** (São Paulo); ida para o **Centro-Oeste e a Amazônia** (fronteira agrícola); hoje, **migração de retorno** e chegada de venezuelanos e haitianos. **Movimento pendular**: ir e voltar todo dia (casa–trabalho)."
+}
+],
+"Geopolítica e globalização": [
+{
+"f": "O que foi a Guerra Fria?",
+"v": "Disputa entre **EUA (capitalismo)** e **URSS (socialismo)** de 1947 a 1991, sem guerra direta entre os dois, mas com **corrida armamentista e espacial** e **conflitos indiretos** (Coreia, Vietnã, Cuba, Afeganistão). Fim: **queda do Muro de Berlim (1989)** e **fim da URSS (1991)**."
+},
+{
+"f": "Diferencie ordem bipolar, unipolar e multipolar.",
+"v": "**Bipolar**: dois polos de poder (EUA e URSS, na Guerra Fria). **Unipolar**: um só polo, os EUA, na década de 1990. **Multipolar**: vários polos (EUA, China, União Europeia, Rússia, Índia), com o peso de grupos como os **BRICS**."
+},
+{
+"f": "Qual a base técnica da globalização e o papel das transnacionais?",
+"v": "Base: o **meio técnico-científico-informacional** (internet, satélites, transportes rápidos, contêineres). As **transnacionais** espalham a produção pelo mundo, buscando mão de obra barata, incentivos fiscais e mercados."
+},
+{
+"f": "Cite blocos econômicos e organismos internacionais.",
+"v": "Blocos: **União Europeia** (mercado comum e euro), **Mercosul** (Brasil, Argentina, Uruguai, Paraguai), **USMCA** (antigo Nafta), APEC. Organismos: **ONU** (paz), **OMC** (regras do comércio), **FMI** (empréstimos e estabilidade financeira), Banco Mundial."
+},
+{
+"f": "Por que se diz que a globalização tem efeitos desiguais (Milton Santos)?",
+"v": "Milton Santos falou em três globalizações: como **fábula** (a promessa de um mundo integrado para todos), como **perversidade** (desemprego, desigualdade, exclusão de quem não tem acesso) e como **possibilidade** (usar a técnica para uma globalização mais humana)."
+},
+{
+"f": "Que conflitos e questões atuais aparecem nas provas?",
+"v": "**Rússia x Ucrânia**, **Israel x Palestina**, guerras na Síria e no Sudão, tensões entre **China e EUA**. E a crise dos **refugiados** (pessoas que fogem de guerra e perseguição), protegidos pelo princípio de não devolução."
+}
+],
+"Urbanização e problemas urbanos": [
+{
+"f": "Por que a urbanização brasileira foi tão rápida?",
+"v": "Pela **industrialização** concentrada no Sudeste e pelo **êxodo rural** (mecanização do campo e concentração de terras), sobretudo entre 1950 e 1980. Em poucas décadas o Brasil passou de rural a mais de **80% urbano**, sem planejamento."
+},
+{
+"f": "Defina metrópole, conurbação, megalópole e região metropolitana.",
+"v": "**Metrópole**: cidade grande que comanda uma região. **Conurbação**: cidades que **cresceram até se juntar**. **Megalópole**: união de **metrópoles** (ex.: eixo Rio–São Paulo). **Região metropolitana**: área oficial (definida por lei) com a metrópole e os municípios ligados a ela."
+},
+{
+"f": "O que é segregação socioespacial e periferização?",
+"v": "**Segregação socioespacial**: separação dos grupos sociais no espaço da cidade (ricos em áreas com infraestrutura, pobres longe dela). **Periferização**: os pobres empurrados para as **bordas**, longe do trabalho e dos serviços, em loteamentos e favelas."
+},
+{
+"f": "O que são especulação imobiliária, gentrificação e o Estatuto da Cidade?",
+"v": "**Especulação**: manter terrenos vazios esperando valorizar. **Gentrificação**: um bairro popular é revitalizado e **os moradores pobres são expulsos** pela alta dos preços. **Estatuto da Cidade** (2001): exige **plano diretor** e defende a **função social da propriedade** urbana (IPTU progressivo para imóveis vazios)."
+},
+{
+"f": "Por que as enchentes urbanas aumentam?",
+"v": "A **impermeabilização do solo** (asfalto e concreto) impede a água de infiltrar; somam-se rios canalizados, ocupação das **várzeas** e lixo nos bueiros. A água escoa de uma vez e alaga."
+},
+{
+"f": "Quais os problemas de mobilidade urbana?",
+"v": "Congestionamentos, transporte público **caro e lotado**, poluição e longas viagens no **movimento pendular** (ir e voltar todo dia entre a periferia, onde se mora, e o centro, onde se trabalha). Soluções: priorizar transporte coletivo, metrô, corredores de ônibus, ciclovias."
+}
+],
+"Recursos naturais e impactos ambientais": [
+{
+"f": "Qual a diferença entre recursos renováveis e não renováveis?",
+"v": "**Renováveis**: se recompõem em pouco tempo (sol, vento, água, florestas manejadas), se usados com cuidado. **Não renováveis**: levam milhões de anos para se formar e acabam (**petróleo, carvão, minérios**)."
+},
+{
+"f": "Diferencie efeito estufa, buraco na camada de ozônio e chuva ácida.",
+"v": "**Efeito estufa** (intensificado): gases como **CO₂ e metano** prendem calor → aquecimento global. **Buraco no ozônio**: destruição da camada que filtra os raios UV, pelos **CFCs** (aerossóis, geladeiras antigas). **Chuva ácida**: **óxidos de enxofre e nitrogênio** (queima de combustíveis) reagem com a água da chuva."
+},
+{
+"f": "O que são ilha de calor e inversão térmica?",
+"v": "**Ilha de calor**: o centro das cidades fica **mais quente** que a periferia (asfalto, concreto, pouca vegetação). **Inversão térmica**: no inverno, uma camada de **ar frio fica embaixo** do ar quente e prende a poluição perto do chão (piora em São Paulo)."
+},
+{
+"f": "O que são eutrofização e assoreamento?",
+"v": "**Eutrofização**: excesso de **nutrientes** (esgoto, fertilizantes) faz as algas se multiplicarem; quando morrem, as bactérias consomem o **oxigênio** e os peixes morrem. **Assoreamento**: **acúmulo de sedimentos** no fundo do rio, causado pela retirada da **mata ciliar** e pela erosão."
+},
+{
+"f": "Associe cada acordo ambiental ao seu tema.",
+"v": "**Montreal** (1987): banir os **CFCs** (camada de ozônio). **Rio-92 (Eco-92)**: Agenda 21, desenvolvimento sustentável. **Kyoto** (1997): metas de redução de gases para os **países ricos**. **Paris** (2015): **todos os países** com metas para limitar o aquecimento a bem menos de 2 °C."
+},
+{
+"f": "O que é desenvolvimento sustentável?",
+"v": "Atender às necessidades de hoje **sem comprometer as gerações futuras** (Relatório Brundtland, 1987). Exemplos de solução: reflorestar a mata ciliar, tratar esgoto, energia renovável, reciclagem, transporte coletivo, manejo florestal."
+}
+],
+"Industrialização e revoluções industriais": [
+{
+"f": "Associe cada revolução industrial à sua energia e tecnologia.",
+"v": "**1ª** (séc. XVIII, Inglaterra): **carvão e máquina a vapor**, têxteis. **2ª** (fim do séc. XIX): **eletricidade e petróleo**, aço, química, automóvel. **3ª** (a partir de 1970): **informática**, robótica, telecomunicações. (Fala-se hoje numa 4ª: internet das coisas, IA.)"
+},
+{
+"f": "O que é o taylorismo?",
+"v": "Organização \"científica\" do trabalho (Frederick Taylor): **cronometrar** cada tarefa, dividir o trabalho em movimentos simples e **separar quem planeja de quem executa**, para aumentar a produtividade."
+},
+{
+"f": "O que é o fordismo?",
+"v": "Modelo de Henry Ford: **linha de montagem** (a esteira leva a peça ao trabalhador), **produção em massa** de produtos padronizados, grandes **estoques**, trabalho repetitivo e especializado, salários mais altos para criar consumidores."
+},
+{
+"f": "O que é o toyotismo?",
+"v": "Modelo japonês (Toyota): **just in time** (produzir só o que foi vendido, **estoque mínimo**), trabalhador **polivalente** (faz várias funções), controle de qualidade, **terceirização** e produção flexível."
+},
+{
+"f": "Como diferenciar fordismo e toyotismo numa descrição de fábrica?",
+"v": "Se há **estoque grande**, produto padronizado e cada um faz uma tarefa só: **fordismo**. Se produz **sob demanda**, com estoque baixo, equipes **multifuncionais** e terceirizadas: **toyotismo**."
+},
+{
+"f": "O que são desemprego estrutural, precarização e uberização?",
+"v": "**Desemprego estrutural**: vagas que **somem pela tecnologia** (automação), não voltam com a economia. **Precarização**: trabalho sem direitos, temporário, mal pago. **Uberização**: trabalho por **aplicativo**, sem vínculo, em que o trabalhador arca com custos e riscos."
+},
+{
+"f": "Quais os fatores de localização industrial?",
+"v": "**Matéria-prima**, **mão de obra** (barata ou qualificada), **mercado consumidor**, **energia**, **transporte** e infraestrutura, **incentivos fiscais** e legislação. A desconcentração industrial no Brasil seguiu incentivos e salários menores."
+}
+],
+"Agropecuária e indústria no Brasil": [
+{
+"f": "Por que a terra no Brasil é tão concentrada?",
+"v": "Origem nas **sesmarias** e no **latifúndio** colonial, reforçada pela **Lei de Terras (1850)**, que só permitia comprar terra, e pela modernização do campo, que favoreceu os grandes. Poucos proprietários têm a maior parte das terras."
+},
+{
+"f": "O que são grilagem, reforma agrária e função social da terra?",
+"v": "**Grilagem**: apropriação ilegal de terras públicas com **documentos falsos**. **Reforma agrária**: **redistribuir** terras improdutivas para quem trabalha nelas. **Função social**: pela Constituição, a terra deve ser **produtiva**, respeitar o ambiente e as leis trabalhistas, ou pode ser desapropriada."
+},
+{
+"f": "O que foi a Revolução Verde e quais seus efeitos?",
+"v": "Modernização agrícola a partir dos anos 1950–60: **sementes selecionadas, fertilizantes, agrotóxicos e máquinas**. Positivo: **aumentou muito a produtividade**. Negativo: **dependência de insumos** caros, poluição e envenenamento, êxodo rural e concentração de terras."
+},
+{
+"f": "Por onde avançou a fronteira agrícola?",
+"v": "Do Sul e Sudeste para o **Cerrado** (Centro-Oeste), depois para o **MATOPIBA** (Maranhão, Tocantins, Piauí, Bahia) e para a borda da **Amazônia** (\"arco do desmatamento\"), sobretudo com **soja** e gado."
+},
+{
+"f": "Compare agronegócio e agricultura familiar.",
+"v": "**Agronegócio**: grandes propriedades, mecanizado, produz **commodities para exportar** (soja, milho, carne). **Agricultura familiar**: pequenas propriedades, trabalho da família, produz boa parte dos **alimentos da mesa** do brasileiro (feijão, mandioca, hortaliças, leite)."
+},
+{
+"f": "Quais as fases da industrialização brasileira?",
+"v": "**Vargas** (anos 1930–50): indústria de **base estatal** (CSN, Petrobras). **JK** (1956–61): Plano de Metas, entrada do **capital estrangeiro** (automóveis). **Ditadura**: \"milagre\", grandes obras, dívida. Depois: **desconcentração** do eixo São Paulo para o interior e outras regiões."
+}
+],
+"Cartografia e leitura de mapas": [
+{
+"f": "Como usar a escala numérica para achar distâncias reais?",
+"v": "Na escala **1:100.000**, 1 cm no mapa = 100.000 cm no real = **1 km**. Multiplique a medida do mapa pelo denominador e converta. Ex.: 3 cm em 1:500.000 = 1.500.000 cm = **15 km**."
+},
+{
+"f": "Qual a diferença entre escala grande e escala pequena?",
+"v": "**Escala grande**: denominador **pequeno** (1:1.000), mostra **área pequena com muito detalhe** (planta de bairro). **Escala pequena**: denominador **grande** (1:50.000.000), mostra **área grande com pouco detalhe** (mapa-múndi). A pegadinha: escala grande = área pequena."
+},
+{
+"f": "O que são latitude, longitude, paralelos e meridianos?",
+"v": "**Paralelos**: linhas horizontais (o Equador é o 0°). **Latitude**: distância em graus ao norte ou sul do **Equador** (0° a 90°). **Meridianos**: linhas de polo a polo (Greenwich é o 0°). **Longitude**: distância a leste ou oeste de **Greenwich** (0° a 180°)."
+},
+{
+"f": "Como calcular a diferença de horário entre dois lugares?",
+"v": "A Terra gira **360° em 24 h**: **15° = 1 hora**. Divida a diferença de longitude por 15. Indo para o **leste, a hora é mais tarde** (soma); para o oeste, mais cedo (subtrai)."
+},
+{
+"f": "Compare as projeções de Mercator e de Peters.",
+"v": "**Mercator**: conserva as **formas** (conforme), boa para navegação, mas **aumenta as áreas perto dos polos** (Europa e Groenlândia parecem enormes): visão eurocêntrica. **Peters**: conserva as **áreas** (equivalente), distorce as formas e mostra o tamanho real da África e da América do Sul."
+},
+{
+"f": "Para que servem GPS, satélites e SIG?",
+"v": "**GPS**: localização por satélites (coordenadas). **Sensoriamento remoto** por satélites: imagens para monitorar desmatamento, queimadas, safra, cidades. **SIG** (Sistema de Informações Geográficas): cruzar dados em camadas de mapas para planejar."
+}
+],
+"Clima, vegetação e relevo do Brasil": [
+{
+"f": "Qual a diferença entre tempo e clima, e quais os fatores climáticos?",
+"v": "**Tempo**: condição da atmosfera **agora** (vai chover hoje). **Clima**: o padrão de **muitos anos** num lugar. Fatores: **latitude**, **altitude**, **maritimidade/continentalidade**, massas de ar, correntes marítimas, relevo e vegetação."
+},
+{
+"f": "Como identificar os climas do Brasil num climograma?",
+"v": "**Equatorial**: quente e chuvoso o ano todo (Amazônia). **Tropical**: verão chuvoso e inverno seco. **Semiárido**: quente, **pouca chuva e mal distribuída** (Sertão). **Subtropical**: chuva bem distribuída e **inverno frio** (Sul). **Tropical de altitude**: temperaturas mais amenas (serras do Sudeste)."
+},
+{
+"f": "Qual a diferença entre agentes internos e externos do relevo?",
+"v": "**Internos** (endógenos), de dentro da Terra: **tectonismo, vulcanismo, terremotos**, que **formam** o relevo. **Externos** (exógenos): **intemperismo** (rocha se decompõe), **erosão** e sedimentação, por chuva, vento, rios e seres vivos, que **modelam** o relevo."
+},
+{
+"f": "Caracterize os seis biomas do Brasil e a principal ameaça de cada.",
+"v": "**Amazônia** (floresta úmida; desmatamento, garimpo). **Cerrado** (savana, \"berço das águas\"; soja e gado). **Mata Atlântica** (litoral; cidades, a mais devastada). **Caatinga** (semiárido; desertificação). **Pampa** (campos do Sul; monocultura e pastagem). **Pantanal** (maior planície alagável; queimadas e pecuária)."
+},
+{
+"f": "Por que a Mata Atlântica é o bioma mais devastado?",
+"v": "Fica no **litoral**, onde a ocupação começou em 1500: **pau-brasil**, cana, café e depois as **maiores cidades** e indústrias. Restam cerca de **12% da cobertura original**, e nela vive a maior parte da população."
+},
+{
+"f": "Cite as principais bacias hidrográficas e o Aquífero Guarani.",
+"v": "**Amazônica** (maior do mundo em volume), **Tocantins-Araguaia**, **São Francisco** (\"rio da integração nacional\", atravessa o semiárido) e **Paraná** (maior potencial hidrelétrico aproveitado, Itaipu). **Aquífero Guarani**: grande reserva de **água subterrânea** sob Brasil, Argentina, Paraguai e Uruguai."
+}
+],
+"Existencialismo, marxismo, niilismo": [
+{
+"f": "O que são materialismo histórico e luta de classes em Marx?",
+"v": "**Materialismo histórico**: a história é movida pelas **condições materiais** (como a sociedade produz), não pelas ideias. **Luta de classes**: em cada época, uma classe dona dos meios de produção explora outra (senhor x escravo, burguesia x proletariado): \"a história de toda sociedade é a história da luta de classes\"."
+},
+{
+"f": "O que são mais-valia, alienação e ideologia em Marx?",
+"v": "**Mais-valia**: o valor que o trabalhador produz **além do que recebe** de salário, apropriado pelo capitalista. **Alienação**: o trabalhador não se reconhece no que produz nem controla o próprio trabalho. **Ideologia**: ideias da classe dominante que **escondem a exploração** e parecem naturais."
+},
+{
+"f": "O que Nietzsche quis dizer com \"Deus está morto\", niilismo e transvaloração?",
+"v": "**\"Deus está morto\"**: a fé deixou de sustentar os valores da cultura ocidental. **Niilismo**: a sensação de que nada tem sentido depois disso. **Transvaloração**: criar **novos valores**, afirmando a vida, em vez dos valores cristãos de submissão (\"moral de rebanho\"); o ideal do **além-do-homem**."
+},
+{
+"f": "O que significam \"a existência precede a essência\" e \"condenado a ser livre\" (Sartre)?",
+"v": "O ser humano **primeiro existe** e só depois **se define pelas escolhas**: não há natureza humana pronta. Estamos **\"condenados a ser livres\"**: não escolhemos ser livres, mas somos sempre **responsáveis** pelo que fazemos (não dá para culpar Deus ou a natureza)."
+},
+{
+"f": "Explique \"Ninguém nasce mulher: torna-se mulher\" (Simone de Beauvoir).",
+"v": "Em *O Segundo Sexo* (1949): ser mulher, no sentido do papel social, **não é natural nem biológico**, mas **construído pela cultura** e pela educação, que coloca a mulher como \"o outro\" do homem. A frase apareceu num tema famoso do ENEM 2015."
+},
+{
+"f": "O que é a indústria cultural (Adorno e Horkheimer)?",
+"v": "A produção de cultura **como mercadoria**, em série (cinema, música, TV), para **vender e entreter**. Ela padroniza gostos, transforma o público em consumidor passivo e **reduz o pensamento crítico**, reforçando a ordem estabelecida. Escola de Frankfurt."
+},
+{
+"f": "O que Foucault e Bauman trazem para pensar a sociedade atual?",
+"v": "**Foucault**: o **poder disciplinar** está espalhado em instituições (escola, prisão, hospital, quartel) que **vigiam e normalizam** os corpos; a imagem do **panóptico**. **Bauman**: **modernidade líquida**, relações, empregos e identidades frágeis e passageiros, marcados pelo consumo."
+}
+],
+"Pré-socráticos e Sócrates": [
+{
+"f": "Qual foi a virada que Sócrates e os sofistas trouxeram para a filosofia?",
+"v": "Os pré-socráticos perguntavam sobre a **natureza** (a origem do mundo). Com a democracia de Atenas, o foco passou para o **ser humano e a vida na pólis**: ética, política, o que é justo e o que é virtude."
+},
+{
+"f": "Quem eram os sofistas e o que dizia Protágoras?",
+"v": "**Sofistas** eram professores pagos de **retórica** (a arte de convencer), úteis na democracia de Atenas. **Protágoras**: \"o **homem é a medida** de todas as coisas\": **relativismo**, a verdade depende de quem vê. Sócrates e Platão os criticavam por vender conhecimento e não buscar a verdade."
+},
+{
+"f": "O que significam \"só sei que nada sei\" e \"conhece-te a ti mesmo\"?",
+"v": "**\"Só sei que nada sei\"**: reconhecer a própria ignorância é o **começo da sabedoria**; quem acha que sabe não busca. **\"Conhece-te a ti mesmo\"** (inscrição do templo de Delfos): o caminho da filosofia passa pelo exame de si e da própria alma."
+},
+{
+"f": "Quais as duas etapas do método socrático?",
+"v": "**Ironia**: com perguntas, Sócrates mostra que o interlocutor **não sabe o que acha que sabe** (desmonta as certezas). **Maiêutica** (\"parto\" das ideias): com novas perguntas, ajuda a pessoa a **chegar sozinha** a um conceito melhor."
+},
+{
+"f": "O que quer dizer \"virtude é conhecimento\" para Sócrates?",
+"v": "Ninguém faz o mal **sabendo** que é mal: o erro vem da **ignorância**. Quem conhece de verdade o bem age bem. Por isso educar e examinar a vida é o caminho da virtude: \"uma vida sem exame não vale a pena ser vivida\"."
+},
+{
+"f": "Por que Sócrates foi condenado e por que não fugiu?",
+"v": "Foi acusado de **não respeitar os deuses da cidade** e de **corromper a juventude** (399 a.C.) e condenado a beber **cicuta**. Não fugiu porque fugir seria **desrespeitar as leis** de Atenas, que ele defendeu a vida toda, e trair a coerência entre o que pensava e fazia."
+}
+],
+"Filosofia Pré-Socrática": [
+{
+"f": "O que é a arché e por que os pré-socráticos são chamados filósofos da natureza?",
+"v": "**Arché** é o **princípio** de todas as coisas (aquilo de que tudo vem). Eles buscavam explicar a origem e as mudanças da **natureza (physis)** pela **razão**, e não pelos mitos."
+},
+{
+"f": "Associe cada pré-socrático à sua arché.",
+"v": "**Tales**: **água**. **Anaxímenes**: **ar**. **Heráclito**: **fogo** (e o devir). **Pitágoras**: os **números**. Anaximandro: o **ápeiron** (o indeterminado). Empédocles: os **quatro elementos** (terra, água, ar e fogo)."
+},
+{
+"f": "O que é o devir de Heráclito?",
+"v": "Tudo está em **constante mudança**, e a realidade é o fluxo dos contrários (dia e noite, vida e morte). Imagem: \"**ninguém se banha duas vezes no mesmo rio**\", porque o rio e a pessoa já mudaram."
+},
+{
+"f": "O que defendia Parmênides?",
+"v": "O **ser é, e o não ser não é**: a realidade verdadeira é **única, imóvel e eterna**. A **mudança** que vemos é **ilusão dos sentidos**; só a **razão** alcança o ser. É o oposto de Heráclito."
+},
+{
+"f": "O que é o atomismo de Demócrito?",
+"v": "Tudo é formado por **átomos** (partículas **indivisíveis**, pequenas demais para ver) que se movem no **vazio** e se combinam. As coisas mudam porque os átomos se juntam e se separam: uma explicação **materialista** do mundo."
+},
+{
+"f": "Como Platão tentou conciliar Heráclito e Parmênides?",
+"v": "Dividiu a realidade em dois: o **mundo sensível**, das coisas que **mudam** (como Heráclito dizia), e o **mundo inteligível** das **Ideias**, eternas e imutáveis (como Parmênides dizia), que só a razão conhece."
+}
+],
+"Ética e moral": [
+{
+"f": "Qual a diferença entre ética e moral?",
+"v": "**Moral**: o conjunto de **regras e costumes** de um grupo, numa época (o que se deve fazer). **Ética**: a **reflexão filosófica** sobre essas regras: por que algo é certo, se a regra é justa."
+},
+{
+"f": "Qual a diferença entre autonomia e heteronomia?",
+"v": "**Autonomia**: dar a si mesmo a lei, agir pela **própria razão**. **Heteronomia**: agir por uma lei **vinda de fora** (medo de castigo, pressão do grupo, ordem de alguém). Para Kant, só a ação autônoma tem valor moral."
+},
+{
+"f": "O que é a ética das virtudes de Aristóteles?",
+"v": "O fim da vida é a **felicidade (eudaimonia)**, alcançada vivendo segundo a **virtude**. Virtude é **hábito** (pratica-se até virar caráter) e é o **justo meio** entre dois extremos (coragem: entre a covardia e a temeridade)."
+},
+{
+"f": "Diferencie epicurismo e estoicismo.",
+"v": "**Epicurismo**: a felicidade é o **prazer**, entendido como **ausência de dor e de perturbação** (ataraxia), com prazeres simples e amizade. **Estoicismo**: viver **segundo a razão e a natureza**, aceitar o que não depende de nós e não se deixar dominar pelas paixões (apatia)."
+},
+{
+"f": "Compare a ética de Kant e o utilitarismo.",
+"v": "**Kant** (deontologia): vale a **intenção** e o **dever**; a ação é moral se segue uma regra que poderia valer para todos (**imperativo categórico**), não importa o resultado. **Utilitarismo** (Bentham, Mill): vale a **consequência**; certo é o que gera **a maior felicidade para o maior número**."
+},
+{
+"f": "O que é a banalidade do mal (Hannah Arendt)?",
+"v": "Ao acompanhar o julgamento do nazista **Eichmann**, Arendt viu um burocrata comum, não um monstro: ele fez o mal **cumprindo ordens, sem pensar**. O mal pode ser praticado por pessoas comuns quando elas **abrem mão de pensar e julgar**."
+},
+{
+"f": "O que é a ética da responsabilidade de Hans Jonas e o que é bioética?",
+"v": "Com o poder da técnica, nossas ações afetam o **futuro e a natureza**: \"aja de modo que os efeitos da sua ação sejam compatíveis com a permanência de uma vida humana autêntica na Terra\". **Bioética** discute esses limites: clonagem, eutanásia, transgênicos, pesquisa com células-tronco, aborto."
+}
+],
+"Filosofia moderna (Descartes, Kant, Rousseau)": [
+{
+"f": "O que é a dúvida metódica e o \"penso, logo existo\"?",
+"v": "**Descartes** decide **duvidar de tudo** que não seja absolutamente certo (os sentidos enganam, posso estar sonhando). Sobra uma certeza: enquanto duvido, **penso**; e se penso, **existo**: \"**cogito, ergo sum**\". É o ponto de partida seguro do conhecimento."
+},
+{
+"f": "Diferencie racionalismo e empirismo.",
+"v": "**Racionalismo** (Descartes): o conhecimento seguro vem da **razão**; existem **ideias inatas**. **Empirismo**: o conhecimento vem da **experiência** dos sentidos. **Locke**: a mente nasce como **tábula rasa** (folha em branco). **Hume**: a causalidade é só **hábito** (vemos algo acontecer depois de outro e esperamos que se repita)."
+},
+{
+"f": "Como Kant une razão e experiência?",
+"v": "O conhecimento **começa com a experiência**, mas é **organizado pela razão** com estruturas que já temos (espaço, tempo, categorias como causa). Conhecemos as coisas como **aparecem para nós (fenômeno)**, não como são em si. É a \"revolução copernicana\" de Kant."
+},
+{
+"f": "O que são o imperativo categórico, agir por dever e o esclarecimento em Kant?",
+"v": "**Imperativo categórico**: \"aja de modo que a regra da sua ação possa valer como **lei universal**\" e trate as pessoas sempre como **fim, nunca só como meio**. Agir **por dever** (não por interesse) é o que dá valor moral. **Esclarecimento**: sair da **menoridade**, \"ousar saber\", pensar por si mesmo."
+},
+{
+"f": "Compare o estado de natureza em Hobbes, Locke e Rousseau.",
+"v": "**Hobbes**: \"**guerra de todos contra todos**\", o homem é lobo do homem. **Locke**: as pessoas já têm **direitos naturais** (vida, liberdade, propriedade), mas falta um juiz imparcial. **Rousseau**: o homem nasce **bom** (\"bom selvagem\"); a **sociedade e a propriedade privada** o corrompem."
+},
+{
+"f": "O que são o Leviatã de Hobbes, o direito de resistência de Locke e a vontade geral de Rousseau?",
+"v": "**Leviatã**: Estado **forte e absoluto**, a quem todos entregam a liberdade em troca de segurança. **Locke**: o governo existe para proteger os direitos; se os violar, o povo tem **direito de resistir** (base do liberalismo). **Rousseau**: o soberano é o **povo**, e a lei deve expressar a **vontade geral** (o bem comum)."
+}
+],
+"Conhecimentos Gerais Antigos (Filosofia)": [
+{
+"f": "Qual a diferença entre mito e logos?",
+"v": "**Mito**: narrativa **sagrada**, passada pela **tradição**, explica o mundo pela ação de deuses e não é questionada. **Logos**: explicação pela **razão**, que pode ser **criticada e discutida** com argumentos."
+},
+{
+"f": "Por que a filosofia nasceu na Grécia?",
+"v": "Pela **pólis** e o debate público (política, assembleias), pelo **comércio** e o contato com outros povos, pela **escrita** alfabética e pelo tempo livre de uma elite. Por volta do século VI a.C., nas colônias gregas da Jônia (Mileto)."
+},
+{
+"f": "O que é o espanto como começo da filosofia?",
+"v": "Para Platão e Aristóteles, a filosofia começa com o **espanto (thaumazein)**: a admiração diante do que parecia óbvio, que leva a **perguntar** por que as coisas são como são."
+},
+{
+"f": "Quais as áreas da filosofia?",
+"v": "**Metafísica** (o ser, a realidade), **epistemologia** (o conhecimento), **ética** (a ação e os valores), **política** (o poder e a vida em comum), **estética** (o belo e a arte) e **lógica** (as regras do raciocínio correto)."
+},
+{
+"f": "Diferencie senso comum, ciência e filosofia.",
+"v": "**Senso comum**: saber do dia a dia, prático, sem método nem crítica. **Ciência**: conhecimento com **método**, teste e experiência, sobre uma parte da realidade. **Filosofia**: reflexão **crítica e radical** sobre os fundamentos, inclusive os da própria ciência."
+},
+{
+"f": "Por que mito não é simplesmente mentira?",
+"v": "O mito tem **função**: dá **sentido** ao mundo, organiza valores, une a comunidade e transmite a tradição. Não pretende ser prova científica; é outra forma de explicar a realidade."
+}
+],
+"Platão e Aristóteles": [
+{
+"f": "O que é a Teoria das Ideias de Platão?",
+"v": "Há dois mundos: o **sensível**, das coisas materiais, que **mudam** e só dão **opinião (doxa)**; e o **inteligível**, das **Ideias** perfeitas e eternas (o Belo, o Justo), que dão o **conhecimento verdadeiro (episteme)** pela razão."
+},
+{
+"f": "O que é a Alegoria da Caverna?",
+"v": "Prisioneiros acorrentados veem só **sombras** na parede e as tomam pela realidade. Um se liberta, sai, vê o **sol** (a verdade) e volta para libertar os outros, que não acreditam nele. Sombras = **mundo sensível**, opiniões; saída = **filosofia**. Hoje: fake news, bolhas das redes, aparências."
+},
+{
+"f": "Como seria a cidade ideal de Platão?",
+"v": "Na *República*, cada um faz o que sua alma tem de melhor: **produtores** (desejo), **guardiões/soldados** (coragem) e **governantes** (razão). Quem deve governar é o **rei-filósofo**, que conhece o Bem. Justiça é cada parte cumprir sua função."
+},
+{
+"f": "Por que Aristóteles rejeita os dois mundos de Platão?",
+"v": "Para ele a essência **está nas próprias coisas**, não num mundo separado. O conhecimento **começa pelos sentidos** e pela observação, e a razão tira o geral a partir dos casos particulares."
+},
+{
+"f": "O que são ato e potência e o silogismo?",
+"v": "**Potência**: o que algo **pode vir a ser** (a semente é árvore em potência). **Ato**: o que já **é** (a árvore). A mudança é a passagem da potência ao ato. **Silogismo**: raciocínio lógico com duas premissas e uma conclusão: \"Todo homem é mortal; Sócrates é homem; logo, Sócrates é mortal\"."
+},
+{
+"f": "Como é a ética de Aristóteles?",
+"v": "O fim da vida é a **felicidade (eudaimonia)**. Ela vem da **virtude**, que é **hábito** (aprende-se praticando) e consiste no **justo meio** entre o excesso e a falta."
+},
+{
+"f": "O que significa \"o homem é um animal político\"?",
+"v": "O ser humano só se realiza **vivendo na pólis**, em comunidade, porque tem a **palavra (logos)** para discutir o justo e o injusto. Quem vive fora da cidade \"ou é um deus ou é uma besta\"."
+}
+],
+"Filosofia medieval (Santo Agostinho e Tomás de Aquino)": [
+{
+"f": "Qual o problema central da filosofia medieval?",
+"v": "**Conciliar fé e razão**: usar a filosofia grega para entender e defender as verdades do cristianismo."
+},
+{
+"f": "Diferencie patrística e escolástica.",
+"v": "**Patrística** (séculos II a VIII): padres da Igreja; o principal é **Santo Agostinho**, influenciado por **Platão**. **Escolástica** (séculos IX a XIV): nas escolas e universidades; o principal é **Tomás de Aquino**, influenciado por **Aristóteles**."
+},
+{
+"f": "O que é a iluminação divina e o \"creio para compreender\" de Agostinho?",
+"v": "A verdade está em **Deus**, que **ilumina** a mente humana para que conheça (adaptação das Ideias de Platão). **\"Creio para compreender\"**: a **fé vem antes** e guia a razão."
+},
+{
+"f": "Como Agostinho explica o mal e o livre-arbítrio?",
+"v": "O **mal não é uma coisa criada** por Deus: é **ausência do bem**. O mal moral vem do **livre-arbítrio** humano, quando a pessoa usa a liberdade para se afastar de Deus."
+},
+{
+"f": "Como Tomás de Aquino concilia fé e razão?",
+"v": "Fé e razão **não se contradizem**, porque as duas vêm de Deus. A **razão** chega a muitas verdades sozinha (inclusive a existência de Deus); a **fé** completa com o que a razão não alcança (a Trindade). A filosofia é \"serva da teologia\"."
+},
+{
+"f": "Qual a ideia geral das cinco vias de Tomás de Aquino?",
+"v": "Provar a existência de Deus **a partir do mundo** observado: tudo o que se move foi movido por algo; toda causa tem uma causa anterior. Não dá para voltar ao infinito, então existe um **primeiro motor**, uma **causa primeira**, um ser necessário: Deus."
+}
+],
+"Estratificação social e desigualdade": [
+{
+"f": "Diferencie castas, estamentos e classes sociais.",
+"v": "**Castas**: posição definida pelo **nascimento e pela religião**, sem mobilidade (Índia tradicional). **Estamentos**: camadas da sociedade feudal (clero, nobreza, servos), com **pouquíssima mobilidade**, ligadas à honra e à tradição. **Classes**: sociedade capitalista, definidas pela **economia**, com mobilidade **possível**."
+},
+{
+"f": "Compare a visão de classe de Marx e de Weber.",
+"v": "**Marx**: classe é definida pela relação com os **meios de produção** (burguesia, que é dona, x proletariado, que vende a força de trabalho). **Weber**: a desigualdade tem três dimensões: **classe** (econômica), **status** (prestígio) e **partido** (poder político)."
+},
+{
+"f": "O que são capital cultural e social, e como a escola reproduz a desigualdade (Bourdieu)?",
+"v": "**Capital cultural**: saberes, gosto, modo de falar e diplomas herdados da família. **Capital social**: a rede de **contatos**. A escola cobra e premia o capital cultural das classes altas como se fosse \"dom\", e assim **reproduz a desigualdade** parecendo neutra."
+},
+{
+"f": "Diferencie mobilidade vertical, horizontal e intergeracional.",
+"v": "**Vertical**: **subir ou descer** de posição social. **Horizontal**: **mudar** de ocupação ou lugar **sem mudar de nível**. **Intergeracional**: a diferença de posição **entre pais e filhos**."
+},
+{
+"f": "O que medem o índice de Gini e o IDH?",
+"v": "**Gini**: a **desigualdade de renda**, de **0** (todos iguais) a **1** (um tem tudo); o Brasil é um dos mais desiguais do mundo. **IDH**: o desenvolvimento humano, juntando **renda, educação e expectativa de vida** (de 0 a 1)."
+},
+{
+"f": "Como raça, gênero e região se cruzam na desigualdade brasileira?",
+"v": "As desigualdades se **somam** (**interseccionalidade**): **mulheres negras** estão na base da renda; pessoas negras ganham menos que brancas com a mesma escolaridade; o **Norte e o Nordeste** têm indicadores piores que o Sul e o Sudeste."
+},
+{
+"f": "Por que a ideia de meritocracia pura é criticada?",
+"v": "Ela supõe que **todos partem do mesmo ponto**, e que o resultado depende só do esforço. Na prática, **origem familiar, renda, escola, raça e capital cultural** pesam muito; ignorar isso justifica a desigualdade como se fosse \"merecida\"."
+}
+],
+"Surgimento da Sociologia": [
+{
+"f": "Em que contexto a Sociologia surgiu?",
+"v": "No século XIX, com as mudanças trazidas pela **Revolução Industrial** (cidades, fábricas, miséria operária) e pela **Revolução Francesa** (fim da ordem tradicional), apoiadas na razão do **Iluminismo**. Era preciso entender uma sociedade em crise."
+},
+{
+"f": "O que é o positivismo de Comte?",
+"v": "**Auguste Comte** queria estudar a sociedade com o **método das ciências naturais** (observação, leis), criando uma \"física social\". O conhecimento \"positivo\" é o científico, e a ciência garantiria a **ordem e o progresso**."
+},
+{
+"f": "Qual a lei dos três estados de Comte?",
+"v": "A humanidade passaria por três estados de conhecimento: **teológico** (explica tudo por deuses), **metafísico** (por ideias abstratas) e **positivo** (pela **ciência**, o mais avançado)."
+},
+{
+"f": "Por que a bandeira do Brasil tem \"Ordem e Progresso\"?",
+"v": "O lema vem do **positivismo** de Comte (\"o amor por princípio, a ordem por base e o progresso por fim\"), muito influente entre os militares e republicanos que proclamaram a **República (1889)**."
+},
+{
+"f": "O que é desnaturalizar e estranhar o familiar?",
+"v": "**Desnaturalizar**: perceber que o que parece \"natural\" (papéis de gênero, desigualdade, costumes) foi **construído pela sociedade** e pode mudar. **Estranhar o familiar**: olhar o cotidiano como se fosse novo, para enxergar o que passa despercebido."
+},
+{
+"f": "O que é a imaginação sociológica (Wright Mills)?",
+"v": "A capacidade de **ligar a vida pessoal às estruturas sociais**: entender que um problema individual (como o desemprego) muitas vezes é um **problema público**, ligado à economia e à história."
+}
+],
+"Trabalho e produção": [
+{
+"f": "Como Marx, Durkheim e Weber veem o trabalho?",
+"v": "**Marx**: no capitalismo o trabalho gera **mais-valia** e **alienação** (exploração). **Durkheim**: a **divisão do trabalho** cria **solidariedade orgânica** (interdependência). **Weber**: a ética protestante via o trabalho como **vocação**, o que ajudou o espírito do capitalismo."
+},
+{
+"f": "Ordene artesanato, manufatura e maquinofatura.",
+"v": "**Artesanato**: o artesão faz o produto inteiro, com suas ferramentas, e controla o tempo. **Manufatura**: trabalhadores reunidos numa oficina, com **divisão de tarefas**, ainda à mão. **Maquinofatura**: a **máquina** dita o ritmo (fábrica); o trabalhador perde o controle e o saber do processo."
+},
+{
+"f": "Diferencie taylorismo, fordismo e toyotismo.",
+"v": "**Taylorismo**: cronometrar e dividir tarefas, separar quem pensa de quem faz. **Fordismo**: **linha de montagem**, produção em massa, estoque. **Toyotismo**: **just in time**, estoque mínimo, trabalhador **polivalente**, terceirização."
+},
+{
+"f": "O que são precarização, informalidade e uberização?",
+"v": "**Precarização**: perda de **direitos e estabilidade** (contratos temporários, terceirização). **Informalidade**: trabalho **sem carteira** e sem proteção. **Uberização**: trabalho por **aplicativo**, sem vínculo, com renda incerta e custos e riscos por conta do trabalhador."
+},
+{
+"f": "O que é a dupla jornada e como gênero e raça pesam no trabalho?",
+"v": "**Dupla jornada**: a mulher trabalha fora e ainda faz a maior parte do **trabalho doméstico e de cuidado**, não pago. Mulheres e **pessoas negras** ganham menos, ocupam mais os empregos informais e precários e chegam menos aos cargos de chefia."
+},
+{
+"f": "O trabalho infantil e o análogo à escravidão ainda existem no Brasil?",
+"v": "Sim. Ainda há **trabalho infantil** (sobretudo no campo e no trabalho doméstico) e **trabalho análogo à escravidão** (jornada exaustiva, condições degradantes, dívida que prende), com resgates todo ano em fazendas, carvoarias, confecções e construção."
+}
+],
+"Cultura e identidade": [
+{
+"f": "O que é cultura no sentido sociológico?",
+"v": "Tudo o que é **criado e aprendido** por um grupo e passado adiante: crenças, costumes, valores, língua, técnicas, arte. Por isso **todo povo tem cultura**; não existe povo \"sem cultura\" nem cultura superior."
+},
+{
+"f": "Diferencie etnocentrismo e relativismo cultural.",
+"v": "**Etnocentrismo**: julgar as outras culturas pela **própria**, como se ela fosse a certa ou superior. **Relativismo cultural**: entender cada cultura **pelos seus próprios valores** e contexto, sem hierarquia."
+},
+{
+"f": "O que são alteridade, sincretismo e aculturação?",
+"v": "**Alteridade**: reconhecer e respeitar o **outro** como diferente. **Sincretismo**: **mistura** de elementos de culturas ou religiões diferentes (orixás associados a santos católicos). **Aculturação**: um grupo **perde ou troca** sua cultura pelo contato com outro, muitas vezes imposto."
+},
+{
+"f": "Por que a identidade é construída e fragmentada (Stuart Hall)?",
+"v": "Para Hall, na pós-modernidade não temos uma identidade fixa e única: ela é **construída** nas relações e **fragmentada** em várias (nacional, de gênero, religiosa, profissional), que mudam e às vezes entram em conflito."
+},
+{
+"f": "Diferencie estereótipo, preconceito e discriminação.",
+"v": "**Estereótipo**: imagem **generalizada e simplificada** de um grupo. **Preconceito**: **julgamento prévio** e negativo, uma atitude. **Discriminação**: a **ação** que trata alguém de forma desigual (negar emprego, ofender, excluir)."
+},
+{
+"f": "Quais os efeitos da globalização sobre as culturas?",
+"v": "**Homogeneização** (o mesmo consumo, filmes e marcas no mundo todo, a \"americanização\"), mas também **hibridismo** (misturas novas) e **reação** de valorização das culturas **locais** e das identidades."
+}
+],
+"Processo de Socialização": [
+{
+"f": "O que é socialização e por que ela dura a vida toda?",
+"v": "É o processo de **aprender as normas, valores e comportamentos** da sociedade e se tornar membro dela. Dura a vida toda porque entramos em **novos grupos e papéis** (escola, trabalho, casamento, aposentadoria)."
+},
+{
+"f": "Diferencie socialização primária e secundária.",
+"v": "**Primária**: na infância, principalmente na **família**; forma a base da personalidade. **Secundária**: depois, em **outras instituições**: escola, trabalho, igreja, grupos de amigos e a **mídia**."
+},
+{
+"f": "Cite as principais instituições sociais.",
+"v": "**Família, escola, Estado, religião, mercado/trabalho e mídia**. São estruturas duradouras que organizam a vida social e transmitem normas."
+},
+{
+"f": "Qual a diferença entre status e papel social?",
+"v": "**Status**: a **posição** que a pessoa ocupa (mãe, aluno, gerente). **Papel**: o **comportamento esperado** de quem ocupa essa posição. Uma mesma pessoa tem vários status e papéis."
+},
+{
+"f": "Diferencie controle social formal e informal.",
+"v": "**Formal**: feito por **instituições com regras escritas** e punições oficiais (leis, polícia, regimento da escola). **Informal**: feito pelo **grupo** no dia a dia (olhares, fofoca, elogio, exclusão)."
+},
+{
+"f": "O que são habitus e capital cultural (Bourdieu)?",
+"v": "**Habitus**: o conjunto de **disposições** (jeitos de agir, falar, gostar) incorporadas pela origem social, que parecem naturais. **Capital cultural**: saberes e diplomas herdados que dão **vantagem** na escola e no trabalho."
+}
+],
+"Cidadania e democracia": [
+{
+"f": "Diferencie democracia direta, representativa e participativa.",
+"v": "**Direta**: o povo **decide sem intermediários** (Atenas). **Representativa**: o povo **elege representantes** que decidem. **Participativa**: a representativa **mais** mecanismos de participação (conselhos, orçamento participativo, audiências públicas)."
+},
+{
+"f": "Diferencie plebiscito, referendo e iniciativa popular.",
+"v": "**Plebiscito**: o povo é consultado **antes** da lei ou decisão (1993: forma e sistema de governo). **Referendo**: o povo aprova ou rejeita **depois** que a lei foi feita (2005: comércio de armas). **Iniciativa popular**: o povo **propõe** um projeto de lei com assinaturas (Lei da **Ficha Limpa**)."
+},
+{
+"f": "Quais os pilares da democracia além do voto?",
+"v": "**Liberdades** (expressão, imprensa, reunião), **Estado de direito** (todos sob a lei), **separação de poderes**, eleições livres e periódicas, **alternância** no poder e respeito aos **direitos das minorias**."
+},
+{
+"f": "O que são os três poderes e os freios e contrapesos?",
+"v": "**Executivo** (governa, aplica as leis), **Legislativo** (faz as leis, fiscaliza) e **Judiciário** (julga). **Freios e contrapesos**: cada poder **limita os outros** (veto do presidente, Congresso derruba veto, STF julga se a lei é constitucional), para evitar abuso. Ideia de Montesquieu."
+},
+{
+"f": "Como se organiza a federação brasileira e quais as regras do voto em 1988?",
+"v": "Federação de **União, estados, Distrito Federal e municípios**, todos com autonomia. Voto **direto, secreto, universal e periódico**; **obrigatório** dos 18 aos 70 anos e **facultativo** aos 16–17, acima de 70 e para analfabetos."
+},
+{
+"f": "O que é cidadania ativa e sociedade civil?",
+"v": "**Cidadania ativa**: não só ter direitos, mas **participar**: fiscalizar, se organizar, propor. **Sociedade civil**: as organizações que **não são o Estado nem empresas**: ONGs, associações de bairro, movimentos sociais, sindicatos."
+},
+{
+"f": "Quais as ameaças atuais à democracia?",
+"v": "**Desinformação e fake news**, **discurso de ódio**, ataques às instituições e às eleições, **polarização** extrema, violência política e o enfraquecimento da imprensa e do Judiciário independentes."
+}
+],
+"Movimentos sociais": [
+{
+"f": "O que é um movimento social e como ele difere de um partido?",
+"v": "**Movimento social**: ação **coletiva e organizada** de pessoas para **mudar (ou manter)** algo na sociedade, pressionando de fora. **Partido**: busca **disputar eleições e ocupar o poder** do Estado."
+},
+{
+"f": "Diferencie movimentos tradicionais e novos movimentos sociais.",
+"v": "**Tradicionais**: ligados à **classe e ao trabalho** (sindicatos, operários). **Novos movimentos** (a partir dos anos 1960–70): ligados a **identidade e cultura**: feminista, negro, LGBTQIA+, ambientalista, indígena."
+},
+{
+"f": "O que são os movimentos em rede?",
+"v": "Movimentos organizados pela **internet e redes sociais**, sem líder fixo, que reúnem muita gente rápido. Exemplos: a **Primavera Árabe** (2010–2011) e as **Jornadas de Junho de 2013** no Brasil (que começaram contra o aumento da tarifa de ônibus)."
+},
+{
+"f": "O que defende cada movimento brasileiro?",
+"v": "**MST**: **reforma agrária** (terra para quem trabalha). **MTST**: **moradia** nas cidades. **Movimento negro**: combate ao racismo (cotas). **Indígena**: **demarcação** de terras. **Feminista**: igualdade de gênero e fim da violência contra a mulher."
+},
+{
+"f": "Como direitos foram conquistados por movimentos sociais?",
+"v": "O **voto feminino** (sufragistas), as **leis trabalhistas** (greves operárias), a **Lei de Cotas** e a criminalização do racismo (movimento negro), a **Lei Maria da Penha** (movimento feminista), as **Diretas Já**: direitos não foram dados, foram **conquistados**."
+},
+{
+"f": "O que é a criminalização dos movimentos sociais?",
+"v": "Tratar o protesto e a organização como **crime ou baderna**: repressão policial, processos contra líderes, discurso que associa movimentos a \"vândalos\". Isso enfraquece a participação democrática."
+}
+],
+"Teorias sociológicas (Durkheim, Weber, Marx)": [
+{
+"f": "Qual o foco de cada clássico da Sociologia?",
+"v": "**Durkheim**: a **coesão social**, como a sociedade se mantém unida (fatos sociais). **Weber**: a **ação social** e o **sentido** que os indivíduos dão a ela. **Marx**: o **conflito** entre classes e a economia como base da sociedade."
+},
+{
+"f": "O que é fato social e quais suas três características?",
+"v": "Para **Durkheim**, fato social é um jeito de agir, pensar ou sentir que é: **exterior** (existe antes e fora do indivíduo), **coercitivo** (se impõe, com sanção para quem desobedece) e **geral** (vale para o grupo). Ex.: a língua, as leis, a moda."
+},
+{
+"f": "O que são solidariedade mecânica, orgânica e anomia?",
+"v": "**Mecânica**: em sociedades simples, a união vem da **semelhança** (todos pensam e vivem igual). **Orgânica**: em sociedades modernas, vem da **interdependência** criada pela divisão do trabalho. **Anomia**: falta ou enfraquecimento das **regras**, que deixa as pessoas sem referência (ligada ao suicídio em Durkheim)."
+},
+{
+"f": "O que é ação social e quais os quatro tipos de Weber?",
+"v": "**Ação social**: ação orientada pelo **comportamento dos outros**, com um sentido. Tipos: **racional com relação a fins** (calcula meios para um objetivo), **racional com relação a valores** (por convicção), **afetiva** (por emoção) e **tradicional** (por costume)."
+},
+{
+"f": "Quais os três tipos de dominação de Weber?",
+"v": "**Tradicional**: obedece-se pelo **costume** (rei, patriarca). **Carismática**: pelas qualidades extraordinárias de um **líder**. **Racional-legal**: pelas **leis e regras** impessoais, na burocracia (o Estado moderno)."
+},
+{
+"f": "O que são luta de classes, mais-valia e alienação em Marx?",
+"v": "**Luta de classes**: o conflito entre quem tem os meios de produção e quem vende a força de trabalho move a história. **Mais-valia**: o valor produzido a mais pelo trabalhador e apropriado pelo patrão. **Alienação**: o trabalhador não se reconhece no próprio trabalho."
+}
+],
+"Funções da linguagem": [
+{
+"f": "A que elemento da comunicação cada função da linguagem está ligada?",
+"v": "**Referencial** → referente (o assunto). **Emotiva** → emissor. **Conativa** → receptor. **Fática** → canal. **Metalinguística** → código. **Poética** → a própria mensagem."
+},
+{
+"f": "Defina as seis funções da linguagem.",
+"v": "**Referencial**: informar, objetiva (notícia). **Emotiva**: sentimentos do emissor, 1ª pessoa. **Conativa (apelativa)**: convencer o receptor, imperativo. **Fática**: testar o canal (\"alô?\", \"tá me ouvindo?\"). **Metalinguística**: a língua falando de si (dicionário, poema sobre poema). **Poética**: foco na forma da mensagem (ritmo, rima, jogos de palavras)."
+},
+{
+"f": "Como identificar a função predominante num texto?",
+"v": "Pergunte **para que** o texto existe e **em quem ele se centra**. Um texto tem várias funções; vale a **principal**: notícia informa (referencial), anúncio convence (conativa), poema que fala de como escrever poemas é metalinguístico."
+},
+{
+"f": "Como a função conativa aparece na publicidade?",
+"v": "Com **verbos no imperativo** (\"compre\", \"experimente\"), **vocativo** e a 2ª pessoa (\"você\"), para **agir sobre o leitor** e levá-lo a comprar ou aderir."
+}
+],
+"Substantivo e artigo": [
+{
+"f": "Como se classificam os substantivos?",
+"v": "**Comum** (casa) x **próprio** (Brasil). **Concreto**: existe por si, real ou imaginário (mesa, fada). **Abstrato**: depende de outro ser (saudade, beleza, corrida). **Coletivo**: indica um conjunto no singular (cardume, alcateia, arquipélago)."
+},
+{
+"f": "Como os substantivos flexionam em gênero e número?",
+"v": "**Gênero**: masculino e feminino (aluno/aluna; biformes) ou uma forma só (**comum de dois**: o/a estudante; **sobrecomum**: a criança; **epiceno**: a cobra macho). **Número**: singular e plural (pão/pães, mão/mãos, cidadão/cidadãos)."
+},
+{
+"f": "Qual o efeito de sentido do artigo definido e indefinido?",
+"v": "**Definido** (o, a) indica algo **conhecido, específico** (\"o professor chegou\": aquele que sabemos). **Indefinido** (um, uma) indica algo **novo ou genérico** (\"um professor chegou\": qualquer um). O artigo também pode **intensificar** (\"ele é o cara\")."
+},
+{
+"f": "O que é substantivação?",
+"v": "Transformar outra palavra em **substantivo**, quase sempre colocando um **artigo** antes: \"**o não**\", \"**o porquê**\", \"**o amanhã**\", \"**o andar** dela\"."
+}
+],
+"Coesão e coerência (Português)": [
+{
+"f": "Qual a diferença entre coesão e coerência?",
+"v": "**Coesão**: a **ligação gramatical** entre as partes do texto (pronomes, conectivos, sinônimos). **Coerência**: o **sentido lógico** do conjunto, sem contradição. Um texto pode ter coesão e não ter coerência."
+},
+{
+"f": "O que é referenciação?",
+"v": "Retomar ou anunciar termos com **pronomes, sinônimos, expressões** para não repetir: \"Machado escreveu muito. **O autor**…\", \"**ele**…\". Nas questões, descubra **a que termo** o pronome se refere."
+},
+{
+"f": "Qual o valor dos principais conectivos?",
+"v": "**Adição**: e, além disso, também. **Oposição**: mas, porém, contudo, **embora** (concessão). **Causa**: porque, já que, visto que. **Conclusão**: portanto, logo, assim. **Condição**: se, caso. **Finalidade**: para que, a fim de."
+},
+{
+"f": "Como trocar um conectivo sem mudar o sentido?",
+"v": "Troque **por outro do mesmo valor** e confira a construção: \"mas\" = \"porém\" = \"contudo\" = \"no entanto\"; \"portanto\" = \"logo\" = \"por isso\"; \"porque\" = \"já que\" = \"visto que\". Cuidado: \"embora\" pede subjuntivo (\"embora **chovesse**\")."
+}
+],
+"Interpretação de texto (narrativo, dissertativo, argumentativo)": [
+{
+"f": "Como identificar tese e argumentos?",
+"v": "**Tese**: a **opinião central** que o autor defende (costuma vir no começo ou no fim). **Argumentos**: as **razões e provas** que sustentam a tese (dados, exemplos, autoridade, causa e consequência)."
+},
+{
+"f": "Qual a diferença entre informação explícita e inferência?",
+"v": "**Explícita**: está **escrita** no texto. **Inferência**: o que se **conclui com segurança** a partir do texto, sem estar escrito. Inferir **não é imaginar**: tem que ter base no texto."
+},
+{
+"f": "Quais as características dos tipos textuais?",
+"v": "**Narrativo**: conta fatos com personagens, tempo e espaço (verbos de ação no passado). **Descritivo**: retrata características (adjetivos). **Dissertativo**: expõe ou defende ideias (argumentos). **Injuntivo**: dá instruções (imperativo: receita, manual)."
+},
+{
+"f": "Como identificar a intenção do autor e o público do texto?",
+"v": "Observe o **gênero**, o **veículo** (onde circula), a **linguagem** (formal, gírias, termos técnicos) e o que o texto **quer provocar**: informar, convencer, criticar, divertir, orientar."
+},
+{
+"f": "Como eliminar alternativas nas questões de interpretação?",
+"v": "Descarte as que **extrapolam** (vão além do texto), **reduzem** (pegam só uma parte), **contradizem** o texto ou usam palavras absolutas (\"sempre\", \"nunca\", \"todos\") que o texto não sustenta. A certa costuma **parafrasear** o texto."
+}
+],
+"Pontuação e ortografia": [
+{
+"f": "Quando usar vírgula?",
+"v": "Para separar **enumerações** (\"arroz, feijão e carne\"), **aposto** (\"Lula, ex-presidente, …\"), **vocativo** (\"João, venha cá\"), **orações intercaladas** e **adjuntos adverbiais deslocados** (\"Ontem, choveu\")."
+},
+{
+"f": "Quando NÃO usar vírgula?",
+"v": "**Entre sujeito e verbo** (\"O aluno do terceiro ano ~~,~~ estudou\") e **entre verbo e complemento** (\"Ele comprou ~~,~~ um livro\"), mesmo que o sujeito seja longo."
+},
+{
+"f": "Qual o efeito de reticências, travessão, dois-pontos e aspas?",
+"v": "**Reticências**: suspensão, hesitação, ironia, algo não dito. **Travessão**: fala de personagem ou destaque/explicação. **Dois-pontos**: anuncia explicação, enumeração ou citação. **Aspas**: citação, ironia, estrangeirismo ou sentido diferente do usual."
+},
+{
+"f": "Quais as regras básicas de acentuação e dos porquês?",
+"v": "Acento: **proparoxítonas** todas (lâmpada); **paroxítonas** terminadas em l, n, r, x, ps, ã, ão, i(s), us, um, ditongo (fácil, órfão, júri); **oxítonas** em a, e, o, em(ens) (sofá, café, também). Porquês: **por que** (pergunta), **por quê** (fim de frase), **porque** (resposta, causa), **o porquê** (substantivo)."
+}
+],
+"Semântica e ambiguidade": [
+{
+"f": "Diferencie sinônimos, antônimos, homônimos e parônimos.",
+"v": "**Sinônimos**: sentido parecido (casa/lar). **Antônimos**: sentido oposto (alto/baixo). **Homônimos**: **mesmo som** ou grafia, sentidos diferentes (cela/sela, são). **Parônimos**: **parecidos** na forma, sentidos diferentes (**eminente**/iminente, **descrição**/discrição)."
+},
+{
+"f": "Qual a diferença entre sentido denotativo e conotativo?",
+"v": "**Denotativo**: sentido **literal**, de dicionário (\"a **pedra** é dura\"). **Conotativo**: sentido **figurado**, que depende do contexto (\"tinha uma **pedra** no meio do caminho\", obstáculo)."
+},
+{
+"f": "Como surge a ambiguidade?",
+"v": "Quando a frase permite **dois sentidos**: por **pronome** com dois referentes possíveis (\"Ana disse a Bia que **ela** passou\"), **ordem das palavras**, palavra com dois sentidos ou pontuação. Corrige-se reorganizando a frase."
+},
+{
+"f": "Quando a ambiguidade é proposital?",
+"v": "No **humor** (piadas, tirinhas), na **publicidade** (slogans com duplo sentido) e na **poesia**, para chamar atenção e criar mais de uma leitura. No ENEM, explique o **efeito** do duplo sentido."
+}
+],
+"Variação linguística": [
+{
+"f": "Quais os tipos de variação linguística?",
+"v": "**Regional (diatópica)**: varia pelo **lugar** (mandioca/aipim/macaxeira). **Social (diastrática)**: por **grupo social**, idade, escolaridade, profissão. **Histórica (diacrônica)**: pelo **tempo** (vossa mercê → você). **Situacional (diafásica)**: pela **situação**, formal ou informal."
+},
+{
+"f": "O que são gírias, jargões e regionalismos?",
+"v": "**Gíria**: vocabulário de um grupo (jovens), muda rápido. **Jargão**: vocabulário **técnico** de uma profissão (\"juridiquês\", \"economês\"). **Regionalismo**: palavras ou pronúncias de uma região. Efeito: aproximar do público, marcar identidade, ou excluir quem não conhece."
+},
+{
+"f": "O que é preconceito linguístico?",
+"v": "**Discriminar** alguém pelo seu jeito de falar (sotaque, variedade popular), tratando como \"errado\" ou \"inferior\". Na verdade é um **preconceito social**, contra quem fala daquele jeito (Marcos Bagno)."
+},
+{
+"f": "Existe variedade linguística superior?",
+"v": "Não. Toda variedade tem **gramática e lógica próprias**. O que existe é **adequação**: cada situação pede uma variedade. A norma-padrão é a de **prestígio**, necessária em contextos formais, mas não é \"melhor\" em si."
+}
+],
+"Sintaxe básica (período simples e composto)": [
+{
+"f": "Como identificar sujeito, predicado e complementos?",
+"v": "**Sujeito**: de quem se fala (concorda com o verbo; pergunte \"quem?\"). **Predicado**: o que se diz do sujeito (tem o verbo). **Complementos**: objeto direto (sem preposição: \"comprou **o livro**\"), objeto indireto (com preposição: \"gosta **de música**\")."
+},
+{
+"f": "Qual a diferença entre período simples e composto?",
+"v": "**Simples**: **uma oração**, um verbo (ou locução): \"Ele estudou.\" **Composto**: **duas ou mais orações**: \"Ele estudou e passou.\""
+},
+{
+"f": "Diferencie coordenação e subordinação.",
+"v": "**Coordenação**: orações **independentes**, cada uma com sentido completo, ligadas por e, mas, ou, portanto (\"Estudei **e** passei\"). **Subordinação**: uma oração **depende** da outra, funcionando como termo dela (\"Passei **porque** estudei\")."
+},
+{
+"f": "Qual a relação de sentido das orações subordinadas adverbiais?",
+"v": "**Causa**: porque, como, já que. **Condição**: se, caso, desde que. **Concessão** (uma oposição que não impede): embora, ainda que, mesmo que. **Finalidade**: para que, a fim de que. Também: tempo (quando), consequência (tão… que), conformidade (conforme)."
+}
+],
+"Advérbio": [
+{
+"f": "Como se classificam os advérbios?",
+"v": "**Tempo** (hoje, já, sempre), **lugar** (aqui, longe), **modo** (bem, depressa, palavras em -mente), **intensidade** (muito, bastante), **negação** (não, nunca), **afirmação** (sim, certamente) e **dúvida** (talvez, provavelmente)."
+},
+{
+"f": "Qual o efeito de sentido dos advérbios no texto?",
+"v": "Eles **modalizam**: mostram o **grau de certeza** (\"certamente\", \"talvez\"), a **intensidade** e a **avaliação** do autor (\"infelizmente\", \"felizmente\"), revelando o ponto de vista dele."
+},
+{
+"f": "Como diferenciar advérbio de adjetivo, como em \"falou alto\" e \"homem alto\"?",
+"v": "**Adjetivo** modifica o **substantivo** e varia (\"mulher **alta**\"). **Advérbio** modifica o **verbo**, o adjetivo ou outro advérbio e **não varia** (\"elas falaram **alto**\")."
+}
+],
+"Norma culta x linguagem coloquial": [
+{
+"f": "Diferencie norma-padrão, norma culta e linguagem coloquial.",
+"v": "**Norma-padrão**: o **modelo ideal** das gramáticas. **Norma culta**: como falam e escrevem de fato as pessoas **escolarizadas** em situações monitoradas. **Coloquial**: a linguagem **espontânea** do dia a dia, informal."
+},
+{
+"f": "Como adequar a linguagem à situação?",
+"v": "Considere a **formalidade** do momento, o **interlocutor** (chefe, amigo, banca), o **gênero** (e-mail profissional, mensagem para família) e o **meio**. Redação do ENEM, entrevista de emprego: norma-padrão."
+},
+{
+"f": "Quais as marcas de oralidade em textos escritos?",
+"v": "**Contrações** (pra, tá, né), **marcadores** (aí, então, tipo), repetições, gírias, \"a gente\" por \"nós\", frases curtas e interrompidas. Em textos literários e publicitários servem para **aproximar** do leitor ou caracterizar personagens."
+},
+{
+"f": "Por que o problema é inadequação e não \"erro\"?",
+"v": "Porque toda variedade é válida no seu contexto. O problema é usar a linguagem **fora da situação**: gíria num documento oficial ou linguagem rebuscada numa conversa de bar. O ENEM cobra **adequação**."
+}
+],
+"Adjetivo e numeral": [
+{
+"f": "Qual a diferença entre adjetivo e locução adjetiva?",
+"v": "**Adjetivo**: uma palavra que caracteriza o substantivo (\"amor **paterno**\"). **Locução adjetiva**: **preposição + substantivo** com o mesmo papel (\"amor **de pai**\")."
+},
+{
+"f": "Quais os graus do adjetivo?",
+"v": "**Comparativo**: de superioridade (mais… que), igualdade (tão… quanto), inferioridade (menos… que). **Superlativo**: relativo (\"o **mais** alto **da** turma\") e absoluto, analítico (\"**muito** alto\") ou sintético (\"altíssimo\", \"paupérrimo\")."
+},
+{
+"f": "Como o adjetivo revela a opinião do autor?",
+"v": "Adjetivos **avaliativos** (\"lamentável\", \"brilhante\", \"absurdo\") mostram o **julgamento** de quem escreve e deixam o texto **subjetivo**. Em notícias, pista de parcialidade; em artigos de opinião, recurso de argumentação."
+},
+{
+"f": "Como se classificam os numerais?",
+"v": "**Cardinal** (um, dois, cem), **ordinal** (primeiro, segundo), **multiplicativo** (dobro, triplo) e **fracionário** (metade, um terço)."
+}
+],
+"Figuras de linguagem": [
+{
+"f": "Defina metáfora, comparação, metonímia, hipérbole, eufemismo, ironia e antítese.",
+"v": "**Metáfora**: comparação **sem conectivo** (\"ela é uma flor\"). **Comparação**: com conectivo (\"como uma flor\"). **Metonímia**: troca por relação próxima (\"ler **Machado**\", a obra pelo autor). **Hipérbole**: exagero. **Eufemismo**: suavizar (\"partiu\" = morreu). **Ironia**: dizer o contrário do que se pensa. **Antítese**: ideias opostas (\"riso e choro\")."
+},
+{
+"f": "Defina personificação, paradoxo, gradação, aliteração e assonância.",
+"v": "**Personificação (prosopopeia)**: dar ação humana a seres não humanos (\"o vento chorava\"). **Paradoxo**: opostos que se fundem numa ideia aparentemente absurda (\"amor é fogo que arde **sem se ver**\"). **Gradação**: sequência que cresce ou diminui. **Aliteração**: repetição de **consoantes**. **Assonância**: repetição de **vogais**."
+},
+{
+"f": "O que o ENEM cobra sobre figuras de linguagem?",
+"v": "Não basta dar o nome: é preciso explicar o **efeito de sentido**: a hipérbole **enfatiza**, a ironia **critica**, a aliteração cria **som e ritmo** (imita um barulho), o eufemismo **suaviza** um tema difícil, a metáfora **aproxima** ideias de modo expressivo."
+}
+],
+"Gêneros textuais": [
+{
+"f": "Qual a diferença entre tipo textual e gênero textual?",
+"v": "**Tipo**: o **modo** de organizar o texto, poucos (narrar, descrever, argumentar, expor, instruir). **Gênero**: o texto **concreto do dia a dia**, com função social, infinitos (notícia, receita, crônica, bula). Um gênero mistura tipos."
+},
+{
+"f": "Como reconhecer notícia, crônica, editorial, artigo de opinião e charge?",
+"v": "**Notícia**: relata fato recente, linguagem objetiva, 3ª pessoa. **Crônica**: fato do cotidiano com olhar pessoal, leve e reflexivo. **Editorial**: opinião **do jornal**, sem assinatura. **Artigo de opinião**: opinião **assinada** por alguém. **Charge**: desenho **crítico e humorado** sobre fato político ou social atual."
+},
+{
+"f": "O que são suporte e contexto de circulação?",
+"v": "**Suporte**: **onde** o texto aparece (jornal, outdoor, rede social, livro, embalagem). **Contexto de circulação**: **para quem, quando e para quê** ele circula. Os dois ajudam a entender a intenção e a linguagem."
+},
+{
+"f": "O que caracteriza os gêneros digitais?",
+"v": "Circulam na **internet**, misturam **texto, imagem, vídeo e links** (multimodais), são curtos e **interativos** e se espalham rápido. Exemplos: **meme** (humor com imagem e referência compartilhada), **post**, **tutorial**, thread, e-mail."
+}
+],
+"Intertextualidade entre literatura e outras artes": [
+{
+"f": "Diferencie paródia, paráfrase, citação e alusão.",
+"v": "**Paródia**: retoma outro texto **mudando o sentido**, com humor ou crítica (\"Minha terra tem Palmares\", de Oswald). **Paráfrase**: retoma **mantendo o sentido** com outras palavras. **Citação**: reproduz trechos **com indicação** (aspas). **Alusão**: **referência indireta** a outra obra."
+},
+{
+"f": "Como identificar a relação entre um texto e outra arte?",
+"v": "Procure o que é **retomado** (personagem, cena, frase, imagem famosa) e **o que muda**. Ex.: uma charge que recria a *Mona Lisa* ou *O Grito*; uma música que dialoga com um poema; um filme que adapta um romance."
+},
+{
+"f": "Qual a intenção da intertextualidade?",
+"v": "Pode ser **crítica** (questionar a obra ou a sociedade), **homenagem** (valorizar a obra original), **humor** ou **atualização** do sentido para outro contexto. O ENEM pergunta **qual o efeito** do diálogo entre os textos."
+}
+],
+"Obras clássicas brasileiras": [
+{
+"f": "Quem são os autores centrais da literatura brasileira e suas obras?",
+"v": "**José de Alencar** (*Iracema*, *O Guarani*, *Senhora*). **Machado de Assis** (*Memórias Póstumas de Brás Cubas*, *Dom Casmurro*). **Aluísio Azevedo** (*O Cortiço*). **Graciliano Ramos** (*Vidas Secas*). **Guimarães Rosa** (*Grande Sertão: Veredas*). **Clarice Lispector** (*A Hora da Estrela*)."
+},
+{
+"f": "Como as obras se ligam ao contexto histórico?",
+"v": "*O Guarani* e *Iracema*: **nacionalismo** após a independência (o indígena idealizado). *O Cortiço*: cidade e **determinismo** no fim do século XIX. *Vidas Secas*: a **seca** e a miséria no Nordeste dos anos 1930. *A Hora da Estrela*: a migrante nordestina na cidade grande."
+},
+{
+"f": "Que temas aparecem muito nas obras brasileiras?",
+"v": "**Seca** e sertão, **escravidão** e racismo, **desigualdade** social, a construção da **identidade nacional**, a vida urbana, as relações de poder e a crítica à elite (como em Machado)."
+}
+],
+"Gêneros literários: épico e narrativo": [
+{
+"f": "Quais os elementos da narrativa?",
+"v": "**Narrador** (quem conta), **personagens**, **tempo** (cronológico ou psicológico), **espaço** (onde) e **enredo** (a sequência de fatos: situação inicial, conflito, clímax, desfecho)."
+},
+{
+"f": "Diferencie narrador personagem, observador e onisciente.",
+"v": "**Personagem**: participa da história e narra em **1ª pessoa** (visão limitada). **Observador**: conta em **3ª pessoa**, só o que se vê de fora. **Onisciente**: 3ª pessoa que **sabe tudo**, inclusive os pensamentos dos personagens."
+},
+{
+"f": "Diferencie romance, conto, crônica e novela.",
+"v": "**Romance**: narrativa **longa**, vários personagens e conflitos. **Conto**: **curto**, um conflito central, poucos personagens. **Novela**: tamanho **intermediário**, vários episódios em sequência. **Crônica**: texto curto sobre o **cotidiano**, publicado em jornal, com tom pessoal."
+},
+{
+"f": "Diferencie discurso direto, indireto e indireto livre.",
+"v": "**Direto**: a fala da personagem reproduzida (travessão ou aspas: — Vou sair, disse ele). **Indireto**: o narrador **conta** o que ela disse (Ele disse **que** ia sair). **Indireto livre**: a fala ou pensamento da personagem **se mistura** à voz do narrador, sem aviso."
+}
+],
+"Gêneros literários: lírico": [
+{
+"f": "O que é o eu lírico?",
+"v": "A **voz que fala no poema** (o \"eu\" do poema). **Não é o autor**: é uma figura criada, que pode até ser uma mulher num poema escrito por um homem."
+},
+{
+"f": "O que são verso, estrofe, rima e métrica?",
+"v": "**Verso**: cada linha do poema. **Estrofe**: o grupo de versos. **Rima**: semelhança de som no fim (ou no meio) dos versos. **Métrica**: o número de **sílabas poéticas** do verso (conta-se até a última sílaba tônica; 10 sílabas = decassílabo)."
+},
+{
+"f": "O que é um soneto?",
+"v": "Poema de **14 versos**: **dois quartetos** (4 versos) e **dois tercetos** (3 versos), geralmente em decassílabos. Muito usado por Camões, no Parnasianismo e por Vinicius de Moraes. O último verso costuma trazer a ideia central (\"chave de ouro\")."
+},
+{
+"f": "Como interpretar um poema?",
+"v": "Pergunte: **quem fala** (eu lírico), **para quem**, **qual sentimento** ou tema, que **imagens e figuras** aparecem e como **som e forma** reforçam o sentido. Volte sempre ao texto e não imagine além do que está ali."
+}
+],
+"Literatura contemporânea": [
+{
+"f": "Quais as características da literatura contemporânea?",
+"v": "**Fragmentação** (narrativas quebradas, fora de ordem), **metalinguagem** (a obra fala de si mesma), mistura de gêneros, **temas urbanos** (violência, solidão, consumo) e linguagem próxima da fala."
+},
+{
+"f": "Que vozes antes silenciadas ganharam espaço?",
+"v": "A literatura **negra** (Conceição Evaristo e a \"escrevivência\", Carolina Maria de Jesus), **indígena** (Daniel Munduruku, Ailton Krenak), **periférica** (Ferréz, os saraus) e **feminina**, contando a experiência de quem antes era só personagem."
+},
+{
+"f": "Como os textos contemporâneos se ligam aos debates sociais?",
+"v": "Discutem **racismo**, **violência contra a mulher**, **desigualdade**, identidade, meio ambiente e tecnologia. No ENEM, relacione o texto ao **debate social** que ele levanta."
+}
+],
+"Escolas literárias (Trovadorismo ao Modernismo)": [
+{
+"f": "Qual a ordem das escolas literárias?",
+"v": "**Trovadorismo → Humanismo → Classicismo → Quinhentismo → Barroco → Arcadismo → Romantismo → Realismo/Naturalismo → Parnasianismo → Simbolismo → Pré-Modernismo → Modernismo**."
+},
+{
+"f": "Quais as características de cada escola?",
+"v": "**Barroco**: conflito fé x prazer, antíteses e paradoxos. **Arcadismo**: vida simples no campo, natureza idealizada. **Romantismo**: emoção, idealização, nacionalismo. **Realismo**: crítica social, análise psicológica, objetividade. **Parnasianismo**: arte pela arte, forma perfeita. **Simbolismo**: mistério, musicalidade, espiritualidade. **Modernismo**: ruptura, liberdade formal, linguagem coloquial, Brasil real."
+},
+{
+"f": "Associe autores brasileiros às escolas.",
+"v": "**Barroco**: Gregório de Matos. **Arcadismo**: Cláudio Manuel da Costa, Tomás Antônio Gonzaga. **Romantismo**: Gonçalves Dias, Álvares de Azevedo, Castro Alves, José de Alencar. **Realismo**: Machado de Assis. **Naturalismo**: Aluísio Azevedo. **Parnasianismo**: Olavo Bilac. **Simbolismo**: Cruz e Sousa. **Modernismo**: Mário e Oswald de Andrade, Drummond, Graciliano, Guimarães Rosa, Clarice."
+},
+{
+"f": "O que foi a Semana de 1922 e quais as fases do Modernismo?",
+"v": "**Semana de Arte Moderna** (fevereiro de 1922, Theatro Municipal de São Paulo): ruptura com a arte acadêmica, defesa de uma arte **brasileira e livre**. Fases: **1ª (1922–30)**, heroica, destruidora (Oswald, Mário); **2ª (1930–45)**, romance regionalista e poesia madura (Graciliano, Drummond); **3ª (1945 em diante)**, experimentação com a linguagem (Guimarães Rosa, Clarice, João Cabral)."
+}
+],
+"Arte e Literatura: conceitos iniciais": [
+{
+"f": "O que é arte e qual a função da literatura?",
+"v": "**Arte**: criação humana que expressa **visões de mundo e emoções** com uma linguagem própria. **Literatura**: arte da **palavra**; diverte, emociona, faz refletir, denuncia, registra a cultura e permite viver outras experiências."
+},
+{
+"f": "Qual a diferença entre texto literário e não literário?",
+"v": "**Literário**: **função estética**, linguagem **conotativa**, permite várias leituras, ficção (poema, conto). **Não literário**: função **utilitária** (informar, instruir), linguagem **denotativa**, objetiva (notícia, bula, manual)."
+},
+{
+"f": "O que é plurissignificação?",
+"v": "A capacidade do texto literário de ter **vários sentidos** possíveis, graças à linguagem **conotativa** (figurada). Por isso um poema pode ter mais de uma interpretação válida, desde que apoiada no texto."
+},
+{
+"f": "O que são verossimilhança e ficção?",
+"v": "**Ficção**: o mundo **inventado** pela obra. **Verossimilhança**: a **coerência interna** que torna a história **crível** dentro das suas próprias regras, mesmo que não tenha acontecido (ou seja fantástica)."
+}
+],
+"Inferência textual (língua estrangeira)": [
+{
+"f": "Como diferenciar o que está escrito do que é sugerido num texto em inglês?",
+"v": "O **explícito** está nas palavras; o **sugerido** se deduz por pistas (tom, contexto, imagem). Na questão, a alternativa certa precisa ter **base no texto**, não na sua opinião."
+},
+{
+"f": "Como interpretar humor e ironia em cartuns e tirinhas em inglês?",
+"v": "Junte **imagem e texto**: o humor nasce da **quebra de expectativa** ou do contraste entre o que se diz e o que se vê. Pergunte: **o que está sendo criticado?** Muitas vezes é um comportamento social (tecnologia, consumo, trabalho)."
+},
+{
+"f": "Como identificar a opinião ou a intenção do autor?",
+"v": "Observe **adjetivos e advérbios avaliativos** (unfortunately, amazing), verbos de opinião (I believe, should), o **gênero** do texto e a fonte. Pergunte se ele quer informar, criticar, convencer ou divertir."
+}
+],
+"Vocabulário em contexto": [
+{
+"f": "Como descobrir o sentido de uma palavra desconhecida em inglês?",
+"v": "Use o **contexto**: as palavras em volta, a ideia da frase, conectivos (but indica oposição), exemplos e o **tema** do texto. Na maioria das questões não é preciso saber todas as palavras."
+},
+{
+"f": "O que são cognatos e como usá-los?",
+"v": "Palavras **parecidas em grafia e sentido** com o português (important, information, family, technology). São **pistas** para entender o texto, junto com as palavras que você já conhece. Cuidado com os falsos cognatos."
+},
+{
+"f": "Como descobrir o tema pelo título, imagens e palavras-chave?",
+"v": "Antes de ler tudo, olhe **título, subtítulo, imagens, fonte e palavras repetidas**: eles mostram do que o texto trata e ajudam a antecipar o conteúdo."
+}
+],
+"Compreensão de textos (língua estrangeira)": [
+{
+"f": "O que é scanning?",
+"v": "Ler **procurando uma informação específica** (um número, um nome, uma data). Estratégia: **leia a pergunta antes** e vá direto ao trecho que responde."
+},
+{
+"f": "O que é skimming?",
+"v": "Uma **leitura rápida** para pegar a **ideia geral** do texto: título, primeira e última frase de cada parágrafo, palavras repetidas."
+},
+{
+"f": "Por que reconhecer o gênero do texto ajuda?",
+"v": "O gênero (**notícia, poema, cartum, anúncio**, receita) já mostra a **intenção** e a estrutura do texto, o que ajuda a prever o tipo de informação e a interpretar."
+},
+{
+"f": "Por que não traduzir palavra por palavra?",
+"v": "Gasta **tempo** e pode levar a **erros** (expressões idiomáticas, falsos cognatos). O ENEM cobra **compreensão**: entender a ideia e localizar a informação."
+}
+],
+"Falsos cognatos": [
+{
+"f": "Quais os falsos cognatos mais comuns?",
+"v": "**Actually** = na verdade (não \"atualmente\" = currently). **Pretend** = fingir (não \"pretender\" = intend). **Push** = empurrar (não puxar = pull). **Library** = biblioteca (livraria = bookstore). **College** = faculdade (colégio = school). **Parents** = pais. **Exquisite** = requintado."
+},
+{
+"f": "Como evitar a armadilha dos falsos cognatos?",
+"v": "**Não traduza pela semelhança** sem conferir: veja se o sentido **combina com o contexto** da frase. Se \"pretend\" como \"pretender\" deixar a frase estranha, provavelmente é falso cognato."
+}
+],
+"Elementos coesivos (língua estrangeira)": [
+{
+"f": "Quais os principais conectivos em inglês e seu valor?",
+"v": "**Adição**: and, also, moreover, in addition. **Oposição**: **but, however**, although, nevertheless. **Causa**: **because**, since, due to. **Conclusão**: **therefore**, so, thus. **Exemplo**: for example, such as."
+},
+{
+"f": "Como descobrir a que termo um pronome se refere em inglês?",
+"v": "Volte no texto e procure o substantivo que **concorda** com o pronome: **it** (coisa, singular), **they/them** (plural), **he/she**, **this/that** (ideia anterior), **which/who** (pronomes relativos)."
+},
+{
+"f": "Como os conectivos mostram a estrutura do argumento?",
+"v": "Eles indicam o **caminho do raciocínio**: depois de **however**, vem uma ideia **contrária**; depois de **therefore**, a **conclusão**; **because** traz a causa. Lendo os conectivos você entende a tese mesmo sem saber todas as palavras."
+}
+],
+"Publicidade e propaganda": [
+{
+"f": "Qual a diferença entre publicidade e propaganda?",
+"v": "**Publicidade**: divulga **produtos e serviços** para **vender** (fim comercial). **Propaganda**: divulga **ideias, valores e campanhas** (política, saúde pública, causas sociais), sem fim comercial direto."
+},
+{
+"f": "Quais as estratégias de persuasão nos anúncios?",
+"v": "**Imperativo** e o \"você\", **humor**, **apelo emocional** (família, medo, desejo), **autoridade** (especialista, celebridade), **dados**, promessas, jogos de palavras e a associação do produto a sucesso, beleza ou felicidade."
+},
+{
+"f": "Como analisar imagem e texto num anúncio?",
+"v": "Veja como os dois **se completam**: a imagem chama a atenção e cria um sentido que o texto **confirma, explica ou contradiz** (às vezes com duplo sentido). A pergunta costuma ser sobre o **efeito** dessa combinação."
+},
+{
+"f": "Como identificar o público-alvo?",
+"v": "Pela **linguagem** (gírias, termos técnicos), pelas **imagens** (idade, estilo de vida), pelo **veículo** onde o anúncio aparece e pelo **produto**: quem ele quer convencer."
+}
+],
+"Leitura de imagens, gráficos e tabelas": [
+{
+"f": "Como extrair informações de gráficos e tabelas?",
+"v": "Leia **título, eixos, legenda, unidades e fonte** antes dos números. Compare valores, veja **tendências** (sobe, cai, estabiliza) e cuidado com a **escala** (eixo que não começa no zero exagera diferenças)."
+},
+{
+"f": "Como relacionar dados visuais com o texto?",
+"v": "Procure **o que o gráfico confirma, completa ou contradiz** no texto verbal. A resposta certa costuma juntar as duas fontes, não usar só uma delas."
+},
+{
+"f": "O que é um infográfico e qual sua intenção?",
+"v": "Mistura de **texto, imagens, ícones e dados** para **explicar de forma rápida e visual** um assunto. A intenção pode ser **informar, comparar, alertar** ou convencer (ex.: campanha de saúde)."
+}
+],
+"Linguagem verbal e não-verbal": [
+{
+"f": "Diferencie linguagem verbal, não verbal e mista.",
+"v": "**Verbal**: usa **palavras** (faladas ou escritas). **Não verbal**: usa **imagens, cores, gestos, sons**, símbolos (placa de trânsito). **Mista (multimodal)**: as duas juntas (charge, tirinha, anúncio, meme)."
+},
+{
+"f": "Como interpretar a relação entre imagem e texto em charges, tirinhas e cartazes?",
+"v": "O sentido só aparece com **as duas linguagens juntas**: a imagem pode **contrariar** o texto (ironia), **completar** ou criar a quebra que gera humor. Identifique o **fato** ou o comportamento criticado."
+},
+{
+"f": "Que recursos visuais produzem efeito de sentido?",
+"v": "**Cor** (vermelho = alerta, paixão), **enquadramento** (close aproxima, plano aberto mostra o contexto), **tamanho e posição** (o maior e o central é o mais importante), expressões faciais, luz e sombra, contraste."
+}
 ]
 };
 const EX=window.Exercicios||null;
@@ -2526,7 +4062,7 @@ function cardHab(c){const h=habDe(c);if(!h)return '';const p=habProx(c),modo=mod
   return `<div class="bar" style="margin:6px 0 10px"><i style="width:${Math.round(100*h.dom/h.n)}%"></i></div>
    ${p?`<p style="margin:0 0 4px"><b>${esc(p.t)}</b></p><p class="mut" style="margin:0 0 10px">${esc(p.d)}</p>${p.act?`<button class="pri" data-act="${p.act}" data-v="${p.v??''}">${p.act==='ex-volta'?'Continuar':'Começar'}</button>`:''}`:'<p style="margin:0 0 10px"><b>Tudo dominado.</b></p>'}
    ${h.gDom>=2||(h.nG&&h.gDom===h.nG)?`<button data-act="ex-rev" style="margin-left:6px">Treino misturado (${EX.CRIT.revN})</button>`:''}
-   <p class="mut" style="margin:12px 0 4px">${modo==='treino'?`Cada item: explicação, diagnóstico de ${EX.CRIT.diagN} (acertou ${EX.CRIT.diagOk}, pula) e blocos de ${EX.CRIT.bloco} em 3 níveis (fixar, aplicar, ENEM), que sobem com 3 acertos seguidos. Domina com 90% em 2 dias diferentes, chegando ao nível 3, e ${EX.CRIT.minTotal} exercícios.`:'Flashcards: domina ao lembrar em 2 dias diferentes. Itens de cálculo: exercícios até 90% em 2 dias.'}</p>
+   <p class="mut" style="margin:12px 0 4px">${modo==='treino'?`Cada item: explicação, diagnóstico de ${EX.CRIT.diagN} (acertou ${EX.CRIT.diagOk}, pula) e blocos de ${EX.CRIT.bloco} em 3 níveis (fixar, aplicar, ENEM), que sobem com 3 acertos seguidos. Domina com 90% em 2 dias diferentes, chegando ao nível 3, e ${EX.CRIT.minTotal} exercícios.`:(h.nG?'Flashcards: domina ao lembrar em 2 dias diferentes. Itens de cálculo: exercícios até 90% em 2 dias.':'Fixa ao lembrar em 2 dias diferentes; depois volta para manutenção em 7, 21 e 60 dias.')}</p>
    <div class="hab-l">${h.it.map(lin).join('')}</div>`}
 
 /* ================= Hoje: o próximo passo, sem menu ================= */
@@ -2722,12 +4258,14 @@ function vQuestao(){
 
 let CS=null;
 function vCartoes(){
-  if(!CS||!CS.l.length)return `<div class="card"><h2>Suas perguntas</h2><p>Nada para revisar agora.</p><button class="pri" data-act="cards-fim">Voltar</button></div>`;
-  if(CS.i>=CS.l.length)return `<div class="card go"><h2>Pronto</h2><p>Você lembrou de <b>${CS.ok} de ${CS.l.length}</b>. As que esqueceu voltam amanhã.</p><button class="pri" data-act="cards-fim">Voltar</button></div>`;
-  const [c,id]=CS.l[CS.i],q=((S.mapa[c]||{}).perg||[]).find(z=>z.id===id)||{q:'',a:''};
+  const volta=CS&&CS.de==='revisao'?'Voltar à Revisão':'Voltar';
+  if(!CS||!CS.l.length)return `<div class="card"><h2>Cards</h2><p>Nada para revisar agora.</p><button class="pri" data-act="cards-fim">${volta}</button></div>`;
+  if(CS.i>=CS.l.length)return `<div class="card go"><h2>Pronto</h2><p>Você lembrou de <b>${CS.ok} de ${CS.l.length}</b>. Os que esqueceu voltam amanhã; os que lembrou, em mais dias.</p><button class="pri" data-act="cards-fim">${volta}</button></div>`;
+  let x=CS.l[CS.i];if(Array.isArray(x))x=CS.l[CS.i]={k:'p',c:x[0],id:x[1]};
+  const cd=cardDe(x);
   return `<div class="qbar"><span class="n">${CS.i+1}<span class="mut"> / ${CS.l.length}</span></span><button data-act="cards-fim">Sair</button></div>
-   <div class="card"><p class="mut" style="margin:0 0 6px">${esc(codigo(c))} · ${esc(c)}</p><h2 style="font-size:24px">${esc(q.q)}</h2>
-   ${CS.ver?`<div class="card" style="margin-top:14px"><p style="margin:0">${esc(q.a)}</p></div><p class="mut">Você lembrou antes de ver?</p><div class="row"><button class="pri" data-act="card-r" data-v="1">Lembrei</button><button data-act="card-r" data-v="0">Não lembrei</button></div>`:`<p class="mut" style="margin:14px 0">Tente responder de cabeça (ou em voz baixa) antes de ver.</p><button class="pri" data-act="card-ver">Ver resposta</button>`}</div>`;
+   <div class="card"><p class="mut" style="margin:0 0 6px">${esc(discDe(x.c)||'')}${codigo(x.c)?' · '+esc(codigo(x.c)):''} · ${esc(x.c)}</p>${cd.sub?`<p class="mut" style="margin:0 0 8px;font-size:13px">${esc(cd.sub)}</p>`:''}<h2 style="font-size:23px">${cd.f}</h2>
+   ${CS.ver?`<div class="card" style="margin-top:14px">${cd.v}</div><p class="mut">Você lembrou antes de ver? Seja honesto: é isso que decide quando ele volta.</p><div class="row"><button class="pri" data-act="card-r" data-v="1">Lembrei</button><button data-act="card-r" data-v="0">Não lembrei</button></div>`:`<p class="mut" style="margin:14px 0">Tente responder de cabeça (ou em voz baixa) antes de ver.</p><button class="pri" data-act="card-ver">Ver resposta</button>`}</div>`;
 }
 function vResultado(){
   if(!ses)return vInicio();
@@ -2900,6 +4438,14 @@ var AJUDA_ABAS={
 "A aba <b>Fátima</b> mostra o progresso dela."
 ]
 },
+"revisao": {
+"t": "a Revisão",
+"p": [
+"Aqui fica tudo o que vence hoje: <b>cards de memória</b>, <b>questões do ENEM</b> para rever e <b>conteúdos</b> que voltam em 1, 7 e 30 dias.",
+"Comece pelos cards: são rápidos (uns 10 segundos cada) e vêm misturados de várias matérias.",
+"Em <b>Baralhos</b>, revise uma matéria quando quiser. O número na aba mostra quanto falta para hoje."
+]
+},
 "cartoes": {
 "t": "os cartões",
 "p": [
@@ -2921,6 +4467,54 @@ var AJUDA_ABERTA={};
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
 function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
   return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
+/* ================= Revisão (13/12/2026): tudo o que vence hoje num lugar só =================
+   Cards de memória (dos conteúdos e as suas perguntas), questões da revisão espaçada e conteúdos 1/7/30.
+   Card de conteúdo só entra depois que o conteúdo começou; novos entram no máximo NOVOS_DIA por vez. */
+const NOVOS_DIA=15;
+const iniciado=c=>{const m=S.mapa[c];return !!m&&!!m.status&&m.status!=='Não iniciado'};
+function cardsDe(c){const H=HAB[c];if(!H||!EX)return [];const hb=(S.mapa[c]||{}).hab||{},d=hoje();const o=[];H.forEach((h,i)=>{if(h.f)o.push(Object.assign({k:'h',c,i},EX.estadoCard(hb[i],d)))});return o}
+function filaCards(so){/* so: disciplina (baralho) ou vazio (tudo de hoje) */
+  const rev=[],nov=[];for(const c of Object.keys(HAB)){if(so?discDe(c)!==so:!iniciado(c))continue;for(const z of cardsDe(c)){if(z.manut||z.devido&&z.vistos)rev.push({k:'h',c,i:z.i});else if(z.devido)nov.push({k:'h',c,i:z.i})}}
+  /* novos: primeiro os dos conteúdos que estão em estudo agora */
+  const emEst=c=>((S.mapa[c]||{}).status==='Em estudo')?0:1;nov.sort((a,b)=>emEst(a.c)-emEst(b.c));
+  /* e alternando as matérias, para os 15 novos não virem todos da mesma */
+  {const g={},ord=[];nov.forEach(x=>{const d=emEst(x.c)+'|'+discDe(x.c);if(!g[d]){g[d]=[];ord.push(d)}g[d].push(x)});nov.length=0;
+   for(const pr of ['0','1']){const ks=ord.filter(k=>k[0]===pr);let resto=true;while(resto){resto=false;for(const k of ks)if(g[k].length){nov.push(g[k].shift());resto=true}}}}
+  if(!so)for(const [c,id] of cartoesHoje())rev.push({k:'p',c,id});
+  return {rev,nov,l:rev.concat(nov.slice(0,NOVOS_DIA)),maisNovos:Math.max(0,nov.length-NOVOS_DIA)}}
+function baralhos(){const g={};for(const c of Object.keys(HAB)){const cs=cardsDe(c);if(!cs.length)continue;const d=discDe(c)||'Outros',b=g[d]||(g[d]={d,n:0,dom:0,hoje:0});b.n+=cs.length;b.dom+=cs.filter(z=>z.dom).length;if(iniciado(c))b.hoje+=cs.filter(z=>z.manut||z.devido).length}
+  return Object.values(g).sort((a,b)=>b.hoje-a.hoje||a.d.localeCompare(b.d,'pt-BR'))}
+function totRevisao(){const f=filaCards('');return f.rev.length+Math.min(f.nov.length,NOVOS_DIA)+pendentes().length+revsHoje().length}
+function semanaRev(){const o=[];for(let k=1;k<=7;k++){const d=somaDias(hoje(),k);let n=0;
+  for(const c of Object.keys(HAB))if(iniciado(c))for(const z of cardsDe(c))if(z.vistos&&z.prox===d)n++;
+  for(const m of Object.values(S.mapa))for(const q of m.perg||[])if(q.due===d)n++;
+  for(const r of Object.values(S.rev||{}))if(r.p===d)n++;
+  for(const c of Object.keys(S.mapa)){const r=revDe(c);if(r&&r.em===d)n++}o.push([d,n])}return o}
+function pintaBdg(){const b=document.getElementById('nbdg');if(!b)return;const n=totRevisao();b.hidden=!n;b.textContent=n>99?'99+':String(n)}
+function vRevisao(){
+  const f=filaCards(''),q=pendentes(),rc=revsHoje(),nc=f.l.length,min=Math.max(1,Math.round(nc*10/60+q.length*2+rc.length*15));
+  const tot=nc+q.length+rc.length,dk=baralhos(),sem=semanaRev(),DS=['dom','seg','ter','qua','qui','sex','sáb'];
+  const it=(n,t,sub,act,v,dis)=>`<button class="rv-it" data-act="${act}"${v!=null?` data-v="${esc(v)}"`:''}${dis?' disabled':''}><b>${n}</b><span>${t}<small>${sub}</small></span><span aria-hidden="true" style="flex:none">›</span></button>`;
+  return `<div class="card rv-top"><h2 style="margin:0">Revisão</h2>${tot?`<p class="big">${tot}</p><p class="mut" style="margin:0">para hoje · uns ${min} min</p>`:'<p class="mut" style="margin:6px 0 0">Nada vencendo hoje. Se quiser, escolha um baralho embaixo e revise por conta própria.</p>'}</div>
+   <div class="card"><h3>Hoje</h3><div class="rv-l">
+    ${it(nc,'Cards de memória',nc?`${f.rev.length} para lembrar de novo${Math.min(f.nov.length,NOVOS_DIA)?' · '+Math.min(f.nov.length,NOVOS_DIA)+' novos':''}. Misturados de várias matérias.`:'Nenhum vencendo hoje.','rv-cards','',!nc)}
+    ${it(q.length,'Questões do ENEM',q.length?'As que você errou ou chutou, no dia certo de rever.':'Nenhuma vencendo hoje.','revisar','',!q.length)}
+    ${rc.length?rc.map(c=>{const r=revDe(c);return it('↻',esc(c),`Revisão ${r.k+1} de ${REVC.length}: lembrar as ideias e 5 questões (uns 15 min).`,'rv-cont',c)}).join(''):it(0,'Conteúdos','Os finalizados voltam em 1, 7 e 30 dias.','rv-cont','',true)}
+    ${f.maisNovos?`<p class="mut" style="margin:4px 0 0">Mais ${f.maisNovos} cards novos esperam. Entram ${NOVOS_DIA} por vez para não acumular.</p>`:''}
+   </div></div>
+   <div class="card"><h3>Baralhos</h3><p class="mut" style="margin:0 0 10px">Cards de cada matéria. Toque para revisar quando quiser: os que vencem primeiro, depois os que ainda não fixou.</p>
+    ${dk.length?`<div class="rv-dk">${dk.map(b=>`<button data-act="rv-deck" data-v="${esc(b.d)}"><b>${esc(b.d)}</b><small>${b.dom} de ${b.n} fixados${b.hoje?' · '+b.hoje+' hoje':''}</small><div class="bar"><i style="width:${Math.round(100*b.dom/b.n)}%"></i></div></button>`).join('')}</div>`:'<p class="mut">Os cards aparecem quando você começa um conteúdo.</p>'}</div>
+   <div class="card"><h3>Próximos 7 dias</h3><div class="rv-sem">${sem.map(([d,n])=>`<div><small>${DS[new Date(d+'T12:00:00').getDay()]}</small><b>${n}</b></div>`).join('')}</div>
+    <p class="mut" style="margin:10px 0 0">Lembrar em dias diferentes é o que fixa: o card que você lembra volta em 1, 3, 7, 21 e 60 dias; o que esquece volta amanhã.</p></div>`}
+function abreCards(l,de){CS={l:embaralhaMat(l),i:0,ver:false,ok:0,de:de||'revisao'};location.hash='#cartoes';render();scrollTo(0,0)}
+/* mistura sem deixar dois cards da mesma matéria em sequência quando dá (intercalar ajuda a fixar) */
+function embaralhaMat(l){const g={};embaralha(l.slice()).forEach(x=>{const d=discDe(x.c)||'';(g[d]=g[d]||[]).push(x)});const o=[];let ult='';
+  while(Object.values(g).some(a=>a.length)){const ks=Object.keys(g).filter(k=>g[k].length).sort((a,b)=>g[b].length-g[a].length);const k=ks.find(x=>x!==ult)||ks[0];o.push(g[k].shift());ult=k}return o}
+function cardDe(x){if(x.k==='p'){const q=((S.mapa[x.c]||{}).perg||[]).find(z=>z.id===x.id)||{q:'',a:''};return {f:esc(q.q),v:`<p style="margin:0">${esc(q.a)}</p>`,sub:'Sua pergunta'}}
+  const h=(HAB[x.c]||[])[x.i]||{f:'',v:''};return {f:esc(h.f),v:`<div class="txt-c">${md(h.v)}</div>`,sub:(SABER[x.c]||[])[x.i]||''}}
+function respondeCard(x,lembrou){
+  if(x.k==='p'){const q=((S.mapa[x.c]||{}).perg||[]).find(z=>z.id===x.id);if(q){if(lembrou){q.b=Math.min((q.b||0)+1,INTC.length-1);q.due=mais(INTC[q.b])}else{q.b=0;q.due=mais(1)}q.ult=Date.now()}return}
+  const m=mexe(x.c);m.hab??={};const h=m.hab[x.i]??={reg:[]};(h.reg??=[]).push(EX.registro('c',1,lembrou?1:0,hoje()))}
 function render(){
   let r=rota();
   if((r==='questao'||r==='resultado')&&!ses)r='hoje';
@@ -2928,12 +4522,13 @@ function render(){
   if(r==='treino'&&!(S.exAt&&HAB[S.exAt.c]))r=S.trSel?'conteudo':'trilha';
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
   const faixa=S.foco&&r!=='hoje'?`<button class="foco-bn" data-act="foco-ir"><span>${S.foco.pausa?'Pausado':'Estudando'}</span><b id="ft">${focoTxt().t}</b><span>Ver ›</span></button>`:'';
-  $('#app').innerHTML=faixa+ajudaHTML(r)+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():r==='treino'?vTreino():vHoje());
-  document.body.classList.toggle('sessao',r==='questao'||r==='treino');
+  $('#app').innerHTML=faixa+ajudaHTML(r)+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():r==='revisao'?vRevisao():r==='treino'?vTreino():vHoje());
+  document.body.classList.toggle('sessao',r==='questao'||r==='treino'||r==='cartoes');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
   if(r!==ULTR){if(ULTR!==null)MV.sequencia($('#app'));ULTR=r}MV.contarMarcados($('#app'));
   if(r==='dados'){estimar();pintaSync()}
+  try{pintaBdg()}catch(e){}
   if(document.querySelector('img[data-foto]'))pintaFotos();
   if(r==='inicio'&&!OFI&&!ofiTent)carregaOfi();
   clearInterval(tick);tick=null;
@@ -3063,9 +4658,14 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='lac-add'){const t=($('#lc-t').value||'').trim();if(!t){toast('Escreva a dúvida.');return}S.lac.push({duvida:t,status:'Aberta',origem:hoje()});save();toast('Dúvida anotada.');render()}
   else if(a==='reg'){const t=($('#rg-t').value||'').trim(),m=Math.max(0,Math.min(600,parseInt($('#rg-m').value)||0));if(!t){toast('Escreva o que estudou.');return}logEstudo({titulo:t,min:m,metodo:'Registro'});toast('Registrado.');render()}
   else if(a==='bloco'){if(v!=='livre')S.blocoRef=v;S.bloco=v;save();render()}
-  else if(a==='cards'){const l=v?((S.mapa[v]||{}).perg||[]).map(q=>[v,q.id]):cartoesHoje();CS={l:embaralha(l),i:0,ver:false,ok:0,de:v?'conteudo':'hoje'};location.hash='#cartoes';render();scrollTo(0,0)}
+  else if(a==='cards'){const l=(v?((S.mapa[v]||{}).perg||[]).map(q=>[v,q.id]):cartoesHoje()).map(([c,id])=>({k:'p',c,id}));CS={l:embaralha(l),i:0,ver:false,ok:0,de:v?'conteudo':'hoje'};location.hash='#cartoes';render();scrollTo(0,0)}
   else if(a==='card-ver'){CS.ver=true;render()}
-  else if(a==='card-r'){const [c,id]=CS.l[CS.i],q=((S.mapa[c]||{}).perg||[]).find(z=>z.id===id);if(q){if(v==='1'){q.b=Math.min((q.b||0)+1,INTC.length-1);q.due=mais(INTC[q.b]);CS.ok++}else{q.b=0;q.due=mais(1)}q.ult=Date.now()}CS.i++;CS.ver=false;save();render();scrollTo(0,0)}
+  else if(a==='card-r'){let x=CS.l[CS.i];if(Array.isArray(x))x={k:'p',c:x[0],id:x[1]};respondeCard(x,v==='1');if(v==='1')CS.ok++;CS.i++;CS.ver=false;
+    if(CS.i>=CS.l.length&&CS.de==='revisao')logEstudo({titulo:'Revisão: cards de memória',disciplina:'',min:Math.max(1,Math.round(CS.l.length*10/60)),metodo:'Flashcards',resultado:CS.ok+'/'+CS.l.length+' lembrados'});
+    save();render();scrollTo(0,0)}
+  else if(a==='rv-cards'){const f=filaCards('');if(f.l.length)abreCards(f.l);else toast('Nenhum card vencendo hoje.')}
+  else if(a==='rv-deck'){const f=filaCards(v);let l=f.rev.concat(f.nov);if(!l.length){l=cardsDe0(v);toast('Nada vencendo neste baralho: revisão livre de 20 cards.')}abreCards(l.slice(0,20))}
+  else if(a==='rv-cont'){if(v){S.trSel=v;location.hash='#conteudo';render();scrollTo(0,0)}}
   else if(a==='cards-fim'){const de=CS&&CS.de||'hoje';CS=null;location.hash='#'+de;render();scrollTo(0,0)}
   else if(a==='pq-add'){const q=(($('#pq-q')||{}).value||'').trim(),r=(($('#pq-a')||{}).value||'').trim();if(!q||!r){toast('Escreva a pergunta e a resposta.');return}const m=mexe(S.trSel);(m.perg??=[]).push({id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),q,a:r,b:0,due:mais(1),ult:Date.now()});marcaFeito(S.trSel,'perg');save();render();toast('Pergunta salva. Ela volta amanhã.')}
   else if(a==='pq-rm'){const m=S.mapa[S.trSel];if(m&&m.perg){m.perg=m.perg.filter(q=>q.id!==v);save();render()}}
@@ -3192,7 +4792,7 @@ addEventListener('pagehide',()=>{marcaTempo();flush()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){marcaTempo();if(ses)ses.qIni=0;flush()}else if(ses&&ses.fase==='fazendo')ses.qIni=Date.now();
 });
-window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,idx:()=>IDX.size,q:id=>IDX.get(id),flush};
+window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,CS:()=>CS,disc:c=>discDe(c),idx:()=>IDX.size,q:id=>IDX.get(id),flush};
 
 /* ================= início ================= */
 (async()=>{
