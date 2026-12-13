@@ -72,6 +72,33 @@
     return h.type === "num" ? (h.tmode === "max" ? v <= h.target : v >= h.target) : v > 0;
   }
 
+  /* ---------- Destino do ATLAS (só leitura, 13/12/2026) ----------
+     O ATLAS guarda em atlas:hub.destino os hábitos que a pessoa está largando: { id, n, ini, rec, quedas: [ms], criado }.
+     O Diário mostra, no dia aberto, quantos dias limpos havia (ou se houve recaída) e, em Padrões, o humor nos dias de recaída. */
+  const msOk = x => typeof x === "number" && isFinite(x) && x > 0;
+  function destinoDoHub(hub) {
+    if (!hub || typeof hub !== "object" || !Array.isArray(hub.destino)) return [];
+    return hub.destino.filter(x => x && typeof x === "object" && typeof x.n === "string" && x.n.trim() && msOk(x.ini))
+      .map(x => { const quedas = (Array.isArray(x.quedas) ? x.quedas.filter(msOk) : []).sort((a, b) => a - b); return { id: String(x.id || ""), n: x.n.trim().slice(0, 40), ini: x.ini, quedas, criado: msOk(x.criado) ? Math.min(x.criado, x.ini, quedas[0] || x.ini) : Math.min(x.ini, quedas[0] || x.ini) }; });
+  }
+  const diaDe = ms => isoHoje(new Date(ms));
+  /* no dia d (fim do dia, ou agora se d é hoje): { st: "antes" | "queda" | "limpo", dias } */
+  function destinoNoDia(x, d, agora) {
+    const [a, b, c] = d.split("-").map(Number), fim = Math.min(new Date(a, b - 1, c + 1).getTime() - 1, agora);
+    if (fim < x.criado) return { st: "antes", dias: 0 };
+    if (x.quedas.some(q => diaDe(q) === d)) return { st: "queda", dias: 0 };
+    const desde = Math.max(x.criado, ...x.quedas.filter(q => q <= fim));
+    return { st: "limpo", dias: Math.floor((fim - desde) / 864e5) };
+  }
+  /* humor nos dias com recaída e nos outros (só dias com humor, depois do começo); mostra com 2 recaídas e 3 outros dias */
+  function humorRecaidas(S, x, ate, n) {
+    const ini = diaDe(x.criado), qd = new Set(x.quedas.map(diaDe));
+    const dias = humorJanela(S, ate, n || 90).filter(y => y.h && y.d >= ini);
+    const com = dias.filter(y => qd.has(y.d)).map(y => y.h), sem = dias.filter(y => !qd.has(y.d)).map(y => y.h);
+    const ok = com.length >= 2 && sem.length >= 3;
+    return { n: x.n, nQ: com.length, nO: sem.length, q: umaCasa(media(com)), o: umaCasa(media(sem)), ok, quedas90: x.quedas.filter(q => diaDe(q) > somaDias(ate, -(n || 90)) && diaDe(q) <= ate).length };
+  }
+
   /* ---------- padrões ---------- */
   const media = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
   const umaCasa = x => (x === null ? null : Math.round(x * 10) / 10);
@@ -178,6 +205,7 @@
   }
 
   const L = { pad, isoHoje, okData, okMes, somaDias, somaMes, porExtenso, nomeMes, gradeMes, HUMORES, EMOCOES, palavras, tiraAcento, ligacoesDoTexto, ligacoes, buscar, etiquetas, lerTags,
+    destinoDoHub, destinoNoDia, humorRecaidas,
     habitosDoHub, feito, humorJanela, sequencia, humorPorHabito, emocoesFrequentes, resumo, ITER, resumoSenha, novoCodigo, normCodigo, criarSenha, confere, confereCodigo, okCfgSenha, TRANCAR,
     uid, padrao, limparDia, limparPagina, limpar, juntar };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.DiarioLogica = L;

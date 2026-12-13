@@ -4,6 +4,9 @@
 import json, pathlib
 from fonte_hab_mt import BASICA, MT
 from fonte_hab_cn import CN
+from fonte_hab_ch import CH1, CH2
+from fonte_hab_ch2 import CH3
+from fonte_hab_lc import LC
 
 d = pathlib.Path(__file__).parent
 saber = json.loads((d / "saber.json").read_text(encoding="utf-8"))
@@ -24,6 +27,14 @@ for fonte in (MT, CN):
         assert c in saber, "conteúdo sem roteiro: " + c
         assert len(l) == len(saber[c]), f"{c}: {len(l)} habilidades para {len(saber[c])} itens do roteiro"
         hab[c] = l
+
+# 3. Humanas e Linguagens (13/12/2026): só cards de memória, um por item do roteiro, na mesma ordem
+for fonte in (CH1, CH2, CH3, LC):
+    for c, l in fonte.items():
+        assert c in saber, "conteúdo sem roteiro: " + c
+        assert c not in hab, "conteúdo repetido: " + c
+        assert len(l) == len(saber[c]), f"{c}: {len(l)} cards para {len(saber[c])} itens do roteiro"
+        hab[c] = [{"f": f, "v": v} for f, v in l]
 
 for c, l in hab.items():
     for i, h in enumerate(l):

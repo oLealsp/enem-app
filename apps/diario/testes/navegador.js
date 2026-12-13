@@ -17,7 +17,10 @@ const { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.
     const log = {}, dias = {};
     for (let i = 1; i <= 8; i++) { const x = new Date(d); x.setDate(d.getDate() - i); if (i % 2) log[iso(x)] = 1; dias[iso(x)] = { humor: i % 2 ? 5 : 2, emo: [i % 2 ? "focado" : "cansado"], txt: "dia de teste " + i, bom: "", em: 1 }; }
     log[iso(d)] = 1;
-    localStorage.setItem("atlas:hub", JSON.stringify({ v: 3, habits: [{ id: "h1", n: "Treinar", type: "bool", log }, { id: "h2", n: "Ler", type: "num", target: 10, tmode: "min", log: {} }] }));
+    // Destino do ATLAS: recaídas nos dias 2 e 4 atrás (dias de humor 2), limpo desde então
+    const q = n => { const x = new Date(d); x.setDate(d.getDate() - n); x.setHours(21, 0, 0, 0); return x.getTime(); };
+    const destino = [{ id: "z1", n: "Item fictício", ini: q(2), rec: 0, quedas: [q(4), q(2)], criado: q(10) }];
+    localStorage.setItem("atlas:hub", JSON.stringify({ v: 3, destino, habits: [{ id: "h1", n: "Treinar", type: "bool", log }, { id: "h2", n: "Ler", type: "num", target: 10, tmode: "min", log: {} }] }));
     localStorage.setItem("atlas:diario", JSON.stringify({ v: 1, dias }));
   });
   const pg = await ctx.newPage(); pg.on("pageerror", e => R.erros.push(String(e))); pg.on("dialog", d => d.accept());
@@ -50,6 +53,7 @@ const { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.
   ok((await pg.textContent("#dPal")).includes("8 palavras"), "conta as palavras");
   const habs = await pg.textContent("#habs");
   ok(habs.includes("Treinar") && habs.includes("Ler") && (await pg.$$("#habs .hab.ok")).length === 1, "hábitos do ATLAS aparecem, com o feito marcado");
+  ok(/Item fictício · \d+ dias?/.test(habs), "Destino do ATLAS aparece no dia, com os dias limpos: " + habs.slice(-40));
   ok((await pg.textContent("#hSeq")).includes("9 dias seguidos"), "sequência de dias escritos: " + await pg.textContent("#hSeq"));
   await pg.click("[data-hum='4']"); await pg.waitForTimeout(100);
   ok((await est()).dias[hoje].humor === 0, "tocar de novo no humor tira a marcação");
@@ -98,6 +102,8 @@ const { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.
   const hx = await pg.textContent("#hxh");
   ok(/Treinar\+[\d,]+/.test(hx.replace(/\s/g, "")), "hábitos e humor: nos dias com treino o humor foi maior: " + hx.slice(0, 80));
   ok((await pg.$$("#graf circle")).length >= 8, "gráfico do humor dos 30 dias");
+  const dst = (await pg.textContent("#c-dst")).replace(/\s+/g, " ");
+  ok(await pg.isVisible("#c-dst") && dst.includes("2 recaídas") && dst.includes("Recaída"), "Padrões: Destino com recaídas e humor comparado: " + dst.slice(0, 120));
   ok((await pg.textContent("#emoFreq")).includes("focado"), "emoções mais marcadas");
   await R.semRolagem(pg, "Padrões");
 

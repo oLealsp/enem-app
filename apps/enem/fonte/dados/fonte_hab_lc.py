@@ -1,0 +1,160 @@
+# Cards de memória de Linguagens (13/12/2026): um por item de "O que você precisa saber", na mesma ordem.
+LC = {
+"Funções da linguagem": [
+ ("A que elemento da comunicação cada função da linguagem está ligada?", "**Referencial** → referente (o assunto). **Emotiva** → emissor. **Conativa** → receptor. **Fática** → canal. **Metalinguística** → código. **Poética** → a própria mensagem."),
+ ("Defina as seis funções da linguagem.", "**Referencial**: informar, objetiva (notícia). **Emotiva**: sentimentos do emissor, 1ª pessoa. **Conativa (apelativa)**: convencer o receptor, imperativo. **Fática**: testar o canal (\"alô?\", \"tá me ouvindo?\"). **Metalinguística**: a língua falando de si (dicionário, poema sobre poema). **Poética**: foco na forma da mensagem (ritmo, rima, jogos de palavras)."),
+ ("Como identificar a função predominante num texto?", "Pergunte **para que** o texto existe e **em quem ele se centra**. Um texto tem várias funções; vale a **principal**: notícia informa (referencial), anúncio convence (conativa), poema que fala de como escrever poemas é metalinguístico."),
+ ("Como a função conativa aparece na publicidade?", "Com **verbos no imperativo** (\"compre\", \"experimente\"), **vocativo** e a 2ª pessoa (\"você\"), para **agir sobre o leitor** e levá-lo a comprar ou aderir."),
+],
+"Substantivo e artigo": [
+ ("Como se classificam os substantivos?", "**Comum** (casa) x **próprio** (Brasil). **Concreto**: existe por si, real ou imaginário (mesa, fada). **Abstrato**: depende de outro ser (saudade, beleza, corrida). **Coletivo**: indica um conjunto no singular (cardume, alcateia, arquipélago)."),
+ ("Como os substantivos flexionam em gênero e número?", "**Gênero**: masculino e feminino (aluno/aluna; biformes) ou uma forma só (**comum de dois**: o/a estudante; **sobrecomum**: a criança; **epiceno**: a cobra macho). **Número**: singular e plural (pão/pães, mão/mãos, cidadão/cidadãos)."),
+ ("Qual o efeito de sentido do artigo definido e indefinido?", "**Definido** (o, a) indica algo **conhecido, específico** (\"o professor chegou\": aquele que sabemos). **Indefinido** (um, uma) indica algo **novo ou genérico** (\"um professor chegou\": qualquer um). O artigo também pode **intensificar** (\"ele é o cara\")."),
+ ("O que é substantivação?", "Transformar outra palavra em **substantivo**, quase sempre colocando um **artigo** antes: \"**o não**\", \"**o porquê**\", \"**o amanhã**\", \"**o andar** dela\"."),
+],
+"Coesão e coerência (Português)": [
+ ("Qual a diferença entre coesão e coerência?", "**Coesão**: a **ligação gramatical** entre as partes do texto (pronomes, conectivos, sinônimos). **Coerência**: o **sentido lógico** do conjunto, sem contradição. Um texto pode ter coesão e não ter coerência."),
+ ("O que é referenciação?", "Retomar ou anunciar termos com **pronomes, sinônimos, expressões** para não repetir: \"Machado escreveu muito. **O autor**…\", \"**ele**…\". Nas questões, descubra **a que termo** o pronome se refere."),
+ ("Qual o valor dos principais conectivos?", "**Adição**: e, além disso, também. **Oposição**: mas, porém, contudo, **embora** (concessão). **Causa**: porque, já que, visto que. **Conclusão**: portanto, logo, assim. **Condição**: se, caso. **Finalidade**: para que, a fim de."),
+ ("Como trocar um conectivo sem mudar o sentido?", "Troque **por outro do mesmo valor** e confira a construção: \"mas\" = \"porém\" = \"contudo\" = \"no entanto\"; \"portanto\" = \"logo\" = \"por isso\"; \"porque\" = \"já que\" = \"visto que\". Cuidado: \"embora\" pede subjuntivo (\"embora **chovesse**\")."),
+],
+"Interpretação de texto (narrativo, dissertativo, argumentativo)": [
+ ("Como identificar tese e argumentos?", "**Tese**: a **opinião central** que o autor defende (costuma vir no começo ou no fim). **Argumentos**: as **razões e provas** que sustentam a tese (dados, exemplos, autoridade, causa e consequência)."),
+ ("Qual a diferença entre informação explícita e inferência?", "**Explícita**: está **escrita** no texto. **Inferência**: o que se **conclui com segurança** a partir do texto, sem estar escrito. Inferir **não é imaginar**: tem que ter base no texto."),
+ ("Quais as características dos tipos textuais?", "**Narrativo**: conta fatos com personagens, tempo e espaço (verbos de ação no passado). **Descritivo**: retrata características (adjetivos). **Dissertativo**: expõe ou defende ideias (argumentos). **Injuntivo**: dá instruções (imperativo: receita, manual)."),
+ ("Como identificar a intenção do autor e o público do texto?", "Observe o **gênero**, o **veículo** (onde circula), a **linguagem** (formal, gírias, termos técnicos) e o que o texto **quer provocar**: informar, convencer, criticar, divertir, orientar."),
+ ("Como eliminar alternativas nas questões de interpretação?", "Descarte as que **extrapolam** (vão além do texto), **reduzem** (pegam só uma parte), **contradizem** o texto ou usam palavras absolutas (\"sempre\", \"nunca\", \"todos\") que o texto não sustenta. A certa costuma **parafrasear** o texto."),
+],
+"Pontuação e ortografia": [
+ ("Quando usar vírgula?", "Para separar **enumerações** (\"arroz, feijão e carne\"), **aposto** (\"Lula, ex-presidente, …\"), **vocativo** (\"João, venha cá\"), **orações intercaladas** e **adjuntos adverbiais deslocados** (\"Ontem, choveu\")."),
+ ("Quando NÃO usar vírgula?", "**Entre sujeito e verbo** (\"O aluno do terceiro ano ~~,~~ estudou\") e **entre verbo e complemento** (\"Ele comprou ~~,~~ um livro\"), mesmo que o sujeito seja longo."),
+ ("Qual o efeito de reticências, travessão, dois-pontos e aspas?", "**Reticências**: suspensão, hesitação, ironia, algo não dito. **Travessão**: fala de personagem ou destaque/explicação. **Dois-pontos**: anuncia explicação, enumeração ou citação. **Aspas**: citação, ironia, estrangeirismo ou sentido diferente do usual."),
+ ("Quais as regras básicas de acentuação e dos porquês?", "Acento: **proparoxítonas** todas (lâmpada); **paroxítonas** terminadas em l, n, r, x, ps, ã, ão, i(s), us, um, ditongo (fácil, órfão, júri); **oxítonas** em a, e, o, em(ens) (sofá, café, também). Porquês: **por que** (pergunta), **por quê** (fim de frase), **porque** (resposta, causa), **o porquê** (substantivo)."),
+],
+"Semântica e ambiguidade": [
+ ("Diferencie sinônimos, antônimos, homônimos e parônimos.", "**Sinônimos**: sentido parecido (casa/lar). **Antônimos**: sentido oposto (alto/baixo). **Homônimos**: **mesmo som** ou grafia, sentidos diferentes (cela/sela, são). **Parônimos**: **parecidos** na forma, sentidos diferentes (**eminente**/iminente, **descrição**/discrição)."),
+ ("Qual a diferença entre sentido denotativo e conotativo?", "**Denotativo**: sentido **literal**, de dicionário (\"a **pedra** é dura\"). **Conotativo**: sentido **figurado**, que depende do contexto (\"tinha uma **pedra** no meio do caminho\", obstáculo)."),
+ ("Como surge a ambiguidade?", "Quando a frase permite **dois sentidos**: por **pronome** com dois referentes possíveis (\"Ana disse a Bia que **ela** passou\"), **ordem das palavras**, palavra com dois sentidos ou pontuação. Corrige-se reorganizando a frase."),
+ ("Quando a ambiguidade é proposital?", "No **humor** (piadas, tirinhas), na **publicidade** (slogans com duplo sentido) e na **poesia**, para chamar atenção e criar mais de uma leitura. No ENEM, explique o **efeito** do duplo sentido."),
+],
+"Variação linguística": [
+ ("Quais os tipos de variação linguística?", "**Regional (diatópica)**: varia pelo **lugar** (mandioca/aipim/macaxeira). **Social (diastrática)**: por **grupo social**, idade, escolaridade, profissão. **Histórica (diacrônica)**: pelo **tempo** (vossa mercê → você). **Situacional (diafásica)**: pela **situação**, formal ou informal."),
+ ("O que são gírias, jargões e regionalismos?", "**Gíria**: vocabulário de um grupo (jovens), muda rápido. **Jargão**: vocabulário **técnico** de uma profissão (\"juridiquês\", \"economês\"). **Regionalismo**: palavras ou pronúncias de uma região. Efeito: aproximar do público, marcar identidade, ou excluir quem não conhece."),
+ ("O que é preconceito linguístico?", "**Discriminar** alguém pelo seu jeito de falar (sotaque, variedade popular), tratando como \"errado\" ou \"inferior\". Na verdade é um **preconceito social**, contra quem fala daquele jeito (Marcos Bagno)."),
+ ("Existe variedade linguística superior?", "Não. Toda variedade tem **gramática e lógica próprias**. O que existe é **adequação**: cada situação pede uma variedade. A norma-padrão é a de **prestígio**, necessária em contextos formais, mas não é \"melhor\" em si."),
+],
+"Sintaxe básica (período simples e composto)": [
+ ("Como identificar sujeito, predicado e complementos?", "**Sujeito**: de quem se fala (concorda com o verbo; pergunte \"quem?\"). **Predicado**: o que se diz do sujeito (tem o verbo). **Complementos**: objeto direto (sem preposição: \"comprou **o livro**\"), objeto indireto (com preposição: \"gosta **de música**\")."),
+ ("Qual a diferença entre período simples e composto?", "**Simples**: **uma oração**, um verbo (ou locução): \"Ele estudou.\" **Composto**: **duas ou mais orações**: \"Ele estudou e passou.\""),
+ ("Diferencie coordenação e subordinação.", "**Coordenação**: orações **independentes**, cada uma com sentido completo, ligadas por e, mas, ou, portanto (\"Estudei **e** passei\"). **Subordinação**: uma oração **depende** da outra, funcionando como termo dela (\"Passei **porque** estudei\")."),
+ ("Qual a relação de sentido das orações subordinadas adverbiais?", "**Causa**: porque, como, já que. **Condição**: se, caso, desde que. **Concessão** (uma oposição que não impede): embora, ainda que, mesmo que. **Finalidade**: para que, a fim de que. Também: tempo (quando), consequência (tão… que), conformidade (conforme)."),
+],
+"Advérbio": [
+ ("Como se classificam os advérbios?", "**Tempo** (hoje, já, sempre), **lugar** (aqui, longe), **modo** (bem, depressa, palavras em -mente), **intensidade** (muito, bastante), **negação** (não, nunca), **afirmação** (sim, certamente) e **dúvida** (talvez, provavelmente)."),
+ ("Qual o efeito de sentido dos advérbios no texto?", "Eles **modalizam**: mostram o **grau de certeza** (\"certamente\", \"talvez\"), a **intensidade** e a **avaliação** do autor (\"infelizmente\", \"felizmente\"), revelando o ponto de vista dele."),
+ ("Como diferenciar advérbio de adjetivo, como em \"falou alto\" e \"homem alto\"?", "**Adjetivo** modifica o **substantivo** e varia (\"mulher **alta**\"). **Advérbio** modifica o **verbo**, o adjetivo ou outro advérbio e **não varia** (\"elas falaram **alto**\")."),
+],
+"Norma culta x linguagem coloquial": [
+ ("Diferencie norma-padrão, norma culta e linguagem coloquial.", "**Norma-padrão**: o **modelo ideal** das gramáticas. **Norma culta**: como falam e escrevem de fato as pessoas **escolarizadas** em situações monitoradas. **Coloquial**: a linguagem **espontânea** do dia a dia, informal."),
+ ("Como adequar a linguagem à situação?", "Considere a **formalidade** do momento, o **interlocutor** (chefe, amigo, banca), o **gênero** (e-mail profissional, mensagem para família) e o **meio**. Redação do ENEM, entrevista de emprego: norma-padrão."),
+ ("Quais as marcas de oralidade em textos escritos?", "**Contrações** (pra, tá, né), **marcadores** (aí, então, tipo), repetições, gírias, \"a gente\" por \"nós\", frases curtas e interrompidas. Em textos literários e publicitários servem para **aproximar** do leitor ou caracterizar personagens."),
+ ("Por que o problema é inadequação e não \"erro\"?", "Porque toda variedade é válida no seu contexto. O problema é usar a linguagem **fora da situação**: gíria num documento oficial ou linguagem rebuscada numa conversa de bar. O ENEM cobra **adequação**."),
+],
+"Adjetivo e numeral": [
+ ("Qual a diferença entre adjetivo e locução adjetiva?", "**Adjetivo**: uma palavra que caracteriza o substantivo (\"amor **paterno**\"). **Locução adjetiva**: **preposição + substantivo** com o mesmo papel (\"amor **de pai**\")."),
+ ("Quais os graus do adjetivo?", "**Comparativo**: de superioridade (mais… que), igualdade (tão… quanto), inferioridade (menos… que). **Superlativo**: relativo (\"o **mais** alto **da** turma\") e absoluto, analítico (\"**muito** alto\") ou sintético (\"altíssimo\", \"paupérrimo\")."),
+ ("Como o adjetivo revela a opinião do autor?", "Adjetivos **avaliativos** (\"lamentável\", \"brilhante\", \"absurdo\") mostram o **julgamento** de quem escreve e deixam o texto **subjetivo**. Em notícias, pista de parcialidade; em artigos de opinião, recurso de argumentação."),
+ ("Como se classificam os numerais?", "**Cardinal** (um, dois, cem), **ordinal** (primeiro, segundo), **multiplicativo** (dobro, triplo) e **fracionário** (metade, um terço)."),
+],
+"Figuras de linguagem": [
+ ("Defina metáfora, comparação, metonímia, hipérbole, eufemismo, ironia e antítese.", "**Metáfora**: comparação **sem conectivo** (\"ela é uma flor\"). **Comparação**: com conectivo (\"como uma flor\"). **Metonímia**: troca por relação próxima (\"ler **Machado**\", a obra pelo autor). **Hipérbole**: exagero. **Eufemismo**: suavizar (\"partiu\" = morreu). **Ironia**: dizer o contrário do que se pensa. **Antítese**: ideias opostas (\"riso e choro\")."),
+ ("Defina personificação, paradoxo, gradação, aliteração e assonância.", "**Personificação (prosopopeia)**: dar ação humana a seres não humanos (\"o vento chorava\"). **Paradoxo**: opostos que se fundem numa ideia aparentemente absurda (\"amor é fogo que arde **sem se ver**\"). **Gradação**: sequência que cresce ou diminui. **Aliteração**: repetição de **consoantes**. **Assonância**: repetição de **vogais**."),
+ ("O que o ENEM cobra sobre figuras de linguagem?", "Não basta dar o nome: é preciso explicar o **efeito de sentido**: a hipérbole **enfatiza**, a ironia **critica**, a aliteração cria **som e ritmo** (imita um barulho), o eufemismo **suaviza** um tema difícil, a metáfora **aproxima** ideias de modo expressivo."),
+],
+"Gêneros textuais": [
+ ("Qual a diferença entre tipo textual e gênero textual?", "**Tipo**: o **modo** de organizar o texto, poucos (narrar, descrever, argumentar, expor, instruir). **Gênero**: o texto **concreto do dia a dia**, com função social, infinitos (notícia, receita, crônica, bula). Um gênero mistura tipos."),
+ ("Como reconhecer notícia, crônica, editorial, artigo de opinião e charge?", "**Notícia**: relata fato recente, linguagem objetiva, 3ª pessoa. **Crônica**: fato do cotidiano com olhar pessoal, leve e reflexivo. **Editorial**: opinião **do jornal**, sem assinatura. **Artigo de opinião**: opinião **assinada** por alguém. **Charge**: desenho **crítico e humorado** sobre fato político ou social atual."),
+ ("O que são suporte e contexto de circulação?", "**Suporte**: **onde** o texto aparece (jornal, outdoor, rede social, livro, embalagem). **Contexto de circulação**: **para quem, quando e para quê** ele circula. Os dois ajudam a entender a intenção e a linguagem."),
+ ("O que caracteriza os gêneros digitais?", "Circulam na **internet**, misturam **texto, imagem, vídeo e links** (multimodais), são curtos e **interativos** e se espalham rápido. Exemplos: **meme** (humor com imagem e referência compartilhada), **post**, **tutorial**, thread, e-mail."),
+],
+"Intertextualidade entre literatura e outras artes": [
+ ("Diferencie paródia, paráfrase, citação e alusão.", "**Paródia**: retoma outro texto **mudando o sentido**, com humor ou crítica (\"Minha terra tem Palmares\", de Oswald). **Paráfrase**: retoma **mantendo o sentido** com outras palavras. **Citação**: reproduz trechos **com indicação** (aspas). **Alusão**: **referência indireta** a outra obra."),
+ ("Como identificar a relação entre um texto e outra arte?", "Procure o que é **retomado** (personagem, cena, frase, imagem famosa) e **o que muda**. Ex.: uma charge que recria a *Mona Lisa* ou *O Grito*; uma música que dialoga com um poema; um filme que adapta um romance."),
+ ("Qual a intenção da intertextualidade?", "Pode ser **crítica** (questionar a obra ou a sociedade), **homenagem** (valorizar a obra original), **humor** ou **atualização** do sentido para outro contexto. O ENEM pergunta **qual o efeito** do diálogo entre os textos."),
+],
+"Obras clássicas brasileiras": [
+ ("Quem são os autores centrais da literatura brasileira e suas obras?", "**José de Alencar** (*Iracema*, *O Guarani*, *Senhora*). **Machado de Assis** (*Memórias Póstumas de Brás Cubas*, *Dom Casmurro*). **Aluísio Azevedo** (*O Cortiço*). **Graciliano Ramos** (*Vidas Secas*). **Guimarães Rosa** (*Grande Sertão: Veredas*). **Clarice Lispector** (*A Hora da Estrela*)."),
+ ("Como as obras se ligam ao contexto histórico?", "*O Guarani* e *Iracema*: **nacionalismo** após a independência (o indígena idealizado). *O Cortiço*: cidade e **determinismo** no fim do século XIX. *Vidas Secas*: a **seca** e a miséria no Nordeste dos anos 1930. *A Hora da Estrela*: a migrante nordestina na cidade grande."),
+ ("Que temas aparecem muito nas obras brasileiras?", "**Seca** e sertão, **escravidão** e racismo, **desigualdade** social, a construção da **identidade nacional**, a vida urbana, as relações de poder e a crítica à elite (como em Machado)."),
+],
+"Gêneros literários: épico e narrativo": [
+ ("Quais os elementos da narrativa?", "**Narrador** (quem conta), **personagens**, **tempo** (cronológico ou psicológico), **espaço** (onde) e **enredo** (a sequência de fatos: situação inicial, conflito, clímax, desfecho)."),
+ ("Diferencie narrador personagem, observador e onisciente.", "**Personagem**: participa da história e narra em **1ª pessoa** (visão limitada). **Observador**: conta em **3ª pessoa**, só o que se vê de fora. **Onisciente**: 3ª pessoa que **sabe tudo**, inclusive os pensamentos dos personagens."),
+ ("Diferencie romance, conto, crônica e novela.", "**Romance**: narrativa **longa**, vários personagens e conflitos. **Conto**: **curto**, um conflito central, poucos personagens. **Novela**: tamanho **intermediário**, vários episódios em sequência. **Crônica**: texto curto sobre o **cotidiano**, publicado em jornal, com tom pessoal."),
+ ("Diferencie discurso direto, indireto e indireto livre.", "**Direto**: a fala da personagem reproduzida (travessão ou aspas: — Vou sair, disse ele). **Indireto**: o narrador **conta** o que ela disse (Ele disse **que** ia sair). **Indireto livre**: a fala ou pensamento da personagem **se mistura** à voz do narrador, sem aviso."),
+],
+"Gêneros literários: lírico": [
+ ("O que é o eu lírico?", "A **voz que fala no poema** (o \"eu\" do poema). **Não é o autor**: é uma figura criada, que pode até ser uma mulher num poema escrito por um homem."),
+ ("O que são verso, estrofe, rima e métrica?", "**Verso**: cada linha do poema. **Estrofe**: o grupo de versos. **Rima**: semelhança de som no fim (ou no meio) dos versos. **Métrica**: o número de **sílabas poéticas** do verso (conta-se até a última sílaba tônica; 10 sílabas = decassílabo)."),
+ ("O que é um soneto?", "Poema de **14 versos**: **dois quartetos** (4 versos) e **dois tercetos** (3 versos), geralmente em decassílabos. Muito usado por Camões, no Parnasianismo e por Vinicius de Moraes. O último verso costuma trazer a ideia central (\"chave de ouro\")."),
+ ("Como interpretar um poema?", "Pergunte: **quem fala** (eu lírico), **para quem**, **qual sentimento** ou tema, que **imagens e figuras** aparecem e como **som e forma** reforçam o sentido. Volte sempre ao texto e não imagine além do que está ali."),
+],
+"Literatura contemporânea": [
+ ("Quais as características da literatura contemporânea?", "**Fragmentação** (narrativas quebradas, fora de ordem), **metalinguagem** (a obra fala de si mesma), mistura de gêneros, **temas urbanos** (violência, solidão, consumo) e linguagem próxima da fala."),
+ ("Que vozes antes silenciadas ganharam espaço?", "A literatura **negra** (Conceição Evaristo e a \"escrevivência\", Carolina Maria de Jesus), **indígena** (Daniel Munduruku, Ailton Krenak), **periférica** (Ferréz, os saraus) e **feminina**, contando a experiência de quem antes era só personagem."),
+ ("Como os textos contemporâneos se ligam aos debates sociais?", "Discutem **racismo**, **violência contra a mulher**, **desigualdade**, identidade, meio ambiente e tecnologia. No ENEM, relacione o texto ao **debate social** que ele levanta."),
+],
+"Escolas literárias (Trovadorismo ao Modernismo)": [
+ ("Qual a ordem das escolas literárias?", "**Trovadorismo → Humanismo → Classicismo → Quinhentismo → Barroco → Arcadismo → Romantismo → Realismo/Naturalismo → Parnasianismo → Simbolismo → Pré-Modernismo → Modernismo**."),
+ ("Quais as características de cada escola?", "**Barroco**: conflito fé x prazer, antíteses e paradoxos. **Arcadismo**: vida simples no campo, natureza idealizada. **Romantismo**: emoção, idealização, nacionalismo. **Realismo**: crítica social, análise psicológica, objetividade. **Parnasianismo**: arte pela arte, forma perfeita. **Simbolismo**: mistério, musicalidade, espiritualidade. **Modernismo**: ruptura, liberdade formal, linguagem coloquial, Brasil real."),
+ ("Associe autores brasileiros às escolas.", "**Barroco**: Gregório de Matos. **Arcadismo**: Cláudio Manuel da Costa, Tomás Antônio Gonzaga. **Romantismo**: Gonçalves Dias, Álvares de Azevedo, Castro Alves, José de Alencar. **Realismo**: Machado de Assis. **Naturalismo**: Aluísio Azevedo. **Parnasianismo**: Olavo Bilac. **Simbolismo**: Cruz e Sousa. **Modernismo**: Mário e Oswald de Andrade, Drummond, Graciliano, Guimarães Rosa, Clarice."),
+ ("O que foi a Semana de 1922 e quais as fases do Modernismo?", "**Semana de Arte Moderna** (fevereiro de 1922, Theatro Municipal de São Paulo): ruptura com a arte acadêmica, defesa de uma arte **brasileira e livre**. Fases: **1ª (1922–30)**, heroica, destruidora (Oswald, Mário); **2ª (1930–45)**, romance regionalista e poesia madura (Graciliano, Drummond); **3ª (1945 em diante)**, experimentação com a linguagem (Guimarães Rosa, Clarice, João Cabral)."),
+],
+"Arte e Literatura: conceitos iniciais": [
+ ("O que é arte e qual a função da literatura?", "**Arte**: criação humana que expressa **visões de mundo e emoções** com uma linguagem própria. **Literatura**: arte da **palavra**; diverte, emociona, faz refletir, denuncia, registra a cultura e permite viver outras experiências."),
+ ("Qual a diferença entre texto literário e não literário?", "**Literário**: **função estética**, linguagem **conotativa**, permite várias leituras, ficção (poema, conto). **Não literário**: função **utilitária** (informar, instruir), linguagem **denotativa**, objetiva (notícia, bula, manual)."),
+ ("O que é plurissignificação?", "A capacidade do texto literário de ter **vários sentidos** possíveis, graças à linguagem **conotativa** (figurada). Por isso um poema pode ter mais de uma interpretação válida, desde que apoiada no texto."),
+ ("O que são verossimilhança e ficção?", "**Ficção**: o mundo **inventado** pela obra. **Verossimilhança**: a **coerência interna** que torna a história **crível** dentro das suas próprias regras, mesmo que não tenha acontecido (ou seja fantástica)."),
+],
+"Inferência textual (língua estrangeira)": [
+ ("Como diferenciar o que está escrito do que é sugerido num texto em inglês?", "O **explícito** está nas palavras; o **sugerido** se deduz por pistas (tom, contexto, imagem). Na questão, a alternativa certa precisa ter **base no texto**, não na sua opinião."),
+ ("Como interpretar humor e ironia em cartuns e tirinhas em inglês?", "Junte **imagem e texto**: o humor nasce da **quebra de expectativa** ou do contraste entre o que se diz e o que se vê. Pergunte: **o que está sendo criticado?** Muitas vezes é um comportamento social (tecnologia, consumo, trabalho)."),
+ ("Como identificar a opinião ou a intenção do autor?", "Observe **adjetivos e advérbios avaliativos** (unfortunately, amazing), verbos de opinião (I believe, should), o **gênero** do texto e a fonte. Pergunte se ele quer informar, criticar, convencer ou divertir."),
+],
+"Vocabulário em contexto": [
+ ("Como descobrir o sentido de uma palavra desconhecida em inglês?", "Use o **contexto**: as palavras em volta, a ideia da frase, conectivos (but indica oposição), exemplos e o **tema** do texto. Na maioria das questões não é preciso saber todas as palavras."),
+ ("O que são cognatos e como usá-los?", "Palavras **parecidas em grafia e sentido** com o português (important, information, family, technology). São **pistas** para entender o texto, junto com as palavras que você já conhece. Cuidado com os falsos cognatos."),
+ ("Como descobrir o tema pelo título, imagens e palavras-chave?", "Antes de ler tudo, olhe **título, subtítulo, imagens, fonte e palavras repetidas**: eles mostram do que o texto trata e ajudam a antecipar o conteúdo."),
+],
+"Compreensão de textos (língua estrangeira)": [
+ ("O que é scanning?", "Ler **procurando uma informação específica** (um número, um nome, uma data). Estratégia: **leia a pergunta antes** e vá direto ao trecho que responde."),
+ ("O que é skimming?", "Uma **leitura rápida** para pegar a **ideia geral** do texto: título, primeira e última frase de cada parágrafo, palavras repetidas."),
+ ("Por que reconhecer o gênero do texto ajuda?", "O gênero (**notícia, poema, cartum, anúncio**, receita) já mostra a **intenção** e a estrutura do texto, o que ajuda a prever o tipo de informação e a interpretar."),
+ ("Por que não traduzir palavra por palavra?", "Gasta **tempo** e pode levar a **erros** (expressões idiomáticas, falsos cognatos). O ENEM cobra **compreensão**: entender a ideia e localizar a informação."),
+],
+"Falsos cognatos": [
+ ("Quais os falsos cognatos mais comuns?", "**Actually** = na verdade (não \"atualmente\" = currently). **Pretend** = fingir (não \"pretender\" = intend). **Push** = empurrar (não puxar = pull). **Library** = biblioteca (livraria = bookstore). **College** = faculdade (colégio = school). **Parents** = pais. **Exquisite** = requintado."),
+ ("Como evitar a armadilha dos falsos cognatos?", "**Não traduza pela semelhança** sem conferir: veja se o sentido **combina com o contexto** da frase. Se \"pretend\" como \"pretender\" deixar a frase estranha, provavelmente é falso cognato."),
+],
+"Elementos coesivos (língua estrangeira)": [
+ ("Quais os principais conectivos em inglês e seu valor?", "**Adição**: and, also, moreover, in addition. **Oposição**: **but, however**, although, nevertheless. **Causa**: **because**, since, due to. **Conclusão**: **therefore**, so, thus. **Exemplo**: for example, such as."),
+ ("Como descobrir a que termo um pronome se refere em inglês?", "Volte no texto e procure o substantivo que **concorda** com o pronome: **it** (coisa, singular), **they/them** (plural), **he/she**, **this/that** (ideia anterior), **which/who** (pronomes relativos)."),
+ ("Como os conectivos mostram a estrutura do argumento?", "Eles indicam o **caminho do raciocínio**: depois de **however**, vem uma ideia **contrária**; depois de **therefore**, a **conclusão**; **because** traz a causa. Lendo os conectivos você entende a tese mesmo sem saber todas as palavras."),
+],
+"Publicidade e propaganda": [
+ ("Qual a diferença entre publicidade e propaganda?", "**Publicidade**: divulga **produtos e serviços** para **vender** (fim comercial). **Propaganda**: divulga **ideias, valores e campanhas** (política, saúde pública, causas sociais), sem fim comercial direto."),
+ ("Quais as estratégias de persuasão nos anúncios?", "**Imperativo** e o \"você\", **humor**, **apelo emocional** (família, medo, desejo), **autoridade** (especialista, celebridade), **dados**, promessas, jogos de palavras e a associação do produto a sucesso, beleza ou felicidade."),
+ ("Como analisar imagem e texto num anúncio?", "Veja como os dois **se completam**: a imagem chama a atenção e cria um sentido que o texto **confirma, explica ou contradiz** (às vezes com duplo sentido). A pergunta costuma ser sobre o **efeito** dessa combinação."),
+ ("Como identificar o público-alvo?", "Pela **linguagem** (gírias, termos técnicos), pelas **imagens** (idade, estilo de vida), pelo **veículo** onde o anúncio aparece e pelo **produto**: quem ele quer convencer."),
+],
+"Leitura de imagens, gráficos e tabelas": [
+ ("Como extrair informações de gráficos e tabelas?", "Leia **título, eixos, legenda, unidades e fonte** antes dos números. Compare valores, veja **tendências** (sobe, cai, estabiliza) e cuidado com a **escala** (eixo que não começa no zero exagera diferenças)."),
+ ("Como relacionar dados visuais com o texto?", "Procure **o que o gráfico confirma, completa ou contradiz** no texto verbal. A resposta certa costuma juntar as duas fontes, não usar só uma delas."),
+ ("O que é um infográfico e qual sua intenção?", "Mistura de **texto, imagens, ícones e dados** para **explicar de forma rápida e visual** um assunto. A intenção pode ser **informar, comparar, alertar** ou convencer (ex.: campanha de saúde)."),
+],
+"Linguagem verbal e não-verbal": [
+ ("Diferencie linguagem verbal, não verbal e mista.", "**Verbal**: usa **palavras** (faladas ou escritas). **Não verbal**: usa **imagens, cores, gestos, sons**, símbolos (placa de trânsito). **Mista (multimodal)**: as duas juntas (charge, tirinha, anúncio, meme)."),
+ ("Como interpretar a relação entre imagem e texto em charges, tirinhas e cartazes?", "O sentido só aparece com **as duas linguagens juntas**: a imagem pode **contrariar** o texto (ironia), **completar** ou criar a quebra que gera humor. Identifique o **fato** ou o comportamento criticado."),
+ ("Que recursos visuais produzem efeito de sentido?", "**Cor** (vermelho = alerta, paixão), **enquadramento** (close aproxima, plano aberto mostra o contexto), **tamanho e posição** (o maior e o central é o mais importante), expressões faciais, luz e sombra, contraste."),
+],
+}

@@ -93,12 +93,12 @@ try:
     ok(pg.evaluate(f"__t.S().mapa['{C}'].status")=='Estudado','finaliza o conteúdo')
     # Matemática (ENEM): treino e depois questões
     pg.evaluate("__t.S().trSel='Razão, proporção e regra de três'");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(100)
-    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa h3')].map(h=>h.textContent)")
+    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa:not(.opc) h3')].map(h=>h.textContent)")
     ok(len(hs)==2 and 'Treinar até dominar' in hs[0] and 'Resolver questões' in hs[1],'Matemática: treino e questões ('+str(hs)+')')
     # Natureza: texto, vídeo, flashcards/exercícios, questões
     B='Água e sais minerais'
     pg.evaluate(f"__t.S().trSel='{B}'");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(100)
-    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa h3')].map(h=>h.textContent)")
+    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa:not(.opc) h3')].map(h=>h.textContent)")
     ok(len(hs)==4 and 'Ler o texto' in hs[0] and 'videoaula' in hs[1] and 'Lembrar e praticar' in hs[2],'Natureza: texto, vídeo, lembrar e praticar, questões')
     pg.click('.etapa button.pri[data-act=ex-cards]');pg.wait_for_timeout(80)
     n=pg.evaluate("__t.S().exAt.l.length");pg.click('[data-act=ex-ver]');pg.wait_for_timeout(40)
@@ -113,10 +113,10 @@ try:
     ok('Flashcards: '+B in pg.text_content('#app'),'Hoje chama os flashcards pendentes')
     # Humanas: vídeo primeiro; Linguagens: texto e questões
     pg.evaluate("__t.S().trSel='Revolução Francesa e Industrial'");pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(100)
-    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa h3')].map(h=>h.textContent)")
+    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa:not(.opc) h3')].map(h=>h.textContent)")
     ok(len(hs)==4 and 'videoaula' in hs[0] and 'Ler o texto' in hs[1],'Humanas: vídeo, texto, resumo, questões')
     pg.evaluate("__t.S().trSel='Figuras de linguagem'");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(100)
-    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa h3')].map(h=>h.textContent)")
+    hs=pg.evaluate("[...document.querySelectorAll('.card.etapa:not(.opc) h3')].map(h=>h.textContent)")
     ok(len(hs)==2 and 'Ler o texto' in hs[0] and 'Resolver questões' in hs[1],'Linguagens: texto e questões ('+str(hs)+')')
     # junção entre aparelhos: une os registros, não sobrescreve
     r=pg.evaluate("""(()=>{const a={X:{status:'Em estudo',hab:{0:{reg:[{ts:1,d:'2026-01-01',t:'b',n:20,ok:19}]}}}},b={X:{status:'Em estudo',hab:{0:{reg:[{ts:2,d:'2026-01-02',t:'b',n:20,ok:18}]},1:{reg:[{ts:3,d:'2026-01-02',t:'c',n:1,ok:1}]}}}};const o=mesclaMapa(a,b).X.hab;return [o[0].reg.length,!!o[1]]})()""")

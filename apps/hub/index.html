@@ -299,6 +299,36 @@ h2{font-size:24px;font-weight:650} h3{font-size:18px;font-weight:600}
 .sosb.a b{color:var(--acc-a)}.sosb.b b{color:var(--acc-b)}
 .sosb.c{grid-column:1/-1;min-height:78px}.sosb.c b{color:var(--acc-c)}
 .sosb .sem{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:52px;height:52px;display:block}.sosb .sem svg{width:100%;height:100%;display:block}
+/* Destino (13/12/2026): discreto no Início, com PIN */
+.destb{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:18px;background:transparent;border:1px dashed var(--line);color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.destb svg{width:18px;height:18px;flex:none}.destb b{font-weight:600;color:var(--ink);flex:1;text-align:left}
+.dst h2{margin:0}
+.dtopo{display:flex;align-items:center;gap:12px;margin-bottom:14px}.dtopo h2{font-size:26px}
+.demb{flex:none;display:block;border-radius:26%}
+.dtipos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.dtipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:16px;border:1.5px solid transparent;background:var(--soft);font:inherit;color:var(--muted);cursor:pointer}
+.dtipo small{font-size:11.5px;line-height:1.2;text-align:center}.dtipo[aria-checked=true]{border-color:#E3B95B;color:var(--ink)}
+.dsti{display:flex!important;align-items:center;gap:12px}.dmeio{flex:1;min-width:0;display:flex;flex-direction:column}
+.dmk{flex:none;display:flex;flex-direction:column;align-items:center;color:#E3B95B}.dmk b{font-family:var(--fd);font-size:22px;line-height:1}.dmk small{font-size:11.5px;color:var(--muted)}
+.dbar{display:block;height:6px;border-radius:99px;background:rgba(233,223,196,.18);overflow:hidden;margin-top:12px}.dbar i{display:block;height:100%;background:#E3B95B;border-radius:99px}
+.dbar.fino{height:4px;margin:2px 0 6px;background:var(--line)}
+.dhero{background:var(--dc);color:#E9DFC4;border-radius:24px;padding:16px 18px 18px;margin-bottom:12px;background-image:radial-gradient(circle at 100% 0,rgba(233,223,196,.12),transparent 55%)}
+.dhd{display:flex;align-items:center;gap:12px}.dnm{font-family:var(--fd);font-size:20px;margin:0;line-height:1.2}
+.dbig{display:flex;align-items:flex-end;gap:10px;margin-top:14px}.dbig b{font-family:var(--fd);font-size:76px;line-height:.85;font-weight:600;font-variation-settings:"SOFT" 100}
+.dbig>span{display:flex;flex-direction:column;padding-bottom:4px;font-size:18px}.dbig small{font-size:13px;opacity:.75}
+.dganho{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22);font-size:14px}
+.dstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dstat div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px}
+.dstat small{display:block;font-size:11.5px;color:var(--muted)}.dstat b{font-family:var(--fd);font-size:16px;font-weight:600}
+.dmeds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 4px}.dmed{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--line)}
+.dmed svg{width:38px;height:38px}.dmed small{font-size:11px;color:var(--muted);text-align:center;line-height:1.15}.dmed.on{color:#E3B95B}.dmed.on small{color:var(--ink)}
+.dvazio{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.dvazio p{flex-basis:100%;margin:8px 0 0}
+.dmsg{padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}.dst .pin{letter-spacing:.5em;text-align:center;font-size:24px;font-family:var(--fd)}
+.dsti{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0;cursor:pointer}
+.dsti .nm{font-size:13.5px;color:var(--muted)}.dsti .tp{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.dsti .tp b{font-family:var(--fd);font-size:40px;line-height:1;font-weight:650}.dsti .tp span{color:var(--muted);font-size:14px}
+.dsmk{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.dsmk i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}.dsmk i.on{background:var(--acc-c,#E3B95B);border-color:var(--acc-c,#E3B95B)}
+.dsc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}.dsc span{text-align:center;font-size:12px;padding:8px 2px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}.dsc span.on{color:var(--ink);border-color:var(--acc-c,#E3B95B);background:var(--soft)}
+.dsrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .reshd{display:flex;align-items:center;gap:14px}.reshd h2{margin:0}.remb{flex:none;width:60px;height:60px}.remb svg{width:100%;height:100%;display:block}
 .resh{display:flex;align-items:center;gap:10px;margin:18px 0 4px}.rsi{flex:none;width:22px;height:22px;color:var(--acc-c);display:inline-flex}.rsi svg,.rico svg{width:100%;height:100%}.rk{display:flex;align-items:center;gap:8px}.rk>svg{width:16px;height:16px;color:var(--acc-c)}summary.rk{cursor:pointer}
 .resb{border-left:3px solid var(--acc-c)}.resl{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
@@ -735,7 +765,7 @@ function vInicio(){
   o+=nx?'<p class="nextL"><span>Próximo:</span><b>'+(nx.d===t?(nx.e.h||"hoje"):fmtShort(nx.d)+(nx.e.h?" "+nx.e.h:""))+'</b><span>'+esc(nx.e.t)+'</span></p>':'<p class="nextL">Nada marcado na agenda.</p>';
   o+='</section>';
   o+=cdHTML();
-  o+='<section class="sos"><button class="sosb a" data-a="sos"><span>Ansiedade bateu</span><b>Reset</b><span>2 minutos</span></button><button class="sosb b" data-a="refoco"><span>Saí do plano</span><b>Refoco da noite</b><span>7 minutos</span></button><button class="sosb c" data-a="ressaca"><span>Acordei mal</span><b>Ressaca</b><span>o que fazer para melhorar</span><i class="sem">'+RES_EMB+'</i></button></section>';
+  o+='<section class="sos"><button class="sosb a" data-a="sos"><span>Ansiedade bateu</span><b>Reset</b><span>2 minutos</span></button><button class="sosb b" data-a="refoco"><span>Saí do plano</span><b>Refoco da noite</b><span>7 minutos</span></button><button class="sosb c" data-a="ressaca"><span>Acordei mal</span><b>Ressaca</b><span>o que fazer para melhorar</span><i class="sem">'+RES_EMB+'</i></button><button class="destb" data-a="destino" aria-label="Destino">'+DEST_CAD+'<b>Destino</b><span aria-hidden="true">›</span></button></section>';
   o+='<section class="card"><div class="head"><h2>Meus apps</h2><button class="btn ghost sm" data-a="apps-edit">'+(editApps?"Pronto":"Editar")+'</button></div><div class="apps">'+
     S.apps.filter(a=>a.k!=="proj").map(appTile).join("")+
     '<button class="app addapp" data-a="app-add" style="border:0;background:none;cursor:pointer"><span class="ico">'+ICON.plus+'</span>Adicionar</button></div></section>';
@@ -927,7 +957,7 @@ var AJUDA_ABAS={
 "<b>Agora</b> mostra a tarefa em foco (a da estrela, em Tarefas) e o próximo compromisso. Toque em <b>Feito</b> quando terminar.",
 "<b>Meus apps</b> abre a Trilha, o Financeiro, o Treino e o Inglês aqui dentro. O <b>← ATLAS</b> no topo de cada um volta para cá.",
 "<b>Hoje</b> junta a agenda e as tarefas do dia. Em <b>Hábitos</b>, toque no dia para marcar.",
-"Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min). Acordou de ressaca: <b>Ressaca</b> traz a lista do que fazer para melhorar.",
+"Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min). Acordou de ressaca: <b>Ressaca</b> traz a lista do que fazer para melhorar. <b>Destino</b> abre com o seu PIN.",
 "<b>Contagem regressiva</b>: toque em <b>+ Data</b>, dê um nome, a data e, se quiser, a hora. A marcada como <b>principal</b> fica grande, com dias, horas e minutos, e a areia da ampulheta escorre conforme o tempo passa; as outras ficam menores embaixo. Toque numa para editar ou excluir.",
 "O <b>+</b> na barra de baixo anota rápido uma tarefa ou um compromisso."
 ],
@@ -992,7 +1022,7 @@ let lastCols=nCols(); addEventListener("resize",()=>{const n=nCols(); if(n!==las
 /* ---------- folhas ---------- */
 let R=null, sheetRef=null;
 function openSheet(html,focus){sheetRef=null; $("panel").innerHTML=html; $("sheet").hidden=false; if(focus!==false){const f=$("panel").querySelector("input:not([type=radio]):not([type=checkbox]),textarea"); if(f) setTimeout(()=>f.focus(),60)}}
-function closeSheet(){sheetRef=null; stopMic(); stopQ(); Q=null; $("sheet").hidden=true; $("panel").innerHTML=""; R=null}
+function closeSheet(){destTrancar(); sheetRef=null; stopMic(); stopQ(); Q=null; $("sheet").hidden=true; $("panel").innerHTML=""; R=null}
 const sel=(name,opts,val)=>'<select class="in" name="'+name+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===val?' selected':'')+'>'+esc(o[1])+'</option>').join("")+'</select>';
 const areaOpts=[["","Sem área"]].concat(AREAS.map(a=>[a,a]));
 const micBtn=t=>DICT?'<button type="button" class="mic" data-a="mic" data-t="'+t+'" aria-label="Falar">'+ICON.mic+'</button>':'';
@@ -1347,6 +1377,120 @@ function resRender(){
 }
 function startRessaca(){stopQ(); Q=null; $("sheet").hidden=false; resRender()}
 
+/* ---------- Destino: largar hábitos, sigiloso (13/12/2026) ----------
+   Fica no estado (S.destino) e sincroniza com o resto. O PIN é só deste aparelho: localStorage "atlas:destino:pin"
+   guarda o resumo (PBKDF2), nunca o PIN. Tranca ao fechar e ao sair do app. Nada dele aparece fora desta tela. */
+const DEST_CAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+const DPIN="atlas:destino:pin", DRESET="atlas:destino:reset";
+let DEST={aberto:false,tela:"lista",id:null,erros:0,ate:0,msg:"",tick:null};
+const dLer=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const dGrava=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const dDias=ms=>{const d=Math.floor(ms/L.DIA_MS);return d===1?"1 dia":d+" dias"};
+const dDur=ms=>{const t=L.tempoLimpo({ini:0},ms);return t.dias?dDias(ms)+(t.dias<30&&t.horas?" e "+t.horas+" h":""):t.horas?t.horas+" h "+t.min+" min":t.min+" min"};
+function destAbrir(){stopQ(); Q=null; $("sheet").hidden=false; DEST.tela="lista"; DEST.id=null; DEST.msg=""; destRender()}
+function destTrancar(){DEST.aberto=false; clearInterval(DEST.tick); DEST.tick=null}
+/* emblemas do Destino (traço marfim sobre a cor profunda do tipo, como os emblemas dos apps) */
+const DEST_COR={bebida:"#5A1E2B",cigarro:"#3F3A33",porno:"#3B1F4A",redes:"#14295F",apostas:"#1E4A2E",acucar:"#5A2340",jogos:"#233A5A",outro:"#123B22"};
+const DEST_ICO={
+  bebida:'<path d="M8 3h8l-.5 5.2A3.6 3.6 0 0 1 12 11.6a3.6 3.6 0 0 1-3.5-3.4z"/><path d="M8.3 6.2h7.4M12 11.6V19M8.5 20h7"/>',
+  cigarro:'<path d="M2.5 14.5h16v3h-16z"/><path d="M14.5 14.5v3M18.5 14.5h3v3h-3"/><path d="M17.5 11.5c0-1.6 1.6-1.6 1.6-3.2S17.5 6.7 17.5 5M20.5 11.5c0-1.2 1.2-1.2 1.2-2.4"/>',
+  porno:'<path d="M3 11c2.5 3.2 5.5 4.8 9 4.8s6.5-1.6 9-4.8"/><path d="M5.8 14.2l-1.6 2.1M9 15.5l-.6 2.5M15 15.5l.6 2.5M18.2 14.2l1.6 2.1"/>',
+  redes:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.8 5h2.4"/><path d="M12 15.6c-2.1-1.4-3.2-2.6-3.2-3.9a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 1.3-1.1 2.5-3.2 3.9z"/>',
+  apostas:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.6" cy="8.6" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.1" fill="currentColor"/>',
+  acucar:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  jogos:'<path d="M7.2 8.5h9.6a4 4 0 0 1 3.9 4.9l-.6 2.7a2 2 0 0 1-3.4 1L15 15.5H9l-1.7 1.6a2 2 0 0 1-3.4-1l-.6-2.7a4 4 0 0 1 3.9-4.9z"/><path d="M8.5 11v3M7 12.5h3"/><circle cx="15.2" cy="12" r=".9" fill="currentColor"/><circle cx="17.2" cy="13.6" r=".9" fill="currentColor"/>',
+  outro:'<path d="M2.5 20.5l6.5-9.5 4 5 2.5-3.2 6 7.7z"/><path d="M15.5 12.8V4.5l4.5 1.7-4.5 1.7"/>'};
+const destEmb=(k,px)=>'<svg class="demb" viewBox="0 0 100 100" width="'+px+'" height="'+px+'" aria-hidden="true"><rect width="100" height="100" rx="26" fill="'+(DEST_COR[k]||DEST_COR.outro)+'"/><circle cx="50" cy="50" r="38" fill="none" stroke="#E9DFC4" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="2 4"/><g transform="translate(22 22) scale(2.333)" fill="none" stroke="#E9DFC4" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">'+(DEST_ICO[k]||DEST_ICO.outro)+'</g></svg>';
+/* emblema do próprio Destino: caminho pontilhado em âmbar subindo até a bandeira no cume */
+const DEST_EMB='<svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#1F2A22"/><circle cx="72" cy="30" r="9" fill="#E3B95B" fill-opacity=".9"/><path d="M8 82l26-36 12 15 14-20 32 41z" fill="#E9DFC4" fill-opacity=".1" stroke="#E9DFC4" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 82c8-4 14-8 20-12s12-6 16-12 3-10 4-17" fill="none" stroke="#E3B95B" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 6"/><path d="M60 41V24l11 4-11 4" fill="none" stroke="#E9DFC4" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+/* medalha de um marco: anel âmbar quando conquistado */
+const dMedalha=(c,i)=>'<span class="dmed'+(c.ok?' on':'')+'"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="'+(c.ok?2.4:1.2)+'"'+(c.ok?'':' stroke-dasharray="2 3"')+'/>'+(c.ok?'<path d="M20 11l2.6 5.6 6 .6-4.5 4 1.3 6L20 24.2l-5.4 3 1.3-6-4.5-4 6-.6z" fill="currentColor"/>':'<text x="20" y="24.5" text-anchor="middle" font-size="11" fill="currentColor">'+(i+1)+'</text>')+'</svg><small>'+c.t+'</small></span>';
+const dGanho=(it,ag)=>{const g=L.ganho(it,ag); if(!g) return ""; if(g.gasto!=null) return "R$ "+(g.gasto/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" que ficaram com você"; const h=Math.floor(g.tempo/60); return (h?h+" h ":"")+(g.tempo%60)+" min de volta pra você"};
+const dTopo=(sub)=>'<div class="dtopo">'+DEST_EMB+'<div><h2>Destino</h2><p class="xs muted" style="margin:0">'+sub+'</p></div><button class="btn ghost sm" data-a="close" style="margin-left:auto">Fechar</button></div>';
+function destRender(){
+  const P=$("panel"); if(!P) return; clearInterval(DEST.tick); DEST.tick=null;
+  const cfg=dLer(DPIN), pedido=dLer(DRESET), agora=Date.now(), cripto=!!(window.crypto&&crypto.subtle);
+  let h='<div class="dst">';
+  if(!cripto){h+=dTopo("")+'<p class="sm muted">Este navegador não protege com PIN aqui (página fora de https). Abra pelo endereço do ATLAS.</p></div>'; P.innerHTML=h; return}
+  if(!L.okPin(cfg)||(pedido&&L.pinLiberado(pedido,agora)&&!DEST.aberto)){
+    h+=dTopo("Cada dia conta.")+'<p class="sm muted">'+(L.okPin(cfg)?"Pedido liberado: crie um PIN novo. Sua contagem continua.":"Crie um PIN de 4 a 8 números. Ele fica só neste aparelho; sem ele, nada desta tela aparece.")+'</p>'+
+      '<input class="in pin" id="dp1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="PIN" aria-label="PIN novo"><div style="height:8px"></div>'+
+      '<input class="in pin" id="dp2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="Repita" aria-label="Repita o PIN">'+
+      '<p class="xs muted" id="dmsg" role="alert">'+esc(DEST.msg)+'</p><button class="btn lime" data-a="d-criapin" style="width:100%">Criar PIN</button></div>';
+    P.innerHTML=h; setTimeout(()=>{const i=$("dp1"); if(i) i.focus()},50); return}
+  if(!DEST.aberto){
+    const espera=Math.max(0,Math.ceil((DEST.ate-agora)/1000));
+    h+=dTopo("Trancado")+'<input class="in pin" id="dp1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN"'+(espera?' disabled':'')+'>'+
+      '<p class="xs muted" id="dmsg" role="alert">'+esc(espera?"Muitas tentativas. Espere "+espera+" s.":DEST.msg)+'</p><button class="btn lime" data-a="d-entra" style="width:100%"'+(espera?' disabled':'')+'>Abrir</button>'+
+      '<p class="xs muted" style="margin-top:14px">'+(pedido?'Pedido de PIN novo feito. Libera em '+dDur(Math.max(0,pedido+L.PIN_ESPERA-agora))+'. Abrir com o PIN certo cancela.':'<button class="btn ghost sm" data-a="d-esqueci" style="padding:0">Esqueci o PIN</button>')+'</p></div>';
+    P.innerHTML=h; if(espera) DEST.tick=setInterval(()=>{if(Date.now()>=DEST.ate) destRender()},1000); else setTimeout(()=>{const i=$("dp1"); if(i) i.focus()},50); return}
+  const it=DEST.id&&S.destino.find(x=>x.id===DEST.id);
+  if(DEST.tela==="novo"||DEST.tela==="editar"){
+    const ed=DEST.tela==="editar"&&it, tp=DEST.tipo||(ed?it.tipo:"bebida"), kind=L.tipoDest(tp)[2];
+    h+=dTopo(ed?"Editar":"Novo")+'<p class="xs muted" style="margin:0 0 8px">O que você vai largar?</p><div class="dtipos" role="radiogroup">'+
+      L.DEST_TIPOS.map(t=>'<button class="dtipo" role="radio" aria-checked="'+(t[0]===tp)+'" data-a="d-tipo" data-k="'+t[0]+'">'+destEmb(t[0],44)+'<small>'+t[1]+'</small></button>').join("")+'</div>'+
+      '<label class="xs muted" for="dn">Nome que aparece (pode ser um apelido só seu)</label><input class="in" id="dn" maxlength="40" placeholder="'+esc(L.tipoDest(tp)[1])+'" value="'+esc(ed?it.n:(DEST.rasc||""))+'">'+
+      (kind==="gasto"?'<div style="height:10px"></div><label class="xs muted" for="dc">Quanto gastava por dia, em média (R$, opcional)</label><input class="in" id="dc" inputmode="decimal" placeholder="Ex.: 15" value="'+(ed&&it.custo?String(it.custo/100).replace(".",","):"")+'">':
+       kind==="tempo"?'<div style="height:10px"></div><label class="xs muted" for="dm">Quanto tempo por dia, em média (minutos, opcional)</label><input class="in" id="dm" inputmode="numeric" placeholder="Ex.: 90" value="'+(ed&&it.min?it.min:"")+'">':'')+
+      (ed?'':'<div style="height:10px"></div><label class="xs muted" for="dd">Limpo desde</label><input class="in" id="dd" type="datetime-local" value="'+dLocal(agora)+'" max="'+dLocal(agora)+'">')+
+      '<p class="xs muted" id="dmsg" role="alert"></p><div class="dsrow"><button class="btn lime" data-a="d-salva">Salvar</button><button class="btn ghost" data-a="'+(ed?"d-item":"d-lista")+'"'+(ed?' data-id="'+esc(it.id)+'"':'')+'>Voltar</button>'+(ed?'<button class="btn ghost" data-a="d-apaga" style="margin-left:auto;color:var(--muted)">Apagar</button>':'')+'</div></div>';
+    P.innerHTML=h; return}
+  if(DEST.tela==="item"&&it){
+    const t=L.tempoLimpo(it,agora), px=L.proximoMarco(it,agora), cq=L.conquistas(it,agora), q30=L.quedasEm(it,agora,30), gn=dGanho(it,agora), cor=DEST_COR[it.tipo]||DEST_COR.outro;
+    h+='<div class="dhero" style="--dc:'+cor+'"><div class="dhd">'+destEmb(it.tipo,52)+'<div><p class="dnm">'+esc(it.n)+'</p><p class="xs" style="margin:0;opacity:.75">'+(it.n===L.tipoDest(it.tipo)[1]?'Limpo há':esc(L.tipoDest(it.tipo)[1]))+'</p></div><button class="btn ghost sm" data-a="d-lista" style="margin-left:auto;color:#E9DFC4">Voltar</button></div>'+
+      '<div class="dbig"><b id="dT">'+t.dias+'</b><span><span id="dT2">'+(t.dias===1?"dia":"dias")+'</span><small id="dT3">'+t.horas+' h '+t.min+' min</small></span></div>'+
+      (px?'<div class="dbar" aria-hidden="true"><i style="width:'+Math.round(px.pct*100)+'%"></i></div><p class="xs" style="margin:6px 0 0;opacity:.85">Próximo marco: <b>'+px.t+'</b> · falta '+dDur(px.falta)+'</p>':'<p class="xs">Todos os marcos conquistados.</p>')+
+      (gn?'<p class="dganho">'+gn+'</p>':'')+'</div>'+
+      '<div class="dstat"><div><small>Recorde</small><b>'+dDur(L.melhorTempo(it,agora))+'</b></div><div><small>Recaídas (30 d)</small><b>'+q30+'</b></div><div><small>Marcos</small><b>'+cq.filter(c=>c.ok).length+' de '+cq.length+'</b></div></div>'+
+      '<div class="dmeds">'+cq.map(dMedalha).join("")+'</div>'+
+      (DEST.msg?'<p class="sm dmsg" role="status">'+esc(DEST.msg)+'</p>':'')+
+      '<div class="dsrow"><button class="btn" data-a="sos">Vontade forte: Reset</button><a class="btn" href="../diario/">Escrever no Diário</a></div>'+
+      '<div class="dsrow"><button class="btn ghost" data-a="d-recai">Recaí</button><button class="btn ghost" data-a="d-editar">Editar</button></div></div>';
+    P.innerHTML=h; DEST.tick=setInterval(()=>{const a=Date.now(),x=L.tempoLimpo(it,a),e1=$("dT"); if(!e1){clearInterval(DEST.tick);return} e1.textContent=x.dias; $("dT2").textContent=x.dias===1?"dia":"dias"; $("dT3").textContent=x.horas+" h "+x.min+" min"},20000); return}
+  h+=dTopo("Cada dia conta.")+(S.destino.length?S.destino.map(x=>{const t=L.tempoLimpo(x,agora),cq=L.conquistas(x,agora),px=L.proximoMarco(x,agora);
+      return '<button class="dsti" data-a="d-item" data-id="'+esc(x.id)+'">'+destEmb(x.tipo,48)+'<span class="dmeio"><span class="nm">'+esc(x.n)+'</span><span class="tp"><b>'+t.dias+'</b><span>'+(t.dias===1?"dia":"dias")+' · '+t.horas+' h</span></span>'+
+        (px?'<span class="dbar fino" aria-hidden="true"><i style="width:'+Math.round(px.pct*100)+'%;background:'+(DEST_COR[x.tipo]?"#E3B95B":"#E3B95B")+'"></i></span><span class="xs muted">até '+px.t+' · recorde '+dDur(L.melhorTempo(x,agora))+'</span>':'<span class="xs muted">recorde '+dDur(L.melhorTempo(x,agora))+'</span>')+
+        '</span><span class="dmk" aria-label="'+cq.filter(c=>c.ok).length+' de '+cq.length+' marcos"><b>'+cq.filter(c=>c.ok).length+'</b><small>marcos</small></span></button>'}).join("")
+    :'<div class="dvazio">'+L.DEST_TIPOS.slice(0,4).map(t=>destEmb(t[0],40)).join("")+'<p class="sm muted">Um hábito que você quer largar. A contagem mostra o tempo limpo; se recair, ela recomeça e o recorde fica.</p></div>')+
+    '<div class="dsrow"><button class="btn lime" data-a="d-novo">+ Novo</button><button class="btn ghost" data-a="close" style="margin-left:auto">Trancar</button></div></div>';
+  P.innerHTML=h; DEST.tick=setInterval(()=>{if(!$("sheet").hidden&&DEST.aberto&&DEST.tela==="lista") destRender(); else clearInterval(DEST.tick)},60000);
+}
+const dLocal=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+async function destAcao(a,b){
+  const msg=t=>{DEST.msg=t; const m=$("dmsg"); if(m) m.textContent=t};
+  if(a==="d-criapin"){const p1=$("dp1").value,p2=$("dp2").value; if(!L.pinValido(p1)) return msg("Use de 4 a 8 números."); if(p1!==p2) return msg("Os dois não são iguais.");
+    dGrava(DPIN,await L.criarPin(crypto,p1)); dGrava(DRESET,null); DEST.aberto=true; DEST.msg=""; DEST.tela="lista"; destRender(); return}
+  if(a==="d-entra"){const p=$("dp1").value; if(Date.now()<DEST.ate) return;
+    if(await L.conferePin(crypto,dLer(DPIN),p)){DEST.aberto=true; DEST.erros=0; DEST.msg=""; dGrava(DRESET,null); DEST.tela="lista"; destRender()}
+    else {DEST.erros++; $("dp1").value=""; if(DEST.erros>=5){DEST.erros=0; DEST.ate=Date.now()+30000; DEST.msg=""; destRender()} else msg("PIN errado.")} return}
+  if(a==="d-esqueci"){if(!confirm("Pedir um PIN novo? Ele libera em 24 horas, e sua contagem não se perde.")) return; dGrava(DRESET,Date.now()); destRender(); return}
+  if(!DEST.aberto) return destRender();
+  if(a==="d-novo"){DEST.tela="novo"; DEST.id=null; DEST.tipo=""; DEST.rasc=""; destRender()}
+  else if(a==="d-tipo"){const n=$("dn"); if(n&&DEST.tela==="novo") DEST.rasc=n.value; else if(n&&DEST.tela==="editar"){const it=S.destino.find(x=>x.id===DEST.id); if(it) DEST.rascEd=n.value} DEST.tipo=b.dataset.k; destRender(); if(DEST.tela==="editar"&&DEST.rascEd!=null){const n2=$("dn"); if(n2) n2.value=DEST.rascEd}}
+  else if(a==="d-lista"){DEST.tela="lista"; DEST.id=null; DEST.msg=""; destRender()}
+  else if(a==="d-item"){DEST.tela="item"; DEST.id=b.dataset.id; DEST.msg=""; destRender()}
+  else if(a==="d-editar"){DEST.tela="editar"; DEST.tipo=""; DEST.rascEd=null; destRender()}
+  else if(a==="d-salva"){const ed=DEST.tela==="editar"&&S.destino.find(x=>x.id===DEST.id), tp=DEST.tipo||(ed?ed.tipo:"bebida");
+    const n=($("dn").value.trim()||L.tipoDest(tp)[1]).slice(0,40);
+    const cv=$("dc")?parseFloat(String($("dc").value).replace(/\./g,"").replace(",",".")):NaN, mv=$("dm")?parseInt($("dm").value,10):NaN;
+    if($("dc")&&$("dc").value.trim()&&!(cv>=0)) return msg("Valor por dia: só números, ex.: 15 ou 12,50.");
+    if($("dm")&&$("dm").value.trim()&&!(mv>=0)) return msg("Minutos por dia: só números, ex.: 90.");
+    const extra=o=>{o.tipo=tp; delete o.custo; delete o.min; if(cv>0) o.custo=Math.round(cv*100); if(mv>0) o.min=mv; return o};
+    if(ed){Object.assign(ed,L.cleanDestino(extra(Object.assign({},ed,{n})))); DEST.tela="item"}
+    else {const v=$("dd")&&$("dd").value, ini=v?Math.min(Date.now(),new Date(v).getTime()):Date.now(), ok=isFinite(ini)&&ini>0?ini:Date.now(); const it=L.cleanDestino(extra({id:L.uid(),n,ini:ok,criado:ok})); if(it){S.destino.push(it); DEST.id=it.id; DEST.tela="item"}}
+    DEST.tipo=""; DEST.msg=""; save(); destRender()}
+  else if(a==="d-recai"){const i=S.destino.findIndex(x=>x.id===DEST.id); if(i<0) return;
+    if(!confirm("Registrar a recaída agora? A contagem recomeça; o recorde e os marcos ficam.")) return;
+    const ant=S.destino[i]; S.destino[i]=L.recair(ant,Date.now()); save();
+    DEST.msg="Registrado. Recorde: "+dDur(S.destino[i].rec)+". Recomeçar faz parte; escrever o que puxou ajuda a ver o gatilho da próxima vez."; destRender()}
+  else if(a==="d-apaga"){const i=S.destino.findIndex(x=>x.id===DEST.id); if(i<0) return; if(!confirm("Apagar \""+S.destino[i].n+"\" e toda a contagem?")) return;
+    S.apagados[S.destino[i].id]=Date.now(); S.destino.splice(i,1); save(); DEST.tela="lista"; DEST.id=null; destRender()}
+}
+/* para os testes: liberar a espera dos 5 erros sem esperar 30 s */
+window.__destino={liberar(){DEST.ate=0; destRender()}, render:()=>destRender()};
+/* sair do app tranca o Destino na hora */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&DEST.aberto){destTrancar(); if(!$("sheet").hidden&&$("panel").querySelector(".dst")) destRender()}});
+
 /* ---------- IA ---------- */
 let AI=null, DICT=null;
 /* A organização por IA só existia dentro do claude.ai; no ATLAS os botões não aparecem (AI fica null). */
@@ -1449,6 +1593,8 @@ function onClick(e){
     case "sos": startSos(); break;
     case "refoco": startRefoco(); break;
     case "ressaca": startRessaca(); break;
+    case "destino": destAbrir(); break;
+    case "d-tipo": case "d-criapin": case "d-entra": case "d-esqueci": case "d-novo": case "d-lista": case "d-item": case "d-editar": case "d-salva": case "d-recai": case "d-apaga": destAcao(a,b); break;
     case "q-go": if(Q){Q.step=b.dataset.k; Q.i=0; sosRender()} break;
     case "q-next": if(Q){const L=Q.step==="ground"?GROUND.length:BODY.length; Q.i++; if(Q.i>=L){Q.step="menu"; Q.i=0} sosRender()} break;
     case "q-timer": {let n=+b.dataset.k; const el0=b.dataset.el; b.disabled=true; const iv=setInterval(()=>{n--; const el=$(el0); if(!el||n<=0){clearInterval(iv); if(el) el.textContent="Pronto"; return} el.textContent="0:"+pad(n)},1000); if(Q) Q.tm.push(iv)} break;
@@ -1551,6 +1697,7 @@ document.addEventListener("input",e=>{if(e.target.id==="rText"&&R) R.text=e.targ
 /* Refoco: o "Próximo" da ordem da noite só libera com uma missão escolhida ou escrita. */
 function qNextOk(){const b=$("qNext"), h=$("qNextH"), ok=!!(Q&&Q.act&&Q.act.trim()); if(b) b.disabled=!ok; if(h) h.hidden=ok}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden) closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target||!/^dp[12]$/.test(e.target.id)) return; e.preventDefault(); const b=$("panel").querySelector("[data-a=d-entra],[data-a=d-criapin]"); if(b&&!b.disabled) b.click()});
 $("fab").addEventListener("click",sheetCapture);
 $("btAjustes").innerHTML=ICON.gear;
 {const d=criarDitado(); if(d) setupDict(d)}

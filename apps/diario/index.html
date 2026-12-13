@@ -72,6 +72,7 @@ p{margin:0}
 .habs{display:flex;flex-wrap:wrap;gap:6px}
 .hab{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
 .hab.ok{color:var(--ink);border-color:var(--g-good);background:rgba(124,196,154,.1)}
+.hab.dst.limpo{color:var(--ink);border-color:#E3B95B;background:rgba(227,185,91,.1)}.hab.dst.queda{color:var(--ink);border-style:dashed}
 .hab i{font-style:normal;font-weight:700}
 /* calendário */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -261,6 +262,7 @@ p{margin:0}
     <div class="strip" id="pRes"></div>
     <section class="card" aria-labelledby="h-graf"><div class="card-head"><h2 id="h-graf">Humor nos últimos 30 dias</h2></div><div class="fig"><svg id="graf" role="img"></svg></div></section>
     <section class="card" aria-labelledby="h-hxh"><h2 id="h-hxh">Hábitos e humor</h2><p class="hint">Humor médio nos dias em que você fez cada hábito do ATLAS e nos dias em que não fez (últimos 90 dias).</p><div id="hxh"></div></section>
+    <section class="card" id="c-dst" hidden aria-labelledby="h-dst"><h2 id="h-dst">Destino e humor</h2><p class="hint">Do Destino do ATLAS: recaídas nos últimos 90 dias e o humor nesses dias, comparado aos outros. Vale escrever no dia o que puxou.</p><div id="dsth"></div></section>
     <section class="card" aria-labelledby="h-emo"><h2 id="h-emo">O que você mais sentiu</h2><div id="emoFreq"></div></section>
   </div>
 
@@ -360,7 +362,10 @@ function rHabs(){
   let hub=null;try{hub=JSON.parse(localStorage.getItem("atlas:hub")||"null")}catch(e){}
   const hs=L.habitosDoHub(hub);
   $("habs").innerHTML=hs.length?hs.map(h=>{const ok=L.feito(h,DIA);return '<span class="hab'+(ok?" ok":"")+'"><i aria-hidden="true">'+(ok?"✓":"○")+'</i>'+esc(h.n)+'<span class="sr">'+(ok?" feito":" não feito")+'</span></span>'}).join("")
-    :'<p class="hint">Os hábitos do ATLAS (aba Rotina) aparecem aqui, marcados ou não neste dia. Com o tempo, a aba Padrões mostra como eles mexem no seu humor.</p>'}
+    :'<p class="hint">Os hábitos do ATLAS (aba Rotina) aparecem aqui, marcados ou não neste dia. Com o tempo, a aba Padrões mostra como eles mexem no seu humor.</p>';
+  /* Destino do ATLAS: dias limpos neste dia, ou a recaída (o Diário já é protegido pela senha) */
+  const ds=L.destinoDoHub(hub).map(x=>[x,L.destinoNoDia(x,DIA,Date.now())]).filter(([,e])=>e.st!=="antes");
+  $("habs").innerHTML+=ds.map(([x,e])=>'<span class="hab dst'+(e.st==="queda"?" queda":" limpo")+'"><i aria-hidden="true">'+(e.st==="queda"?"↺":"◆")+'</i>'+esc(x.n)+' · '+(e.st==="queda"?"recaída":e.dias===1?"1 dia":e.dias+" dias")+'</span>').join("")}
 $("humores").addEventListener("click",ev=>{const b=ev.target.closest("[data-hum]");if(!b)return;const e=entrada(DIA),n=+b.dataset.hum;e.humor=e.humor===n?0:n;e.em=Date.now();enxuga(DIA);mudou();
   $("humores").querySelectorAll("[data-hum]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.hum===e.humor)));if(e.humor){MV.pop(b);MV.vibrar(10)}setText($("salvo"),"salvo");rSeq()});
 $("emocoes").addEventListener("click",ev=>{const b=ev.target.closest("[data-emo]");if(!b)return;const e=entrada(DIA),k=b.dataset.emo,i=e.emo.indexOf(k);if(i>-1)e.emo.splice(i,1);else e.emo.push(k);e.em=Date.now();enxuga(DIA);mudou();
@@ -445,6 +450,9 @@ function rPadroes(){
   $("hxh").innerHTML=!hs.length?'<p class="sm">Nenhum hábito no ATLAS ainda.</p>':hx.map(x=>x.ok?
     '<div class="hp"><b>'+esc(x.n)+'</b><span class="hd '+(x.dif>0?"mais":x.dif<0?"menos":"")+'">'+(x.dif>0?"+":x.dif<0?"−":"")+v1(Math.abs(x.dif))+'</span><span class="barras"><span>Com</span><span class="b"><i style="width:'+(x.com/5*100)+'%"></i></span><span>'+v1(x.com)+'</span><span>Sem</span><span class="b s"><i style="width:'+(x.sem/5*100)+'%"></i></span><span>'+v1(x.sem)+'</span></span><span class="sm" style="grid-column:1/-1">'+x.nCom+' dias com, '+x.nSem+' sem</span></div>'
     :'<div class="hp"><b>'+esc(x.n)+'</b><span class="hd">—</span><span class="sm" style="grid-column:1/-1">Ainda poucos dias com humor marcado ('+x.nCom+' com, '+x.nSem+' sem; precisa de 3 de cada lado)</span></div>').join("");
+  const dx=L.destinoDoHub(hub).map(x=>L.humorRecaidas(S,x,hoje(),90));
+  $("c-dst").hidden=!dx.length;
+  $("dsth").innerHTML=dx.map(x=>'<div class="hp"><b>'+esc(x.n)+'</b><span class="hd">'+x.quedas90+(x.quedas90===1?" recaída":" recaídas")+'</span>'+(x.ok?'<span class="barras"><span>Recaída</span><span class="b s"><i style="width:'+(x.q/5*100)+'%"></i></span><span>'+v1(x.q)+'</span><span>Outros</span><span class="b"><i style="width:'+(x.o/5*100)+'%"></i></span><span>'+v1(x.o)+'</span></span>':'<span class="sm" style="grid-column:1/-1">Humor comparado aparece com 2 dias de recaída e 3 outros dias com humor marcado.</span>')+'</div>').join("");
   const em=L.emocoesFrequentes(S,hoje(),90);
   $("emoFreq").innerHTML=em.length?'<div class="chips">'+em.slice(0,12).map(x=>'<span class="hab">'+esc(x.e)+' · '+x.n+(x.humor?' <span class="sm">(humor '+v1(x.humor)+')</span>':'')+'</span>').join("")+'</div>':'<p class="sm">Marque o que sentiu na aba Hoje.</p>'}
 function rGraf(){
