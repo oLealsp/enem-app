@@ -75,14 +75,17 @@
   const precisaOutroDia = (h, hoje) => { const e = estadoTreino(h); return !e.dom && e.diasBons.includes(hoje) && e.diasBons.length < CRIT.dias; };
 
   /* flashcards: domina ao lembrar em 2 dias diferentes, com a última resposta "lembrei". Intervalos: 1 e 3 dias. */
-  function estadoCard(h, hoje) {
+  /* intervalos dos flashcards pelo número de dias diferentes em que lembrou: 1 dia, 3, depois manutenção em 7, 21 e 60 */
+  const INT_CARD = [1, 1, 3, 7, 21, 60];
+    function estadoCard(h, hoje) {
     const reg = regDe(h).filter(r => r.t === "c").sort((a, b) => a.ts - b.ts);
     const ult = reg[reg.length - 1] || null;
     const diasOk = [...new Set(reg.filter(r => r.ok).map(r => r.d))].sort();
     const dom = !!ult && !!ult.ok && diasOk.length >= 2;
     let prox = hoje;
-    if (ult && ult.ok) prox = somaDia(ult.d, diasOk.length >= 2 ? 3 : 1);
-    return { dom, diaDom: dom ? diasOk[1] : "", vistos: reg.length, diasOk, ult, prox, devido: !dom && (!ult || prox <= hoje) };
+    if (ult && ult.ok) prox = somaDia(ult.d, INT_CARD[Math.min(diasOk.length, INT_CARD.length - 1)]);
+    /* manut: card já dominado que chegou a hora de lembrar de novo (13/12/2026: antes, dominado não voltava nunca) */
+    return { dom, diaDom: dom ? diasOk[1] : "", vistos: reg.length, diasOk, ult, prox, devido: !dom && (!ult || prox <= hoje), manut: dom && prox <= hoje };
   }
 
   /* ---------- registros ---------- */
@@ -276,7 +279,7 @@
   /* ajudantes que os geradores recebem */
   const H = { fmt, dinheiro, fracStr, mdc, mmc, alternativas, fr, comNiveis };
 
-  const api = { MODO, MODOS, modoDe, requisitos, MINQ_MODO, CRIT, estadoTreino, precisaOutroDia, estadoCard, registro, limparHab, mesclarHab,
+  const api = { MODO, MODOS, modoDe, requisitos, MINQ_MODO, CRIT, estadoTreino, precisaOutroDia, estadoCard, INT_CARD, registro, limparHab, mesclarHab,
     ler, conferir, fmt, dinheiro, fracStr, mdc, mmc, rng, GEN, registrar, gerar, lista, alternativas, somaDia, H,
     fr, plano, comNiveis, temNiveis, NIVEL, nivelInicial, nivelAgora, resposta, chave, sessao, ajustar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

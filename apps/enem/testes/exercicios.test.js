@@ -92,6 +92,19 @@ test("flashcard: domina lembrando em 2 dias diferentes, volta amanhã e depois e
   assert.ok(!e4.dom && e4.devido, "esqueceu: volta a ser devido no mesmo dia");
 });
 
+test("flashcard dominado volta para manutenção em 7, 21 e 60 dias (revisão de 13/12/2026)", () => {
+  const r = (d, ok, ts) => reg("c", 1, ok, d, ts);
+  let h = { reg: [r("2026-12-01", 1, 1), r("2026-12-02", 1, 2)] };
+  let e = E.estadoCard(h, "2026-12-04");
+  assert.ok(e.dom && !e.devido && !e.manut && e.prox === "2026-12-05");
+  e = E.estadoCard(h, "2026-12-05"); assert.ok(e.dom && e.manut && !e.devido, "dominado: manutenção, não conta como pendente do treino");
+  h = { reg: h.reg.concat(r("2026-12-05", 1, 3)) }; assert.equal(E.estadoCard(h, "2026-12-05").prox, "2026-12-12", "3º dia lembrado: volta em 7");
+  h = { reg: h.reg.concat(r("2026-12-12", 1, 4)) }; assert.equal(E.estadoCard(h, "2026-12-12").prox, "2027-01-02", "4º: 21 dias");
+  h = { reg: h.reg.concat(r("2027-01-02", 1, 5)) }; assert.equal(E.estadoCard(h, "2027-01-02").prox, "2027-03-03", "5º em diante: 60 dias");
+  h = { reg: h.reg.concat(r("2027-03-03", 0, 6)) }; e = E.estadoCard(h, "2027-03-03");
+  assert.ok(!e.dom && e.devido && !e.manut, "esqueceu na manutenção: volta para o treino");
+});
+
 test("junção entre aparelhos une registros e nunca apaga", () => {
   const a = { 0: { reg: [reg("d", 10, 6, "2026-12-05", 1), reg("b", 20, 19, "2026-12-05", 2)], nota: "meu" }, 2: { reg: [reg("c", 1, 1, "2026-12-05", 9)] } };
   const b = { 0: { reg: [reg("d", 10, 6, "2026-12-05", 1), reg("b", 20, 18, "2026-12-06", 3)], extra: 1 }, 1: { reg: [reg("p", 5, 5, "2026-12-06", 4)] } };
