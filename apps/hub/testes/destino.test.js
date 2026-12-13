@@ -33,7 +33,7 @@ test("Destino: validação descarta o que está quebrado e mantém o que vale", 
   assert.equal(L.cleanDestino({ n: "", ini: T0 }), null);
   assert.equal(L.cleanDestino({ n: "X", ini: "ontem" }), null);
   const x = L.cleanDestino({ id: "a", n: "  X  ", ini: T0, rec: 5, quedas: [T0, T0, "x", -1, T0 - 5], criado: T0 - 9 });
-  assert.deepEqual(x, { id: "a", n: "X", ini: T0, rec: 5, quedas: [T0 - 5, T0], criado: T0 - 9 });
+  assert.deepEqual(x, { id: "a", n: "X", ini: T0, rec: 5, quedas: [T0 - 5, T0], criado: T0 - 9, tipo: "outro" }, "sem tipo vira Outro");
   assert.deepEqual(L.cleanDestino(x), x, "validar de novo não muda nada");
   const s = L.clean({ v: 3, destino: [x, { n: "sem início" }] });
   assert.equal(s.destino.length, 1);
@@ -80,4 +80,16 @@ test("Diário lê o Destino: dias limpos no dia, recaída e humor nos dias de re
   const S = Di.limpar({ v: 1, dias: { "2026-12-05": { humor: 2 }, "2026-12-10": { humor: 1 }, "2026-12-06": { humor: 4 }, "2026-12-07": { humor: 4 }, "2026-12-08": { humor: 5 } } });
   const h = Di.humorRecaidas(S, x, "2026-12-13", 90);
   assert.equal(h.ok, true); assert.equal(h.q, 1.5); assert.equal(h.o, 4.3); assert.equal(h.quedas90, 2);
+});
+
+test("Destino: tipos, emblema e o que se ganha (dinheiro ou tempo)", () => {
+  const b = L.cleanDestino({ id: "b", n: "B", ini: T0, tipo: "bebida", custo: 1500 });
+  assert.equal(b.tipo, "bebida"); assert.deepEqual(L.ganho(b, T0 + 10 * D + 5), { gasto: 15000 }, "10 dias × R$ 15 = R$ 150");
+  const r = L.cleanDestino({ id: "r", n: "R", ini: T0, tipo: "redes", min: 120 });
+  assert.deepEqual(L.ganho(r, T0 + 3 * D), { tempo: 360 }, "3 dias × 2 h = 6 h");
+  assert.equal(L.ganho(L.cleanDestino({ n: "O", ini: T0, tipo: "outro", custo: 100 }), T0 + D), null, "Outro não calcula");
+  assert.equal(L.cleanDestino({ n: "Z", ini: T0, tipo: "inventado" }).tipo, "outro");
+  assert.equal(L.cleanDestino({ n: "Z", ini: T0, custo: -3, min: "x" }).custo, undefined);
+  const de = L.cleanDestino(b); assert.deepEqual(de, b, "validar de novo não muda nada");
+  assert.equal(L.recair(b, T0 + D).custo, 1500, "recaída mantém o tipo e o custo");
 });

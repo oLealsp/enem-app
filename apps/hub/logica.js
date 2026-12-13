@@ -266,11 +266,25 @@
   const DIA_MS = 864e5;
   const CONQUISTAS = [[1, "1 dia"], [3, "3 dias"], [7, "1 semana"], [14, "2 semanas"], [30, "1 mês"], [60, "2 meses"], [90, "3 meses"], [180, "6 meses"], [365, "1 ano"], [730, "2 anos"]];
   const msOk = x => num(x) && x > 0 && x < 8.64e15;
+  /* tipos (13/12/2026): decidem o emblema, a cor e o que se ganha. "gasto": R$ por dia que deixa de gastar; "tempo": minutos por dia de volta */
+  const DEST_TIPOS = [["bebida", "Bebida", "gasto"], ["cigarro", "Cigarro", "gasto"], ["porno", "Pornografia", "tempo"], ["redes", "Redes sociais", "tempo"],
+    ["apostas", "Apostas", "gasto"], ["acucar", "Açúcar", "gasto"], ["jogos", "Jogos", "tempo"], ["outro", "Outro", ""]];
+  const tipoDest = k => DEST_TIPOS.find(t => t[0] === k) || DEST_TIPOS[DEST_TIPOS.length - 1];
+  /* o que já ganhou nesta sequência: { gasto: centavos } ou { tempo: minutos } (null se não informou) */
+  function ganho(x, agora) {
+    const dias = tempoLimpo(x, agora).ms / DIA_MS, t = tipoDest(x.tipo)[2];
+    if (t === "gasto" && x.custo > 0) return { gasto: Math.floor(dias * x.custo) };
+    if (t === "tempo" && x.min > 0) return { tempo: Math.floor(dias * x.min) };
+    return null;
+  }
   function cleanDestino(x) {
     if (!x || typeof x !== "object") return null;
     const n = str(x.n, 40).trim(); if (!n || !msOk(x.ini)) return null;
     const quedas = [...new Set((Array.isArray(x.quedas) ? x.quedas : []).filter(msOk))].sort((a, b) => a - b).slice(-3000);
-    return { id: str(x.id, 20) || uid(), n, ini: x.ini, rec: num(x.rec) && x.rec > 0 ? x.rec : 0, quedas, criado: msOk(x.criado) ? x.criado : x.ini };
+    const o = { id: str(x.id, 20) || uid(), n, ini: x.ini, rec: num(x.rec) && x.rec > 0 ? x.rec : 0, quedas, criado: msOk(x.criado) ? x.criado : x.ini, tipo: tipoDest(x.tipo)[0] };
+    if (num(x.custo) && x.custo > 0) o.custo = Math.min(Math.round(x.custo), 1e7);
+    if (num(x.min) && x.min > 0) o.min = Math.min(Math.round(x.min), 1440);
+    return o;
   }
   /* tempo limpo agora: { ms, dias, horas, min } (relógio do aparelho; início no futuro conta como zero) */
   function tempoLimpo(x, agora) {
@@ -487,7 +501,7 @@
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
     okDate, okHM, okHex, okLink, linkInterno, linkTrilha, linkApp,
     newHabit, newEvent, padrao, clean, cleanHabit, cleanEvent,
-    DIA_MS, CONQUISTAS, cleanDestino, tempoLimpo, melhorTempo, conquistas, proximoMarco, recair, quedasEm, juntaDestino, criarPin, conferePin, okPin, pinValido, pinLiberado, PIN_ESPERA,
+    DIA_MS, CONQUISTAS, DEST_TIPOS, tipoDest, ganho, cleanDestino, tempoLimpo, melhorTempo, conquistas, proximoMarco, recair, quedasEm, juntaDestino, criarPin, conferePin, okPin, pinValido, pinLiberado, PIN_ESPERA,
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,

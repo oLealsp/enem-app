@@ -28,21 +28,29 @@ const NOME = "Hábito fictício";
   ok(cfg && !cfg.includes("2468") && cfg.includes("hash"), "só o resumo do PIN fica guardado");
 
   // novo item, limpo há 3 dias e 2 horas
-  await pg.click("[data-a=d-novo]"); await pg.fill("#dn", NOME);
+  await pg.click("[data-a=d-novo]");
+  ok((await pg.$$(".dtipo")).length === 8, "8 tipos com emblema para escolher");
+  await pg.fill("#dn", NOME); await pg.click("[data-a=d-tipo][data-k=redes]"); await pg.waitForTimeout(100);
+  ok(await pg.inputValue("#dn") === NOME && await pg.isVisible("#dm") && !(await pg.isVisible("#dc")), "trocar o tipo mantém o nome; Redes pede minutos por dia");
+  await pg.click("[data-a=d-tipo][data-k=bebida]"); await pg.waitForTimeout(100);
+  ok(await pg.isVisible("#dc"), "Bebida pede quanto gastava por dia");
+  await pg.fill("#dc", "12,50");
   await pg.evaluate(() => { const d = new Date(Date.now() - (3 * 864e5 + 2 * 36e5)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); document.getElementById("dd").value = d.toISOString().slice(0, 16); });
   await pg.click("[data-a=d-salva]"); await pg.waitForTimeout(200);
   ok((await pg.textContent("#dT")).trim() === "3", "contagem mostra 3 dias: " + await pg.textContent("#dT"));
-  ok((await pg.$$eval(".dsc span.on", x => x.map(e => e.textContent))).join(",") === "1 dia,3 dias", "marcos de 1 e 3 dias conquistados");
+  ok((await pg.$$eval(".dmed.on small", x => x.map(e => e.textContent))).join(",") === "1 dia,3 dias", "marcos de 1 e 3 dias conquistados");
+  ok((await pg.textContent(".dganho")).includes("R$ 38,54") , "mostra o dinheiro que ficou (3 dias e 2 h × R$ 12,50 por dia): " + await pg.textContent(".dganho"));
+  ok((await pg.$$("svg.demb")).length >= 1, "emblema do tipo aparece");
   ok((await pg.textContent(".dst")).includes("1 semana"), "mostra o próximo marco (1 semana)");
   await R.semRolagem(pg, "Destino aberto");
 
   // recaída: zera e guarda o recorde
   await pg.click("[data-a=d-recai]"); await pg.waitForTimeout(200);
   ok((await pg.textContent("#dT")).trim() === "0", "recaída zera a contagem");
-  ok((await pg.textContent(".dst")).includes("Recorde: 3 dias"), "recorde de 3 dias guardado");
-  ok((await pg.$$eval(".dsc span.on", x => x.length)) === 2, "marcos ganhos continuam");
+  ok((await pg.textContent(".dstat")).replace(/\s/g, "").includes("Recorde3dias"), "recorde de 3 dias guardado");
+  ok((await pg.$$eval(".dmed.on", x => x.length)) === 2, "marcos ganhos continuam");
   const S = await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")));
-  ok(S.destino.length === 1 && S.destino[0].quedas.length === 1, "fica no estado do ATLAS (sincroniza junto)");
+  ok(S.destino.length === 1 && S.destino[0].quedas.length === 1 && S.destino[0].tipo === "bebida" && S.destino[0].custo === 1250, "fica no estado do ATLAS com tipo e custo (sincroniza junto)");
 
   // sigilo: fechar tranca; nada do Destino aparece fora
   await pg.click("[data-a=d-lista]"); await pg.click("[data-a=close]"); await pg.waitForTimeout(200);
