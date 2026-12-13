@@ -323,6 +323,10 @@ nav a,nav a.on{display:flex;flex-direction:column;align-items:center;gap:3px;pad
 nav a svg{width:22px;height:22px}
 nav a.on{color:var(--ink);background:var(--paper);border-bottom:0}
 body.sessao nav{display:none}body.sessao{padding-bottom:24px}
+/* dez/2026: na resolução o cabeçalho sai (a barra da sessão cobria o título) e sobra tela para a questão */
+body.sessao header{display:none}
+/* tabelas largas (ex.: Progresso › Fátima) rolam dentro do cartão, sem empurrar a tela */
+.tab-rola{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}.tab-rola table{min-width:100%}
 main{padding-top:12px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
 main>.card:first-child{border-top:1px solid var(--line);padding-top:18px}
@@ -442,7 +446,7 @@ const FIG=/*FIG*/{}; // figuras dos textos-base (SVG), de fonte/dados/figuras.py
 const sabOk=(m,i)=>((m&&m.sab)||{})[i]>0;
 function cardSaber(c,m,modo){const L=SABER[c];if(!L||!L.length)return '';const n=L.filter((_,i)=>sabOk(m,i)).length;
   return `<div class="card saber"><h3>${modo==='rev'?'Consegue explicar sem olhar?':'O que você precisa saber ao final'} <span class="mut">${n}/${L.length}</span></h3><p class="mut" style="margin:0 0 8px">${modo==='rev'?'Explique cada item em voz alta ou no caderno. Marque só o que conseguiu explicar sozinho.':'Este é o roteiro do conteúdo. Leia antes de começar, use como guia do resumo e, no final, marque o que você consegue explicar sem consultar.'}</p><ul class="sab">${L.map((t,i)=>`<li><label><input type="checkbox" data-act="sab" data-v="${i}" ${sabOk(m,i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>${n===L.length?'<p class="mut" style="margin:8px 0 0">Tudo marcado. Agora as questões vão mostrar se ficou mesmo.</p>':''}</div>`}
-const VERSAO='05/12 · treino por matéria'
+const VERSAO='13/12 · revisão de tela'
 /* Gabarito conferido com o INEP? Os pacotes gravam "conferida" ou "gabarito conferido com o INEP (microdados)"; "pendente" não conta. */
 /* Já começou este conteúdo? (status mudou ou alguma etapa feita) */
 function comecou(c){const e=etapas(c);return stOf(c)!=='Não iniciado'||!!(e.texto||e.video||e.resumo||e.q)||Object.keys((S.mapa[c]||{}).hab||{}).length>0}

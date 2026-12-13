@@ -25,7 +25,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## Visual
 - Gravura do ATLAS (desde 03/12/2026): carvão quente, Fraunces nos títulos, Figtree no texto, botões em pílula, cartões arredondados, azul da coruja (#8FA9E0) como acento. É a última camada do CSS (`v6`) no `app.src.html`; as camadas antigas ficaram por baixo.
-- Abas numa barra fixa embaixo, com ícones; a barra some durante a resolução de questões (`body.sessao`).
+- Abas numa barra fixa embaixo, com ícones; a barra e o cabeçalho somem durante a resolução de questões e do treino (`body.sessao`; desde 13/12/2026 o cabeçalho também, porque a barra da sessão cortava o título). Tabelas largas ficam dentro de `.tab-rola` (rolam no cartão, não na tela). Teste: `fonte/teste_tela_dez.py`.
 - Área da Fátima: tema claro do ATLAS (fundo #F4F0E8, cartões #FFFDF8, pílula escura, acento azul-coruja #14295F, erro #B23A2B), letra grande e botões altos mantidos. Bloco "Gravura clara" no fim do primeiro `<style>` de `fonte/fatima.html`.
 - Fontes de `../../shared/fontes.css` (funcionam offline; o `sw.js` guarda).
 
