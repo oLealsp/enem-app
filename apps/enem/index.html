@@ -830,6 +830,8 @@ function reindex(){
     IDX.set(x.id,Object.assign({},x,{_inc:INC[x.id]||(S.incom&&S.incom[x.id])||'',_p:p.pacoteId,_pn:p.nome||p.pacoteId,disciplina:x.disciplina||(a?a.disc:''),assunto:x.assunto||''}));
   }
   if(S.tent)S.tent=S.tent.filter(t=>!INC[t.q]&&!(S.incom&&S.incom[t.q]));
+  /* gabarito corrigido pelo INEP (13/12/2026): o acerto de respostas antigas segue o gabarito atual; a resposta marcada fica como estava */
+  if(S.tent)for(const t of S.tent){const x=IDX.get(t.q);if(x&&!x.anulada&&/^[A-E]$/.test(t.r||'')&&/^[A-E]$/.test(x.gabarito||''))t.ok=t.r===x.gabarito}
   LIST=[...IDX.values()].filter(x=>!x.anulada&&!x._inc&&(x._p!=='exemplo'||!PACKS.length)); // exemplos fictícios somem quando há prova oficial
 }
 const porId=id=>IDX.get(id);
@@ -993,7 +995,7 @@ function vOficiais(){
   const linha=y=>{const o=OFI&&OFI.find(z=>z.ano===y),tem=temPack(y);
     return `<tr><td><b>${y}</b><div class="mut">${o?o.questoes+' questões':''}</div></td><td style="text-align:right">${tem?`<div class="row" style="justify-content:flex-end"><button data-act="ofi-dia" data-v="${y}-1">Dia 1</button><button data-act="ofi-dia" data-v="${y}-2">Dia 2</button></div>`:baixando===String(y)?'<span class="mut">baixando…</span>':`<button data-act="ofi-baixa" data-v="${y}">Baixar${o?' · '+o.mb+' MB':''}</button>`}</td></tr>`};
   return `<div class="card"><h3>Provas oficiais do ENEM</h3>
-   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev. Questões marcadas "não conferida" ainda não tiveram o gabarito conferido com o INEP. Assuntos classificados automaticamente: podem ter erros.</p>
+   <p class="mut" style="margin:0 0 10px">Baixe uma vez com internet e faça offline. "Dia 1" e "Dia 2" abrem a prova inteira, na ordem e com o tempo oficial (que inclui a redação). Transcrição do enem.dev, com todos os gabaritos conferidos nos microdados do INEP (corrigidos onde a transcrição errava; itens anulados pelo INEP ficam de fora). Cada questão está ligada ao seu conteúdo da Trilha, revisado questão por questão.</p>
    <div class="row" style="margin-bottom:6px"><span class="mut">Língua estrangeira:</span><button class="chip ${lin==='ingles'?'on':''}" data-act="lingua" data-v="ingles">Inglês</button><button class="chip ${lin==='espanhol'?'on':''}" data-act="lingua" data-v="espanhol">Espanhol</button></div>
    ${ofiErr?`<p class="mut">${esc(ofiErr)}</p>`:''}
    ${anos.length?`<table><tbody>${[...new Set(anos)].sort((a,b)=>b-a).map(linha).join('')}</tbody></table>`:(!OFI&&!ofiErr?'<p class="mut">Carregando lista…</p>':'')}</div>`;
