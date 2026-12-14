@@ -37,21 +37,10 @@ test("previsão avisa quando passa do limite do cheque especial", () => {
   assert.equal(c.passaLimite, 1, "no primeiro mês já passa de −R$ 300");
 });
 
-test("extrato CSV: datas brasileiras, separador ; ou ,, ignora cabeçalho e linhas de saldo", () => {
-  const tx = F.lerExtratoCSV("data;descrição;valor;categoria\n06/10/2026;Salário;1.058,25;salario\n01/10/2026;Juros limite;-15,10;juros\n02/10/2026;SALDO DO DIA;-300,00\n2026-10-09,Mercado,-121.40\n31/02/2026;Data ruim;-1,00");
-  assert.deepEqual(tx.map(t => t.d), ["2026-10-01", "2026-10-06", "2026-10-09"]);
-  assert.equal(tx[1].v, 105825); assert.equal(tx[2].c, "outros");
-});
-
-test("resumo do extrato: categorias por saída líquida, meses, dias no vermelho, juros; a linha termina no saldo de hoje", () => {
-  const tx = F.lerExtratoCSV("01/10/2026;Juros;-15,00;juros\n02/10/2026;Salário;100,00;salario\n03/10/2026;Mercado;-50,00;comida\n04/10/2026;Mercado;-30,00;comida");
-  const r = F.resumoExtrato(tx, -1000);
-  assert.deepEqual(r.cats.map(c => [c.c, c.v]), [["comida", 8000], ["juros", 1500]]);
-  assert.deepEqual(r.meses, [{ ym: "2026-10", ent: 10000, sai: 9500 }]);
-  assert.equal(r.dias[0].d, "2026-09-30"); assert.equal(r.dias[r.dias.length - 1].v, -1000);
-  assert.equal(r.dias[0].v, -1000 - 500, "antes do primeiro lançamento");
-  assert.equal(r.juros, 1500);
-  assert.equal(F.juntarExtrato(tx, tx.slice(0, 2)).length, 4, "importar de novo não duplica");
+test("extrato: juntar de novo não duplica (chave dia + nome + valor) e fica em ordem de data", () => {
+  const tx = [{ d: "2026-10-03", n: "Mercado", v: -5000, c: "comida" }, { d: "2026-10-01", n: "Juros", v: -1500, c: "juros" }, { d: "2026-10-02", n: "Salário", v: 10000, c: "salario" }];
+  const j = F.juntarExtrato(tx, tx.slice(0, 2));
+  assert.equal(j.length, 3); assert.deepEqual(j.map(x => x.d), ["2026-10-01", "2026-10-02", "2026-10-03"]);
 });
 
 test("limpar descarta lixo; mesclar junta pagamentos e extratos", () => {
@@ -484,4 +473,118 @@ test("Dá para gastar?: meta, orçamento da categoria e sobra livre do mês", ()
   assert.equal(F.livreMes(fora, "2026-12", "2026-12").resta, 1000);
   const li = F.viabilidade(fora, { v: 3000, d: hoje, cat: "cg-outros" }, hoje).itens.find(i => i.k === "livre");
   assert.equal(li.nivel, 1); assert.match(li.txt, /Passa R\$ 20,00/);
+});
+
+/* ---------- Trilha do dinheiro (14/12/2026) ---------- */
+const C_TESTE = { total: 45, modulos: [
+  { id: "m1", n: "Um", etapas: [
+    { id: "m1e1", n: "A", licoes: [{ id: "m1e1l1", perguntas: [{ id: "q1", ok: 0 }, { id: "q2", ok: 1 }] }, { id: "m1e1l2", perguntas: [] }] },
+    { id: "m1e2", n: "B", licoes: [{ id: "m1e2l1", perguntas: [{ id: "q3", ok: 0 }] }] }] },
+  { id: "m2", n: "Dois", etapas: [{ id: "m2e1", n: "C", licoes: [{ id: "m2e1l1", perguntas: [{ id: "q4", ok: 2 }] }] }] }] };
+
+test("trilha: etapa atual, progresso e passos (aquecimento, lição, perguntas, fim)", () => {
+  const T = F.trilhaPadrao();
+  assert.equal(F.etapaAtual(T, C_TESTE).id, "m1e1");
+  T.feitas.m1e1 = "2026-12-14";
+  assert.equal(F.etapaAtual(T, C_TESTE).id, "m1e2");
+  assert.deepEqual(F.progressoTrilha(T, C_TESTE), { feitas: 1, prontas: 3, total: 45 });
+  assert.deepEqual(F.passosEtapa(C_TESTE.modulos[0].etapas[0], true), ["aq", "l0", "q0", "l1", "fim"], "lição sem perguntas não tem passo de perguntas");
+  assert.deepEqual(F.passosEtapa(C_TESTE.modulos[0].etapas[1], false), ["l0", "q0", "fim"]);
+  T.feitas.m1e2 = T.feitas.m2e1 = "2026-12-21"; assert.equal(F.etapaAtual(T, C_TESTE), null);
+});
+
+test("trilha: revisão espaçada (7, 21 e 56 dias; errou volta no próximo aquecimento) e aquecimento", () => {
+  const T = F.trilhaPadrao(), h = "2026-12-14";
+  let r = F.responder(T, "q1", true, h); assert.deepEqual([r.nivel, r.prox], [1, "2026-12-21"]);
+  r = F.responder(T, "q1", true, "2026-12-21"); assert.deepEqual([r.nivel, r.prox], [2, "2027-01-11"]);
+  r = F.responder(T, "q1", true, "2027-01-11"); assert.deepEqual([r.nivel, r.prox], [3, "2027-03-08"]);
+  r = F.responder(T, "q1", true, "2027-03-08"); assert.deepEqual([r.nivel, r.prox, r.n], [4, "", 4], "dominada: não volta mais");
+  r = F.responder(T, "q2", false, h); assert.deepEqual([r.nivel, r.prox, r.ok], [0, h, false]);
+  F.responder(T, "q3", true, h);
+  // na etapa m2e1, dia 21: q2 (errada) vem antes de q3 (venceu no dia 21); q1 já dominada não entra
+  assert.deepEqual(F.aquecimento(T, C_TESTE, "m2e1", "2026-12-21"), ["q2", "q3"]);
+  // perguntas da própria etapa não entram no aquecimento
+  assert.deepEqual(F.aquecimento(T, C_TESTE, "m1e1", "2026-12-21"), ["q3"]);
+  assert.deepEqual(F.aquecimento(T, C_TESTE, "m2e1", "2026-12-14"), ["q2"], "antes de vencer, só a errada");
+  assert.equal(F.aquecimento(T, C_TESTE, "m2e1", "2026-12-21", 1).length, 1, "respeita o máximo");
+  assert.equal(F.vencendo(T, C_TESTE, "2026-12-21"), 2);
+  // revisão avulsa: a errada hoje não é cobrada de novo no mesmo dia (volta no próximo aquecimento ou amanhã)
+  assert.equal(F.vencendo(T, C_TESTE, h), 0, "errou hoje: nada para revisar ainda hoje");
+  assert.deepEqual(F.paraRevisar(T, C_TESTE, "2026-12-15"), ["q2"]);
+  assert.deepEqual(F.paraRevisar(T, C_TESTE, "2026-12-21", 1), ["q2"], "respeita o máximo");
+  // pergunta que não existe mais no conteúdo não entra
+  T.resp.velha = { n: 1, ok: false, nivel: 0, ult: h, prox: h }; assert.ok(!F.aquecimento(T, C_TESTE, "m2e1", "2026-12-21").includes("velha"));
+});
+
+test("trilha: validação aceita o que existe e descarta lixo; junção soma o feito e fica com a resposta mais recente", () => {
+  const T = F.limparTrilha({ feitas: { m1e1: "2026-12-14", ruim: "ontem" }, resp: { q1: { n: 2, ok: true, nivel: 9, ult: "2026-12-14", prox: "2026-12-21" }, q2: "x" },
+    atual: { e: "m1e2", passo: "q0", y: 12.6, aq: ["q2", 5], r: { q3: 1 }, ok: 1, tot: 1, ini: "2026-12-21" }, extra: 1 });
+  assert.deepEqual(T.feitas, { m1e1: "2026-12-14" });
+  assert.equal(T.resp.q1.nivel, 4); assert.ok(!T.resp.q2);
+  assert.deepEqual(T.atual, { e: "m1e2", passo: "q0", y: 13, aq: ["q2"], r: { q3: 1 }, ok: 1, tot: 1, ini: "2026-12-21" });
+  assert.equal(F.limparTrilha({ atual: { e: "m1e2", passo: "outro" } }).atual, null, "passo inválido não vira etapa em andamento");
+  assert.deepEqual(F.limparTrilha(undefined), F.trilhaPadrao());
+  assert.deepEqual(F.limpar({}).trilha, F.trilhaPadrao(), "arquivo antigo ganha a trilha vazia");
+  const a = { feitas: { m1e1: "2026-12-14" }, missoes: {}, resp: { q1: { n: 1, ok: false, nivel: 0, ult: "2026-12-14", prox: "2026-12-14" } }, atual: { e: "m1e2", passo: "l0", y: 0, aq: [], r: {}, ok: 0, tot: 0, ini: "2026-12-21" } };
+  const b = { feitas: { m1e2: "2026-12-21" }, missoes: { m1e1: "2026-12-15" }, resp: { q1: { n: 2, ok: true, nivel: 1, ult: "2026-12-21", prox: "2026-12-28" }, q3: { n: 1, ok: true, nivel: 1, ult: "2026-12-21", prox: "2026-12-28" } }, atual: null };
+  const m = F.mesclarTrilha(a, b);
+  assert.deepEqual(Object.keys(m.feitas).sort(), ["m1e1", "m1e2"]);
+  assert.deepEqual(m.missoes, { m1e1: "2026-12-15" });
+  assert.equal(m.resp.q1.ult, "2026-12-21", "resposta mais recente vence, venha de onde vier");
+  assert.ok(m.resp.q3);
+  assert.equal(m.atual.e, "m1e2", "etapa em andamento é a do aparelho mais recente");
+  // pelo mesclar do estado inteiro
+  const S1 = F.limpar({ atualizado: 2, trilha: a }), S2 = F.limpar({ atualizado: 1, trilha: b });
+  assert.deepEqual(Object.keys(F.mesclar(S1, S2).trilha.feitas).sort(), ["m1e1", "m1e2"]);
+});
+
+test("trilha: 'Com o seu dinheiro' usa os dados do dono e some quando faltam dados", () => {
+  const S = F.limpar({ saldo: -30000, limite: 33000, juros: 7, renda: [{ id: "r1", n: "Salário", v: 176000 }],
+    fixos: [{ id: "a", n: "Aluguel", v: 70000, venc: 7 }, { id: "b", n: "Celular", v: 10000, venc: 15 }],
+    extrato: [{ d: "2026-10-01", n: "Juros limite", v: -2000, c: "Juros e IOF do limite" }, { d: "2026-11-01", n: "IOF", v: -1000, c: "Juros e IOF do limite" }, { d: "2026-12-03", n: "Bar", v: -5000, c: "Bar" }] });
+  const j = F.seuDinheiro(S, "juros", "2026-12-14");
+  assert.deepEqual(j.vals, [2000, 1000, 3000, 18000]); assert.ok(/7% ao mês/.test(j.txt) && j.txt.includes("{0}") && j.txt.includes("{3}"));
+  const c = F.seuDinheiro(S, "contas", "2026-12-14"); assert.deepEqual(c.vals, [176000, 80000, 96000]); assert.ok(c.txt.includes("45%"));
+  assert.deepEqual(F.seuDinheiro(S, "hora", "2026-12-14").vals, [176000, 800, 5000]);
+  const l = F.seuDinheiro(S, "limite", "2026-12-14"); assert.deepEqual(l.vals.slice(0, 2), [30000, 2100]);
+  assert.deepEqual(F.seuDinheiro(S, "gastos", "2026-12-14").vals, [5000]);
+  const vazio = F.limpar({});
+  ["juros", "contas", "hora", "limite", "gastos", "verba", "nada"].forEach(k => assert.equal(F.seuDinheiro(vazio, k, "2026-12-14"), null, k));
+});
+
+test("trilha: taxa embutida no parcelado", () => {
+  assert.ok(Math.abs(F.taxaParcelado(100000, 10, 12000) - 0.0346) < 0.0005, "10 x R$ 120 por um à vista de R$ 1.000 ≈ 3,46% ao mês");
+  assert.equal(F.taxaParcelado(100000, 10, 10000), 0, "sem juros de verdade");
+  assert.equal(F.taxaParcelado(0, 10, 100), 0);
+});
+
+test("categorias com verba: envelope vira categoria, orçamento da verba e Dá para gastar? avisa quando passa", () => {
+  const S = F.limpar({ saldo: 200000, cen: "previsto", renda: [{ id: "r1", n: "Salário", v: 200000 }], fixos: [{ id: "a", n: "Aluguel", v: 100000, venc: 7 }],
+    cats: [{ id: "cg-dia", n: "Dia a dia", tipo: "gasto", desp: "" }],
+    verba: [{ id: "cg-dia", n: "", modo: "valor", v: 30000, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
+    lanc: [{ id: "l1", d: "2026-12-05", v: -12000, cat: "cg-dia", em: 1 }] });
+  assert.deepEqual(F.verbaCats(S).map(v => v.n), ["Dia a dia", "Aparência"], "nome vem da categoria");
+  const o = F.orcamentoVerba(S, "2026-12", "2026-12"), dia = o.find(i => i.id === "cg-dia");
+  assert.deepEqual([dia.recebe, dia.gasto, dia.falta, dia.passou], [30000, 12000, 18000, 0]);
+  const ok = F.viabilidade(S, { v: 10000, d: "2026-12-14", cat: "cg-dia" }, "2026-12-14");
+  assert.ok(ok.itens.some(i => i.k === "verba" && i.nivel === 0 && /Cabe na verba de Dia a dia/.test(i.t)));
+  const passa = F.viabilidade(S, { v: 20000, d: "2026-12-14", cat: "cg-dia" }, "2026-12-14");
+  assert.ok(passa.itens.some(i => i.k === "verba" && i.nivel === 1 && /Passa da verba/.test(i.t)));
+  assert.ok(F.seuDinheiro(S, "verba", "2026-12-14").txt.startsWith("Do que sobra"));
+  // no mês atual, a verba usa as contas do primeiro mês da previsão (o mesmo do "Pode gastar"): conta que começa em janeiro já pesa
+  const S2 = F.limpar(Object.assign({}, S, { verba: [{ id: "cg-dia", modo: "pct", v: 50 }], fixos: S.fixos.concat([{ id: "b", n: "Curso", v: 20000, desde: "2027-01" }]) }));
+  assert.equal(F.orcamentoVerba(S2, "2026-12", "2026-12")[0].recebe, 40000, "50% de (2.000 − 1.000 − 200)");
+  assert.equal(F.orcamentoVerba(S2, "2026-12", "2026-12", "2026-12")[0].recebe, 50000, "com o mês escolhido à mão");
+});
+
+test("verba sugerida em categorias: usa a categoria de mesmo nome, mantém o id antigo e cria só o que falta", () => {
+  const S = F.limpar({ cats: [{ id: "cg-x", n: "sair", tipo: "gasto" }, { id: "cr-1", n: "Aparência", tipo: "receita" }], verba: [{ id: "v-ap", n: "Aparência", modo: "valor", v: 5000, compra: true }], compras: [{ id: "c1", n: "Creme", preco: 3000, cat: "v-ap" }] });
+  const r = F.verbaSugeridaCats(S), id = n => r.verba.find(v => v.n === n).id;
+  assert.equal(id("Sair"), "cg-x", "categoria de gasto com o mesmo nome");
+  assert.equal(id("Aparência"), "v-ap", "verba antiga mantém o id (a fila de compras continua ligada)");
+  assert.ok(r.verba.every(v => r.cats.some(c => c.id === v.id && c.tipo === "gasto")), "toda verba tem categoria de gasto");
+  assert.equal(r.cats.filter(c => c.n === "Investir").length, 1, "cria a que falta, uma vez");
+  assert.equal(S.verba.length, 1, "não muda o estado de entrada");
+  const S2 = F.limpar(Object.assign({}, S, { verba: r.verba, cats: r.cats }));
+  assert.equal(S2.verba.length, 5); assert.equal(S2.compras[0].cat, "v-ap");
 });

@@ -147,8 +147,14 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   {
     await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
     const cartao = (await est(pg)).fixos.find(f => f.tipo === "variavel").id;
-    await pg.selectOption("#lCatG .catrow:first-child select", cartao); await pg.waitForTimeout(200);
-    ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === cartao, "categoria Alimentação ligada à despesa Cartão");
+    // ligar categoria a despesa saiu da tela em 14/12/2026: uma ligação antiga (dados de antes) continua valendo
+    ok(!(await pg.$("#lCatG select")) && !(await pg.textContent("#cCats")).includes("Ligue a categoria"), "Categorias não oferecem mais ligar a uma despesa");
+    ok(await pg.isHidden("#cOrc"), "sem ligação antiga, o Início não mostra o Orçamento do mês");
+    {
+      const t = await pg.evaluate(id => { const o = JSON.parse(localStorage.getItem("atlas:financeiro")); o.cats.find(c => c.id === "cg-alim").desp = id; return JSON.stringify(o); }, cartao);
+      await pg.goto(URL + "logica.js"); await pg.evaluate(t => localStorage.setItem("atlas:financeiro", t), t); await pg.goto(URL + "#planejar"); await pg.waitForTimeout(500);
+    }
+    ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === cartao, "categoria Alimentação ligada à despesa Cartão (dado antigo)");
     await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
     const pagoCartao = !!((await est(pg)).meses[await pg.evaluate(() => new Date().toISOString().slice(0, 7))] || { pago: {} }).pago[cartao];
     const pior0 = await pg.textContent("#saldoPior");
@@ -280,17 +286,13 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await grava(antes);
   }
 
-  // extrato CSV (agora recolhido embaixo do histórico)
-  const csv = path.join(os.tmpdir(), "extrato-teste.csv");
-  fs.writeFileSync(csv, "data;descrição;valor;categoria\n01/11/2026;Juros limite;-15,00;juros\n06/11/2026;Salário;2.000,00;salario\n07/11/2026;Mercado;-150,00;comida\n09/11/2026;Aluguel;-800,00;moradia\n");
-  await pg.click("#nav [data-t=extrato]"); await pg.waitForTimeout(200); await pg.click("#csvBox summary"); await pg.waitForTimeout(200);
-  await pg.click("[data-imp=csv]"); await pg.setInputFiles("#impf", csv); await pg.waitForTimeout(500);
-  ok(await pg.isVisible("#extCheio"), "extrato importado aparece");
-  ok((await pg.textContent("#cats")).includes("Moradia") && (await pg.textContent("#kpis")).includes("R$ 15,00"), "categorias e juros calculados do extrato");
-  ok((await pg.$$("#svgSaldo path")).length >= 3, "saldo dia a dia desenhado");
-  await pg.click("[data-imp=csv]"); await pg.setInputFiles("#impf", csv); await pg.waitForTimeout(300);
-  ok((await est(pg)).extrato.length === 4, "importar o mesmo extrato de novo não duplica");
-  await R.semRolagem(pg, "com extrato");
+  // aba Histórico: sem importar CSV (saiu em 14/12/2026); o extrato que já estava nos dados continua guardado
+  await pg.click("#nav [data-t=extrato]"); await pg.waitForTimeout(200);
+  ok((await pg.textContent("#nav [data-t=extrato]")).trim() === "Histórico" && !(await pg.$("[data-imp=csv]")) && !(await pg.$("#csvBox")), "a aba se chama Histórico e não tem mais o extrato em CSV");
+  await pg.evaluate(() => { window.__fin.S().extrato = [{ d: "2026-11-01", n: "Juros limite", v: -1500, c: "juros" }, { d: "2026-11-06", n: "Salário", v: 200000, c: "salario" }, { d: "2026-11-07", n: "Mercado", v: -15000, c: "comida" }, { d: "2026-11-09", n: "Aluguel", v: -80000, c: "moradia" }]; });
+  await pg.reload(); await pg.waitForTimeout(500);
+  ok((await est(pg)).extrato.length === 4, "o extrato que já estava nos dados continua guardado");
+  await R.semRolagem(pg, "aba Histórico");
 
   // exportar / importar
   await pg.click("#nav [data-t=dados]"); await pg.waitForTimeout(200);
@@ -352,11 +354,13 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await pg.click("#cPode [data-cen-k=pessimista]"); await pg.waitForTimeout(150);
     ok((await pg.textContent("#vLivre")).includes("−R$ 1.050,00") && await pg.isVisible("#vEnv .warnbox"), "pessimista no vermelho avisa que as contas passam da renda");
     await pg.click("#cPode [data-cen-k=conservador]"); await pg.waitForTimeout(150);
-    ok(await pg.isVisible("#vMonta [data-sug]"), "sem envelopes, oferece montar com a sugestão");
+    ok(await pg.isVisible("#vMonta [data-sug]"), "sem verba, oferece montar com a sugestão");
     await pg.click("#vMonta [data-sug]"); await pg.waitForTimeout(200);
     const envs = await pg.$$eval("#vEnv .env", es => es.map(e => e.textContent));
-    ok(envs.length === 6 && /Contas/.test(envs[0]) && /Investir.*R\$ 18,00/.test(envs[1]) && /Aparência.*R\$ 100,00/.test(envs[4]), "envelopes em ordem: contas primeiro, depois investir... " + envs.slice(0, 2).join(" | "));
-    ok(/Quarto.*R\$ 26,00.*faltam R\$ 24,00/.test(envs[5]), "o último envelope mostra o que não cabe: " + envs[5]);
+    ok(envs.length === 6 && /Contas/.test(envs[0]) && /Investir.*R\$ 18,00/.test(envs[1]) && /Aparência.*R\$ 100,00/.test(envs[4]), "verba em ordem: contas primeiro, depois investir... " + envs.slice(0, 2).join(" | "));
+    ok(/Quarto.*R\$ 26,00.*não cabe tudo: faltam R\$ 24,00/.test(envs[5]), "a última categoria mostra o que não cabe: " + envs[5]);
+    const ev = await est(pg);
+    ok(ev.verba.length === 5 && ev.verba.every(v => ev.cats.some(c => c.id === v.id && c.tipo === "gasto")), "a sugestão vira verba de categorias de gasto (mesmo id)");
     ok(await pg.isHidden("#vMonta"), "a sugestão some depois de usada");
 
     await pg.click("#nav [data-t=compras]"); await pg.waitForTimeout(300);
@@ -374,8 +378,17 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await pg.click(rel + ' [data-c=sobe]'); await pg.waitForTimeout(100); await pg.click('#fila .cp:nth-child(2) [data-c=sobe]'); await pg.waitForTimeout(100);
     fila = await pg.$$eval("#fila .cp .cn", es => es.map(e => e.textContent));
     ok(fila.join(",") === "Relógio,Creme,Navalha", "reordenar muda a prioridade: " + fila.join(","));
-    await pg.click('#fila .cp:nth-child(2) [data-c=comprei]'); await pg.waitForTimeout(200);
-    ok((await pg.$$("#fila .cp")).length === 2 && await pg.isVisible("#cFeitos") && (await pg.textContent("#feitosSum")).includes("1"), "Comprei com 1 toque leva o item para Comprados");
+    // Comprei abre o gasto preenchido; Lançar tira do saldo e leva o item para Comprados; Desfazer volta os dois
+    const saldo0 = (await est(pg)).saldo;
+    await pg.click('#fila .cp:nth-child(2) [data-c=comprei]'); await pg.waitForTimeout(250);
+    ok(await pg.isVisible("#folha") && (await pg.textContent("#fTit")) === "Comprei" && (await pg.inputValue("#fValor")) === "40,00" && (await pg.inputValue("#fObs")) === "Creme" && (await pg.textContent('#fCats [aria-pressed="true"]')) === "Aparência", "Comprei abre o gasto já preenchido (valor, nome e categoria)");
+    await pg.click("#fOk"); await pg.waitForTimeout(300);
+    let ec = await est(pg);
+    ok(ec.saldo === saldo0 - 4000 && ec.lanc.some(l => l.v === -4000 && l.cat === ec.compras.find(x => x.n === "Creme").cat) && ec.compras.find(x => x.n === "Creme").feito, "Lançar tira do saldo, entra no histórico e o item vai para Comprados");
+    await pg.click("#aviso button"); await pg.waitForTimeout(250); ec = await est(pg);
+    ok(ec.saldo === saldo0 && !ec.compras.find(x => x.n === "Creme").feito && (await pg.$$("#fila .cp")).length === 3, "Desfazer devolve o saldo e o item para a fila");
+    await pg.click('#fila .cp:nth-child(2) [data-c=comprei]'); await pg.waitForTimeout(250); await pg.click("#fSoComprei"); await pg.waitForTimeout(250);
+    ok((await est(pg)).saldo === saldo0 && (await pg.$$("#fila .cp")).length === 2 && await pg.isVisible("#cFeitos") && (await pg.textContent("#feitosSum")).includes("1"), "Só marcar comprado leva para Comprados sem mexer no saldo");
     await pg.click('#fila .cp:nth-child(2) [data-c=editar]'); await pg.fill("#cPreco", "80"); await pg.click("#cSalvar"); await pg.waitForTimeout(150);
     ok((await pg.textContent("#fila .cp:nth-child(2)")).includes("R$ 80,00") && (await pg.$$("#fila .cp")).length === 2, "editar o preço não duplica o item");
     await R.semRolagem(pg, "aba Compras");
@@ -383,18 +396,81 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     ok((await pg.textContent("#vProx")).includes("Relógio"), "Início mostra a próxima compra");
 
     await pg.click("#irVerba"); await pg.waitForTimeout(500);
-    ok((await pg.$$("#lVerba .vrow")).length === 5, "Planejar mostra os 5 envelopes para ajustar");
-    const q = "#lVerba .vrow:nth-child(5)";
-    await pg.fill(q + " .inp input", "60"); await pg.click("h1"); await pg.waitForTimeout(200);
-    await pg.click(q + " [data-k=sobe]"); await pg.waitForTimeout(150);
-    ok((await pg.inputValue("#lVerba .vrow:nth-child(4) .nm")) === "Quarto", "envelope sobe na ordem");
-    await pg.click("#cVerba summary"); await pg.fill("#c-cc", "20"); await pg.click("h1"); await pg.waitForTimeout(200);
+    ok(await pg.isVisible("#cCats") && !(await pg.$("#cVerba")) && (await pg.$$("#lCatG .catrow .vb .inp")).length === 5, "Ajustar verba leva às categorias; as 5 com verba vêm primeiro (não há mais cartão separado)");
+    const q = "#lCatG .catrow:nth-child(5)";
+    ok((await pg.inputValue(q + " .nm")) === "Quarto", "a ordem das categorias com verba é a da verba");
+    await pg.fill(q + " .vb .inp input", "60"); await pg.click("h1"); await pg.waitForTimeout(200);
+    await pg.click(q + " [data-vk=sobe]"); await pg.waitForTimeout(150);
+    ok((await pg.inputValue("#lCatG .catrow:nth-child(4) .nm")) === "Quarto", "categoria sobe na ordem da verba");
+    // uma categoria sem verba e sem despesa ligada (a ligada a uma despesa não oferece verba: seria o mesmo gasto duas vezes)
+    ok(await pg.$$eval("#lCatG .catrow", rs => rs.every(r => !(r.querySelector('[data-vk="desliga"]') && r.querySelector("[data-vm]")))), "categoria ligada a uma despesa (antiga) não oferece verba");
+    {
+      const r = '#lCatG .catrow:has([data-vk="desliga"])';
+      ok((await pg.textContent(r)).includes("Gasta o orçamento de"), "a ligação antiga aparece com Desligar");
+      const nl = (await est(pg)).lanc.length;
+      await pg.click(r + ' [data-vk="desliga"]'); await pg.waitForTimeout(200);
+      ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === "" && !(await pg.$('[data-vk="desliga"]')), "Desligar tira a ligação e a categoria volta a oferecer verba");
+      ok((await est(pg)).lanc.length === nl, "desligar não apaga nenhum lançamento");
+    }
+    const n6 = await pg.$eval('#lCatG .catrow:not(.comv) [data-vm="valor"]', b => b.closest(".catrow").querySelector(".nm").value);
+    await pg.click('#lCatG .catrow:not(.comv) [data-vm="valor"]'); await pg.waitForTimeout(150);
+    ok((await est(pg)).verba.length === 6 && (await pg.$$("#lCatG .catrow .vb .inp")).length === 6 && (await pg.inputValue("#lCatG .catrow:nth-child(6) .nm")) === n6, "dar verba a outra categoria (" + n6 + ") com 1 toque: ela entra no fim da ordem");
+    await pg.click('#lCatG .catrow:nth-child(6) [data-vm=""]'); await pg.waitForTimeout(150);
+    ok((await est(pg)).verba.length === 5 && (await est(pg)).cats.some(c => c.n === n6), "Não tira a verba da categoria (a categoria fica)");
+    await pg.click("#cCats summary"); await pg.fill("#c-cc", "20"); await pg.click("h1"); await pg.waitForTimeout(200);
     await R.semRolagem(pg, "verba no Planejar");
     await pg.reload(); await pg.waitForTimeout(500);
     const e2 = await est(pg);
     ok(e2.cen === "conservador" && e2.verba.length === 5 && e2.verba[3].n === "Quarto" && e2.verba[3].v === 6000 && e2.cenCfg.cons.c === 20, "verba, ordem e margem ficam salvas ao recarregar");
     ok(e2.compras.length === 3 && e2.compras.filter(x => x.feito).length === 1 && e2.compras.find(x => x.n === "Navalha").link === "https://loja.exemplo/navalha", "fila de compras fica salva ao recarregar");
-    await pg.click("#cVerba summary"); await pg.fill("#c-cc", "10"); await pg.click("h1"); await pg.waitForTimeout(300);
+    await pg.click("#cCats summary"); await pg.fill("#c-cc", "10"); await pg.click("h1"); await pg.waitForTimeout(300);
+  }
+
+  // Trilha do dinheiro: linha no Início, mapa, lição salva no meio, perguntas com o porquê, fim com missão, olhinho
+  {
+    await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(200);
+    ok(await pg.isVisible("#triLinha") && /Etapa 1 de 45/.test(await pg.textContent("#triLinha")), "Início tem uma linha da trilha com a etapa da semana: " + await pg.textContent("#triLinha"));
+    await pg.click("#triLinha"); await pg.waitForTimeout(400);
+    ok(await pg.isVisible("#trilha") && (await pg.textContent("#triTit")) === "Trilha do dinheiro" && (await pg.$$("#trilha .tri-mod")).length === 12, "a linha abre o mapa em tela cheia com os 12 módulos");
+    ok((await pg.$$("#trilha .tri-ets button:not([disabled])")).length === 1, "só a etapa da semana abre (as seguintes esperam)");
+    await pg.click("#trilha [data-a=comecar]"); await pg.waitForTimeout(400);
+    ok((await pg.textContent("#triTit")) === "Lição 1 de 3" && await pg.isVisible("#trilha .tri-fontes"), "a etapa começa pela lição 1, com as fontes no fim");
+    await pg.click("#trilha .tri-t"); await pg.waitForTimeout(200);
+    ok(await pg.isVisible("#triG") && (await pg.textContent("#triGT")).length > 3, "termo sublinhado abre o glossário embaixo");
+    await pg.click("#triG .tri-x"); await pg.waitForTimeout(150);
+    await pg.evaluate(() => { document.getElementById("triCorpo").scrollTop = 700; }); await pg.waitForTimeout(1100);
+    ok((await est(pg)).trilha.atual.y >= 600, "a posição da leitura fica salva enquanto lê");
+    await pg.reload(); await pg.waitForTimeout(700);
+    ok(await pg.isVisible("#trilha") && (await pg.textContent("#triTit")) === "Lição 1 de 3" && await pg.evaluate(() => document.getElementById("triCorpo").scrollTop) >= 600, "recarregar volta na mesma lição e no mesmo ponto da leitura");
+    await pg.click("#trilha [data-a=avancar]"); await pg.waitForTimeout(300);
+    ok((await pg.textContent("#triInfo")) === "1 de 3" && (await pg.$$("#trilha .tri-op")).length >= 3, "perguntas uma por vez");
+    await pg.click("#trilha .tri-op"); await pg.waitForTimeout(300);
+    ok(await pg.isVisible("#triExpl") && (await pg.textContent("#triInfo")) === "1 de 3" && await pg.isVisible("#trilha [data-a=proxima]"), "responder mostra certo ou errado e o porquê, e espera o Próxima");
+    const r1 = (await est(pg)).trilha; ok(Object.keys(r1.atual.r).length === 1 && Object.keys(r1.resp).length === 1, "a resposta fica salva na hora (etapa e revisão)");
+    for (let i = 0; i < 30; i++) {
+      const a = (await est(pg)).trilha.atual; if (!a || a.passo === "fim") break;
+      if (await pg.$("#trilha .tri-op:not([disabled])")) { await pg.click("#trilha .tri-op:not([disabled])"); await pg.waitForTimeout(120); }
+      if (await pg.$("#trilha [data-a=proxima]")) await pg.click("#trilha [data-a=proxima]"); else await pg.click("#trilha [data-a=avancar]");
+      await pg.waitForTimeout(150);
+    }
+    const t2 = (await est(pg)).trilha;
+    ok(t2.feitas.m1e1 && (await pg.textContent("#triTit")).includes("Etapa feita") && (await pg.$$("#trilha .tri-resumo li")).length === 6, "fim da etapa: marcada como feita, resumo em 5 pontos e o placar");
+    await pg.click("#trilha [data-a=missao]"); await pg.waitForTimeout(200);
+    ok((await est(pg)).trilha.missoes.m1e1 && await pg.isVisible("#trilha .tri-ok"), "missão da semana marcada como feita");
+    await pg.click("#trilha [data-a=concluir]"); await pg.waitForTimeout(300);
+    ok((await est(pg)).trilha.atual === null && (await pg.textContent("#triInfo")) === "1 de 45", "Voltar ao mapa encerra a etapa; o mapa conta 1 de 45");
+    ok(!/para revisar/.test(await pg.textContent("#trilha")), "o que errou hoje não é cobrado de novo na mesma hora");
+    await pg.click("#triX"); await pg.waitForTimeout(300);
+    ok(await pg.isHidden("#trilha") && /Gasto por emoção/.test(await pg.textContent("#triLinha")), "fechar volta ao Início, e a linha mostra a próxima etapa");
+    // olhinho: o quadro "Com o seu dinheiro" esconde os valores
+    await pg.click("#olho"); await pg.waitForTimeout(150);
+    await pg.evaluate(() => { window.__fin.S().trilha.atual = { e: "m1e1", passo: "l0", y: 0, aq: [], r: {}, ok: 0, tot: 0, ini: "2026-12-14" }; location.hash = "trilha"; }); await pg.waitForTimeout(400);
+    const seu = await pg.textContent("#trilha .tri-seu");
+    ok(/R\$\s••••/.test(seu) && !/\d,\d\d/.test(seu), "olhinho fechado: o quadro com o seu dinheiro não mostra valores: " + seu);
+    await pg.click("#triX"); await pg.waitForTimeout(200); ok((await pg.textContent("#triTit")) === "Trilha do dinheiro", "✕ no meio da etapa volta ao mapa (fica salva)");
+    await pg.click("#trilha [data-a=largar]"); await pg.waitForTimeout(200); await pg.click("#triX"); await pg.waitForTimeout(300);
+    await pg.click("#olho"); await pg.waitForTimeout(150);
+    ok((await est(pg)).trilha.atual === null && await pg.isHidden("#trilha"), "Recomeçar depois larga a etapa em andamento");
   }
 
   // offline

@@ -30,7 +30,7 @@ test("Inglês: unidades, questões, revisões, textos, dias, calibração e prov
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
 });
 
-test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba, compras, lançamentos, categorias, histórico e gastos planejados sobrevivem", () => {
+test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba, compras, lançamentos, categorias, histórico, gastos planejados e trilha sobrevivem", () => {
   const F = require("../../apps/financeiro/logica.js");
   const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
     renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [],
@@ -46,13 +46,31 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
     verba: [{ id: "v1", n: "Investir", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
     compras: [{ id: "k1", n: "Relógio", preco: 30000, link: "https://loja.exemplo/relogio", cat: "v2", feito: "" }, { id: "k2", n: "Creme", preco: 4000, link: "", cat: "v2", feito: "2026-12-05" }],
     lanc: [{ id: "l1", d: "2026-12-10", v: -4590, cat: "g1", obs: "almoço com o pessoal", em: 1796900000000 }, { id: "l2", d: "2026-12-09", v: 10000, cat: "r9", obs: "freela", em: 1796800000000 }],
-    cats: [{ id: "g1", n: "Restaurante", tipo: "gasto", desp: "x3" }, { id: "g2", n: "Ônibus", tipo: "gasto", desp: "" }, { id: "r9", n: "Freela", tipo: "receita", desp: "" }],
+    cats: [{ id: "g1", n: "Restaurante", tipo: "gasto", desp: "x3" }, { id: "g2", n: "Ônibus", tipo: "gasto", desp: "" }, { id: "r9", n: "Freela", tipo: "receita", desp: "" },
+      { id: "v1", n: "Investir", tipo: "gasto", desp: "" }, { id: "v2", n: "Aparência", tipo: "gasto", desp: "" }],
     movs: [{ id: "m1", d: "2026-12-08", em: 1796700000000, v: -8650, t: "conta", txt: "TIM paga" }, { id: "m2", d: "2026-12-08", em: 1796700001000, v: 86033, t: "renda", txt: "Recebido · Salário" }, { id: "m3", d: "2026-12-09", em: 1796750000000, v: -120, t: "ajuste", txt: "Saldo corrigido à mão" }],
     plan: [{ id: "q1", d: "2026-12-12", v: -20000, cat: "g1", obs: "rolê de sábado", em: 1796950000000 }, { id: "q2", d: "2027-01-09", v: -5000, cat: "", obs: "", em: 1796950001000 }],
-    apagados: ["l0", "m0"] };
+    apagados: ["l0", "m0"],
+    trilha: { feitas: { "m1e1": "2026-12-14" }, missoes: { "m1e1": "2026-12-15" }, resp: { "m1e1l1q1": { n: 2, ok: true, nivel: 1, ult: "2026-12-14", prox: "2026-12-21" }, "m1e1l2q2": { n: 1, ok: false, nivel: 0, ult: "2026-12-14", prox: "2026-12-14" } },
+      atual: { e: "m1e2", passo: "l1", y: 840, aq: ["m1e1l2q2"], r: { "m1e1l2q2": 1 }, ok: 1, tot: 2, ini: "2026-12-20" } } };
   const o = F.limpar(x);
   assert.deepEqual(ida(F, "limpar", x), o);
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+});
+
+test("Financeiro: envelopes da verba (formato até 13/12/2026) viram categorias com o mesmo id e a fila de compras continua ligada", () => {
+  const F = require("../../apps/financeiro/logica.js");
+  const x = { cats: [{ id: "g1", n: "Restaurante", tipo: "gasto", desp: "" }], verba: [{ id: "v1", n: "Sair", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
+    compras: [{ id: "k1", n: "Relógio", preco: 30000, link: "", cat: "v2", feito: "" }] };
+  const o = F.limpar(x);
+  assert.deepEqual(o.verba, x.verba, "verba igual");
+  assert.deepEqual(o.compras, x.compras, "compras iguais");
+  assert.deepEqual(o.cats.map(c => c.id), ["g1", "v1", "v2"]);
+  assert.deepEqual(o.cats.find(c => c.id === "v2"), { id: "v2", n: "Aparência", tipo: "gasto", desp: "" });
+  assert.deepEqual(F.limpar(o), o, "limpar de novo não muda nada");
+  // arquivo sem lista de categorias: padrão + envelopes
+  const p = F.limpar({ verba: x.verba });
+  assert.ok(p.cats.some(c => c.id === "cg-alim") && p.cats.some(c => c.id === "v1"));
 });
 
 test("Financeiro: gastos que variam do formato antigo viram despesas variáveis sem perder nada", () => {
