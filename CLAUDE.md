@@ -22,7 +22,7 @@ Toda ideia, pergunta ou projeto novo passa por este filtro antes de virar trabal
 4. Atrapalha os planos ou os hábitos (mais telas, mais toques, mais coisa para manter, distração)? O ganho cobre o custo? Funcionalidade antes de enfeite: nada de app "Megazord".
 5. Veredito: **Agora** / **Fila** (com a posição) / **Não**.
 
-Fila atual: 1. hub e trilha (ativo) · 2. lista de compras com verba no financeiro (categorias com prioridade e verba mensal, itens em ordem) · 3. Trilha do dinheiro no financeiro (lições de fim de semana, 20 a 30 min) · 4. aba Investir no financeiro (reavaliar em fevereiro de 2027, perto da primeira compra). (O saldo dia a dia até o próximo pagamento foi feito em 10/12/2026, junto com o "Dá para gastar?".)
+Fila atual: 1. hub e trilha (ativo) · 2. Trilha do dinheiro, módulos 3 a 12 (escrever um módulo quando o anterior estiver perto do fim; cada um com a mesma seriedade de fontes) · 3. aba Investir no financeiro (reavaliar em fevereiro de 2027, perto da primeira compra). (Feitos: saldo dia a dia até o próximo pagamento e "Dá para gastar?" em 10/12/2026; lista de compras com verba por categoria e Trilha do dinheiro, módulos 1 e 2, em 14/12/2026.)
 
 ## Regras
 - Cada app fica em apps/<nome>/ e tem o próprio CLAUDE.md. Altere só o app citado na tarefa. Para mudar shared/, avise antes.
