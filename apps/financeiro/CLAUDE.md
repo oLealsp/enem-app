@@ -40,6 +40,9 @@ Seis abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026)
 - **Verba** (`verba: [{id,n,modo:"valor"|"pct",v,compra}]`; `v` em centavos ou em %; `id` = id da categoria de gasto, o nome vem da categoria e `n` fica igual para o formato antigo). Contas primeiro; o que sobra vai para as categorias na ordem da lista. Se falta, as últimas ficam sem e o Início mostra "não cabe". "Usar a sugestão" (`verbaSugeridaCats`) usa a categoria de mesmo nome ou cria.
 - **Fila de compras** (`compras: [{id,n,preco,link,cat,feito}]`; `cat` = id da categoria; `feito` = data). Cada categoria junta por mês o que a verba dela recebe; o app mostra o mês em que cada item cabe. **Comprei** abre a folha de gasto preenchida (valor, nome, categoria): **Lançar** tira do saldo e leva o item para Comprados (Desfazer volta os dois); **Só marcar comprado** não mexe no saldo. Reordenar muda a prioridade. Link só http/https.
 
+## Ideias guardadas (fazer junto com a próxima mudança na fila de compras)
+- **Princípios na hora de comprar** (ideia do dono, 14/12/2026): um lembrete curto na fila de compras, visto toda vez que for comprar, com os princípios de pesquisa e preço. O objetivo é mudar o comportamento e a mentalidade, não o cálculo. Ainda não está decidido como fica (quais princípios, onde aparece, quantos toques): pensar junto com o dono antes de fazer. Ponto de partida possível: as lições da trilha (quente e frio, custo de oportunidade, horas de vida, parcelado sem juros).
+
 ## Arquivos
 - `index.html`: interface, sem build.
 - `trilha-conteudo.js`: texto da Trilha do dinheiro (módulos, etapas, lições, perguntas, fontes, glossário); `window.FinTrilhaConteudo`. Nada de dados do dono. Teste: `testes/trilha-conteudo.test.js` (estrutura, ≥ 300 palavras por lição, 20 a 30 min por etapa, glossário, quadros).
