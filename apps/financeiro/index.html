@@ -309,7 +309,6 @@ button.hist{cursor:pointer;min-height:52px}
 .frow{display:flex;align-items:center;gap:10px} .frow label{color:var(--muted);font-size:14px}
 .frow input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;color-scheme:dark}
 .catrow{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
-.catrow select{grid-column:1/-1;min-height:44px;font:inherit;font-size:15px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .catrow .nm{width:100%;border:0;border-bottom:1.5px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:6px 0}
 .catrow .nm:focus{outline:none;border-bottom-color:var(--accent)}
 .catrow.comv{grid-template-columns:minmax(0,1fr) 40px 40px 36px}
@@ -523,7 +522,6 @@ html.tri-on,html.tri-on body{overflow:hidden}
     </section>
     <section class="card" id="cCats" aria-labelledby="h-cats"><div class="card-head"><h2 id="h-cats">Categorias e verba</h2><span class="hint" id="verbaTot"></span></div>
       <p class="hint">Cada categoria de gasto pode ter uma <b>verba</b>: um valor (R$) ou uma parte (%) do que sobra depois das contas. As com verba recebem nesta ordem (↑ ↓); se faltar dinheiro, as de baixo ficam sem primeiro. <b>Compras</b> marca as que pagam a fila de compras.</p>
-      <p class="hint">Gasto que já está numa despesa (Restaurante → Alimentação)? Ligue a categoria à despesa: o que for lançado nela gasta aquele orçamento, e a previsão não conta duas vezes.</p>
       <h3>Gastos</h3><div id="lCatG"></div><div class="btns"><button class="ghost" type="button" data-addcat="gasto">+ Categoria de gasto</button><button class="ghost" type="button" id="sugVerba" hidden>Usar a sugestão de verba</button></div>
       <h3>Receitas</h3><div id="lCatR"></div><button class="ghost" type="button" data-addcat="receita">+ Categoria de receita</button>
       <details class="como"><summary>Margem dos cenários</summary>
@@ -1097,7 +1095,7 @@ function pintaFolha(){
   /* quanto já foi do orçamento ligado a essa categoria, neste mês */
   const c=catDe(fCat),o=c&&c.desp?F.orcamento(S,dd.slice(0,7),hojeYM()).itens.find(i=>i.desp===c.desp):null;
   const vb=c&&!o&&fTipo==="gasto"?F.orcamentoVerba(S,dd.slice(0,7),hojeYM()).find(i=>i.id===c.id):null;
-  setText($("fInfo"),(fut&&podeFuturo()?"Não sai do saldo hoje: entra na previsão e, no dia, o app pergunta se saiu. ":fut?(fTipo==="receita"?"Receita só com o dia de hoje ou antes. ":"Lançamento fica com o dia em que saiu (hoje ou antes). "):"")+(fTipo==="gasto"&&o?o.n+": "+F.fmt(o.gasto)+" de "+F.fmt(o.hi)+" este mês"+(o.passou?" · passou "+F.fmt(o.passou):" · faltam "+F.fmt(o.falta))+(o.plan?" · "+F.fmt(o.plan)+" planejado":"")+(o.pago?" · já marcada como paga":""):vb?"Verba de "+(c.n||"sem nome")+": "+F.fmt(vb.gasto+vb.plan)+" de "+F.fmt(vb.recebe)+" este mês"+(vb.passou?" · passou "+F.fmt(vb.passou):" · faltam "+F.fmt(vb.falta)):fTipo==="gasto"&&c?"Sem verba e sem despesa ligada.":""))}
+  setText($("fInfo"),(fut&&podeFuturo()?"Não sai do saldo hoje: entra na previsão e, no dia, o app pergunta se saiu. ":fut?(fTipo==="receita"?"Receita só com o dia de hoje ou antes. ":"Lançamento fica com o dia em que saiu (hoje ou antes). "):"")+(fTipo==="gasto"&&o?o.n+": "+F.fmt(o.gasto)+" de "+F.fmt(o.hi)+" este mês"+(o.passou?" · passou "+F.fmt(o.passou):" · faltam "+F.fmt(o.falta))+(o.plan?" · "+F.fmt(o.plan)+" planejado":"")+(o.pago?" · já marcada como paga":""):vb?"Verba de "+(c.n||"sem nome")+": "+F.fmt(vb.gasto+vb.plan)+" de "+F.fmt(vb.recebe)+" este mês"+(vb.passou?" · passou "+F.fmt(vb.passou):" · faltam "+F.fmt(vb.falta)):fTipo==="gasto"&&c?"Sem verba.":""))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lancar]");if(b)abrirFolha(b.dataset.lancar)});
 document.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{fTipo=b.dataset.ft;pintaFolha()}));
 $("fData").addEventListener("change",pintaFolha);
@@ -1208,11 +1206,11 @@ function paintAte(){
 /* ---------- orçamento do mês no Início ---------- */
 function paintOrc(){
   const ym=hojeYM(),o=F.orcamento(S,ym,ym),box=$("orc");
-  $("cOrc").hidden=!o.itens.length&&!o.gastos&&!o.receitas;if($("cOrc").hidden)return;
+  /* só aparece com uma ligação antiga de categoria a despesa (o gasto por categoria com verba fica no Pode gastar) */
+  $("cOrc").hidden=!o.itens.length;if($("cOrc").hidden)return;
   setText($("orcTag"),F.nomeMes(ym).toLowerCase());
   box.innerHTML=o.itens.map(i=>'<div class="orc'+(i.passou?" passou":"")+'"><span class="on">'+esc(i.n||"Sem nome")+'<small>'+esc(i.nomes.join(", "))+'</small></span><span class="ov">'+F.fmt(i.gasto)+' <span class="hint">de '+F.fmt(i.hi)+'</span></span>'+
       '<span class="bar"><i style="width:'+(i.hi?Math.min(100,i.gasto/i.hi*100):i.gasto?100:0).toFixed(1)+'%"></i></span><small class="os">'+(i.passou?"Passou "+F.fmt(i.passou)+" do máximo":"Faltam "+F.fmt(i.falta))+(i.plan?" · "+F.fmt(i.plan)+" planejado":"")+(i.pago?" · marcada como paga":"")+'</small></div>').join("")+
-    (o.itens.length?"":'<p class="hint">Ligue as categorias às despesas em <b>Planejar › Categorias</b> para acompanhar o orçamento aqui.</p>')+
     '<div class="orcpe"><span>Fora do orçamento: <b>'+F.fmt(o.fora)+'</b>'+(o.planFora?' (+ '+F.fmt(o.planFora)+' planejado)':'')+'</span><span>Receitas: <b>'+F.fmt(o.receitas)+'</b></span></div>'}
 
 /* ---------- histórico do saldo (aba Histórico) ---------- */
@@ -1244,19 +1242,19 @@ $("hLista").addEventListener("click",e=>{const b=e.target.closest("[data-hl]");i
 function catsGastoOrdem(){const vs=S.verba.map(v=>S.cats.find(c=>c.id===v.id&&c.tipo==="gasto")).filter(Boolean);return vs.concat(S.cats.filter(c=>c.tipo==="gasto"&&!vs.includes(c)))}
 function buildCats(){
   ["gasto","receita"].forEach(t=>{const box=$(t==="gasto"?"lCatG":"lCatR");box.innerHTML="";
-    const desp=S.fixos.slice().sort((a,b)=>(a.n||"").localeCompare(b.n||"","pt-BR"));
     (t==="gasto"?catsGastoOrdem():S.cats.filter(c=>c.tipo===t)).forEach(c=>{const r=document.createElement("div");r.className="catrow";
       const v=t==="gasto"?S.verba.find(x=>x.id===c.id):null,iv=v?S.verba.indexOf(v):-1;
+      /* ligar categoria a despesa saiu em 14/12/2026 (a verba faz esse papel); uma ligação antiga continua valendo e pode ser desligada */
+      const lig=t==="gasto"&&c.desp?S.fixos.find(f=>f.id===c.desp):null;
       r.className="catrow"+(v?" comv":"");
       r.innerHTML='<input class="nm" maxlength="40" aria-label="Nome da categoria">'+
         (v?'<button type="button" class="mini" data-vk="sobe" aria-label="Subir na ordem da verba"'+(iv?'':' disabled')+'>↑</button><button type="button" class="mini" data-vk="desce" aria-label="Descer na ordem da verba"'+(iv<S.verba.length-1?'':' disabled')+'>↓</button>':'')+
         '<button type="button" class="x" aria-label="Remover categoria">×</button>'+
-        (t==="gasto"?(c.desp&&!v?'':'<div class="vb" role="group" aria-label="Verba de '+esc(c.n||"sem nome")+'"><span class="vbl">Verba</span><button type="button" class="mini" data-vm="">Não</button><button type="button" class="mini" data-vm="valor">R$</button><button type="button" class="mini" data-vm="pct">%</button>'+
-          (v?'<div class="inp'+(v.modo==="pct"?" pct":"")+'"><span>'+(v.modo==="pct"?"%":"R$")+'</span><input inputmode="decimal" autocomplete="off" aria-label="Verba por mês"></div><button type="button" class="mini" data-vk="compra" aria-pressed="'+v.compra+'">Compras</button>':'')+'</div>')+
-          /* verba e despesa ligada são caminhos diferentes para o mesmo gasto: com verba, a ligação some (se não houver uma antiga) */
-          (v&&!c.desp?'':'<select aria-label="Orçamento que esta categoria gasta"><option value="">Sem despesa ligada</option>'+desp.map(f=>'<option value="'+esc(f.id)+'">Gasta o orçamento de: '+esc(f.n||"Sem nome")+(f.tipo==="variavel"?" (até "+F.fmt(F.vMax(f))+")":" ("+F.fmt(f.v)+")")+'</option>').join("")+'</select>'):"");
+        (lig?'<div class="vb lig"><span class="vbl">Gasta o orçamento de</span><span>'+esc(lig.n||"Sem nome")+'</span><button type="button" class="mini" data-vk="desliga">Desligar</button></div>':'')+
+        (t==="gasto"?(lig&&!v?'':'<div class="vb" role="group" aria-label="Verba de '+esc(c.n||"sem nome")+'"><span class="vbl">Verba</span><button type="button" class="mini" data-vm="">Não</button><button type="button" class="mini" data-vm="valor">R$</button><button type="button" class="mini" data-vm="pct">%</button>'+
+          (v?'<div class="inp'+(v.modo==="pct"?" pct":"")+'"><span>'+(v.modo==="pct"?"%":"R$")+'</span><input inputmode="decimal" autocomplete="off" aria-label="Verba por mês"></div><button type="button" class="mini" data-vk="compra" aria-pressed="'+v.compra+'">Compras</button>':'')+'</div>'):"");
       const nm=r.querySelector(".nm");nm.value=c.n;nm.addEventListener("input",()=>{c.n=nm.value.slice(0,40);if(v)v.n=c.n;changed(true)});
-      const sel=r.querySelector("select");if(sel){sel.value=S.fixos.some(f=>f.id===c.desp)?c.desp:"";sel.addEventListener("change",()=>{c.desp=sel.value;buildCats();changed()})}
+      const dl=r.querySelector('[data-vk="desliga"]');if(dl)dl.addEventListener("click",()=>{if(!confirm("Desligar "+(c.n||"esta categoria")+" de "+(lig.n||"sem nome")+"? O que for lançado nela deixa de gastar o orçamento dessa despesa."))return;c.desp="";buildCats();changed()});
       r.querySelectorAll("[data-vm]").forEach(b=>{const m=b.dataset.vm;b.setAttribute("aria-pressed",String(v?v.modo===m:m===""));
         b.addEventListener("click",()=>{if(v&&v.modo===m||!v&&!m)return;
           if(!m){const usa=S.compras.filter(x=>x.cat===c.id&&!x.feito).length;if(usa&&!confirm("Tirar a verba de "+(c.n||"sem nome")+"? "+usa+" item(ns) da fila de compras deixam de ter data."))return;S.verba.splice(S.verba.indexOf(v),1)}
@@ -1374,7 +1372,6 @@ var AJUDA_ABAS={
 "<b>− Gasto</b> e <b>+ Receita</b>: digite o valor, toque na categoria, escreva uma observação se quiser e toque em <b>Lançar</b>. O saldo, a previsão e o orçamento mudam na hora. Errou? <b>Desfazer</b> no aviso.",
 "<b>Dá para gastar?</b>: digite quanto, escolha quando (hoje, sábado ou outro dia) e, se quiser, a categoria. Verde: não prejudica nada. Amarelo: dá, mas tem custo (cheque especial, passa do orçamento ou da sobra do mês). Vermelho: falta para as contas ou atrasa a meta. Embaixo, até quanto fica tudo no verde.",
 "<b>Planejar</b> guarda o gasto em <b>A sair</b> sem mexer no saldo; a previsão e as próximas consultas já contam com ele. No dia, toque em <b>Saiu, confirmar</b> (ou Mudar valor, ou Não gastei). Na folha de gasto, escolher um dia futuro também planeja.",
-"<b>Orçamento do mês</b>: quanto cada despesa ligada já gastou (ex.: Alimentação R$ 140 de R$ 500) e o que foi gasto fora do orçamento.",
 "<b>Saldo hoje</b> e o cartão do pior caso mostram como a conta termina até o mês da meta. Toque no saldo para ver o <b>histórico</b>.",
 "O <b>olhinho</b> no topo esconde todos os valores, para mostrar o app a alguém.",
 "<b>Trilha do dinheiro</b>: uma etapa por semana (20 a 30 min) de leitura com fontes, perguntas e uma missão. Toque na linha dourada para começar ou continuar; se fechar no meio, ela volta de onde parou.",
@@ -1399,9 +1396,8 @@ var AJUDA_ABAS={
 "<b>Hoje e a meta</b>: saldo de hoje, extra a receber, o saldo que quer ter e quando, e o gasto do dia a dia por mês.",
 "Cadastre a <b>renda</b> e as <b>despesas</b>. Toque numa despesa para mudar o que é, o valor, o tipo (<b>fixa</b>, <b>variável</b> com mínimo e máximo, <b>parcelada</b> com nº de parcelas, <b>única</b> de um mês só), o vencimento, os meses e com qual pagamento ela é paga. <b>→</b> passa para o outro campo.",
 "<b>Sugerir ordem de pagamento</b> distribui as despesas pelos campos pelo vencimento e pelos valores, para cada campo fechar. Mostra antes o que muda; só vale se tocar em Aplicar. Os campos (dia útil ou dia do mês) mudam em <b>Campos de pagamento</b>.",
-"<b>Categorias</b>: as do lançamento rápido. Ligue uma categoria de gasto a uma despesa (Restaurante → Alimentação) quando o gasto já está previsto nela: o que for lançado gasta o orçamento dessa despesa, e a previsão não conta duas vezes.",
 "<b>Pendências</b>: dívidas sem data. Dívida com data entra como despesa única.",
-"<b>Verba</b>: em <b>Categorias e verba</b>, cada categoria de gasto pode receber um valor (R$) ou uma parte (%) do que sobra depois das contas. As com verba recebem de cima para baixo (↑ ↓ mudam a prioridade). Marque <b>Compras</b> nas que pagam a fila de compras.",
+"<b>Categorias e verba</b>: as categorias são as do lançamento rápido; cada categoria de gasto pode receber um valor (R$) ou uma parte (%) do que sobra depois das contas. As com verba recebem de cima para baixo (↑ ↓ mudam a prioridade). Marque <b>Compras</b> nas que pagam a fila de compras.",
 "<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
 ],
 "d": "Tudo é salvo enquanto você digita."

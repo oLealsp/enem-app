@@ -147,8 +147,14 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   {
     await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
     const cartao = (await est(pg)).fixos.find(f => f.tipo === "variavel").id;
-    await pg.selectOption("#lCatG .catrow:first-child select", cartao); await pg.waitForTimeout(200);
-    ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === cartao, "categoria Alimentação ligada à despesa Cartão");
+    // ligar categoria a despesa saiu da tela em 14/12/2026: uma ligação antiga (dados de antes) continua valendo
+    ok(!(await pg.$("#lCatG select")) && !(await pg.textContent("#cCats")).includes("Ligue a categoria"), "Categorias não oferecem mais ligar a uma despesa");
+    ok(await pg.isHidden("#cOrc"), "sem ligação antiga, o Início não mostra o Orçamento do mês");
+    {
+      const t = await pg.evaluate(id => { const o = JSON.parse(localStorage.getItem("atlas:financeiro")); o.cats.find(c => c.id === "cg-alim").desp = id; return JSON.stringify(o); }, cartao);
+      await pg.goto(URL + "logica.js"); await pg.evaluate(t => localStorage.setItem("atlas:financeiro", t), t); await pg.goto(URL + "#planejar"); await pg.waitForTimeout(500);
+    }
+    ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === cartao, "categoria Alimentação ligada à despesa Cartão (dado antigo)");
     await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
     const pagoCartao = !!((await est(pg)).meses[await pg.evaluate(() => new Date().toISOString().slice(0, 7))] || { pago: {} }).pago[cartao];
     const pior0 = await pg.textContent("#saldoPior");
@@ -397,7 +403,15 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await pg.click(q + " [data-vk=sobe]"); await pg.waitForTimeout(150);
     ok((await pg.inputValue("#lCatG .catrow:nth-child(4) .nm")) === "Quarto", "categoria sobe na ordem da verba");
     // uma categoria sem verba e sem despesa ligada (a ligada a uma despesa não oferece verba: seria o mesmo gasto duas vezes)
-    ok(await pg.$$eval("#lCatG .catrow", rs => rs.every(r => !(r.querySelector("select") && r.querySelector("select").value && r.querySelector("[data-vm]")))), "categoria ligada a uma despesa não oferece verba");
+    ok(await pg.$$eval("#lCatG .catrow", rs => rs.every(r => !(r.querySelector('[data-vk="desliga"]') && r.querySelector("[data-vm]")))), "categoria ligada a uma despesa (antiga) não oferece verba");
+    {
+      const r = '#lCatG .catrow:has([data-vk="desliga"])';
+      ok((await pg.textContent(r)).includes("Gasta o orçamento de"), "a ligação antiga aparece com Desligar");
+      const nl = (await est(pg)).lanc.length;
+      await pg.click(r + ' [data-vk="desliga"]'); await pg.waitForTimeout(200);
+      ok((await est(pg)).cats.find(c => c.id === "cg-alim").desp === "" && !(await pg.$('[data-vk="desliga"]')), "Desligar tira a ligação e a categoria volta a oferecer verba");
+      ok((await est(pg)).lanc.length === nl, "desligar não apaga nenhum lançamento");
+    }
     const n6 = await pg.$eval('#lCatG .catrow:not(.comv) [data-vm="valor"]', b => b.closest(".catrow").querySelector(".nm").value);
     await pg.click('#lCatG .catrow:not(.comv) [data-vm="valor"]'); await pg.waitForTimeout(150);
     ok((await est(pg)).verba.length === 6 && (await pg.$$("#lCatG .catrow .vb .inp")).length === 6 && (await pg.inputValue("#lCatG .catrow:nth-child(6) .nm")) === n6, "dar verba a outra categoria (" + n6 + ") com 1 toque: ela entra no fim da ordem");
