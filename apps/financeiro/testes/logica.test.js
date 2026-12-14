@@ -37,21 +37,10 @@ test("previsão avisa quando passa do limite do cheque especial", () => {
   assert.equal(c.passaLimite, 1, "no primeiro mês já passa de −R$ 300");
 });
 
-test("extrato CSV: datas brasileiras, separador ; ou ,, ignora cabeçalho e linhas de saldo", () => {
-  const tx = F.lerExtratoCSV("data;descrição;valor;categoria\n06/10/2026;Salário;1.058,25;salario\n01/10/2026;Juros limite;-15,10;juros\n02/10/2026;SALDO DO DIA;-300,00\n2026-10-09,Mercado,-121.40\n31/02/2026;Data ruim;-1,00");
-  assert.deepEqual(tx.map(t => t.d), ["2026-10-01", "2026-10-06", "2026-10-09"]);
-  assert.equal(tx[1].v, 105825); assert.equal(tx[2].c, "outros");
-});
-
-test("resumo do extrato: categorias por saída líquida, meses, dias no vermelho, juros; a linha termina no saldo de hoje", () => {
-  const tx = F.lerExtratoCSV("01/10/2026;Juros;-15,00;juros\n02/10/2026;Salário;100,00;salario\n03/10/2026;Mercado;-50,00;comida\n04/10/2026;Mercado;-30,00;comida");
-  const r = F.resumoExtrato(tx, -1000);
-  assert.deepEqual(r.cats.map(c => [c.c, c.v]), [["comida", 8000], ["juros", 1500]]);
-  assert.deepEqual(r.meses, [{ ym: "2026-10", ent: 10000, sai: 9500 }]);
-  assert.equal(r.dias[0].d, "2026-09-30"); assert.equal(r.dias[r.dias.length - 1].v, -1000);
-  assert.equal(r.dias[0].v, -1000 - 500, "antes do primeiro lançamento");
-  assert.equal(r.juros, 1500);
-  assert.equal(F.juntarExtrato(tx, tx.slice(0, 2)).length, 4, "importar de novo não duplica");
+test("extrato: juntar de novo não duplica (chave dia + nome + valor) e fica em ordem de data", () => {
+  const tx = [{ d: "2026-10-03", n: "Mercado", v: -5000, c: "comida" }, { d: "2026-10-01", n: "Juros", v: -1500, c: "juros" }, { d: "2026-10-02", n: "Salário", v: 10000, c: "salario" }];
+  const j = F.juntarExtrato(tx, tx.slice(0, 2));
+  assert.equal(j.length, 3); assert.deepEqual(j.map(x => x.d), ["2026-10-01", "2026-10-02", "2026-10-03"]);
 });
 
 test("limpar descarta lixo; mesclar junta pagamentos e extratos", () => {
@@ -519,6 +508,10 @@ test("trilha: revisão espaçada (7, 21 e 56 dias; errou volta no próximo aquec
   assert.deepEqual(F.aquecimento(T, C_TESTE, "m2e1", "2026-12-14"), ["q2"], "antes de vencer, só a errada");
   assert.equal(F.aquecimento(T, C_TESTE, "m2e1", "2026-12-21", 1).length, 1, "respeita o máximo");
   assert.equal(F.vencendo(T, C_TESTE, "2026-12-21"), 2);
+  // revisão avulsa: a errada hoje não é cobrada de novo no mesmo dia (volta no próximo aquecimento ou amanhã)
+  assert.equal(F.vencendo(T, C_TESTE, h), 0, "errou hoje: nada para revisar ainda hoje");
+  assert.deepEqual(F.paraRevisar(T, C_TESTE, "2026-12-15"), ["q2"]);
+  assert.deepEqual(F.paraRevisar(T, C_TESTE, "2026-12-21", 1), ["q2"], "respeita o máximo");
   // pergunta que não existe mais no conteúdo não entra
   T.resp.velha = { n: 1, ok: false, nivel: 0, ult: h, prox: h }; assert.ok(!F.aquecimento(T, C_TESTE, "m2e1", "2026-12-21").includes("velha"));
 });
@@ -578,4 +571,20 @@ test("categorias com verba: envelope vira categoria, orçamento da verba e Dá p
   const passa = F.viabilidade(S, { v: 20000, d: "2026-12-14", cat: "cg-dia" }, "2026-12-14");
   assert.ok(passa.itens.some(i => i.k === "verba" && i.nivel === 1 && /Passa da verba/.test(i.t)));
   assert.ok(F.seuDinheiro(S, "verba", "2026-12-14").txt.startsWith("Do que sobra"));
+  // no mês atual, a verba usa as contas do primeiro mês da previsão (o mesmo do "Pode gastar"): conta que começa em janeiro já pesa
+  const S2 = F.limpar(Object.assign({}, S, { verba: [{ id: "cg-dia", modo: "pct", v: 50 }], fixos: S.fixos.concat([{ id: "b", n: "Curso", v: 20000, desde: "2027-01" }]) }));
+  assert.equal(F.orcamentoVerba(S2, "2026-12", "2026-12")[0].recebe, 40000, "50% de (2.000 − 1.000 − 200)");
+  assert.equal(F.orcamentoVerba(S2, "2026-12", "2026-12", "2026-12")[0].recebe, 50000, "com o mês escolhido à mão");
+});
+
+test("verba sugerida em categorias: usa a categoria de mesmo nome, mantém o id antigo e cria só o que falta", () => {
+  const S = F.limpar({ cats: [{ id: "cg-x", n: "sair", tipo: "gasto" }, { id: "cr-1", n: "Aparência", tipo: "receita" }], verba: [{ id: "v-ap", n: "Aparência", modo: "valor", v: 5000, compra: true }], compras: [{ id: "c1", n: "Creme", preco: 3000, cat: "v-ap" }] });
+  const r = F.verbaSugeridaCats(S), id = n => r.verba.find(v => v.n === n).id;
+  assert.equal(id("Sair"), "cg-x", "categoria de gasto com o mesmo nome");
+  assert.equal(id("Aparência"), "v-ap", "verba antiga mantém o id (a fila de compras continua ligada)");
+  assert.ok(r.verba.every(v => r.cats.some(c => c.id === v.id && c.tipo === "gasto")), "toda verba tem categoria de gasto");
+  assert.equal(r.cats.filter(c => c.n === "Investir").length, 1, "cria a que falta, uma vez");
+  assert.equal(S.verba.length, 1, "não muda o estado de entrada");
+  const S2 = F.limpar(Object.assign({}, S, { verba: r.verba, cats: r.cats }));
+  assert.equal(S2.verba.length, 5); assert.equal(S2.compras[0].cat, "v-ap");
 });

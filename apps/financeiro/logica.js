@@ -186,56 +186,15 @@
     return { meses, N, renda, fix, lo, hi, pend, resto, sobraPior: sobra(hi), sobraMelhor: sobra(lo), P, M, pior, melhor, meta, estado, falta: Math.max(0, meta - pior), passaLimite };
   }
 
-  /* ---------- extrato ---------- */
-  /* Lê um extrato em CSV (separado por ; , ou tab): data, descrição, valor e, se houver, categoria.
-     Datas em dd/mm/aaaa ou aaaa-mm-dd; saídas negativas. Linhas que não são lançamento (cabeçalho, saldo) são ignoradas. */
-  function lerExtratoCSV(txt) {
-    const out = [];
-    String(txt || "").split(/\r?\n/).forEach(l => {
-      if (!l.trim()) return;
-      const sep = l.indexOf(";") > -1 ? ";" : l.indexOf("\t") > -1 ? "\t" : ",";
-      const c = l.split(sep).map(x => x.trim().replace(/^"|"$/g, ""));
-      if (c.length < 3) return;
-      let d = c[0], m;
-      if ((m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) d = (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + pad(+m[2]) + "-" + pad(+m[1]);
-      if (!okData(d)) return;
-      if (/^saldo/i.test(c[1])) return;
-      const v = parseValor(c[2]); if (!v) return;
-      out.push({ d, n: c[1].slice(0, 80), v, c: (c[3] || "").toLowerCase().slice(0, 30) || "outros" });
-    });
-    return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
-  }
+  /* ---------- extrato ----------
+     O extrato do banco fica em S.extrato ({d, n, v, c}) e é escrito pelo fechamento de domingo direto no arquivo de dados.
+     A importação de CSV, o gráfico e o resumo saíram em 14/12/2026 (o dono nunca usou); os dados continuam e entram na
+     junção, no "Com o seu dinheiro" da trilha e no relatório. */
   const chaveTx = t => t.d + "|" + t.n + "|" + t.v;
   /* junta um extrato novo ao que já existe, sem repetir lançamentos */
   function juntarExtrato(velho, novo) {
     const m = new Map(); velho.concat(novo).forEach(t => m.set(chaveTx(t), t));
     return [...m.values()].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(-3000);
-  }
-  /* para onde foi o dinheiro (saídas líquidas por categoria), entradas e saídas por mês, dias no vermelho e juros */
-  function resumoExtrato(tx, saldoHoje) {
-    const cat = {}, mes = {};
-    tx.forEach(t => {
-      (cat[t.c] = cat[t.c] || { c: t.c, v: 0, n: 0 }); cat[t.c].v -= t.v; cat[t.c].n++;
-      const k = t.d.slice(0, 7); (mes[k] = mes[k] || { ym: k, ent: 0, sai: 0 }); if (t.v > 0) mes[k].ent += t.v; else mes[k].sai -= t.v;
-    });
-    const cats = Object.values(cat).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
-    const dias = saldoDiario(tx, saldoHoje);
-    const juros = tx.filter(t => /juros|iof|tarifa/i.test(t.c + " " + t.n) && t.v < 0).reduce((a, t) => a - t.v, 0);
-    return { cats, meses: Object.values(mes).sort((a, b) => (a.ym < b.ym ? -1 : 1)), dias, vermelho: dias.filter(d => d.v < 0).length, juros, entradas: tx.filter(t => t.v > 0).reduce((a, t) => a + t.v, 0) };
-  }
-  /* saldo no fim de cada dia, de um dia antes do primeiro lançamento até o último; a linha termina no saldo de hoje */
-  function saldoDiario(tx, saldoHoje) {
-    if (!tx.length) return [];
-    const ini = tx[0].d, fim = tx[tx.length - 1].d, out = [];
-    const [a, b, c] = ini.split("-").map(Number); const dt = new Date(a, b - 1, c - 1);
-    const total = tx.reduce((s, t) => s + t.v, 0); let bal = saldoHoje - total, i = 0;
-    for (;;) {
-      const k = isoHoje(dt);
-      while (i < tx.length && tx[i].d === k) { bal += tx[i].v; i++; }
-      out.push({ d: k, v: bal }); if (k >= fim || out.length > 800) break;
-      dt.setDate(dt.getDate() + 1);
-    }
-    return out;
   }
 
   /* ---------- cenários, verba em ordem e fila de compras ----------
@@ -486,9 +445,24 @@
      para uma categoria pelo id ({id, modo, v, compra}). Os envelopes antigos viram categorias com o mesmo id no limpar, então a
      fila de compras (compras[].cat) continua ligada. O nome vem da categoria (o n do item fica só como reserva). */
   const verbaCats = S => (S.verba || []).map(v => { const c = (S.cats || []).find(x => x.id === v.id); return Object.assign({}, v, { n: c ? c.n : v.n }); });
+  /* sugestão de verba em categorias (14/12/2026): usa a categoria de gasto com o mesmo nome (sem diferença de maiúsculas)
+     ou cria uma; o que já tinha verba com esse nome mantém o id, para a fila de compras continuar ligada. Não muda S. */
+  function verbaSugeridaCats(S) {
+    const cats = (S.cats || []).map(c => Object.assign({}, c)), mesmo = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+    const verba = verbaSugerida().map(v => {
+      const velho = (S.verba || []).find(x => mesmo(x.n, v.n) || mesmo((cats.find(c => c.id === x.id) || {}).n, v.n));
+      const c = velho && cats.find(x => x.id === velho.id) || cats.find(x => x.tipo === "gasto" && mesmo(x.n, v.n));
+      if (c) v.id = c.id; else if (velho) v.id = velho.id;
+      if (!cats.some(x => x.id === v.id)) cats.push({ id: v.id, n: v.n, tipo: "gasto", desp: "" });
+      return v;
+    });
+    return { verba, cats };
+  }
   /* verba de cada categoria no mês: o que recebe, o que já foi lançado (e planejado) nela, quanto falta ou passou */
-  function orcamentoVerba(S, ym, hojeYM) {
-    const d = distribuirVerba(cenario(S, S.cen, ym).livre, verbaCats(S)), pl = planMes(S, ym, ym === hojeYM), ls = lancDoMes(S, ym);
+  /* refYM: mês cujas contas definem a verba. No mês atual é o primeiro mês da previsão, o mesmo do "Pode gastar"
+     (que usa um mês inteiro de contas), para a verba das categorias somar o que o cartão mostra. */
+  function orcamentoVerba(S, ym, hojeYM, refYM) {
+    const d = distribuirVerba(cenario(S, S.cen, refYM || (ym === hojeYM ? somaMes(hojeYM, 1) : ym)).livre, verbaCats(S)), pl = planMes(S, ym, ym === hojeYM), ls = lancDoMes(S, ym);
     return d.itens.map(i => {
       const gasto = ls.filter(l => l.cat === i.id).reduce((a, l) => a - l.v, 0), plan = pl.filter(l => l.cat === i.id).reduce((a, l) => a - l.v, 0);
       return Object.assign({}, i, { gasto: Math.max(0, gasto), plan, falta: Math.max(0, i.recebe - gasto - plan), passou: Math.max(0, gasto + plan - i.recebe) });
@@ -540,8 +514,10 @@
     else { r.nivel = 0; r.prox = hoje; }
     T.resp[qid] = r; return r;
   }
-  /* revisão da semana: quantas perguntas vencem até hoje (para a linha do Início) */
-  const vencendo = (T, C, hoje) => aquecimento(T, C, "", hoje, 999).length;
+  /* revisão avulsa (sem etapa): as que venceram, menos as respondidas hoje; as erradas hoje voltam no próximo aquecimento,
+     não na mesma hora */
+  const paraRevisar = (T, C, hoje, max) => aquecimento(T, C, "", hoje, 999).filter(id => T.resp[id].ult !== hoje).slice(0, max || 999);
+  const vencendo = (T, C, hoje) => paraRevisar(T, C, hoje).length;
   function limparTrilha(t) {
     const o = trilhaPadrao(); if (!t || typeof t !== "object") return o;
     const chave = k => typeof k === "string" && k && k.length <= 30;
@@ -712,6 +688,6 @@
     return o;
   }
 
-  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, lerExtratoCSV, juntarExtrato, resumoExtrato, saldoDiario, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);
