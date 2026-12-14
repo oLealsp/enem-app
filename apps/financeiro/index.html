@@ -312,6 +312,100 @@ button.hist{cursor:pointer;min-height:52px}
 .catrow select{grid-column:1/-1;min-height:44px;font:inherit;font-size:15px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .catrow .nm{width:100%;border:0;border-bottom:1.5px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:6px 0}
 .catrow .nm:focus{outline:none;border-bottom-color:var(--accent)}
+.catrow.comv{grid-template-columns:minmax(0,1fr) 40px 40px 36px}
+.catrow .vb{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.catrow .vbl{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+.catrow .vb .inp{width:96px;padding:0 8px;min-height:40px}.catrow .vb .inp.pct span{order:2;margin:0 0 0 4px}
+/* ===== Trilha do dinheiro (14/12/2026): linha no Início e tela cheia (trilha-tela.js) ===== */
+.tri-lin{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--g-deep,#5A4410);border-radius:20px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.tri-lin .ic{width:40px;height:40px;border-radius:99px;background:var(--g-deep,#5A4410);display:grid;place-items:center;color:var(--accent);font-size:18px;flex:none}
+.tri-lin .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tri-lin small{color:var(--muted);font-size:12.5px} .tri-lin small.ex{color:var(--accent)}
+.tri-lin b{font-weight:650;overflow-wrap:anywhere}
+.tri-lin .bar{display:block;height:5px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:6px}.tri-lin .bar i{display:block;height:100%;background:var(--accent)}
+.tri-lin .go{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:var(--g-pill,#D9D3C7);color:var(--g-pill-ink,#1A1917);font-weight:700;font-size:14px;display:grid;place-items:center;white-space:nowrap}
+html.tri-on,html.tri-on body{overflow:hidden}
+.tri{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.tri-top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);max-width:720px;width:100%;margin:0 auto}
+.tri-top b{font:600 17px var(--fd);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tri-top small{color:var(--muted);font-size:12.5px;min-width:44px;text-align:right;white-space:nowrap}
+.tri-x{width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);font-size:17px;cursor:pointer}
+.tri-prog{height:4px;background:var(--surface2);flex:none}.tri-prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.tri-corpo{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tri-corpo>*{max-width:680px;margin-left:auto;margin-right:auto}
+.tri-rod{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);max-width:720px;width:100%;margin:0 auto}
+.tri-rod .tri-w{flex:1}
+.tri-pad{padding:16px;display:flex;flex-direction:column;gap:12px}
+.tri-sub{color:var(--muted);font-size:13.5px;margin:0}
+.tri-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tri-hero{background:radial-gradient(120% 90% at 90% 0%,#7A5C18 0,#5A4410 60%,#3D2E0A 100%);border:0;color:var(--g-iv,#E9DFC4)}
+.tri-hero small{color:rgba(233,223,196,.8);font-size:12.5px} .tri-hero b{font:650 24px/1.15 var(--fd);color:var(--g-iv,#E9DFC4)} .tri-hero span{color:rgba(233,223,196,.85);font-size:14px}
+.tri-hero .btn{align-self:flex-start;margin-top:8px} .tri-bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tri-bts .btn{margin:0}
+.tri-hero .btn:not(.pri){background:transparent;color:var(--g-iv,#E9DFC4);border-color:rgba(233,223,196,.4)}
+.tri-linha2{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.tri-linha2 span{display:flex;flex-direction:column}.tri-linha2 small{color:var(--muted);font-size:12.5px}
+.tri-mod{border-top:1px solid var(--line);padding-top:12px}
+.tri-mod-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tri-mod-h b{font:600 16px var(--fd)}.tri-mod-h small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.tri-mod .tri-sub{margin-top:4px}
+.tri-ets{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:2px}
+.tri-ets button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 4px;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;text-align:left;cursor:pointer;border-radius:12px}
+.tri-ets button:disabled{cursor:default;opacity:.75}
+.tri-ets span{display:flex;flex-direction:column}.tri-ets small{font-size:12.5px;color:var(--muted)}
+.tri-ets i{width:26px;height:26px;border-radius:99px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:700;flex:none}
+.tri-ets .at button{color:var(--ink);background:var(--surface)} .tri-ets .at i{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.tri-ets .ok button{color:var(--ink)} .tri-ets .ok i{border-color:var(--good);color:var(--good)}
+.tri-nota{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.tri-ler{padding:18px 18px 24px;font-size:17px;line-height:1.62}
+.tri-ler h2{font:650 26px/1.2 var(--fd);margin:4px 0 14px}.tri-ler h3{font:600 19px/1.3 var(--fd);margin:24px 0 8px}
+.tri-ler p{margin:0 0 13px}.tri-meta{color:var(--muted);font-size:13px!important;line-height:1.4;margin:0 0 6px!important}
+.tri-ler sup,.tri-q sup,.tri-expl sup{font-size:.7em;line-height:0}
+.tri-t{border:0;border-bottom:1.5px dashed var(--accent);background:none;color:var(--ink);font:inherit;padding:0;cursor:pointer;line-height:inherit}
+.tri-box{border-radius:16px;padding:12px 14px;margin:16px 0;font-size:15.5px;line-height:1.55;background:var(--surface);border-left:3px solid var(--line)}
+.tri-box .k,.tri-seu .k,.tri-expl .k,.tri-missao .k{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.tri-box.fato{border-left-color:var(--muted)}.tri-box.fato .k{color:var(--muted)}
+.tri-box.evid{border-left-color:var(--good)}.tri-box.evid .k{color:var(--good)}
+.tri-box.deb{border-left-color:var(--warn)}.tri-box.deb .k{color:var(--warn)}
+.tri-box.autor{border-left-color:var(--accent)}.tri-box.autor .k{color:var(--accent)}
+.tri-lista{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.tri-seu{background:var(--g-deep,#5A4410);border-radius:18px;padding:14px;margin:16px 0;color:var(--g-iv,#E9DFC4);font-size:15.5px;line-height:1.55}
+.tri-seu .k{color:var(--accent)} .tri-seu b{color:#fff;white-space:nowrap} .tri-seu.vazio{background:var(--surface);color:var(--muted)}
+.tri-calc{background:var(--surface);border-radius:18px;padding:12px 14px;margin:16px 0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.4}
+.tri-ct{font-size:12px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0!important}
+.tri-calc svg{width:100%;height:auto;display:block}
+.tri-g1{fill:none;stroke:var(--accent);stroke-width:2.2}.tri-g2{fill:none;stroke:var(--muted);stroke-width:2}.tri-gl{stroke:var(--line)}.tri-gp{fill:var(--accent);stroke:var(--surface);stroke-width:2}.tri-gt{fill:var(--muted);font:12px var(--fb)}
+.tri-leg{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}.tri-leg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}.tri-leg .c1{background:var(--accent)}.tri-leg .c2{background:var(--muted)}
+.tri-faixa{display:flex;flex-direction:column;color:var(--muted)}.tri-faixa span{display:flex;justify-content:space-between}.tri-faixa b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tri-faixa input{width:100%;accent-color:var(--accent);height:32px}
+.tri-campo{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;color:var(--muted)}.tri-campo small{display:block;font-size:12px}
+.tri-campo .inp{min-height:42px}.tri-campo input{font-size:16px}
+.tri-res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.tri-res div{background:var(--surface2);border-radius:12px;padding:8px 10px}.tri-res small{display:block;color:var(--muted);font-size:12px}
+.tri-res b{font:650 18px var(--fd);font-variant-numeric:tabular-nums}
+.tri-rtxt{margin:2px 0 0!important;color:var(--ink)}
+.tri-fontes{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;font-size:14px;line-height:1.45}
+.tri-fontes summary{cursor:pointer;color:var(--accent);font-weight:650;min-height:44px;display:flex;align-items:center}
+.tri-fontes ol{padding-left:20px;color:var(--muted);margin:6px 0;display:flex;flex-direction:column;gap:8px}.tri-rev{color:var(--muted);font-size:12.5px!important}
+.tri-passo{color:var(--muted);font-size:13px}
+.tri-q{font-size:18px;line-height:1.5;margin:0}
+.tri-ops{display:flex;flex-direction:column;gap:8px}
+.tri-op{min-height:52px;text-align:left;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;font:15.5px/1.4 var(--fb);display:flex;gap:12px;align-items:center;cursor:pointer}
+.tri-op b{width:28px;height:28px;border-radius:99px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+.tri-op:disabled{cursor:default}
+.tri-op.certa{border-color:var(--good);background:var(--good-bg)}.tri-op.certa b{background:var(--good);color:var(--bg);border-color:var(--good)}
+.tri-op.errada{border-color:var(--bad);background:var(--bad-bg)}.tri-op.errada b{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+.tri-op.apagada{opacity:.55}
+.tri-expl{background:var(--surface);border-radius:16px;padding:12px 14px;font-size:15.5px;line-height:1.55;border-left:3px solid var(--good)}.tri-expl .k{color:var(--good)}
+.tri-expl.nao{border-left-color:var(--warn)}.tri-expl.nao .k{color:var(--warn)}
+.tri-treme{animation:tri-treme .4s}
+@keyframes tri-treme{20%,60%{translate:-5px 0}40%,80%{translate:5px 0}}
+.tri-resumo{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.tri-resumo li{display:flex;gap:10px;font-size:15.5px;line-height:1.45}.tri-resumo li::before{content:"◆";color:var(--accent);font-size:11px;line-height:2.1;flex:none}
+.tri-missao{border:1.5px solid var(--accent);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}.tri-missao .k{color:var(--accent);margin:0}.tri-missao p{margin:0;line-height:1.5}
+.tri-missao .btn{align-self:flex-start}.tri-ok{color:var(--good);font-weight:700}
+.tri-g{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center}
+.tri-g-fundo{position:absolute;inset:0;background:rgba(10,9,8,.55)}
+.tri-g-c{position:relative;width:100%;max-width:560px;background:var(--surface2);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.45);animation:sobe .22s ease-out}
+.tri-alca{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 8px}
+.tri-g-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.tri-g-h b{font:650 20px var(--fd)}
+.tri-g-c p{margin:8px 0 0;font-size:16px;line-height:1.55}
+@media (prefers-reduced-motion:reduce){.tri-g-c{animation:none}.tri-treme{animation:none}.tri-prog i{transition:none}}
 </style></head><body>
 <main class="wrap">
   <header class="top">
@@ -329,6 +423,7 @@ button.hist{cursor:pointer;min-height:52px}
 
     <div class="rapido"><button type="button" class="rg" data-lancar="gasto"><b>−</b> Gasto</button><button type="button" class="rr" data-lancar="receita"><b>+</b> Receita</button></div>
     <button type="button" class="viavel" id="irViavel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg>Dá para gastar?</button>
+    <button type="button" class="tri-lin" id="triLinha" hidden></button>
     <section class="card" id="cPlan" aria-labelledby="h-plan" hidden>
       <div class="card-head"><h2 id="h-plan">A sair</h2><span class="tag" id="planTag"></span></div>
       <div id="planLista"></div>
@@ -426,16 +521,11 @@ button.hist{cursor:pointer;min-height:52px}
         <p class="hint">Cada campo é um dia em que entra dinheiro (salário no 5º dia útil, adiantamento no dia 20...). Mude quando o seu pagamento mudar.</p></details>
       <p class="hint">Toque numa despesa para ver e mudar os detalhes. O botão <b>→</b> passa a despesa para o outro campo.</p>
     </section>
-    <section class="card" id="cCats" aria-labelledby="h-cats"><div class="card-head"><h2 id="h-cats">Categorias</h2><span class="hint">do lançamento rápido</span></div>
-      <p class="hint">Ligue uma categoria de gasto a uma despesa (ex.: Restaurante → Alimentação). O que você lança nela vai gastando o orçamento dessa despesa, e a previsão não conta duas vezes.</p>
-      <h3>Gastos</h3><div id="lCatG"></div><button class="ghost" type="button" data-addcat="gasto">+ Categoria de gasto</button>
+    <section class="card" id="cCats" aria-labelledby="h-cats"><div class="card-head"><h2 id="h-cats">Categorias e verba</h2><span class="hint" id="verbaTot"></span></div>
+      <p class="hint">Cada categoria de gasto pode ter uma <b>verba</b>: um valor (R$) ou uma parte (%) do que sobra depois das contas. As com verba recebem nesta ordem (↑ ↓); se faltar dinheiro, as de baixo ficam sem primeiro. <b>Compras</b> marca as que pagam a fila de compras.</p>
+      <p class="hint">Gasto que já está numa despesa (Restaurante → Alimentação)? Ligue a categoria à despesa: o que for lançado nela gasta aquele orçamento, e a previsão não conta duas vezes.</p>
+      <h3>Gastos</h3><div id="lCatG"></div><div class="btns"><button class="ghost" type="button" data-addcat="gasto">+ Categoria de gasto</button><button class="ghost" type="button" id="sugVerba" hidden>Usar a sugestão de verba</button></div>
       <h3>Receitas</h3><div id="lCatR"></div><button class="ghost" type="button" data-addcat="receita">+ Categoria de receita</button>
-    </section>
-    <section class="card"><div class="card-head"><h2>Pendências</h2><span class="hint" id="pendTotH"></span></div><div id="lPend"></div><button class="ghost" type="button" data-add="pend">+ Adicionar pendência</button><p class="hint">Toque em Devo/Pago para marcar. O que você deve sai do saldo logo no início da previsão.</p></section>
-    <section class="card" id="cVerba" aria-labelledby="h-verba"><div class="card-head"><h2 id="h-verba">Verba em ordem</h2><span class="hint" id="verbaTot"></span></div>
-      <p class="hint">Depois das contas, o que sobra vai para os envelopes nesta ordem. Se faltar dinheiro, os de baixo ficam sem primeiro. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.</p>
-      <div id="lVerba"></div>
-      <div class="btns"><button class="ghost" type="button" id="addVerba">+ Adicionar envelope</button><button class="ghost" type="button" id="sugVerba">Usar a sugestão</button></div>
       <details class="como"><summary>Margem dos cenários</summary>
         <div class="fields">
           <div class="field"><label for="c-cr">Conservador: renda menor em</label><div class="inp"><input id="c-cr" inputmode="numeric" data-cen="cons.r"><span>%</span></div></div>
@@ -446,6 +536,7 @@ button.hist{cursor:pointer;min-height:52px}
         <p class="hint">Sempre arredonda de R$ 10 em R$ 10: a renda para baixo e as contas para cima. No pessimista, os gastos que variam entram no máximo. Pendências ficam de fora.</p>
       </details>
     </section>
+    <section class="card"><div class="card-head"><h2>Pendências</h2><span class="hint" id="pendTotH"></span></div><div id="lPend"></div><button class="ghost" type="button" data-add="pend">+ Adicionar pendência</button><p class="hint">Toque em Devo/Pago para marcar. O que você deve sai do saldo logo no início da previsão.</p></section>
     <div class="undo" id="undo" hidden><span id="undoTxt"></span><button class="ghost" id="undoBtn" type="button">Desfazer</button></div>
   </div>
 
@@ -470,7 +561,7 @@ button.hist{cursor:pointer;min-height:52px}
     <section class="card" id="cFeitos" hidden><details class="como"><summary id="feitosSum">Comprados</summary><div id="feitos"></div></details></section>
   </div>
 
-  <!-- ===== Extrato ===== -->
+  <!-- ===== Histórico (aba "extrato" no endereço, nome antigo; o extrato em CSV saiu em 14/12/2026, os dados dele continuam) ===== -->
   <div class="tela" id="t-extrato" hidden>
     <section class="card" aria-labelledby="h-hist" id="cHist">
       <div class="card-head"><h2 id="h-hist">Histórico do saldo</h2><span class="tag" id="histTag"></span></div>
@@ -480,26 +571,6 @@ button.hist{cursor:pointer;min-height:52px}
       <div id="hLista"></div>
       <div class="rapido"><button type="button" class="rg" data-lancar="gasto"><b>−</b> Gasto</button><button type="button" class="rr" data-lancar="receita"><b>+</b> Receita</button></div>
     </section>
-    <details class="como" id="csvBox"><summary>Extrato do banco (CSV)</summary><div class="tela">
-    <section class="card" aria-labelledby="h-ext" id="cExt">
-      <div class="card-head"><h2 id="h-ext">O que o extrato mostra</h2><span class="tag" id="extTag"></span></div>
-      <div id="extVazio"><p class="hint">Importe o extrato do banco em CSV para ver o saldo dia a dia, para onde foi o dinheiro e o resultado de cada mês.</p></div>
-      <div id="extCheio" hidden style="display:flex;flex-direction:column;gap:14px">
-        <div class="fig" id="figSaldo"><svg id="svgSaldo" role="img"></svg></div>
-        <p class="hint" id="saldoHint"></p>
-        <div class="kpis" id="kpis"></div>
-        <div class="xgrid">
-          <div><div class="card-head" style="margin-bottom:6px"><h3>Para onde foi o dinheiro</h3><span class="hint" id="catTot"></span></div><div id="cats"></div>
-            <p class="hint" style="margin-top:8px">Toque numa linha para ver os lançamentos. Valores líquidos: o que voltou já está descontado.</p></div>
-          <div><h3 style="margin-bottom:6px">Mês a mês</h3><table><thead id="mesHead"></thead><tbody id="mesTab"></tbody></table></div>
-        </div>
-      </div>
-    </section>
-    <section class="card"><h2>Importar extrato</h2><p class="hint">Arquivo CSV com uma linha por lançamento: data, descrição, valor (saída negativa) e, se quiser, categoria. Importar de novo não repete lançamentos.</p>
-      <pre class="ex">06/12/2026;Salário;1.200,00;salario
-07/12/2026;Mercado;-85,40;comida</pre>
-      <div class="btns"><button class="btn pri" type="button" data-imp="csv">Importar extrato (CSV)</button><button class="btn" type="button" id="extLimpar">Apagar extrato</button></div></section>
-    </div></details>
   </div>
 
   <!-- ===== Dados ===== -->
@@ -524,7 +595,7 @@ button.hist{cursor:pointer;min-height:52px}
       <input class="txt" id="fObs" maxlength="200" placeholder="Observação (ex.: almoço com o pessoal)" aria-label="Observação">
       <div class="frow"><label for="fData">Dia</label><input type="date" id="fData"></div>
       <p class="hint" id="fInfo"></p>
-      <div class="btns"><button class="btn pri" type="submit" id="fOk">Lançar</button><button class="btn perigo" type="button" id="fApagar" hidden>Apagar</button></div>
+      <div class="btns"><button class="btn pri" type="submit" id="fOk">Lançar</button><button class="btn perigo" type="button" id="fApagar" hidden>Apagar</button><button class="btn" type="button" id="fSoComprei" hidden>Só marcar comprado</button></div>
     </form>
   </div>
   <div class="folha" id="vFolha" hidden role="dialog" aria-modal="true" aria-labelledby="vTit">
@@ -540,14 +611,14 @@ button.hist{cursor:pointer;min-height:52px}
       <div class="btns"><button class="btn pri" type="submit" id="vPlanejar">Planejar</button><button class="btn" type="button" id="vLancar">Já gastei: lançar</button></div>
     </form>
   </div>
-  <input type="file" id="impf" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden>
+  <input type="file" id="impf" accept=".json,application/json" hidden>
 </main>
 <nav class="g-nav" id="nav" aria-label="Seções">
   <a href="#inicio" data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
   <a href="#mes" data-t="mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/></svg>Mês</a>
   <a href="#planejar" data-t="planejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Planejar</a>
   <a href="#compras" data-t="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Compras</a>
-  <a href="#extrato" data-t="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Extrato</a>
+  <a href="#extrato" data-t="extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Histórico</a>
   <a href="#dados" data-t="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Dados</a>
 </nav>
 <div id="aviso" role="status" hidden></div>
@@ -556,6 +627,8 @@ button.hist{cursor:pointer;min-height:52px}
 <script src="../../shared/seguranca.js"></script>
 <script src="../../shared/movimento.js"></script>
 <script src="logica.js"></script>
+<script src="trilha-conteudo.js"></script>
+<script src="trilha-tela.js"></script>
 <script>
 (function(){
 const FL=window.FinLogica, SY=window.AtlasSync, KEY="atlas:financeiro";
@@ -573,6 +646,9 @@ const ddmm=k=>k.slice(8,10)+"/"+k.slice(5,7);
 /* animações (shared/movimento.js): só visual, nada aqui mexe em dados */
 const MV=window.AtlasMovimento||{pop(){},classe(){},celebrar(){},sequencia(){},vibrar(){},parado:()=>true,suave:k=>1,iniciar(){},vibracaoAtiva:()=>true,ligarVibracao(){}};
 const CORES_FIN=["#D9B45A","#E9DFC4","#7CC49A","#F0D58C"];
+/* Trilha do dinheiro (14/12/2026): tela cheia em #trilha; o progresso fica em S.trilha e é salvo a cada passo por changed() */
+const TT=window.FinTrilhaTela;
+TT.iniciar({estado:()=>S,salvar:t=>changed(t),F,MV,aviso:(t,a)=>aviso(t,a),cores:CORES_FIN});
 /* saldo e pior caso contam até o valor novo quando você volta ao Início */
 const VISTO={};
 function contarInicio(){if(!C)return;[["hSaldo",S.saldo],["saldoPior",C.pior]].forEach(([id,v])=>{const el=$(id),a=VISTO[id];VISTO[id]=v;cancelAnimationFrame(el._raf);if(a===undefined||a===v||MV.parado())return;
@@ -904,51 +980,12 @@ function drawProj(c){
   ["Hoje"].concat(c.meses.map(F.curtoMes)).forEach((t,i)=>{if(i%passo&&i!==N)return;h+='<text class="svgt" text-anchor="'+(i?"middle":"start")+'" x="'+X(i).toFixed(1)+'" y="'+(H-6)+'">'+t+'</text>'});
   s.innerHTML=h;s.setAttribute("aria-label","Previsão: pior caso termina em "+F.fmt(c.pior)+" e melhor caso em "+F.fmt(c.melhor));
 }
-function drawSaldo(dias){
-  const s=$("svgSaldo"),W=s.clientWidth,H=s.clientHeight;if(!W||!H||dias.length<2)return;
-  const narrow=W<520,pl=8,pr=narrow?62:84,pt=22,pb=24,n=dias.length,vs=dias.map(d=>d.v);
-  const lim=S.limite>0?-S.limite:null;
-  let mn=Math.min.apply(null,vs.concat(lim!=null?[lim]:[],[0])),mx=Math.max.apply(null,vs.concat([0]));const pad=(mx-mn)*.08||1000;mn-=pad;mx+=pad;
-  const X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn),y0=Y(0);
-  let p="M"+X(0).toFixed(1)+" "+Y(vs[0]).toFixed(1);
-  for(let i=1;i<n;i++)p+="L"+X(i).toFixed(1)+" "+Y(vs[i-1]).toFixed(1)+"L"+X(i).toFixed(1)+" "+Y(vs[i]).toFixed(1);
-  const area=p+"L"+X(n-1).toFixed(1)+" "+y0.toFixed(1)+"L"+X(0).toFixed(1)+" "+y0.toFixed(1)+"Z";
-  let h='<defs><clipPath id="cpPos"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath><clipPath id="cpNeg"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+Math.max(0,H-y0).toFixed(1)+'"/></clipPath></defs>';
-  h+='<path class="apos" clip-path="url(#cpPos)" d="'+area+'"/><path class="aneg" clip-path="url(#cpNeg)" d="'+area+'"/>';
-  h+='<line class="zero" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/><text class="svgt" x="'+(W-pr+6)+'" y="'+(y0+4).toFixed(1)+'">R$ 0</text>';
-  if(lim!=null){const yl=Y(lim);h+='<line class="lim" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yl.toFixed(1)+'" y2="'+yl.toFixed(1)+'"/><text class="svgt" x="'+(W-pr+6)+'" y="'+(yl+4).toFixed(1)+'">limite</text>'}
-  h+='<path class="sl" d="'+p+'"/>';
-  dias.forEach((d,i)=>{if(d.d.slice(8)==="01")h+='<text class="svgt" text-anchor="middle" x="'+X(i).toFixed(1)+'" y="'+(H-6)+'">1º '+F.curtoMes(d.d.slice(0,7)).toLowerCase()+'</text>'});
-  const ye=Y(vs[n-1]);let yt=ye+4;if(lim!=null&&Math.abs(ye-Y(lim))<15)yt=Math.min(ye,Y(lim))-10;if(Math.abs(ye-y0)<15)yt=Math.min(ye,y0)-10;
-  h+='<circle cx="'+X(n-1).toFixed(1)+'" cy="'+ye.toFixed(1)+'" r="4" fill="'+(vs[n-1]<0?"var(--bad)":"var(--good)")+'"/><text class="svgv" x="'+(W-pr+6)+'" y="'+yt.toFixed(1)+'">hoje</text>';
-  s.innerHTML=h;s.setAttribute("aria-label","Saldo no fim de cada dia, de "+ddmm(dias[0].d)+" a "+ddmm(dias[n-1].d));
-}
-
-/* ---------- extrato ---------- */
-let RX=null;
-function renderExtrato(){
-  const tem=S.extrato.length>0;$("extVazio").hidden=tem;$("extCheio").hidden=!tem;$("extLimpar").hidden=!tem;
-  if(!tem){setText($("extTag"),"sem extrato");RX=null;return}
-  const tx=S.extrato,r=F.resumoExtrato(tx,S.saldo);RX=r;
-  setText($("extTag"),ddmm(tx[0].d)+" a "+ddmm(tx[tx.length-1].d));
-  const nm=Math.max(1,r.meses.filter(m=>m.ent>0).length),max=r.cats.length?r.cats[0].v:1,sum=r.cats.reduce((a,c)=>a+c.v,0);
-  $("kpis").innerHTML='<div><p class="k">Entradas no período</p><p class="n">'+F.fmt(r.entradas)+'</p></div><div><p class="k">Média por mês</p><p class="n">'+F.fmt(Math.round(r.entradas/nm))+'</p></div><div><p class="k">Dias no vermelho</p><p class="n">'+r.vermelho+' de '+r.dias.length+'</p></div><div><p class="k">Juros, IOF e tarifas</p><p class="n">'+F.fmt(r.juros)+'</p></div>';
-  setText($("catTot"),"Total "+F.fmt(sum));
-  $("cats").innerHTML=r.cats.map(c=>'<div class="cat"><button type="button" class="catb" aria-expanded="false" data-k="'+esc(c.c)+'"><span class="cn">'+esc(c.c.charAt(0).toUpperCase()+c.c.slice(1))+' <span class="hint">· '+c.n+'</span></span><span class="cv num">'+F.fmt(c.v)+'</span><span class="bar"><i style="width:'+(c.v/max*100).toFixed(1)+'%"></i></span></button><div class="catd" hidden></div></div>').join("")||'<p class="hint">Sem saídas no extrato.</p>';
-  $("cats").querySelectorAll(".catb").forEach(b=>b.addEventListener("click",()=>{
-    const open=b.getAttribute("aria-expanded")==="true",d=b.nextElementSibling;b.setAttribute("aria-expanded",String(!open));d.hidden=open;
-    if(!open&&!d.innerHTML)d.innerHTML=tx.filter(t=>t.c===b.dataset.k).map(t=>'<div class="tx"><span>'+ddmm(t.d)+' · '+esc(t.n)+'</span><b class="num">'+(t.v>0?"+":"")+F.fmt(t.v)+'</b></div>').join("")}));
-  const ms=r.meses.slice(-3),cell=v=>'<td class="num '+(v<0?"bad":"good")+'">'+F.fmt(v)+'</td>';
-  $("mesHead").innerHTML="<tr><th></th>"+ms.map(m=>"<th>"+F.curtoMes(m.ym)+"</th>").join("")+"</tr>";
-  $("mesTab").innerHTML='<tr><td>Entrou</td>'+ms.map(m=>'<td class="num">'+F.fmt(m.ent)+'</td>').join("")+'</tr><tr><td>Saiu</td>'+ms.map(m=>'<td class="num">'+F.fmt(m.sai)+'</td>').join("")+'</tr><tr><td><b>Resultado</b></td>'+ms.map(m=>cell(m.ent-m.sai)).join("")+'</tr>';
-  setText($("saldoHint"),"Saldo no fim de cada dia, terminando no saldo de hoje que está em Planejar. Verde: positivo. Vermelho: cheque especial."+(S.limite>0?" A linha tracejada é o limite.":""));
-  drawSaldo(r.dias);
-}
 
 
 /* ---------- cenário, verba em ordem e fila de compras ---------- */
 let V=null;
-const nomeVerba=id=>{const v=S.verba.find(x=>x.id===id);return v?(v.n||"Sem nome"):""};
+/* nome da categoria da fila de compras (a verba usa o id da categoria; o nome antigo da verba só se a categoria sumir) */
+const nomeVerba=id=>{const c=S.cats.find(x=>x.id===id),v=S.verba.find(x=>x.id===id);return c?(c.n||"Sem nome"):v?(v.n||"Sem nome"):""};
 const mesTxt=(i,ym)=>i===0?"este mês":i===1?"no mês que vem":"em "+F.nomeMes(ym).toLowerCase();
 function paintCen(){
   document.querySelectorAll(".cens").forEach(g=>{
@@ -957,17 +994,22 @@ function paintCen(){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cen-k]");if(!b||b.dataset.cenK===S.cen)return;S.cen=b.dataset.cenK;MV.vibrar(10);changed()});
 function paintVerba(){
-  const ref=C&&C.meses[0]||F.somaMes(hojeYM(),1),c=F.cenario(S,S.cen,ref),d=F.distribuirVerba(c.livre,S.verba),fila=F.filaCompras(S.compras,d,hojeYM());V={c,d,fila};
+  const ref=C&&C.meses[0]||F.somaMes(hojeYM(),1),c=F.cenario(S,S.cen,ref),d=F.distribuirVerba(c.livre,F.verbaCats(S)),fila=F.filaCompras(S.compras,d,hojeYM());V={c,d,fila};
   paintCen();
   const vl=$("vLivre");setText(vl,F.fmt(c.livre));vl.className="vl num "+(c.livre<0?"bad":"");
   setText($("vConta"),S.renda.length?"Renda "+F.fmt(c.renda)+" − contas "+F.fmt(c.contas)+" · "+c.nome.toLowerCase()+(F.somaFixos(S,ref)!==F.somaFixos(S,hojeYM())?" · a partir de "+F.nomeMes(ref).toLowerCase():""):"Cadastre a renda e as contas em Planejar.");
+  /* cada categoria com verba: quanto recebe neste mês, quanto já foi gasto (lançado + planejado) e quanto falta */
+  const hm=hojeYM(),dm=d,om=F.orcamentoVerba(S,hm,hm,ref);
   const env=['<div class="env contas"><span>Contas <span class="hint">· primeiro</span></span><span class="ev num">'+F.fmt(c.contas)+'</span><span class="bar"><i style="width:100%"></i></span></div>']
-    .concat(d.itens.map(i=>'<div class="env'+(i.falta>0?" falta":"")+'"><span>'+esc(i.n||"Sem nome")+(i.compra?' <span class="hint">· compras</span>':'')+'</span><span class="ev num">'+F.fmt(i.recebe)+'</span><span class="bar"><i style="width:'+(i.quer?Math.min(100,i.recebe/i.quer*100):0).toFixed(1)+'%"></i></span>'+(i.falta>0?'<small>Não cabe: faltam '+F.fmt(i.falta)+'</small>':'')+'</div>'));
-  if(d.itens.length&&d.sobra>0)env.push('<div class="env"><span>Sobra solta</span><span class="ev num">'+F.fmt(d.sobra)+'</span></div>');
-  if(d.negativo>0)env.push('<p class="warnbox">Neste cenário as contas passam da renda em '+F.fmt(d.negativo)+'. Os envelopes ficam sem nada.</p>');
+    .concat(om.map(i=>{const usado=i.gasto+i.plan,nao=i.quer-i.recebe;
+      return '<div class="env'+(i.passou||nao>0?" falta":"")+'"><span>'+esc(i.n||"Sem nome")+(i.compra?' <span class="hint">· compras</span>':'')+'</span><span class="ev num">'+(usado?F.fmt(usado)+' <span class="hint">de '+F.fmt(i.recebe)+'</span>':F.fmt(i.recebe))+'</span>'+
+        '<span class="bar"><i style="width:'+(i.recebe?Math.min(100,usado/i.recebe*100):usado?100:0).toFixed(1)+'%"></i></span>'+
+        '<small>'+[i.passou?"Passou "+F.fmt(i.passou):usado?"Faltam "+F.fmt(i.falta):"",i.plan?F.fmt(i.plan)+" planejado":"",nao>0?(i.recebe?"não cabe tudo: faltam "+F.fmt(nao):"não cabe neste mês"):""].filter(Boolean).join(" · ")+'</small></div>'}));
+  if(om.length&&dm.sobra>0)env.push('<div class="env"><span>Sobra solta</span><span class="ev num">'+F.fmt(dm.sobra)+'</span></div>');
+  if(dm.negativo>0)env.push('<p class="warnbox">Neste cenário as contas passam da renda em '+F.fmt(dm.negativo)+'. A verba fica sem nada.</p>');
   $("vEnv").innerHTML=env.join("");
   const m=$("vMonta");m.hidden=!!S.verba.length;
-  if(!S.verba.length)m.innerHTML='<p class="hint">Monte os envelopes em 1 toque: Investir 10%, Sair 10%, Imprevistos 10%, Aparência R$ 100 e Quarto R$ 50. Dá para mudar tudo depois.</p><div class="btns"><button class="btn pri" type="button" data-sug>Usar a sugestão</button></div>';
+  if(!S.verba.length)m.innerHTML='<p class="hint">Dê verba às categorias em 1 toque: Investir 10%, Sair 10%, Imprevistos 10%, Aparência R$ 100 e Quarto R$ 50. Dá para mudar tudo depois em Planejar › Categorias.</p><div class="btns"><button class="btn pri" type="button" data-sug>Usar a sugestão</button></div>';
   const px=fila.find(x=>x.em>-1),pe=$("vProx");pe.hidden=!px;
   if(px)pe.innerHTML='Próxima compra: <b>'+esc(px.n||"item")+'</b> ('+F.fmt(px.preco)+') cabe '+mesTxt(px.em,px.mes)+'.';
   const tot=S.verba.reduce((a,v)=>a+(v.modo==="pct"?0:v.v),0),pcts=S.verba.reduce((a,v)=>a+(v.modo==="pct"?v.v:0),0);
@@ -983,9 +1025,11 @@ function paintFila(){
     '<span class="ca"><button type="button" class="btn pri" data-c="comprei">Comprei</button><button type="button" class="mini" data-c="sobe" aria-label="Subir na fila"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-c="desce" aria-label="Descer na fila"'+(i<fila.length-1?'':' disabled')+'>↓</button><button type="button" class="mini" data-c="editar">Editar</button>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">Abrir loja ↗</a>':'')+'</span></div>').join("")
     :'<p class="hint">Nada na fila. Adicione abaixo o que quer comprar: o app mostra em que mês cada item cabe na verba.</p>';
   const cats=d.itens.filter(i=>i.compra);
-  setText($("filaHint"),cats.length?"Cada categoria junta por mês o que o envelope recebe no cenário "+c.nome.toLowerCase()+": "+cats.map(i=>(i.n||"Sem nome")+" "+F.fmt(i.recebe)).join(", ")+". A ordem da lista é a prioridade.":"Marque Compras em algum envelope da Verba em ordem (Planejar) para a fila calcular os meses.");
-  const sel=$("cCat"),atual=sel.value,ops=S.verba.slice().sort((a,b)=>(b.compra?1:0)-(a.compra?1:0));
-  const html='<option value="">Categoria…</option>'+ops.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.n||"Sem nome")+'</option>').join("");
+  setText($("filaHint"),cats.length?"Cada categoria junta por mês o que a verba dela recebe no cenário "+c.nome.toLowerCase()+": "+cats.map(i=>(i.n||"Sem nome")+" "+F.fmt(i.recebe)).join(", ")+". A ordem da lista é a prioridade.":"Marque Compras numa categoria com verba (Planejar › Categorias) para a fila calcular os meses.");
+  /* categorias de gasto: as que pagam compras primeiro, depois as com verba, depois as outras */
+  const peso=c=>{const v=S.verba.find(x=>x.id===c.id);return v?(v.compra?0:1):2};
+  const sel=$("cCat"),atual=sel.value,ops=S.cats.filter(c=>c.tipo==="gasto").map((c,i)=>({c,i})).sort((a,b)=>peso(a.c)-peso(b.c)||a.i-b.i).map(x=>x.c);
+  const html='<option value="">Categoria…</option>'+ops.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.n||"Sem nome")+(peso(v)===2?" (sem verba)":"")+'</option>').join("");
   if(sel.innerHTML!==html){sel.innerHTML=html;sel.value=ops.some(v=>v.id===atual)?atual:""}
   const fe=S.compras.filter(x=>x.feito);$("cFeitos").hidden=!fe.length;setText($("feitosSum"),"Comprados ("+fe.length+")");
   $("feitos").innerHTML=fe.slice().reverse().map(x=>'<div class="cp feito" data-cid="'+esc(x.id)+'"><span class="cn">'+esc(x.n||"Sem nome")+'</span><span class="cv num">'+F.fmt(x.preco)+'</span><span class="cs">Comprado em '+x.feito.split("-").reverse().join("/")+'</span><span class="ca"><button type="button" class="mini" data-c="volta">Voltar para a fila</button><button type="button" class="mini" data-c="apaga">Apagar</button></span></div>').join("");
@@ -1004,7 +1048,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-sug]")||e.target.id==="sugVerba"){usarSugestao();return}
   const b=e.target.closest("[data-c]");if(!b)return;const row=b.closest("[data-cid]"),it=row&&S.compras.find(x=>x.id===row.dataset.cid);if(!it)return;
   const c=b.dataset.c;
-  if(c==="comprei"){it.feito=F.isoHoje();MV.vibrar(15);MV.celebrar(CORES_FIN,false);aviso("Comprado: "+(it.n||"item")+". Está em Comprados, se precisar voltar.")}
+  if(c==="comprei"){abrirFolha("gasto");$("fValor").value=it.preco?F.simples(it.preco):"";$("fObs").value=(it.n||"").slice(0,200);if(catDe(it.cat))fCat=it.cat;fCompra=it.id;pintaFolha();return}
   else if(c==="volta")it.feito="";
   else if(c==="apaga"){if(!confirm("Apagar "+(it.n||"este item")+" da lista?"))return;S.compras.splice(S.compras.indexOf(it),1)}
   else if(c==="sobe"||c==="desce"){const pend=S.compras.filter(x=>!x.feito),k=pend.indexOf(it),o=pend[c==="sobe"?k-1:k+1];if(!o)return;
@@ -1012,42 +1056,18 @@ document.addEventListener("click",e=>{
   else if(c==="editar"){cEdit=it.id;$("cNome").value=it.n;$("cPreco").value=it.preco?F.simples(it.preco):"";$("cLink").value=it.link;$("cCat").value=it.cat;
     setText($("cSalvar"),"Salvar");$("cCancelar").hidden=false;setText($("h-cnovo"),"Editar item");$("cForm").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"center"});return}
   changed()});
+/* sugestão de verba (14/12/2026): vira categorias; usa a de mesmo nome ou cria (FinLogica.verbaSugeridaCats) */
 function usarSugestao(){
-  if(S.verba.length&&!confirm("Trocar os envelopes atuais pela sugestão? Os itens da fila que usam envelopes de mesmo nome continuam ligados."))return;
-  const velhos=S.verba,novos=F.verbaSugerida();
-  novos.forEach(v=>{const m=velhos.find(x=>x.n.toLowerCase()===v.n.toLowerCase());if(m)v.id=m.id});
-  if(velhos.length)try{AtlasSeguranca.copiaAntes(KEY,S,"antes de usar a sugestão de verba")}catch(e){}
-  S.verba=novos;buildVerba();changed();aviso("Envelopes prontos. Ajuste os valores em Planejar.")}
-function buildVerba(){
-  const box=$("lVerba");box.innerHTML="";
-  if(!S.verba.length){box.innerHTML='<p class="hint">Nenhum envelope ainda. Use a sugestão ou adicione um.</p>';return}
-  S.verba.forEach((v,i)=>{
-    const r=document.createElement("div");r.className="vrow";
-    r.innerHTML='<input class="nm" maxlength="40" placeholder="Ex.: Investir" aria-label="Nome do envelope"><button type="button" class="mini" data-k="sobe" aria-label="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-k="desce" aria-label="Descer"'+(i<S.verba.length-1?'':' disabled')+'>↓</button><button type="button" class="x" aria-label="Remover envelope">×</button>'+
-      '<div class="l2"><button type="button" class="mini" data-m="valor">R$</button><button type="button" class="mini" data-m="pct">%</button><div class="inp"><span></span><input inputmode="decimal" autocomplete="off" aria-label="Quanto"></div>'+
-      '<button type="button" class="mini" data-k="compra">Compras</button></div>';
-    const nm=r.querySelector(".nm"),inp=r.querySelector(".inp input"),un=r.querySelector(".inp span");
-    nm.value=v.n;nm.addEventListener("input",()=>{v.n=nm.value.slice(0,40);changed(true)});
-    const mostra=()=>{un.textContent=v.modo==="pct"?"%":"R$";un.parentNode.classList.toggle("pct",v.modo==="pct");inp.value=v.modo==="pct"?String(v.v):F.simples(v.v);
-      r.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===v.modo)));r.querySelector('[data-k="compra"]').setAttribute("aria-pressed",String(v.compra))};
-    mostra();
-    inp.addEventListener("input",()=>{if(v.modo==="pct"){const n=parseInt(inp.value,10);v.v=isFinite(n)?Math.max(0,Math.min(100,n)):0}else v.v=Math.max(0,F.parseValor(inp.value));changed(true)});
-    inp.addEventListener("blur",mostra);
-    r.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{if(v.modo===b.dataset.m)return;v.modo=b.dataset.m;v.v=v.modo==="pct"?10:10000;mostra();changed()}));
-    r.querySelector('[data-k="compra"]').addEventListener("click",()=>{v.compra=!v.compra;mostra();changed()});
-    r.querySelectorAll('[data-k="sobe"],[data-k="desce"]').forEach(b=>b.addEventListener("click",()=>{const j=b.dataset.k==="sobe"?i-1:i+1;S.verba[i]=S.verba[j];S.verba[j]=v;buildVerba();changed()}));
-    r.querySelector(".x").addEventListener("click",()=>{const usa=S.compras.filter(x=>x.cat===v.id&&!x.feito).length;
-      if(!confirm("Remover o envelope "+(v.n||"sem nome")+"?"+(usa?" "+usa+" item(ns) da fila ficam sem categoria.":"")))return;S.verba.splice(i,1);buildVerba();changed()});
-    box.appendChild(r)});
-}
-$("addVerba").addEventListener("click",()=>{S.verba.push({id:F.uid(),n:"",modo:"valor",v:0,compra:false});buildVerba();changed();const ns=$("lVerba").querySelectorAll(".nm");ns[ns.length-1].focus()});
+  if(S.verba.length&&!confirm("Trocar a verba atual pela sugestão? As categorias continuam; os itens da fila ligados a categorias de mesmo nome continuam ligados."))return;
+  if(S.verba.length)try{AtlasSeguranca.copiaAntes(KEY,S,"antes de usar a sugestão de verba")}catch(e){}
+  const r=F.verbaSugeridaCats(S);S.verba=r.verba;S.cats=r.cats;buildCats();changed();aviso("Verba pronta. Ajuste os valores em Planejar › Categorias.")}
 document.querySelectorAll("[data-cen]").forEach(el=>{
   el.addEventListener("input",()=>{const [a,b]=el.dataset.cen.split("."),n=parseInt(el.value,10);S.cenCfg[a][b]=isFinite(n)?Math.max(0,Math.min(b==="r"?90:300,n)):0;changed(true)});
   el.addEventListener("blur",()=>{const [a,b]=el.dataset.cen.split(".");el.value=S.cenCfg[a][b]})});
-$("irVerba").addEventListener("click",()=>{location.hash="planejar";setTimeout(()=>$("cVerba").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"start"}),250)});
+$("irVerba").addEventListener("click",()=>{location.hash="planejar";setTimeout(()=>$("cCats").scrollIntoView({behavior:MV.parado()?"auto":"smooth",block:"start"}),250)});
 
 /* ---------- lançamento rápido (10/12/2026): gasto ou receita em segundos, direto no saldo ---------- */
-let fTipo="gasto",fCat="",fEdit=null,fPlan=null;
+let fTipo="gasto",fCat="",fEdit=null,fPlan=null,fCompra=null;  /* fCompra: item da fila (Comprei); Lançar marca como comprado */
 const DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
 const dsem=d=>{const [a,m,x]=d.split("-").map(Number);return DSEM[new Date(a,m-1,x).getDay()]};
 const quando=d=>d===F.isoHoje()?"hoje":dsem(d)+" "+ddmm(d);
@@ -1055,27 +1075,29 @@ const catDe=id=>S.cats.find(c=>c.id===id);
 function catsDoTipo(t){const u=F.usoCats(S);return S.cats.filter(c=>c.tipo===t).map((c,i)=>({c,i})).sort((a,b)=>(u[b.c.id]||0)-(u[a.c.id]||0)||a.i-b.i).map(x=>x.c)}
 /* lanc: corrigir um lançamento; plan: um gasto planejado (salvar, confirmar que saiu ou cancelar) */
 function abrirFolha(tipo,lanc,plan){
-  fEdit=lanc||null;fPlan=plan||null;const it=lanc||plan;fTipo=it?(it.v<0?"gasto":"receita"):tipo;
+  fEdit=lanc||null;fPlan=plan||null;fCompra=null;const it=lanc||plan;fTipo=it?(it.v<0?"gasto":"receita"):tipo;
   const cs=catsDoTipo(fTipo);fCat=it?it.cat:(cs[0]||{}).id||"";
   $("fValor").value=it?F.simples(Math.abs(it.v)):"";$("fObs").value=it?it.obs:"";$("fData").value=it?it.d:F.isoHoje();
-  $("fApagar").hidden=!it;setText($("fApagar"),plan?"Não vou gastar":"Apagar");
+  $("fApagar").hidden=!it;setText($("fApagar"),plan?"Não vou gastar":"Apagar");$("fSoComprei").hidden=true;
   pintaFolha();$("folha").hidden=false;document.body.style.overflow="hidden";
   setTimeout(()=>$("fValor").focus(),60)}
-function fecharFolha(){$("folha").hidden=true;document.body.style.overflow="";fEdit=null;fPlan=null}
+function fecharFolha(){$("folha").hidden=true;document.body.style.overflow="";fEdit=null;fPlan=null;fCompra=null}
 /* data futura: só gasto novo (vira planejado); receita e lançamento corrigido ficam com o dia em que aconteceram (bug de 10/12/2026:
    uma data futura tirava o valor do saldo na hora) */
 const podeFuturo=()=>fTipo==="gasto"&&!fEdit;
 function pintaFolha(){
   const hoje=F.isoHoje(),dd=F.okData($("fData").value)?$("fData").value:hoje,fut=dd>hoje;
   $("fData").max=podeFuturo()?"":hoje;$("fForm").querySelector(".seg").hidden=!!fPlan;
-  setText($("fTit"),fPlan?"Gasto planejado":fEdit?(fTipo==="gasto"?"Editar gasto":"Editar receita"):(fTipo==="gasto"?"Novo gasto":"Nova receita"));
+  $("fSoComprei").hidden=!fCompra;
+  setText($("fTit"),fCompra?"Comprei":fPlan?"Gasto planejado":fEdit?(fTipo==="gasto"?"Editar gasto":"Editar receita"):(fTipo==="gasto"?"Novo gasto":"Nova receita"));
   setText($("fOk"),fut&&podeFuturo()?(fPlan?"Salvar para "+quando(dd):"Planejar para "+quando(dd)):fPlan?"Saiu: lançar":fEdit?"Salvar":"Lançar");
   document.querySelectorAll("[data-ft]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ft===fTipo)));
   const cs=catsDoTipo(fTipo);if(!cs.some(c=>c.id===fCat))fCat=(cs[0]||{}).id||"";
   $("fCats").innerHTML=cs.map(c=>'<button type="button" data-fc="'+esc(c.id)+'" aria-pressed="'+(c.id===fCat)+'">'+esc(c.n||"Sem nome")+'</button>').join("")+'<button type="button" class="mais" data-fc="+">Editar categorias</button>';
   /* quanto já foi do orçamento ligado a essa categoria, neste mês */
   const c=catDe(fCat),o=c&&c.desp?F.orcamento(S,dd.slice(0,7),hojeYM()).itens.find(i=>i.desp===c.desp):null;
-  setText($("fInfo"),(fut&&podeFuturo()?"Não sai do saldo hoje: entra na previsão e, no dia, o app pergunta se saiu. ":fut?(fTipo==="receita"?"Receita só com o dia de hoje ou antes. ":"Lançamento fica com o dia em que saiu (hoje ou antes). "):"")+(fTipo==="gasto"&&o?o.n+": "+F.fmt(o.gasto)+" de "+F.fmt(o.hi)+" este mês"+(o.passou?" · passou "+F.fmt(o.passou):" · faltam "+F.fmt(o.falta))+(o.plan?" · "+F.fmt(o.plan)+" planejado":"")+(o.pago?" · já marcada como paga":""):fTipo==="gasto"&&c?"Fora do orçamento (sem despesa ligada).":""))}
+  const vb=c&&!o&&fTipo==="gasto"?F.orcamentoVerba(S,dd.slice(0,7),hojeYM()).find(i=>i.id===c.id):null;
+  setText($("fInfo"),(fut&&podeFuturo()?"Não sai do saldo hoje: entra na previsão e, no dia, o app pergunta se saiu. ":fut?(fTipo==="receita"?"Receita só com o dia de hoje ou antes. ":"Lançamento fica com o dia em que saiu (hoje ou antes). "):"")+(fTipo==="gasto"&&o?o.n+": "+F.fmt(o.gasto)+" de "+F.fmt(o.hi)+" este mês"+(o.passou?" · passou "+F.fmt(o.passou):" · faltam "+F.fmt(o.falta))+(o.plan?" · "+F.fmt(o.plan)+" planejado":"")+(o.pago?" · já marcada como paga":""):vb?"Verba de "+(c.n||"sem nome")+": "+F.fmt(vb.gasto+vb.plan)+" de "+F.fmt(vb.recebe)+" este mês"+(vb.passou?" · passou "+F.fmt(vb.passou):" · faltam "+F.fmt(vb.falta)):fTipo==="gasto"&&c?"Sem verba e sem despesa ligada.":""))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lancar]");if(b)abrirFolha(b.dataset.lancar)});
 document.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{fTipo=b.dataset.ft;pintaFolha()}));
 $("fData").addEventListener("change",pintaFolha);
@@ -1094,10 +1116,16 @@ $("fForm").addEventListener("submit",e=>{e.preventDefault();
   if(d>F.isoHoje()){fecharFolha();criaPlan({d,v,cat:fCat,obs});return}
   if(fEdit){const l=S.lanc.find(x=>x.id===fEdit.id);if(!l){fecharFolha();return}
     const dif=v-l.v;Object.assign(l,{v,d,cat:fCat,obs});S.saldo+=dif;builtTab=null;if(dif)S.saldoEm=F.isoHoje();fecharFolha();changed();aviso("Lançamento salvo"+(dif?" · saldo "+(dif>0?"+":"−")+F.fmt(Math.abs(dif)):""));return}
-  const l={id:F.uid(),d,v,cat:fCat,obs,em:Date.now()};S.lanc.push(l);S.saldo+=v;builtTab=null;S.saldoEm=F.isoHoje();fecharFolha();MV.vibrar(12);changed();
-  const o=c&&c.desp&&fTipo==="gasto"?F.orcamento(S,hojeYM(),hojeYM()).itens.find(i=>i.desp===c.desp):null;
-  aviso((fTipo==="gasto"?"−":"+")+F.fmt(abs)+" · "+(c?c.n:"lançado")+(o?(o.passou?" · passou "+F.fmt(o.passou)+" do orçamento":" · faltam "+F.fmt(o.falta)):""),
-    {t:"Desfazer",f:()=>{const i=S.lanc.indexOf(l);if(i<0)return;S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;builtTab=null;changed();aviso("Lançamento desfeito")}})});
+  const l={id:F.uid(),d,v,cat:fCat,obs,em:Date.now()};S.lanc.push(l);S.saldo+=v;builtTab=null;S.saldoEm=F.isoHoje();
+  /* veio do Comprei da fila: o item vai para Comprados junto com o lançamento (e volta se desfizer) */
+  const comp=fCompra&&fTipo==="gasto"&&S.compras.find(x=>x.id===fCompra);if(comp)comp.feito=F.isoHoje();
+  fecharFolha();MV.vibrar(12);changed();if(comp)MV.celebrar(CORES_FIN,true);
+  const o=c&&c.desp&&fTipo==="gasto"?F.orcamento(S,hojeYM(),hojeYM()).itens.find(i=>i.desp===c.desp):null,vb=c&&!o&&fTipo==="gasto"?F.orcamentoVerba(S,hojeYM(),hojeYM()).find(i=>i.id===c.id):null;
+  aviso((fTipo==="gasto"?"−":"+")+F.fmt(abs)+" · "+(c?c.n:"lançado")+(o?(o.passou?" · passou "+F.fmt(o.passou)+" do orçamento":" · faltam "+F.fmt(o.falta)):vb?(vb.passou?" · passou "+F.fmt(vb.passou)+" da verba":" · faltam "+F.fmt(vb.falta)+" da verba"):""),
+    {t:"Desfazer",f:()=>{const i=S.lanc.indexOf(l);if(i<0)return;S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;if(comp)comp.feito="";builtTab=null;changed();aviso("Lançamento desfeito"+(comp?"; o item voltou para a fila":""))}})});
+/* comprou sem precisar lançar (pago por outra conta, já lançado antes): só vai para Comprados */
+$("fSoComprei").addEventListener("click",()=>{const it=fCompra&&S.compras.find(x=>x.id===fCompra);fecharFolha();if(!it)return;it.feito=F.isoHoje();MV.vibrar(15);changed();
+  aviso("Comprado: "+(it.n||"item")+" · sem lançar",{t:"Desfazer",f:()=>{it.feito="";changed()}})});
 $("fApagar").addEventListener("click",()=>{if(fPlan){const p=S.plan.find(x=>x.id===fPlan.id);fecharFolha();if(p)naoGastei(p);return}
   const l=fEdit&&S.lanc.find(x=>x.id===fEdit.id);if(!l)return;if(!confirm("Apagar este lançamento? O valor volta para o saldo."))return;
   const i=S.lanc.indexOf(l);S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;builtTab=null;fecharFolha();changed();
@@ -1187,7 +1215,7 @@ function paintOrc(){
     (o.itens.length?"":'<p class="hint">Ligue as categorias às despesas em <b>Planejar › Categorias</b> para acompanhar o orçamento aqui.</p>')+
     '<div class="orcpe"><span>Fora do orçamento: <b>'+F.fmt(o.fora)+'</b>'+(o.planFora?' (+ '+F.fmt(o.planFora)+' planejado)':'')+'</span><span>Receitas: <b>'+F.fmt(o.receitas)+'</b></span></div>'}
 
-/* ---------- histórico do saldo (aba Extrato) ---------- */
+/* ---------- histórico do saldo (aba Histórico) ---------- */
 let hYM=null;
 function renderHist(){
   const h=F.historico(S),ms=[...new Set(h.itens.map(i=>i.d.slice(0,7)))],agora=hojeYM();if(!hYM)hYM=agora;
@@ -1211,19 +1239,40 @@ $("hProx").addEventListener("click",()=>{hYM=F.somaMes(hYM,1);renderHist()});
 $("hLista").addEventListener("click",e=>{const b=e.target.closest("[data-hl]");if(!b)return;const l=S.lanc.find(x=>x.id===b.dataset.hl);if(l)abrirFolha(null,l)});
 
 /* ---------- categorias (Planejar) ---------- */
+/* categorias de gasto: as com verba primeiro, na ordem da verba (é a prioridade), depois as outras.
+   A verba de uma categoria fica em S.verba com o mesmo id (o nome vem da categoria). */
+function catsGastoOrdem(){const vs=S.verba.map(v=>S.cats.find(c=>c.id===v.id&&c.tipo==="gasto")).filter(Boolean);return vs.concat(S.cats.filter(c=>c.tipo==="gasto"&&!vs.includes(c)))}
 function buildCats(){
   ["gasto","receita"].forEach(t=>{const box=$(t==="gasto"?"lCatG":"lCatR");box.innerHTML="";
     const desp=S.fixos.slice().sort((a,b)=>(a.n||"").localeCompare(b.n||"","pt-BR"));
-    S.cats.filter(c=>c.tipo===t).forEach(c=>{const r=document.createElement("div");r.className="catrow";
-      r.innerHTML='<input class="nm" maxlength="40" aria-label="Nome da categoria"><button type="button" class="x" aria-label="Remover categoria">×</button>'+
-        (t==="gasto"?'<select aria-label="Orçamento que esta categoria gasta"><option value="">Sem orçamento (fora do previsto)</option>'+desp.map(f=>'<option value="'+esc(f.id)+'">Gasta o orçamento de: '+esc(f.n||"Sem nome")+(f.tipo==="variavel"?" (até "+F.fmt(F.vMax(f))+")":" ("+F.fmt(f.v)+")")+'</option>').join("")+'</select>':"");
-      const nm=r.querySelector(".nm");nm.value=c.n;nm.addEventListener("input",()=>{c.n=nm.value.slice(0,40);changed(true)});
-      const sel=r.querySelector("select");if(sel){sel.value=S.fixos.some(f=>f.id===c.desp)?c.desp:"";sel.addEventListener("change",()=>{c.desp=sel.value;changed()})}
-      r.querySelector(".x").addEventListener("click",()=>{const usa=S.lanc.filter(l=>l.cat===c.id).length;
-        if(!confirm("Remover a categoria "+(c.n||"sem nome")+"?"+(usa?" Os "+usa+" lançamento(s) dela continuam, como \"Sem categoria\".":"")))return;
-        S.cats.splice(S.cats.indexOf(c),1);buildCats();changed()});
+    (t==="gasto"?catsGastoOrdem():S.cats.filter(c=>c.tipo===t)).forEach(c=>{const r=document.createElement("div");r.className="catrow";
+      const v=t==="gasto"?S.verba.find(x=>x.id===c.id):null,iv=v?S.verba.indexOf(v):-1;
+      r.className="catrow"+(v?" comv":"");
+      r.innerHTML='<input class="nm" maxlength="40" aria-label="Nome da categoria">'+
+        (v?'<button type="button" class="mini" data-vk="sobe" aria-label="Subir na ordem da verba"'+(iv?'':' disabled')+'>↑</button><button type="button" class="mini" data-vk="desce" aria-label="Descer na ordem da verba"'+(iv<S.verba.length-1?'':' disabled')+'>↓</button>':'')+
+        '<button type="button" class="x" aria-label="Remover categoria">×</button>'+
+        (t==="gasto"?(c.desp&&!v?'':'<div class="vb" role="group" aria-label="Verba de '+esc(c.n||"sem nome")+'"><span class="vbl">Verba</span><button type="button" class="mini" data-vm="">Não</button><button type="button" class="mini" data-vm="valor">R$</button><button type="button" class="mini" data-vm="pct">%</button>'+
+          (v?'<div class="inp'+(v.modo==="pct"?" pct":"")+'"><span>'+(v.modo==="pct"?"%":"R$")+'</span><input inputmode="decimal" autocomplete="off" aria-label="Verba por mês"></div><button type="button" class="mini" data-vk="compra" aria-pressed="'+v.compra+'">Compras</button>':'')+'</div>')+
+          /* verba e despesa ligada são caminhos diferentes para o mesmo gasto: com verba, a ligação some (se não houver uma antiga) */
+          (v&&!c.desp?'':'<select aria-label="Orçamento que esta categoria gasta"><option value="">Sem despesa ligada</option>'+desp.map(f=>'<option value="'+esc(f.id)+'">Gasta o orçamento de: '+esc(f.n||"Sem nome")+(f.tipo==="variavel"?" (até "+F.fmt(F.vMax(f))+")":" ("+F.fmt(f.v)+")")+'</option>').join("")+'</select>'):"");
+      const nm=r.querySelector(".nm");nm.value=c.n;nm.addEventListener("input",()=>{c.n=nm.value.slice(0,40);if(v)v.n=c.n;changed(true)});
+      const sel=r.querySelector("select");if(sel){sel.value=S.fixos.some(f=>f.id===c.desp)?c.desp:"";sel.addEventListener("change",()=>{c.desp=sel.value;buildCats();changed()})}
+      r.querySelectorAll("[data-vm]").forEach(b=>{const m=b.dataset.vm;b.setAttribute("aria-pressed",String(v?v.modo===m:m===""));
+        b.addEventListener("click",()=>{if(v&&v.modo===m||!v&&!m)return;
+          if(!m){const usa=S.compras.filter(x=>x.cat===c.id&&!x.feito).length;if(usa&&!confirm("Tirar a verba de "+(c.n||"sem nome")+"? "+usa+" item(ns) da fila de compras deixam de ter data."))return;S.verba.splice(S.verba.indexOf(v),1)}
+          else if(v){v.modo=m;v.v=m==="pct"?10:10000}else S.verba.push({id:c.id,n:c.n,modo:m,v:m==="pct"?10:10000,compra:false});
+          MV.vibrar(8);buildCats();changed()})});
+      if(v){const inp=r.querySelector(".inp input"),mostra=()=>{inp.value=v.modo==="pct"?String(v.v):F.simples(v.v)};mostra();
+        inp.addEventListener("input",()=>{if(v.modo==="pct"){const n=parseInt(inp.value,10);v.v=isFinite(n)?Math.max(0,Math.min(100,n)):0}else v.v=Math.max(0,F.parseValor(inp.value));changed(true)});
+        inp.addEventListener("blur",mostra);
+        r.querySelector('[data-vk="compra"]').addEventListener("click",()=>{v.compra=!v.compra;buildCats();changed()});
+        r.querySelectorAll('[data-vk="sobe"],[data-vk="desce"]').forEach(b=>b.addEventListener("click",()=>{const j=b.dataset.vk==="sobe"?iv-1:iv+1;if(!S.verba[j])return;S.verba[iv]=S.verba[j];S.verba[j]=v;buildCats();changed()}))}
+      r.querySelector(".x").addEventListener("click",()=>{const usa=S.lanc.filter(l=>l.cat===c.id).length,fila=S.compras.filter(x=>x.cat===c.id&&!x.feito).length;
+        if(!confirm("Remover a categoria "+(c.n||"sem nome")+"?"+(usa?" Os "+usa+" lançamento(s) dela continuam, como \"Sem categoria\".":"")+(v?" A verba dela também sai.":"")+(fila?" "+fila+" item(ns) da fila ficam sem categoria.":"")))return;
+        S.cats.splice(S.cats.indexOf(c),1);if(v)S.verba.splice(S.verba.indexOf(v),1);buildCats();changed()});
       box.appendChild(r)});
-    if(!box.children.length)box.innerHTML='<p class="hint">Nenhuma.</p>'})}
+    if(!box.children.length)box.innerHTML='<p class="hint">Nenhuma.</p>'});
+  $("sugVerba").hidden=!!S.verba.length}
 document.querySelectorAll("[data-addcat]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.addcat;S.cats.push({id:F.uid(),n:"",tipo:t,desp:""});buildCats();changed();
   const ns=$(t==="gasto"?"lCatG":"lCatR").querySelectorAll(".nm");if(ns.length)ns[ns.length-1].focus()}));
 
@@ -1267,7 +1316,7 @@ function paint(){
   if($("mBar")){$("mBar").style.width=(ck.length?n*100/ck.length:0)+"%";setText($("mPag"),n+" de "+ck.length);setText($("mRec"),F.fmt(rec)+" de "+F.fmt(prev));
     const algum=S.renda.some(r=>d.rec[r.id]);setText($("mDif"),!algum?"":(rec>=prev?"Acima do previsto em "+F.fmt(rec-prev):"Abaixo do previsto em "+F.fmt(prev-rec)))}
   const k=S.conf.filter(x=>x.ok).length;$("confBar").style.width=(S.conf.length?k*100/S.conf.length:0)+"%";setText($("confTxt"),S.conf.length?k+" de "+S.conf.length+" confirmados":"");
-  drawProj(c);paintVerba();paintOrc();paintPlan();paintAte();renderHist();if(!$("vFolha").hidden)pintaViavel();
+  drawProj(c);paintVerba();paintOrc();paintPlan();paintAte();renderHist();TT.linha($("triLinha"));if(!$("vFolha").hidden)pintaViavel();
 }
 
 /* ---------- salvar e sincronizar ---------- */
@@ -1276,10 +1325,10 @@ const status=t=>setText($("status"),t);
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function changed(typing){
   S.atualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(guardar,typing?300:0);
-  paint();if(!typing&&RX)renderExtrato();
+  paint();
   clearTimeout(syT);if(SY.token()){status("Salvando…");syT=setTimeout(()=>sincronizar(),typing?4000:2500)}else status("Salvo neste aparelho");
 }
-function tudo(){renderCopias();buildVerba();buildList("renda");C=F.calcular(S,hojeYM());buildDesp();buildCats();buildList("pend");buildConf();builtTab=null;renderSync();paint();renderExtrato()}
+function tudo(){renderCopias();buildList("renda");C=F.calcular(S,hojeYM());buildDesp();buildCats();buildList("pend");buildConf();builtTab=null;renderSync();paint()}
 async function sincronizar(manual){
   if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Seus dados.");return}
   if(syB)return;syB=true;status("Sincronizando…");
@@ -1304,20 +1353,14 @@ $("expBtn").addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="atlas-financeiro-"+F.isoHoje()+".json";
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);aviso("Arquivo exportado");
 });
-let modoImp="json";
-document.querySelectorAll("[data-imp]").forEach(b=>b.addEventListener("click",()=>{modoImp=b.dataset.imp;const f=$("impf");f.value="";f.click()}));
+document.querySelectorAll("[data-imp]").forEach(b=>b.addEventListener("click",()=>{const f=$("impf");f.value="";f.click()}));
 $("impf").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>importar(String(fr.result));fr.readAsText(f)});
 function importar(txt){
-  if(modoImp==="csv"||!/^\s*[{[]/.test(txt)){
-    const tx=F.lerExtratoCSV(txt);if(!tx.length){aviso("Não achei lançamentos nesse arquivo. Veja o formato do exemplo.");return}
-    const antes=S.extrato.length;S.extrato=F.juntarExtrato(S.extrato,tx);aviso((S.extrato.length-antes)+" lançamentos novos no extrato.");changed();renderExtrato();return;
-  }
   let j;try{j=JSON.parse(txt)}catch(e){aviso("Esse arquivo não é um JSON válido.");return}
-  const n=F.limpar(j);if(!n.renda.length&&!n.fixos.length&&!n.extrato.length&&!n.saldo&&!n.pend.length&&!n.verba.length&&!n.compras.length){aviso("Não achei dados do financeiro nesse arquivo.");return}
+  const n=F.limpar(j);if(!n.renda.length&&!n.fixos.length&&!n.extrato.length&&!n.saldo&&!n.pend.length&&!n.verba.length&&!n.compras.length&&!n.lanc.length&&!n.plan.length&&!Object.keys(n.trilha.feitas).length){aviso("Não achei dados do financeiro nesse arquivo.");return}
   try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
   S=n;S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados importados.");
 }
-$("extLimpar").addEventListener("click",()=>{if(!confirm("Apagar o extrato importado? Os outros dados ficam."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar o extrato")}catch(e){}S.extrato=[];changed();renderExtrato()});
 $("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho? Eles ficam guardados como cópia."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=F.padrao();S.atualizado=Date.now();guardar();tudo();changed()});
 
 
@@ -1327,14 +1370,15 @@ var AJUDA_ABAS={
 "t": "o Início",
 "p": [
 "<b>Pode gastar este mês</b>: o que sobra da renda depois das contas. Troque o cenário com 1 toque: <b>Conservador</b> (padrão, com uma margem pequena), <b>Previsto</b> ou <b>Pessimista</b>.",
-"Os envelopes mostram para onde vai esse dinheiro, na ordem. \"Não cabe\" quer dizer que o dinheiro acabou antes daquele envelope.",
+"Embaixo, a verba de cada categoria neste mês: quanto ela recebe, quanto já foi gasto e quanto falta. \"Não cabe\" quer dizer que o dinheiro acabou antes de chegar nela.",
 "<b>− Gasto</b> e <b>+ Receita</b>: digite o valor, toque na categoria, escreva uma observação se quiser e toque em <b>Lançar</b>. O saldo, a previsão e o orçamento mudam na hora. Errou? <b>Desfazer</b> no aviso.",
 "<b>Dá para gastar?</b>: digite quanto, escolha quando (hoje, sábado ou outro dia) e, se quiser, a categoria. Verde: não prejudica nada. Amarelo: dá, mas tem custo (cheque especial, passa do orçamento ou da sobra do mês). Vermelho: falta para as contas ou atrasa a meta. Embaixo, até quanto fica tudo no verde.",
 "<b>Planejar</b> guarda o gasto em <b>A sair</b> sem mexer no saldo; a previsão e as próximas consultas já contam com ele. No dia, toque em <b>Saiu, confirmar</b> (ou Mudar valor, ou Não gastei). Na folha de gasto, escolher um dia futuro também planeja.",
 "<b>Orçamento do mês</b>: quanto cada despesa ligada já gastou (ex.: Alimentação R$ 140 de R$ 500) e o que foi gasto fora do orçamento.",
 "<b>Saldo hoje</b> e o cartão do pior caso mostram como a conta termina até o mês da meta. Toque no saldo para ver o <b>histórico</b>.",
 "O <b>olhinho</b> no topo esconde todos os valores, para mostrar o app a alguém.",
-"Primeira vez: em <b>Planejar</b>, digite saldo, renda e contas. Depois toque em <b>Usar a sugestão</b> para montar os envelopes."
+"<b>Trilha do dinheiro</b>: uma etapa por semana (20 a 30 min) de leitura com fontes, perguntas e uma missão. Toque na linha dourada para começar ou continuar; se fechar no meio, ela volta de onde parou.",
+"Primeira vez: em <b>Planejar</b>, digite saldo, renda e contas. Depois toque em <b>Usar a sugestão</b> para dar verba às categorias."
 ],
 "d": "Tudo fica neste aparelho. Para juntar com o notebook, ligue a sincronização em Dados."
 },
@@ -1355,9 +1399,9 @@ var AJUDA_ABAS={
 "<b>Hoje e a meta</b>: saldo de hoje, extra a receber, o saldo que quer ter e quando, e o gasto do dia a dia por mês.",
 "Cadastre a <b>renda</b> e as <b>despesas</b>. Toque numa despesa para mudar o que é, o valor, o tipo (<b>fixa</b>, <b>variável</b> com mínimo e máximo, <b>parcelada</b> com nº de parcelas, <b>única</b> de um mês só), o vencimento, os meses e com qual pagamento ela é paga. <b>→</b> passa para o outro campo.",
 "<b>Sugerir ordem de pagamento</b> distribui as despesas pelos campos pelo vencimento e pelos valores, para cada campo fechar. Mostra antes o que muda; só vale se tocar em Aplicar. Os campos (dia útil ou dia do mês) mudam em <b>Campos de pagamento</b>.",
-"<b>Categorias</b>: as do lançamento rápido. Ligue uma categoria de gasto a uma despesa (Restaurante → Alimentação): o que for lançado nela gasta o orçamento dessa despesa, e a previsão não conta duas vezes.",
+"<b>Categorias</b>: as do lançamento rápido. Ligue uma categoria de gasto a uma despesa (Restaurante → Alimentação) quando o gasto já está previsto nela: o que for lançado gasta o orçamento dessa despesa, e a previsão não conta duas vezes.",
 "<b>Pendências</b>: dívidas sem data. Dívida com data entra como despesa única.",
-"<b>Verba em ordem</b>: os envelopes recebem o que sobra, de cima para baixo. Cada um pede um valor (R$) ou uma porcentagem (%), e ↑ ↓ mudam a prioridade. Marque <b>Compras</b> nos envelopes que pagam a fila de compras.",
+"<b>Verba</b>: em <b>Categorias e verba</b>, cada categoria de gasto pode receber um valor (R$) ou uma parte (%) do que sobra depois das contas. As com verba recebem de cima para baixo (↑ ↓ mudam a prioridade). Marque <b>Compras</b> nas que pagam a fila de compras.",
 "<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
 ],
 "d": "Tudo é salvo enquanto você digita."
@@ -1365,19 +1409,18 @@ var AJUDA_ABAS={
 "compras": {
 "t": "as Compras",
 "p": [
-"Em <b>Novo item</b>: nome, preço, link (se for compra online) e categoria (o envelope que paga). Toque em <b>Pôr na fila</b>.",
-"Cada item mostra o mês em que cabe, contando o que o envelope junta por mês no cenário escolhido.",
+"Em <b>Novo item</b>: nome, preço, link (se for compra online) e a categoria que paga. Toque em <b>Pôr na fila</b>.",
+"Cada item mostra o mês em que cabe, contando o que a verba da categoria junta por mês no cenário escolhido.",
 "↑ ↓ mudam a prioridade: o de cima é comprado primeiro. <b>Editar</b> corrige nome, preço, link ou categoria.",
-"Comprou? Toque em <b>Comprei</b>. O item vai para <b>Comprados</b>, de onde dá para voltar se tocar sem querer."
+"Comprou? Toque em <b>Comprei</b>: abre o gasto já preenchido (valor, categoria e nome). <b>Lançar</b> tira do saldo e leva o item para <b>Comprados</b>. Pagou de outro jeito? <b>Só marcar comprado</b>."
 ]
 },
 "extrato": {
-"t": "o Extrato",
+"t": "o Histórico",
 "p": [
 "<b>Histórico do saldo</b>: tudo que mexeu no saldo, do mais novo para o mais antigo, com o saldo depois de cada linha. Gastos e receitas lançados, contas pagas, renda recebida e saldo corrigido à mão.",
 "No topo: o que entrou, o que saiu e para onde foi o dinheiro no mês. ‹ › trocam o mês.",
-"Toque num gasto ou numa receita para corrigir ou apagar (o valor volta para o saldo).",
-"<b>Extrato do banco (CSV)</b>, recolhido embaixo: continua funcionando para quem importa o arquivo do banco."
+"Toque num gasto ou numa receita para corrigir ou apagar (o valor volta para o saldo)."
 ]
 },
 "dados": {
@@ -1396,12 +1439,13 @@ function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
 /* ---------- abas ---------- */
 const TELAS=["inicio","mes","planejar","compras","extrato","dados"];
 TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("afterbegin",ajudaHTML(t)));
-function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"inicio";
+function rota(){const h=location.hash.slice(1),t=TELAS.includes(h)?h:"inicio";TT.mostrar(h==="trilha");
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  requestAnimationFrame(()=>{if(t==="inicio"&&C)drawProj(C);if(t==="extrato"&&RX)drawSaldo(RX.dias)});
+  requestAnimationFrame(()=>{if(t==="inicio"&&C)drawProj(C)});
   if(rota.ult&&rota.ult!==t)MV.sequencia($("t-"+t));rota.ult=t;if(t==="inicio")contarInicio()}
-addEventListener("hashchange",()=>{rota();scrollTo(0,0)});
+addEventListener("hashchange",()=>{const tri=location.hash==="#trilha"||rota.tri;rota.tri=location.hash==="#trilha";rota();if(!tri)scrollTo(0,0)});
+$("triLinha").addEventListener("click",()=>TT.abrir());
 document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.ir}));
 /* ---------- cópias automáticas (segurança dos dados) ---------- */
 function renderCopias(){const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
@@ -1415,7 +1459,6 @@ tudo();rota();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
 $("vibOn").checked=MV.vibracaoAtiva();$("vibOn").addEventListener("change",e=>{MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20)});
 MV.iniciar({onda:"button,.g-nav a",avisos:["aviso"]});
 new ResizeObserver(()=>{if(C)drawProj(C)}).observe($("svgProj"));
-new ResizeObserver(()=>{if(RX)drawSaldo(RX.dias)}).observe($("svgSaldo"));
 if(SY.token())sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")guardar();else if(SY.token()&&!syB)sincronizar()});
 /* Versão nova: nunca recarrega sozinho (poderia interromper o que está em andamento). Procura versão nova ao abrir e
