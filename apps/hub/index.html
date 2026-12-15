@@ -419,6 +419,31 @@ nav .gap{display:block}
 .ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
 .ajuda ol b,.ajuda .aj-d b{font-weight:700}
 .ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+/* Obra da semana (Início): cada dia de hábito feito é um andar do prédio da semana */
+.obra .ob-top{display:flex;align-items:flex-end;gap:16px}
+.obra .ob-svg{flex:none;width:74px;height:132px}
+.obra .ob-n{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.obra .ob-n b{font-family:var(--fd);font-variation-settings:"SOFT" 100;font-size:clamp(40px,12vw,54px);font-weight:600;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.obra .ob-n b small{font-size:.42em;font-weight:500;color:var(--muted);letter-spacing:0}
+.obra .ob-n .xs{line-height:1.35}
+.ob-aj{margin:12px 0 0;padding:10px 12px;border-radius:14px;border:1px dashed var(--acc-c);font-size:14px;line-height:1.4}
+.ob-aj i{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-c);display:block;margin-bottom:2px}
+.ob-l{display:flex;flex-direction:column;margin-top:12px}
+.ob-r{display:grid;grid-template-columns:minmax(0,1fr) auto 42px;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;padding:4px 0;cursor:pointer}
+.ob-r>b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob-r>span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--muted)}
+.ob-r.cheio>span:last-child{color:var(--acc-c);font-weight:700}
+.ob-d{display:flex;gap:4px}
+.ob-d i{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line)}
+.ob-d i.on{background:var(--acc-c);border-color:var(--acc-c)}
+.ob-d i.hj{border-color:var(--ink)}
+.ob-d i.fu{opacity:.35}
+.ob-h{display:grid;grid-template-columns:minmax(0,1fr) auto 42px;gap:10px;font-size:11px;color:var(--muted);padding-bottom:4px}
+.ob-h .ob-d i{border:0;width:14px;height:auto;font-style:normal;text-align:center}
+.ob-rev{margin-top:12px;width:100%}
+.ob-f label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14.5px}
+.ob-f textarea{min-height:64px}
+.ob-res{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.ob-res span{font-size:13px;padding:6px 10px;border-radius:99px;border:1px solid var(--line)}
 /* contagem regressiva no Início: a principal é uma gravura em verde profundo com ampulheta; as outras, linhas discretas */
 .cdx{display:flex;flex-direction:column;gap:10px}
 .cd-p{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:12px;width:100%;margin:0;padding:22px 20px 20px;border:1px solid rgba(233,223,196,.1);border-radius:28px;
@@ -765,6 +790,7 @@ function vInicio(){
   o+=nx?'<p class="nextL"><span>Próximo:</span><b>'+(nx.d===t?(nx.e.h||"hoje"):fmtShort(nx.d)+(nx.e.h?" "+nx.e.h:""))+'</b><span>'+esc(nx.e.t)+'</span></p>':'<p class="nextL">Nada marcado na agenda.</p>';
   o+='</section>';
   o+=cdHTML();
+  o+=obraHTML();
   o+='<section class="sos"><button class="sosb a" data-a="sos"><span>Ansiedade bateu</span><b>Reset</b><span>2 minutos</span></button><button class="sosb b" data-a="refoco"><span>Saí do plano</span><b>Refoco da noite</b><span>7 minutos</span></button><button class="sosb c" data-a="ressaca"><span>Acordei mal</span><b>Ressaca</b><span>o que fazer para melhorar</span><i class="sem">'+RES_EMB+'</i></button><button class="destb" data-a="destino" aria-label="Destino">'+DEST_CAD+'<b>Destino</b><span aria-hidden="true">›</span></button></section>';
   o+='<section class="card"><div class="head"><h2>Meus apps</h2><button class="btn ghost sm" data-a="apps-edit">'+(editApps?"Pronto":"Editar")+'</button></div><div class="apps">'+
     S.apps.filter(a=>a.k!=="proj").map(appTile).join("")+
@@ -778,6 +804,45 @@ function vInicio(){
   if(pj.length) o+='<section class="card proj-card"><div class="head"><h2>Projetos</h2><span class="xs muted">abrem fora do ATLAS</span></div><div class="apps">'+pj.map(appTile).join("")+'</div></section>';
   o+='<section class="reset"><h2>Saiu da linha? Tudo bem.</h2><p class="sm" style="opacity:.85">Em 3 minutos você esvazia a cabeça, escolhe uma coisa só e volta.'+(S.restarts.length?' Você já recomeçou '+S.restarts.length+(S.restarts.length===1?' vez':' vezes')+'. Cada uma conta.':'')+'</p><div class="row"><button class="btn lime" data-a="restart">Recomeçar agora</button></div></section>';
   return o;
+}
+/* ---------- Obra da semana (Início) ---------- */
+function obraSvg(p){
+  const H=120,W=46,x0=14,y0=8,n=Math.max(1,p.meta),fh=H/n,cheio=p.meta&&p.andares>=p.meta;
+  let o='<svg class="ob-svg" viewBox="0 0 74 132" aria-hidden="true">';
+  o+='<line x1="2" y1="'+(y0+H+.5)+'" x2="72" y2="'+(y0+H+.5)+'" stroke="currentColor" stroke-opacity=".5" stroke-width="1.4"/>';
+  for(let k=0;k<n;k++){const y=y0+H-(k+1)*fh, on=k<p.andares, prox=k===p.andares;
+    o+='<rect x="'+x0+'" y="'+(y+.6).toFixed(2)+'" width="'+W+'" height="'+Math.max(.8,fh-1.2).toFixed(2)+'" rx="1.2" fill="'+(on?'var(--acc-c)':'none')+'" stroke="'+(on?'var(--acc-c)':'currentColor')+'" stroke-opacity="'+(on?1:(prox?.7:.22))+'" stroke-width="1"'+(prox?' stroke-dasharray="2 2"':'')+'/>'}
+  const topo=y0+H-Math.min(p.andares,n)*fh;
+  if(cheio) o+='<path d="M37 '+(y0-2)+'v-6" stroke="currentColor" stroke-width="1.2"/><path d="M37 '+(y0-8)+'l8 2.5-8 2.5z" fill="var(--acc-c)"/>';
+  else o+='<g stroke="currentColor" stroke-width="1.1" stroke-opacity=".75" fill="none"><path d="M66 '+(y0+H)+'V4M58 4h14M66 4l-8 8M66 10l-8-6"/><path d="M60 4v'+Math.max(6,topo-8).toFixed(1)+'" stroke-dasharray="1.5 2"/></g>';
+  return o+'</svg>';
+}
+function obraHTML(){
+  const t=today(), p=L.placarSemana(S.habits,t);
+  if(!p.itens.length) return '';
+  const ant=L.semanasAntes(S.habits,t,26), pas=ant[0], rec=ant.reduce((m,x)=>Math.max(m,x.andares),0);
+  const aj=L.ajusteAtual(S.semanas,t), wr=L.semanaParaRevisar(t), feita=wr&&(S.semanas||[]).find(x=>x.w===wr);
+  const hojeI=p.dias.indexOf(t);
+  let o='<section class="card obra"><div class="head"><h2>Obra da semana</h2><span class="tag">'+Math.round(p.pct*100)+'%</span></div>';
+  o+='<div class="ob-top">'+obraSvg(p)+'<div class="ob-n"><b>'+p.andares+' <small>de '+p.meta+' andares</small></b><span class="xs muted">'+(pas?'Semana passada: '+L.plural(pas.andares,"andar","andares")+(rec?' · recorde: '+rec:''):'Cada dia de hábito feito sobe um andar.')+'</span><span class="xs muted">'+(p.andares>=p.meta?'Prédio da semana completo.':'Hoje ainda dá para subir '+L.plural(p.itens.filter(i=>i.dias[hojeI]===false&&i.feitos<i.alvo).length,"andar","andares")+'.')+'</span></div></div>';
+  if(aj) o+='<p class="ob-aj"><i>Ajuste desta semana</i>'+esc(aj.aj)+'</p>';
+  o+='<div class="ob-l"><div class="ob-h"><span></span><span class="ob-d">'+["S","T","Q","Q","S","S","D"].map(x=>'<i>'+x+'</i>').join("")+'</span><span></span></div>';
+  o+=p.itens.map(i=>'<button class="ob-r'+(i.feitos>=i.alvo?' cheio':'')+'" data-a="h-open" data-id="'+i.id+'"><b style="color:'+i.c+'">'+esc(i.n||"Hábito")+'</b><span class="ob-d">'+i.dias.map((v,k)=>'<i class="'+(v?'on':'')+(k===hojeI?' hj':'')+(v===null?' fu':'')+'"></i>').join("")+'</span><span>'+i.feitos+'/'+i.alvo+'</span></button>').join("");
+  o+='</div>';
+  if(wr) o+=feita?'<button class="btn ghost sm ob-rev" data-a="ob-rev">Revisão de domingo feita ✓ · ver</button>':'<button class="btn lime ob-rev" data-a="ob-rev">Revisão de domingo · 2 minutos</button>';
+  return o+'</section>';
+}
+function sheetRevisaoSemana(){
+  const t=today(), w=L.semanaParaRevisar(t)||weekKey(t), dom=addD(w,6), p=L.placarSemana(S.habits,dom<t?dom:t), x=(S.semanas||[]).find(s=>s.w===w)||{};
+  const ant=L.semanasAntes(S.habits,addD(w,7),2).filter(s=>s.ini!==w)[0];
+  openSheet('<form data-f="ob-rev" data-w="'+w+'" class="ob-f" style="display:flex;flex-direction:column;gap:14px"><div class="head"><h2>Revisão de domingo</h2><button class="btn ghost sm" type="button" data-a="close">Fechar</button></div>'+
+    '<p class="sm" style="margin:0"><b>'+p.andares+' de '+p.meta+' andares</b> na semana de '+fmtShort(w)+' a '+fmtShort(dom)+(ant?' (antes: '+ant.andares+')':'')+'.</p>'+
+    '<div class="ob-res">'+p.itens.map(i=>'<span>'+esc(i.n||"Hábito")+' '+i.feitos+'/'+i.alvo+'</span>').join("")+'</div>'+
+    '<label>O que funcionou?<textarea class="in" name="ok" maxlength="300" placeholder="Uma frase basta">'+esc(x.ok||"")+'</textarea></label>'+
+    '<label>O que travou?<textarea class="in" name="trav" maxlength="300" placeholder="Hora, lugar, cansaço, celular…">'+esc(x.trav||"")+'</textarea></label>'+
+    '<label>Um ajuste para a próxima semana<textarea class="in" name="aj" maxlength="300" placeholder="Uma coisa só. Ex.: celular fica na cozinha às 20h">'+esc(x.aj||"")+'</textarea></label>'+
+    '<p class="xs muted" style="margin:0">O ajuste fica no Início a semana toda. Para mudar o alvo de um hábito (ex.: treino 3 vezes por semana), edite a frequência dele em Rotina.</p>'+
+    '<button class="btn lime" type="submit">Salvar revisão</button></form>',false);
 }
 /* ---------- contagem regressiva (Início) ---------- */
 const cdData=(c,longa)=>cap(parseD(c.d).toLocaleDateString("pt-BR",longa?{weekday:"long",day:"numeric",month:"long",year:"numeric"}:{weekday:"short",day:"numeric",month:"short",year:"numeric"}))+(c.h?(longa?" · às ":" · ")+c.h:"");
@@ -958,6 +1023,7 @@ var AJUDA_ABAS={
 "<b>Meus apps</b> abre a Trilha, o Financeiro, o Treino e o Inglês aqui dentro. O <b>← ATLAS</b> no topo de cada um volta para cá.",
 "<b>Hoje</b> junta a agenda e as tarefas do dia. Em <b>Hábitos</b>, toque no dia para marcar.",
 "Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min). Acordou de ressaca: <b>Ressaca</b> traz a lista do que fazer para melhorar. <b>Destino</b> abre com o seu PIN.",
+"<b>Obra da semana</b>: cada dia em que você marca um hábito sobe um andar do prédio; o alvo de cada um vem da frequência dele. No domingo (e na segunda, se ficou para trás) aparece a <b>Revisão de domingo</b>: três perguntas rápidas, e o ajuste escolhido fica no Início a semana toda.",
 "<b>Contagem regressiva</b>: toque em <b>+ Data</b>, dê um nome, a data e, se quiser, a hora. A marcada como <b>principal</b> fica grande, com dias, horas e minutos, e a areia da ampulheta escorre conforme o tempo passa; as outras ficam menores embaixo. Toque numa para editar ou excluir.",
 "O <b>+</b> na barra de baixo anota rápido uma tarefa ou um compromisso."
 ],
@@ -1579,6 +1645,7 @@ function onClick(e){
     case "g-sdel": {const g=S.goals.find(x=>x.id===b.dataset.g); if(g) removeFrom(g.steps,id,"Passo excluído")} break;
     case "h-cell": if(H){const d=b.dataset.d; if(H.type==="num") sheetDay(id,d); else {if(H.log[d]>0) delete H.log[d]; else {H.log[d]=1; if(window.AtlasMovimento){AtlasMovimento.vibrar(15); AtlasMovimento.depois('[data-a="h-cell"][data-id="'+id+'"][data-d="'+d+'"]')}} commit()}} break;
     case "h-day": sheetDay(id,b.dataset.d); break;
+    case "ob-rev": sheetRevisaoSemana(); break;
     case "h-open": habDetail=id; if(view!=="rotina") go("rotina"); else {render(); window.scrollTo(0,0)} break;
     case "h-back": habDetail=null; render(); window.scrollTo(0,0); break;
     case "hmode": histMode=b.dataset.k; render(); break;
@@ -1621,6 +1688,9 @@ function onSubmit(e){
   const radio=n=>{const el=f.querySelector('input[name="'+n+'"]:checked'); return el?el.value:""};
   switch(f.dataset.f){
     case "quick": {const t=v("t"); if(!t) return; S.tasks.push({id:uid(),t:t.slice(0,140),l:taskTab==="feito"?"inbox":taskTab,a:"",done:false,doneAt:"",foco:false}); commit(); const i=document.querySelector('form[data-f=quick] input'); if(i) i.focus()} break;
+    case "ob-rev": {const w=f.dataset.w; if(!okDate(w)) break; const dom=addD(w,6), p=L.placarSemana(S.habits,dom<today()?dom:today());
+      const it=L.cleanSemana({w,ok:v("ok"),trav:v("trav"),aj:v("aj"),andares:p.andares,meta:p.meta,u:Date.now()});
+      S.semanas=L.juntaSemanas((S.semanas||[]).filter(x=>x.w!==w),[it]); closeSheet(); toast(it.aj?"Revisão salva. O ajuste fica no Início.":"Revisão salva.",null); commit()} break;
     case "capture": {const n=addLines(v("t"),"inbox"); if(!n){toast("Escreva pelo menos uma linha para anotar.",null); const c=$("capT"); if(c) c.focus(); break} closeSheet(); toast(n+(n===1?" item":" itens")+" na caixa de entrada",null); if(view==="tarefas") taskTab="inbox"; commit()} break;
     case "task": {const T=S.tasks.find(x=>x.id===f.dataset.id); if(T){T.t=v("t").slice(0,140)||T.t; T.l=v("l"); T.a=v("a")} closeSheet(); commit()} break;
     case "event": {
