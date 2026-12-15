@@ -76,7 +76,7 @@
       revisao: REVISAO_PADRAO.map(r => r.slice()),
       evitar: EVITAR_PADRAO.slice(),
       impulso: { nome: "", dicas: [], ajuda: "" },
-      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [],
+      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [],
       apagados: {}, atualizado: 0
     };
   }
@@ -223,6 +223,54 @@
     return { corte: c, provas, media: mediaP, n: tem.length, faltam: mediaP == null ? null : Math.max(0, c.corte - mediaP), pct: mediaP == null ? 0 : Math.min(1, mediaP / c.corte) };
   }
 
+  /* ---------- Obra da semana (Início, desde 15/12/2026) ----------
+     Cada dia em que um hábito ativo teve registro (> 0; nos de limite, dentro do limite) é um andar.
+     O alvo de cada hábito na semana sai da frequência dele (todo dia = 7; 3 vezes por semana = 3).
+     A semana vai de segunda a domingo (weekKey). Passou do alvo, não conta andar a mais. */
+  function andarDia(h, d) {
+    const v = h.log[d]; if (v === undefined || v === -1 || !num(v)) return false;
+    return h.type === "num" && h.tmode === "max" ? v <= h.target : v > 0;
+  }
+  const alvoSemana = h => Math.max(1, Math.min(7, Math.round(h.fn * 7 / h.fp)));
+  function placarSemana(habits, t) {
+    t = t || hoje(); const ini = weekKey(t), dias = []; for (let i = 0; i < 7; i++) dias.push(addD(ini, i));
+    const itens = (habits || []).filter(h => !h.arch && (!h.created || h.created <= dias[6])).map(h => {
+      const marc = dias.map(d => (d > t ? null : andarDia(h, d))), feitos = marc.filter(x => x === true).length, alvo = alvoSemana(h);
+      return { id: h.id, n: h.n, c: h.c, alvo, feitos, conta: Math.min(feitos, alvo), dias: marc };
+    });
+    const andares = itens.reduce((a, i) => a + i.conta, 0), meta = itens.reduce((a, i) => a + i.alvo, 0);
+    return { ini, dias, itens, andares, meta, pct: meta ? andares / meta : 0 };
+  }
+  /* semanas completas antes da atual (a mais recente primeiro), só as que tinham hábito */
+  function semanasAntes(habits, t, n) {
+    t = t || hoje(); const out = []; let dom = addD(weekKey(t), -1);
+    for (let k = 0; k < (n || 12); k++) { const p = placarSemana(habits, dom); if (p.meta) out.push({ ini: p.ini, andares: p.andares, meta: p.meta }); dom = addD(dom, -7); }
+    return out;
+  }
+  /* revisão rápida de domingo: no domingo vale a semana que está acabando; na segunda, ainda dá para fazer a da semana anterior */
+  function semanaParaRevisar(t) {
+    t = t || hoje(); const dw = parseD(t).getDay();
+    if (dw === 0) return weekKey(t);
+    if (dw === 1) return weekKey(addD(t, -1));
+    return "";
+  }
+  /* semanas: [{ w (segunda da semana), ok (o que funcionou), trav (o que travou), aj (ajuste para a próxima), andares, meta, u (ms) }] */
+  function cleanSemana(x) {
+    if (!x || typeof x !== "object" || !okDate(x.w)) return null;
+    return { w: x.w, ok: str(x.ok, 300), trav: str(x.trav, 300), aj: str(x.aj, 300), andares: nn(x.andares), meta: nn(x.meta), u: num(x.u) ? x.u : 0 };
+  }
+  /* junta pela semana: se os dois aparelhos revisaram a mesma, vale a mais recente */
+  function juntaSemanas(a, b) {
+    const m = new Map();
+    (a || []).concat(b || []).forEach(x => { const y = m.get(x.w); if (!y || (x.u || 0) > (y.u || 0)) m.set(x.w, x); });
+    return [...m.values()].sort((x, y) => (x.w < y.w ? -1 : 1)).slice(-104).map(x => JSON.parse(JSON.stringify(x)));
+  }
+  /* ajuste combinado na última revisão, para lembrar durante a semana seguinte (no máximo 8 dias depois) */
+  function ajusteAtual(semanas, t) {
+    t = t || hoje(); const l = (semanas || []).filter(x => x.aj && x.w <= weekKey(t)).sort((x, y) => (x.w < y.w ? 1 : -1))[0];
+    return l && addD(l.w, 14) > t ? l : null;
+  }
+
   /* ---------- contagem regressiva (Início) ----------
      Cada data: { id, t (nome), d (AAAA-MM-DD), h (HH:MM; vazio = começo do dia), p (principal: fica em destaque),
      ini (AAAA-MM-DD em que a contagem começou; vazio nas antigas) }. */
@@ -359,6 +407,7 @@
     o.refocos = Array.isArray(src.refocos) ? src.refocos.filter(okDate).slice(-5000) : [];
     const ct = arr(src.contagens, 200); o.contagens = ct ? ct.map(cleanContagem).filter(Boolean) : [];
     const dt = arr(src.destino, 50); o.destino = dt ? dt.map(cleanDestino).filter(Boolean) : [];
+    const sm = arr(src.semanas, 500); o.semanas = sm ? juntaSemanas(sm.map(cleanSemana).filter(Boolean), []) : [];
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
     /* app novo (Diário, 10/12/2026) aparece uma vez para quem já tinha o ATLAS */
@@ -478,6 +527,8 @@
     o.destino = lista(novo.destino || [], velho.destino || []).map(x => (dn.has(x.id) && dv.has(x.id) ? juntaDestino(dn.get(x.id), dv.get(x.id)) : JSON.parse(JSON.stringify(x))));
     /* Reset, Refoco e recomeço: registros de datas dos dois aparelhos (no mesmo dia, vale a maior contagem) */
     ["restarts", "resets", "refocos"].forEach(k => { o[k] = juntarDatas(a[k], b[k]); });
+    /* revisões de domingo: pela semana, vale a mais recente */
+    o.semanas = juntaSemanas(a.semanas, b.semanas);
     /* só uma principal: vale a do aparelho que mudou por último */
     const pNovo = (novo.contagens || []).find(c => c.p);
     if (pNovo) o.contagens.forEach(c => { if (c.id !== pNovo.id) c.p = false; });
@@ -506,7 +557,8 @@
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
     decidirSync, mesclar, juntarDatas,
-    cleanContagem, faltaPara, ordemContagens, caminhoContagem
+    cleanContagem, faltaPara, ordemContagens, caminhoContagem,
+    andarDia, alvoSemana, placarSemana, semanasAntes, semanaParaRevisar, cleanSemana, juntaSemanas, ajusteAtual
   };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.HubLogica = L;
 })(typeof window !== "undefined" ? window : this);

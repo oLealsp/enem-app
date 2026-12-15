@@ -102,7 +102,8 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
       { id: "g2", t: "Lugar", why: "", hz: "sonho", a: "", steps: [], lista: "ir", destaque: false, arte: "mar", foto: false, data: "", subs: [], ref: "" }],
     habits: [L.newHabit({ id: "h1", n: "Ler", type: "num", unit: "folhas", target: 10, created: "2026-11-01", log: { "2026-12-01": 12 }, notes: { "2026-12-01": "bom" } })],
     contagens: [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true, ini: "2026-12-07" }, { id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: false, ini: "" }],
-    destino: [{ id: "d1", n: "Apelido", ini: 1796900000000, rec: 864000000, quedas: [1796000000000, 1796900000000], criado: 1795000000000, tipo: "bebida", custo: 1500 }, { id: "d2", n: "Outro", ini: 1796900000000, rec: 0, quedas: [], criado: 1796900000000, tipo: "redes", min: 90 }] });
+    destino: [{ id: "d1", n: "Apelido", ini: 1796900000000, rec: 864000000, quedas: [1796000000000, 1796900000000], criado: 1795000000000, tipo: "bebida", custo: 1500 }, { id: "d2", n: "Outro", ini: 1796900000000, rec: 0, quedas: [], criado: 1796900000000, tipo: "redes", min: 90 }],
+    semanas: [{ w: "2026-12-07", ok: "manhã cedo", trav: "cansaço", aj: "celular na cozinha", andares: 10, meta: 35, u: 1797000000000 }] });
   const o = L.clean(x);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
   assert.equal(o.nome, "Pessoa");
@@ -112,6 +113,7 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
   assert.deepEqual(o.destino, x.destino, "Destino: contagem, recorde, recaídas, tipo, custo e tempo");
+  assert.deepEqual(o.semanas, x.semanas, "revisões de domingo (Obra da semana)");
   assert.deepEqual(o.apps, x.apps, "apps (o Diário já vem no padrão)"); assert.deepEqual(o.oferecidos, ["diario"]);
 });
 
