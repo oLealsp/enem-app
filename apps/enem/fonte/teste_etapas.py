@@ -14,10 +14,11 @@ try:
     pg.goto(URL+'#inicio');pg.wait_for_timeout(900)
     pg.click('[data-act=ofi-baixa][data-v="2023"]');pg.wait_for_timeout(4000)
     pg.goto(URL+'#trilha');pg.wait_for_timeout(500);pg.click('[data-act=tr-disc][data-v="Matemática"]');pg.wait_for_timeout(150)
-    nomes=pg.evaluate("[...document.querySelectorAll('.tr-row')].map(b=>b.textContent.trim())")
+    # a lista em ordem pedagógica; o quadro "Prioridade no ENEM" (13/12/2026) também tem .tr-row e fica de fora
+    nomes=pg.evaluate("[...document.querySelectorAll('.tr-row')].filter(b=>!b.closest('#prioridade')).map(b=>b.textContent.trim())")
     ok(nomes[0].startswith('1') and 'Números inteiros' in nomes[0] and 'Probabilidade' in nomes[-1],'ordem pedagógica em Matemática: '+nomes[0][:30]+' … '+nomes[-1][:20])
     pg.screenshot(path='t_trilha_ordem.png')
-    pg.click(f'[data-act=cont][data-v="{C}"]');pg.wait_for_timeout(300)
+    pg.click(f'[data-act=cont][data-v="{C}"]:not(#prioridade *)');pg.wait_for_timeout(300)
     hs=pg.evaluate("[...document.querySelectorAll('.card.etapa h3')].map(h=>h.textContent)")
     ok(len(hs)==2 and 'Treinar até dominar' in hs[0] and 'Resolver questões' in hs[1],'Matemática: treino até dominar e questões')
     pg.evaluate("document.querySelector('details.apoio').open=true");pg.wait_for_timeout(50)
