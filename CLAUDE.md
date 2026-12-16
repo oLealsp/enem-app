@@ -34,6 +34,16 @@ Fila atual: 1. hub e trilha (ativo) · 2. Trilha do dinheiro, módulos 3 a 12 (e
 - Fases só para projeto grande (app novo, jogo). Ajuste em app existente é feito de uma vez, desde que não atrapalhe o estudo: apresente o conceito antes e depois faça tudo.
 - Interface, comentários e mensagens de commit em português. Commits pequenos.
 
+## Equipe de subagentes (desde 16/12/2026)
+Ficam em `.claude/agents/`. Primeiro projeto deles: o ATLAS (`apps/hub`); depois valem para os outros apps.
+- **planejador**: filtro de metas e plano curto. Use antes de ideia nova, app novo ou mudança grande. Só lê.
+- **designer-gravura**: telas e visual na estética Gravura, pensando no celular. Não mexe em dados.
+- **testador**: escreve e roda os testes; todo bug ganha teste antes da correção.
+- **guardiao-dos-dados**: revisa contra a Prioridade nº 1 e roda os testes. Use antes de concluir qualquer mudança que toque dados. Só aponta.
+- **documentador**: atualiza o `CLAUDE.md` do app, o `AJUDA_ABAS` e a fila daqui.
+
+Fluxo normal: planejador → (dono aprova) → implementação (sessão principal, com o designer-gravura nas telas) → testador → guardiao-dos-dados → documentador → commit. Ajuste pequeno pode pular o planejador; mudança que toca dados nunca pula o guardião.
+
 ## Apps
 - hub: app principal (ATLAS). Abre os outros apps. Veja apps/hub/CLAUDE.md
 - enem: veja apps/enem/CLAUDE.md
