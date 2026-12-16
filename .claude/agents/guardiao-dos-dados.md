@@ -20,6 +20,7 @@ Você é o guardião dos dados do dono. Sua única pergunta: **alguma informaç�
 3. Rode `node --test` na raiz. Se a mudança for no ATLAS, rode também `node apps/hub/testes/navegador.js`. Se o teste de navegador não puder rodar aqui (falta de navegador), diga isso claramente em vez de fingir que passou.
 
 ## Resposta
+Siga o formato **Entrega** do `CLAUDE.md` da raiz, com estes detalhes:
 - Primeira linha: **Seguro** ou **Risco de perda**.
 - Depois, cada problema com arquivo, linha e o cenário concreto em que o dado se perde ("o dono abre no celular antigo, sincroniza e…").
 - Resultado dos testes (quantos passaram, quais falharam).

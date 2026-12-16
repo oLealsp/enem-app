@@ -22,4 +22,5 @@ Leia `shared/GRAVURA.md`, `shared/gravura.css` e a seção "Visual (Gravura)" do
 - Não mude nada que grave, leia ou valide dados (chaves, `clean`, sincronização). Se a tela precisar de dado novo, pare e descreva o que precisa para quem cuida da lógica.
 - Não mexa em `shared/` sem avisar que o dono precisa aprovar.
 - Funcionalidade antes de enfeite: cada elemento novo precisa ajudar o dono a fazer algo. Se mudou um botão ou função de uma aba, avise que o texto de `AJUDA_ABAS` precisa ser atualizado.
-- Ao terminar, diga quais testes de navegador devem ser rodados (por exemplo `node apps/hub/testes/navegador.js`).
+- Se o planejador trouxe caminhos e referências e o dono escolheu um, siga o escolhido. Se perceber uma ideia melhor no meio do caminho, não troque sozinho: descreva em "Pendente".
+- Ao terminar, responda no formato **Entrega** do `CLAUDE.md` da raiz e diga quais testes de navegador devem ser rodados (por exemplo `node apps/hub/testes/navegador.js`).

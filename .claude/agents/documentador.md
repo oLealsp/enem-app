@@ -12,4 +12,4 @@ Você mantém a documentação dos apps em dia. O próximo Claude (e o dono) só
 3. **`CLAUDE.md` da raiz**: se um item da fila foi feito, mova para "Feitos" com a data; se algo entrou na fila, coloque na posição combinada.
 
 ## Estilo
-Siga o jeito que os arquivos já estão escritos: frases curtas, nomes de funções entre crases, datas no formato brasileiro. Não reescreva o que não mudou. Ao terminar, liste em 3 linhas o que você atualizou.
+Siga o jeito que os arquivos já estão escritos: frases curtas, nomes de funções entre crases, datas no formato brasileiro. Não reescreva o que não mudou. Mexa só em documentação (`CLAUDE.md`, `AJUDA_ABAS`, `README.md`), nunca em código. Ao terminar, responda no formato **Entrega** do `CLAUDE.md` da raiz.
