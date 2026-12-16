@@ -82,6 +82,8 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.
 - Neste ambiente: `pip install playwright==<versão do Playwright do Node>` e `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
+- O quadro "Prioridade no ENEM" (fechado, acima da lista da Trilha) também tem linhas `.tr-row` com `data-act=cont`. Testes que leem ou clicam na lista em ordem pedagógica precisam deixá-lo de fora (`:not(#prioridade *)`).
+- **Pendente de juntar (16/12/2026):** a correção de `teste_etapas.py` e `teste_upd.py` (commit `2bccf4b`) está só na branch `claude/serene-edison-4ojz8b`, guardada para ir junto no próximo pull request maior. Até lá, na `main` esses dois testes falham por causa do quadro Prioridade, não por defeito no app. Se o próximo trabalho for em outra branch, traga o commit com `git cherry-pick 2bccf4b`. Apague esta linha quando juntar na `main`.
 
 ## Pendências em relação às regras da raiz
 Ainda não resolvidas. Não mude sem combinar antes.
