@@ -34,6 +34,36 @@ Fila atual: 1. hub e trilha (ativo) · 2. Trilha do dinheiro, módulos 3 a 12 (e
 - Fases só para projeto grande (app novo, jogo). Ajuste em app existente é feito de uma vez, desde que não atrapalhe o estudo: apresente o conceito antes e depois faça tudo.
 - Interface, comentários e mensagens de commit em português. Commits pequenos.
 
+## Equipe de subagentes (desde 16/12/2026)
+Ficam em `.claude/agents/`. Primeiro projeto deles: o ATLAS (`apps/hub`); depois valem para os outros apps. A sessão principal é a **maestra**: implementa a lógica, chama cada agente, recebe a entrega e decide o próximo passo. Os agentes não conversam entre si.
+
+| Agente | Função (uma só) | Quando chamar | Mexe em |
+|---|---|---|---|
+| **planejador** | Filtro de metas, exploração de caminhos e referências, plano | Ideia nova, app novo, mudança grande ou pedido criativo (visual, animação, jogo) | Nada (lê e pesquisa na web) |
+| **designer-gravura** | Telas e visual na Gravura, pensando no celular | Tela nova ou mudança visível | Só interface |
+| **testador** | Prova que funciona: escreve e roda testes | Sempre que houver código novo ou bug | Só arquivos de teste |
+| **guardiao-dos-dados** | Confere se algum dado do dono pode se perder | Sempre que a mudança tocar dados | Nada (lê e roda testes) |
+| **documentador** | Deixa `CLAUDE.md`, `AJUDA_ABAS` e a fila em dia | Mudança que o dono vai ver | Só documentação |
+
+**Obrigatórios**: testador em todo código; guardião em toda mudança que toca dados. **Opcionais**: planejador (só o que é grande ou criativo), designer (só tela), documentador (só o que o dono vê). Correção rápida do almoço: sessão principal + testador, e o guardião se tocar dados.
+
+**Um que edita por vez**: designer, testador e documentador nunca rodam ao mesmo tempo, porque mexem na mesma cópia do repositório. Planejador e guardião só leem e podem rodar em paralelo, mas o guardião só roda depois que os testes estiverem escritos.
+
+**Quando a tarefa pega dados e tela**, a ordem é fixa:
+1. planejador (se for grande ou criativo) → o dono escolhe o caminho;
+2. sessão principal faz a lógica e os dados em `logica.js`, e o testador cobre com testes;
+3. designer-gravura monta a tela usando as funções já prontas (se precisar de dado novo, para e pede em "Pendente");
+4. testador roda tudo de novo, incluindo o teste de navegador;
+5. guardiao-dos-dados revisa a mudança inteira;
+6. documentador → commit.
+Se um agente encontra algo fora da função dele, não resolve: descreve em "Pendente" e a maestra decide quem faz.
+
+**Entrega** (formato de resposta de todos os agentes):
+- **Feito**: o que fez, em poucas linhas.
+- **Arquivos**: os que mexeu (ou "nenhum").
+- **Pendente**: o que ficou fora da função dele, para quem (ex.: "testador: cobrir `faltaPara` com horário de verão") ou "nada".
+- **Alerta**: risco para os dados do dono ou dúvida que precisa de decisão dele, ou "nenhum".
+
 ## Apps
 - hub: app principal (ATLAS). Abre os outros apps. Veja apps/hub/CLAUDE.md
 - enem: veja apps/enem/CLAUDE.md
