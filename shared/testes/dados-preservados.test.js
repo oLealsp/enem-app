@@ -52,10 +52,29 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
     plan: [{ id: "q1", d: "2026-12-12", v: -20000, cat: "g1", obs: "rolê de sábado", em: 1796950000000 }, { id: "q2", d: "2027-01-09", v: -5000, cat: "", obs: "", em: 1796950001000 }],
     apagados: ["l0", "m0"],
     trilha: { feitas: { "m1e1": "2026-12-14" }, missoes: { "m1e1": "2026-12-15" }, resp: { "m1e1l1q1": { n: 2, ok: true, nivel: 1, ult: "2026-12-14", prox: "2026-12-21" }, "m1e1l2q2": { n: 1, ok: false, nivel: 0, ult: "2026-12-14", prox: "2026-12-14" } },
-      atual: { e: "m1e2", passo: "l1", y: 840, aq: ["m1e1l2q2"], r: { "m1e1l2q2": 1 }, ok: 1, tot: 2, ini: "2026-12-20" } } };
+      atual: { e: "m1e2", passo: "l1", y: 840, aq: ["m1e1l2q2"], r: { "m1e1l2q2": 1 }, ok: 1, tot: 2, ini: "2026-12-20" } },
+    // quando cada parte foi mexida (17/12/2026); "*" = atualizado
+    mud: { saldo: 8, extra: 3, limite: 3, juros: 3, dia: 3, meta: 4, renda: 3, faixas: 3, fixos: 9, campos: 6, pend: 7, conf: 7, meses: 9, extrato: 5, cen: 3, cenCfg: 3, verba: 2, compras: 2, cats: 1, "*": 9 } };
+  assert.deepEqual(Object.keys(x.mud).filter(k => k !== "*").sort(), F.MUD_CHAVES.slice().sort(), "o teste cobre todas as partes do mud");
   const o = F.limpar(x);
   assert.deepEqual(ida(F, "limpar", x), o);
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+});
+
+test("Financeiro: mud (17/12/2026) sobrevive à validação, à exportação e à junção; formato antigo ganha tudo no atualizado", () => {
+  const F = require("../../apps/financeiro/logica.js");
+  const mud = {}; F.MUD_CHAVES.forEach((k, i) => { mud[k] = 1796000000000 + i; }); mud["*"] = 1796500000000;
+  const x = { atualizado: 1796500000000, saldo: 1000, fixos: [{ id: "f1", n: "Conta", v: 100 }], mud };
+  assert.deepEqual(F.limpar(x).mud, mud, "limpar guarda um mud válido");
+  assert.deepEqual(F.limpar({ tipo: "atlas-financeiro", dados: x }).mud, mud, "no arquivo exportado");
+  assert.deepEqual(ida(F, "limpar", x), F.limpar(x), "validar de novo não muda nada");
+  // junção com um aparelho de formato antigo mais velho: o mud de cada parte fica com o maior
+  const m = F.limpar(F.mesclar(F.limpar(x), { atualizado: 1796000000005, saldo: 5, fixos: [] }));
+  F.MUD_CHAVES.forEach(k => assert.equal(m.mud[k], Math.max(mud[k], 1796000000005), k));
+  assert.equal(m.mud["*"], m.atualizado);
+  // formato antigo (sem mud): tudo conta como mexido no atualizado dele
+  const v = F.limpar({ atualizado: 77, saldo: 1 });
+  F.MUD_CHAVES.forEach(k => assert.equal(v.mud[k], 77, k)); assert.equal(v.mud["*"], 77);
 });
 
 test("Financeiro: envelopes da verba (formato até 13/12/2026) viram categorias com o mesmo id e a fila de compras continua ligada", () => {

@@ -321,14 +321,23 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   // animações (aprovadas em 03/12/2026): só visual, os dados continuam iguais
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
   ok(await pg.evaluate(() => document.querySelector("#t-mes").classList.contains("mv-seq")), "trocar de aba: cartões entram em sequência");
+  const tMes = await pg.evaluate(() => Date.now());
   await pg.uncheck("#mes .chk input"); await pg.check("#mes .chk input"); await pg.waitForTimeout(40);
   ok(await pg.evaluate(() => document.querySelector("#mes .chk").classList.contains("mv-pop")), "conta marcada como paga dá um pulo");
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+  const tSaldo = await pg.evaluate(() => Date.now());
   await pg.fill("#f-saldo", "-100,00"); await pg.waitForTimeout(500);
   await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(150);
   const meio = await pg.textContent("#hSaldo"); await pg.waitForTimeout(800); const fimS = await pg.textContent("#hSaldo");
   ok(!meio.includes("100,00") && fimS.includes("100,00"), "saldo conta até o valor novo ao voltar ao Início (" + meio.trim() + " → " + fimS.trim() + ")");
   ok((await est(pg)).saldo === -10000, "o valor salvo é o novo, sem esperar a animação");
+  { // junção parte por parte (17/12/2026): cada mudança na tela marca só a parte que mexeu
+    const e = await est(pg), m = e.mud || {};
+    ok(m["*"] === e.atualizado, "mud['*'] = atualizado no que ficou salvo");
+    ok(m.saldo >= tSaldo && m.saldo <= e.atualizado, "saldo digitado fica marcado (o ajuste gravado ao sair do campo não desmarca)");
+    ok(m.meses >= tMes && m.meses < tSaldo, "conta marcada como paga marca o mês");
+    ok(m.fixos < tMes && m.verba < tMes, "despesas e verba, que não mudaram, não ficam marcadas");
+  }
   await pg.click("#nav [data-t=dados]"); await pg.waitForTimeout(200);
   ok(await pg.isChecked("#vibOn"), "Vibração ao tocar começa ligada");
   await pg.uncheck("#vibOn"); ok(await pg.evaluate(() => localStorage.getItem("atlas:vibrar")) === "0", "desligar a vibração fica guardado");
@@ -471,6 +480,37 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await pg.click("#trilha [data-a=largar]"); await pg.waitForTimeout(200); await pg.click("#triX"); await pg.waitForTimeout(300);
     await pg.click("#olho"); await pg.waitForTimeout(150);
     ok((await est(pg)).trilha.atual === null && await pg.isHidden("#trilha"), "Recomeçar depois larga a etapa em andamento");
+  }
+
+  // achado do guardião (17/12/2026): a tela cria o mês atual vazio só de desenhar; trocar de mês ou fazer a trilha não pode
+  // marcar 'meses' (senão um aparelho velho passaria por cima do mês do outro). Aparelho sem sincronização, estado fictício.
+  {
+    const FL = require("../logica.js"), T0 = Date.UTC(2026, 10, 1, 12);
+    const S0 = FL.limpar({ saldo: 100000, saldoEm: "2026-11-01", renda: [{ id: "r1", n: "Salário", v: 200000 }],
+      fixos: [{ id: "alu", n: "Aluguel", v: 80000, on: true, venc: 5 }], meses: { "2020-01": { rec: { r1: "2.000,00" }, pago: { alu: true } } } });
+    FL.marcarTudo(S0, T0);
+    const v = await novo();
+    await v.pg.goto(URL + "logica.js"); await v.pg.evaluate(t => localStorage.setItem("atlas:financeiro", t), JSON.stringify(S0));
+    await v.pg.goto(URL); await v.pg.waitForTimeout(500);
+    const ym = await v.pg.evaluate(() => FinLogica.isoHoje().slice(0, 7));
+    await v.pg.click("#nav [data-t=mes]"); await v.pg.waitForTimeout(250);
+    const abas = await v.pg.$$("#tabs button");
+    if (abas.length > 1) { await abas[1].click(); await v.pg.waitForTimeout(200); await (await v.pg.$$("#tabs button"))[0].click(); await v.pg.waitForTimeout(200); }
+    await v.pg.click("#nav [data-t=inicio]"); await v.pg.waitForTimeout(200);
+    await v.pg.click("#triLinha"); await v.pg.waitForTimeout(400);
+    await v.pg.click("#trilha [data-a=comecar]"); await v.pg.waitForTimeout(400);
+    await v.pg.evaluate(() => { location.hash = "inicio"; }); await v.pg.waitForTimeout(400); // fecha a trilha (a etapa fica salva)
+    let e = await est(v.pg), m = e.mud || {};
+    ok(abas.length > 1 && e.trilha.atual && e.trilha.atual.e === "m1e1" && m["*"] > T0 && m["*"] === e.atualizado, "trocar o mês e começar a lição gravaram (mud['*'] andou)");
+    ok(e.meses[ym] && ["rec", "pago", "val", "obs"].every(c => !Object.keys(e.meses[ym][c] || {}).length) && e.meses["2020-01"].pago.alu === true, "a tela criou o mês atual vazio e o mês antigo continua");
+    ok(m.meses === T0, "mês vazio criado pela tela não marca 'meses' (" + m.meses + " = " + T0 + ")");
+    ok(FL.MUD_CHAVES.every(k => m[k] === T0), "nenhuma parte ficou marcada: " + FL.MUD_CHAVES.filter(k => m[k] !== T0).join(", "));
+    // controle: marcar uma conta paga no mês atual marca 'meses'
+    await v.pg.evaluate(() => { location.hash = "mes"; }); await v.pg.waitForTimeout(1500);
+    await v.pg.check("#mes .chk input"); await v.pg.waitForTimeout(300);
+    e = await est(v.pg); m = e.mud || {};
+    ok(e.meses[ym].pago.alu === true && m.meses > T0 && m.fixos === T0, "conta paga no mês atual marca 'meses' (e só ele, fora o saldo pela diferença)");
+    await v.ctx.close();
   }
 
   // offline
