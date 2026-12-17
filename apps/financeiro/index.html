@@ -636,6 +636,8 @@ let OCULTO=false;try{OCULTO=localStorage.getItem("atlas:financeiro:oculto")==="1
 const F=Object.assign({},FL,{fmt:c=>OCULTO?"R$ ••••":FL.fmt(c),fmt0:c=>OCULTO?"R$ ••••":FL.fmt0(c)});
 let S=F.padrao();
 try{const r=localStorage.getItem(KEY);if(r)S=F.limpar(JSON.parse(r))}catch(e){}
+/* foto do que está salvo: cada mudança marca só as partes que mexeu (mud), para a sincronização juntar parte por parte (17/12/2026) */
+let fotoM=F.fotoMud(S);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const setText=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
@@ -1320,9 +1322,9 @@ function paint(){
 /* ---------- salvar e sincronizar ---------- */
 let saveT=null,syT=null,syB=false;
 const status=t=>setText($("status"),t);
-function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function guardar(){fotoM=F.fotoMud(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function changed(typing){
-  S.atualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(guardar,typing?300:0);
+  fotoM=F.marcarMud(S,fotoM,Date.now());clearTimeout(saveT);saveT=setTimeout(guardar,typing?300:0);
   paint();
   clearTimeout(syT);if(SY.token()){status("Salvando…");syT=setTimeout(()=>sincronizar(),typing?4000:2500)}else status("Salvo neste aparelho");
 }
@@ -1357,9 +1359,9 @@ function importar(txt){
   let j;try{j=JSON.parse(txt)}catch(e){aviso("Esse arquivo não é um JSON válido.");return}
   const n=F.limpar(j);if(!n.renda.length&&!n.fixos.length&&!n.extrato.length&&!n.saldo&&!n.pend.length&&!n.verba.length&&!n.compras.length&&!n.lanc.length&&!n.plan.length&&!Object.keys(n.trilha.feitas).length){aviso("Não achei dados do financeiro nesse arquivo.");return}
   try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
-  S=n;S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados importados.");
+  S=n;F.marcarTudo(S,Date.now());guardar();tudo();changed();aviso("Dados importados.");
 }
-$("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho? Eles ficam guardados como cópia."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=F.padrao();S.atualizado=Date.now();guardar();tudo();changed()});
+$("zerar").addEventListener("click",()=>{if(!confirm("Apagar todos os dados do financeiro neste aparelho? Eles ficam guardados como cópia."))return;try{AtlasSeguranca.copiaAntes(KEY,S,"antes de apagar")}catch(e){}S=F.padrao();F.marcarTudo(S,Date.now());guardar();tudo();changed()});
 
 
 /* ---------- Como usar: tutorial curto de cada aba (só texto; lembra só nesta sessão se está aberto) ---------- */
@@ -1449,7 +1451,7 @@ function renderCopias(){const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KE
     (cps.length?cps.map((c,i)=>'<div class="btns" style="justify-content:space-between;align-items:center"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn" type="button" data-copia="'+i+'">Restaurar</button></div>').join(""):'<p class="hint">A primeira cópia aparece amanhã.</p>')}
 $("copSec").addEventListener("click",e=>{const b=e.target.closest("[data-copia]");if(!b)return;const cp=AtlasSeguranca.copias(KEY)[+b.dataset.copia];if(!cp)return;
   if(!confirm("Voltar os dados para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia."))return;
-  AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar");S=F.limpar(cp.dados);S.atualizado=Date.now();guardar();tudo();changed();aviso("Dados restaurados.")});
+  AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar");S=F.limpar(cp.dados);F.marcarTudo(S,Date.now());guardar();tudo();changed();aviso("Dados restaurados.")});
 try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
 tudo();rota();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
 $("vibOn").checked=MV.vibracaoAtiva();$("vibOn").addEventListener("change",e=>{MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20)});

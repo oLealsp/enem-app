@@ -596,7 +596,43 @@
   /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
      mais novo, que entra no fim (bug de 07/12/2026) */
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], plan: [], apagados: [], trilha: trilhaPadrao() });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], plan: [], apagados: [], trilha: trilhaPadrao(), mud: {} });
+  /* Quando cada parte foi mexida (17/12/2026). Antes, a junção ficava com o arquivo inteiro do aparelho que mexeu por último:
+     em 13/12, um navegador com dados de antes de 07/12 salvou uma lição da trilha e desfez o fechamento de domingo (saldo,
+     despesas, campos, pendências, verba). Agora cada parte vem de quem mexeu nela por último.
+     mud: {chave: ms, "*": atualizado}. "*" diferente de atualizado = arquivo de formato antigo ou editado fora do app
+     (o Claude no fechamento): tudo conta como mexido no "atualizado" dele, como era antes.
+     saldo (junto com saldoEm) só conta quando é digitado (ou restaurado/importado); lançamentos e contas pagas mexem nele
+     pela diferença, e a junção já soma o que só o outro aparelho lançou. */
+  const MUD_CHAVES = ["saldo", "extra", "limite", "juros", "dia", "meta", "renda", "faixas", "fixos", "campos", "pend", "conf", "meses", "extrato", "cen", "cenCfg", "verba", "compras", "cats"];
+  function mudDe(src) {
+    const at = num(src && src.atualizado) ? src.atualizado : 0, m = src && src.mud && typeof src.mud === "object" ? src.mud : {};
+    const externo = m["*"] !== at, o = {};
+    MUD_CHAVES.forEach(k => { const t = num(m[k]) && m[k] > 0 ? Math.round(m[k]) : 0; o[k] = externo ? Math.max(t, at) : t; });
+    o["*"] = at;
+    return o;
+  }
+  /* foto de cada parte, para saber o que mudou desde a última vez que o aparelho salvou */
+  function fotoMud(S) {
+    const f = {};
+    /* mês vazio não conta: a tela cria o mês da aba só de desenhar (achado do guardião, 17/12/2026) */
+    const vazio = m => !m || ["rec", "pago", "val", "obs"].every(c => !m[c] || !Object.keys(m[c]).length);
+    const meses = {}; Object.keys(S.meses || {}).sort().forEach(k => { if (!vazio(S.meses[k])) meses[k] = S.meses[k]; });
+    MUD_CHAVES.forEach(k => { f[k] = JSON.stringify(k === "saldo" ? [S.saldo, S.saldoEm] : k === "meses" ? meses : S[k]); });
+    f.lanc = JSON.stringify(S.lanc); f.movs = JSON.stringify(S.movs);
+    return f;
+  }
+  /* marca o que mudou desde a foto; o saldo só conta como digitado se nenhum lançamento ou movimento mudou junto */
+  function marcarMud(S, foto, agora) {
+    const m = mudDe(S), nova = fotoMud(S), pelaDiferenca = nova.lanc !== foto.lanc || nova.movs !== foto.movs;
+    MUD_CHAVES.forEach(k => { if (nova[k] !== foto[k] && !(k === "saldo" && pelaDiferenca)) m[k] = agora; });
+    m["*"] = agora; S.mud = m; S.atualizado = agora;
+    return nova;
+  }
+  /* importar, restaurar e apagar: tudo conta como mexido agora */
+  function marcarTudo(S, agora) {
+    const m = {}; MUD_CHAVES.forEach(k => { m[k] = agora; }); m["*"] = agora; S.mud = m; S.atualizado = agora;
+  }
   /* Valida um estado (do aparelho, de arquivo ou da sincronização) */
   function limpar(src) {
     const o = padrao(); if (!src || typeof src !== "object") return o;
@@ -655,39 +691,51 @@
       .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, v: -Math.abs(Math.round(r.v)), cat: str(r.cat, 20), obs: str(r.obs, 200), em: em(r.em) }));
     o.apagados = (Array.isArray(src.apagados) ? src.apagados : []).filter(x => typeof x === "string" && x).map(x => x.slice(0, 20)).slice(-20000);
     o.trilha = limparTrilha(src.trilha);
+    o.mud = mudDe(o.atualizado === src.atualizado ? src : { atualizado: o.atualizado });
     return o;
   }
-  /* Junta dois aparelhos: valores e listas do mais recente; meses juntam os pagamentos marcados; extratos se somam sem repetir. */
+  /* Junta dois aparelhos, parte por parte: cada parte vem de quem mexeu nela por último (mud); empate fica com o mais recente.
+     Meses juntam os pagamentos marcados e extratos se somam sem repetir (nos dois, quem mexeu por último ganha no que diverge). */
   function mesclar(a, b) {
     const novo = (b.atualizado || 0) > (a.atualizado || 0) ? b : a, velho = novo === a ? b : a;
-    const o = JSON.parse(JSON.stringify(novo));
-    Object.keys(velho.meses || {}).forEach(k => {
-      const v = velho.meses[k], n = o.meses[k];
-      o.meses[k] = n ? { rec: Object.assign({}, v.rec, n.rec), pago: Object.assign({}, v.pago, n.pago), val: Object.assign({}, v.val, n.val), obs: Object.assign({}, v.obs, n.obs) } : JSON.parse(JSON.stringify(v));
+    const ma = mudDe(a), mb = mudDe(b), cl = x => JSON.parse(JSON.stringify(x));
+    const de = k => (ma[k] === mb[k] ? novo : ma[k] > mb[k] ? a : b), outro = x => (x === a ? b : a);
+    const o = cl(novo);
+    MUD_CHAVES.forEach(k => { if (k !== "saldo" && k !== "meses" && k !== "extrato" && de(k)[k] !== undefined) o[k] = cl(de(k)[k]); });
+    const mV = de("meses"), mP = outro(mV); o.meses = cl(mV.meses || {});
+    Object.keys(mP.meses || {}).forEach(k => {
+      const v = mP.meses[k], n = o.meses[k];
+      o.meses[k] = n ? { rec: Object.assign({}, v.rec, n.rec), pago: Object.assign({}, v.pago, n.pago), val: Object.assign({}, v.val, n.val), obs: Object.assign({}, v.obs, n.obs) } : cl(v);
     });
-    o.extrato = juntarExtrato(velho.extrato || [], o.extrato || []);
-    /* lançamentos e movimentos juntam pelo id; o apagado num aparelho continua apagado. O saldo é o do aparelho mais recente:
-       o que só o outro lançou (ou só o outro apagou) acerta o saldo pela diferença, senão o dinheiro sumiria ou contaria duas vezes. */
-    const apN = new Set(novo.apagados || []), apV = new Set(velho.apagados || []), apag = new Set([...apN, ...apV]);
+    const eV = de("extrato");
+    o.extrato = juntarExtrato(outro(eV).extrato || [], eV.extrato || []);
+    /* lançamentos e movimentos juntam pelo id; o apagado num aparelho continua apagado. O saldo vem de quem o digitou por
+       último (sN): o que sN não tem (só o outro lançou) entra no saldo, e o que só o outro apagou sai dele. */
+    const sN = de("saldo"); o.saldo = sN.saldo; o.saldoEm = sN.saldoEm;
+    const apS = new Set(sN.apagados || []), apag = new Set([...(novo.apagados || []), ...(velho.apagados || [])]);
     let delta = 0;
     ["lanc", "movs"].forEach(k => {
-      const nov = o[k] || [], idsN = new Set(nov.map(x => x.id));
-      // só o outro aparelho lançou: entra, e o valor entra no saldo
-      (velho[k] || []).forEach(x => { if (!idsN.has(x.id) && !apag.has(x.id)) { nov.push(JSON.parse(JSON.stringify(x))); delta += x.v; } });
-      // só o outro aparelho apagou: sai, e o valor sai do saldo (lá ele já tinha sido devolvido)
-      o[k] = nov.filter(x => { if (!apag.has(x.id)) return true; if (apV.has(x.id) && !apN.has(x.id)) delta -= x.v; return false; });
+      /* a lista parte do mesmo aparelho do saldo: um lançamento corrigido fica com o valor que está no saldo */
+      const lst = cl(sN[k] || []), ids = new Set(lst.map(x => x.id)), emS = new Set(ids);
+      (outro(sN)[k] || []).forEach(x => { if (!ids.has(x.id)) { lst.push(cl(x)); ids.add(x.id); } });
+      o[k] = lst.filter(x => {
+        if (apag.has(x.id)) { if (emS.has(x.id) && !apS.has(x.id)) delta -= x.v; return false; }
+        if (!emS.has(x.id)) delta += x.v;
+        return true;
+      });
     });
     o.saldo = (o.saldo || 0) + delta;
     /* planejados: juntam pelo id, sem mexer no saldo (ainda não saíram); confirmado ou cancelado num aparelho não volta */
     const pn = o.plan || [], idsP = new Set(pn.map(x => x.id));
-    (velho.plan || []).forEach(x => { if (!idsP.has(x.id)) pn.push(JSON.parse(JSON.stringify(x))); });
+    (velho.plan || []).forEach(x => { if (!idsP.has(x.id)) pn.push(cl(x)); });
     o.plan = pn.filter(x => !apag.has(x.id));
     o.apagados = [...apag].slice(-20000);
     o.trilha = mesclarTrilha(novo.trilha, velho.trilha);
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
+    o.mud = {}; MUD_CHAVES.forEach(k => { o.mud[k] = Math.max(ma[k], mb[k]); }); o.mud["*"] = o.atualizado;
     return o;
   }
 
-  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, MUD_CHAVES, mudDe, fotoMud, marcarMud, marcarTudo, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);
