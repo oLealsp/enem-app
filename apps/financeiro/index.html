@@ -1329,7 +1329,7 @@ function linhaProx(it,hoje){
     if(p.d<=hoje)return '<div class="plan vence"><span class="pt">Saiu? '+nome+'</span><span class="pv">−'+F.fmt(-p.v)+'</span><small>'+(p.d===hoje?"Planejado para hoje":"Era para "+quando(p.d))+(p.obs?" · "+esc(p.obs):"")+'</small>'+
       '<div class="pacoes"><button type="button" class="sim" data-pc="'+id+'">Saiu, confirmar</button><button type="button" data-pm="'+id+'">Mudar valor</button><button type="button" data-pn="'+id+'">Não gastei</button></div></div>';
     return '<button type="button" class="prx" data-pe="'+id+'" aria-label="Ações de '+nome+'">'+chipDia(p.d,false)+'<span class="pn"><span>'+nome+'</span><small>'+(p.obs?esc(p.obs)+" · ":"")+'planejado, ainda não saiu do saldo</small></span><span class="pv">'+F.fmt(-p.v)+'</span><span class="p3">'+IC.mais+'</span></button>'}
-  const sub=it.atrasada?"atrasada · venceu "+quando(it.d):!it.d?"sem dia: sai aos poucos no mês":it.d===hoje?"vence hoje":"vence "+quando(it.d);
+  const sub=it.atrasada?"atrasada · venceu "+quando(it.d):!it.d?"sem dia: sai aos poucos em "+F.nomeMes(it.ym).toLowerCase():it.d===hoje?"vence hoje":"vence "+quando(it.d);
   return '<button type="button" class="prx" data-lc="'+esc(it.id)+'" data-ym="'+esc(it.ym)+'" aria-label="Ações de '+esc(it.n)+'">'+chipDia(it.d,it.atrasada)+'<span class="pn"><span>'+esc(it.n)+'</span><small'+(it.atrasada?' class="atr"':'')+'>'+esc(sub)+(it.tipo==="variavel"?" · pelo máximo":"")+'</small></span><span class="pv">'+F.fmt(it.v)+'</span><span class="p3">'+IC.mais+'</span></button>'}
 function paintProx(){
   const hoje=F.isoHoje(),its=L.lista;
@@ -1362,7 +1362,7 @@ function menuConta(ym,id){
   const n=f.n||"Conta sem nome",mes=mesMin(ym),prox=mesMin(F.somaMes(ym,1)),g=gastoMes(ym)[id]||0;
   const subPago=ym!==hojeYM()?"Marca paga em "+mes+". O saldo de hoje não muda (conta de outro mês).":g>0?"Marca paga. Os "+F.fmt(g)+" já lançados nela saíram do saldo.":"Marca paga e tira "+F.fmt(it.v)+" do saldo de hoje.";
   abrirA(cab(esc(n))+'<p class="fsub">'+(it.d?(it.atrasada?"Venceu ":"Vence ")+quando(it.d):"Sem dia")+' · <b>'+F.fmt(it.v)+'</b></p><div class="acoes-l">'+
-    acao("pago",IC.pago,"Paguei",subPago,true)+
+    (ym===hojeYM()?acao("pago",IC.pago,"Paguei",subPago,true):'<p class="fsub">Conta de '+mes+': o Paguei aparece quando chegar o mês dela.</p>')+
     acao("pula",IC.pula,"Não vai ter este mês","Sai das contas de "+mes+". Nos outros meses continua igual.")+
     acao("valor",IC.valor,"Mudar valor","Só em "+mes+". Os outros meses ficam com o valor de sempre.")+
     acao("adia",IC.adia,"Passar para o mês que vem",f.tipo==="unica"?"A conta muda para "+prox+".":"Sai de "+mes+" e vira uma conta só de "+prox+".")+'</div>',

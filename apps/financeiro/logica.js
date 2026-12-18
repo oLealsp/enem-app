@@ -617,6 +617,12 @@
       const gasto = Math.max(0, ls.filter(l => l.cat === i.id).reduce((a, l) => a - l.v, 0)), plan = pl.filter(p => p.cat === i.id).reduce((a, p) => a - p.v, 0);
       return { id: i.id, n: i.n, verba: i.quer, gasto, plan, falta: Math.max(0, i.quer - gasto - plan), passou: Math.max(0, gasto + plan - i.quer) };
     });
+    /* categoria de gasto sem verba, mas com gasto no mês: aparece também (sem limite, então sem "passou") */
+    (S.cats || []).forEach(c => {
+      if (c.tipo !== "gasto" || itens.some(i => i.id === c.id)) return;
+      const gasto = Math.max(0, ls.filter(l => l.cat === c.id).reduce((a, l) => a - l.v, 0)), plan = pl.filter(p => p.cat === c.id).reduce((a, p) => a - p.v, 0);
+      if (gasto || plan) itens.push({ id: c.id, n: c.n, verba: 0, gasto, plan, falta: 0, passou: 0, semVerba: true });
+    });
     return { itens, somaFalta: itens.reduce((a, i) => a + i.falta, 0) };
   }
 
