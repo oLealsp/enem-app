@@ -42,7 +42,11 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok((await pg.textContent("#sobra")).includes("R$ 300,00") && (await pg.textContent("#sobra")).includes("R$ 500,00"), "sobra por mês no pior e no melhor caso: " + await pg.textContent("#sobra"));
   ok((await pg.textContent("#hLim")).includes("Limite usado R$ 200,00"), "uso do limite");
   await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
-  ok((await pg.$$("#svgProj path")).length >= 2, "gráfico da previsão desenhado no Início");
+  // Início "um número" (18/12/2026): o gráfico da previsão saiu do Início e fica no Planejar, em "Previsão e cenários"
+  ok(!(await pg.$("#t-inicio #svgProj")) && (await pg.$$("#cPrev #svgProj path")).length >= 2, "gráfico da previsão desenhado no Planejar (Previsão e cenários), não no Início");
+  await pg.click("#irPrev"); await pg.waitForTimeout(500);
+  ok(await pg.isVisible("#t-planejar") && await pg.isVisible("#cPrev #svgProj"), "Previsão e cenários › no Início leva ao gráfico no Planejar");
+  await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
   const hero = await pg.evaluate(() => { const h = document.querySelector(".hero2"); return [getComputedStyle(h).backgroundImage.includes("gradient"), getComputedStyle(document.querySelector("#hSaldo")).color]; });
   ok(hero[0] && hero[1] === "rgb(233, 223, 196)", "cartão principal na cor da moeda, saldo em marfim");
   const nb = await pg.evaluate(() => { const n = document.getElementById("nav"), r = n.getBoundingClientRect(); return [getComputedStyle(n).position, Math.round(r.bottom), innerHeight, n.querySelectorAll("a").length]; });
@@ -249,6 +253,8 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     ok((await pg.textContent("#saldoPior")) !== pior0, "a previsão já conta com o planejado (" + pior0 + " → " + await pg.textContent("#saldoPior") + ")");
     // tocar abre para mudar; dia de hoje = saiu
     await pg.click("#planLista [data-pe]"); await pg.waitForTimeout(200);
+    ok(await pg.isVisible("#aFolha") && await pg.isVisible('#aFolha [data-ac=saiu]') && await pg.isVisible('#aFolha [data-ac=nao]'), "tocar no planejado futuro abre a folha de ações (Saiu, Mudar, Não gastei)");
+    await pg.click("#aFolha [data-ac=muda]"); await pg.waitForTimeout(200);
     ok((await pg.textContent("#fTit")) === "Gasto planejado" && (await pg.inputValue("#fValor")) === "300,00" && (await pg.textContent("#fOk")).startsWith("Salvar para"), "tocar no planejado abre para mudar");
     await pg.fill("#fValor", "280"); await pg.fill("#fData", hoje); await pg.dispatchEvent("#fData", "change"); await pg.waitForTimeout(150);
     ok((await pg.textContent("#fOk")) === "Saiu: lançar", "com o dia de hoje vira Saiu: lançar");
@@ -355,7 +361,11 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
 
   // cenários, verba em ordem e fila de compras (renda 2.000; contas 800 + faixa 400–600 + dia a dia 300)
   {
+    // cenários e verba ficam no Planejar desde 18/12/2026 (Previsão e cenários); o Início leva lá pelo link
     await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+    ok(await pg.isHidden("#cPode"), "o Pode gastar com cenários não fica mais no Início");
+    await pg.click("#irPrev"); await pg.waitForTimeout(500);
+    ok(await pg.isVisible("#cPode") && await pg.isVisible("#t-planejar"), "Previsão e cenários › abre o Pode gastar no Planejar");
     ok((await pg.getAttribute("#cPode [data-cen-k=conservador]", "aria-pressed")) === "true", "cenário conservador é o padrão");
     ok((await pg.textContent("#vLivre")).includes("R$ 180,00") && (await pg.textContent("#vConta")).includes("Renda R$ 1.940,00 − contas R$ 1.760,00"), "conservador: renda −3% para baixo e contas +10% para cima, de 10 em 10: " + await pg.textContent("#vConta"));
     await pg.click("#cPode [data-cen-k=previsto]"); await pg.waitForTimeout(150);
@@ -401,8 +411,10 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await pg.click('#fila .cp:nth-child(2) [data-c=editar]'); await pg.fill("#cPreco", "80"); await pg.click("#cSalvar"); await pg.waitForTimeout(150);
     ok((await pg.textContent("#fila .cp:nth-child(2)")).includes("R$ 80,00") && (await pg.$$("#fila .cp")).length === 2, "editar o preço não duplica o item");
     await R.semRolagem(pg, "aba Compras");
+    await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
+    ok(await pg.isVisible("#vProx") && (await pg.textContent("#vProx")).includes("Relógio"), "Previsão e cenários (Planejar) mostra a próxima compra");
     await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(200);
-    ok((await pg.textContent("#vProx")).includes("Relógio"), "Início mostra a próxima compra");
+    ok(await pg.isVisible("#cGcat") && await pg.isVisible("#irVerba"), "com verba, o Início mostra Por categoria com Ajustar verba");
 
     await pg.click("#irVerba"); await pg.waitForTimeout(500);
     ok(await pg.isVisible("#cCats") && !(await pg.$("#cVerba")) && (await pg.$$("#lCatG .catrow .vb .inp")).length === 5, "Ajustar verba leva às categorias; as 5 com verba vêm primeiro (não há mais cartão separado)");
@@ -511,6 +523,258 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     e = await est(v.pg); m = e.mud || {};
     ok(e.meses[ym].pago.alu === true && m.meses > T0 && m.fixos === T0, "conta paga no mês atual marca 'meses' (e só ele, fora o saldo pela diferença)");
     await v.ctx.close();
+  }
+
+  // ===== Início "um número" (18/12/2026): Livre até o pagamento, Caiu o pagamento?, Próximas contas, Caixinhas, Conferir com o banco
+  // e Por categoria. Relógio fixo em 18/12/2026 (sexta), meio-dia em São Paulo, para as datas não dependerem do dia em que o teste roda.
+  // Dados fictícios: Salário no 5º dia útil (já anotado em dezembro), Adiantamento no dia 15 (ainda não anotado), próximo pagamento 08/01.
+  {
+    const FL = require("../logica.js"), H = "2026-12-18";
+    const fx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "America/Sao_Paulo" });
+    await fx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await fx.clock.install({ time: new Date("2026-12-18T12:00:00-03:00") });
+    const p = await fx.newPage(); p.on("pageerror", e => R.erros.push(String(e))); p.on("dialog", d => d.accept());
+    const cenA = mais => FL.limpar(Object.assign({ saldo: 120000, saldoEm: "2026-12-17", limite: 50000, juros: 8, dia: 30000, cen: "previsto",
+      renda: [{ id: "sal", n: "Salário", v: 200000 }, { id: "adi", n: "Adiantamento", v: 80000 }],
+      campos: [{ id: "cs", n: "Salário", tipo: "util", d: 5, renda: "sal" }, { id: "ca", n: "Adiantamento", tipo: "dia", d: 15, renda: "adi" }],
+      fixos: [{ id: "alu", n: "Aluguel", v: 60000, venc: 10, campo: "cs" }, { id: "luz", n: "Luz", v: 12000, venc: 21, campo: "ca" },
+        { id: "cel", n: "Celular", v: 5000, venc: 0, campo: "ca" }, { id: "cur", n: "Curso", v: 20000, venc: 5, campo: "cs" }],
+      meses: { "2026-12": { rec: { sal: "2.000,00" }, pago: { alu: true } } },
+      plan: [{ id: "pa", d: "2026-12-16", v: -4000, cat: "cg-lazer", obs: "pizza", em: 1 }, { id: "pf", d: "2026-12-28", v: -9000, cat: "cg-lazer", obs: "show", em: 2 }] }, mais || {}));
+    const grava = async S => { await p.goto(URL + "logica.js"); await p.evaluate(t => localStorage.setItem("atlas:financeiro", t), JSON.stringify(S)); await p.goto(URL); await p.waitForTimeout(600); };
+    const e = () => est(p), txt = s => p.textContent(s), espera = ms => p.waitForTimeout(ms || 250);
+    const desfaz = async () => { await p.click("#aviso button"); await espera(300); };
+    const livreTela = () => p.evaluate(() => FinLogica.livreAte(window.__fin.S(), FinLogica.isoHoje()).livre);
+    const reais = c => FL.fmt(c);
+    const L0 = FL.livreAte(cenA(), H);
+
+    // --- cartão Livre ---
+    await grava(cenA());
+    ok((await p.evaluate(() => FinLogica.isoHoje())) === H, "relógio do teste em 18/12/2026");
+    ok(await p.isVisible("#cLivre") && (await txt("#livreLbl")) === "Livre até 07/01", "Livre: rótulo com a véspera do próximo pagamento: " + await txt("#livreLbl"));
+    ok(L0.livre === 48871 && (await livreTela()) === L0.livre && (await txt("#hLivre")).includes(reais(L0.livre)), "Livre: valor igual ao da lógica (" + await txt("#hLivre") + ")");
+    ok((await txt("#livreDia")) === FL.fmt0(L0.porDia) + " por dia · 21 dias até o Salário", "Livre: quanto por dia e até quando: " + await txt("#livreDia"));
+    ok((await txt("#livreConta")) === "saldo R$ 1.200,00 − contas " + reais(L0.contas) + " − planejados R$ 130,00", "Livre: linha da conta (saldo − contas − planejados): " + await txt("#livreConta"));
+    ok((await txt("#hSaldo")).includes("1.200,00"), "o saldo de hoje continua no cartão");
+    ok(await p.isHidden("#livreExp") && (await p.getAttribute("#livreBt", "aria-expanded")) === "false", "a explicação começa fechada");
+    await p.click("#livreBt"); await espera();
+    { const x = await txt("#livreExp");
+      ok(await p.isVisible("#livreExp") && (await p.getAttribute("#livreBt", "aria-expanded")) === "true" && x.includes("Ponto mais baixo") && x.includes("Dia 08/01: cai o Salário") && x.includes("por dia é o Livre dividido pelos 21 dias"), "tocar abre a explicação: " + x.slice(0, 90)); }
+    await p.click("#livreBt"); await espera();
+    ok(await p.isHidden("#livreExp") && (await p.getAttribute("#livreBt", "aria-expanded")) === "false", "tocar de novo fecha a explicação");
+    await R.semRolagem(p, "Início novo");
+
+    // --- Livre negativo e olhinho ---
+    await grava(cenA({ saldo: 10000 }));
+    { const Ln = FL.livreAte(cenA({ saldo: 10000 }), H);
+      ok(Ln.livre < -50000 && (await txt("#hLivre")).includes(reais(Ln.livre)) && (await p.getAttribute("#hLivre", "class")).includes("neg"), "Livre negativo em vermelho: " + await txt("#hLivre"));
+      ok((await txt("#livreDia")) === "Falta " + reais(-Ln.livre) + " até 07/01 · passa do limite do cheque especial", "Livre negativo diz quanto falta: " + await txt("#livreDia")); }
+    await p.click("#olho"); await espera(400); await p.click("#livreBt"); await espera();
+    { const c = await txt("#cLivre");
+      ok((await txt("#hLivre")) === "R$ ••••" && !(await p.getAttribute("#hLivre", "class")).includes("neg") && !/Falta/.test(c), "olhinho: Livre escondido e sem o 'Falta'");
+      ok(!/R\$\s?\d|\d,\d\d/.test(c), "olhinho: nada de valor no cartão, nem na explicação aberta: " + (c.match(/.{20}(R\$\s?\d|\d,\d\d).{10}/) || [""])[0]);
+      ok(!/R\$\s?\d|\d,\d\d/.test(await txt("#t-inicio")), "olhinho: nada de valor no Início novo (próximas contas, Caiu?, categorias)"); }
+    await p.click("#livreBt"); await p.click("#olho"); await espera(300);
+    ok((await txt("#hLivre")).includes(reais(FL.livreAte(cenA({ saldo: 10000 }), H).livre)), "olhinho de novo mostra o Livre");
+
+    // --- Caiu o pagamento? ---
+    await grava(cenA());
+    ok(await p.isVisible("#pagBox") && (await txt("#pagBox")).includes("Caiu o Adiantamento?") && (await txt("#pagBox")).includes("desde 15/12"), "Caiu o Adiantamento? aparece (dia 15 passou e não foi anotado)");
+    ok((await p.inputValue("#pagBox [data-pgv]")) === "800,00" && await p.isVisible("#pagBox [data-igual]") && await p.isHidden("#pagBox [data-dif]"), "o valor vem com o previsto (R$ 800,00) e o botão Caiu");
+    await p.click("#pagBox [data-igual] [data-pgnao]"); await espera();
+    ok(await p.isHidden("#pagBox") && !(await e()).meses["2026-12"].rec.adi && (await e()).saldo === 120000, "Ainda não esconde o cartão sem gravar nada");
+    await p.reload(); await espera(600);
+    ok(await p.isVisible("#pagBox [data-pg=ca]"), "o Ainda não vale só enquanto o app está aberto: ao reabrir pergunta de novo");
+    await p.click("#pagBox [data-igual] [data-pgok=mes]"); await espera(400);
+    { const s = await e();
+      ok(s.meses["2026-12"].rec.adi === "800,00" && s.saldo === 200000 && s.renda[1].v === 80000 && s.movs.some(m => m.t === "renda" && m.v === 80000), "valor igual → Caiu: anota no mês, soma no saldo e entra no histórico");
+      ok((await txt("#aviso")).includes("Adiantamento anotado") && await p.isHidden("#pagBox [data-pg]") && (await txt("#pagBox .pospag")).includes("Adiantamento anotado"), "o cartão some e oferece guardar na caixinha");
+      ok((await txt("#hSaldo")).includes("2.000,00") && (await txt("#hLivre")).includes(reais(L0.livre + 80000)), "saldo e Livre refletem o pagamento: " + await txt("#hLivre")); }
+    await desfaz();
+    { const s = await e();
+      ok(s.saldo === 120000 && !s.meses["2026-12"].rec.adi && !s.movs.some(m => m.t === "renda") && await p.isVisible("#pagBox [data-pg=ca]"), "Desfazer volta o saldo, a renda do mês e o cartão"); }
+    await p.fill("#pagBox [data-pgv]", "850"); await espera(150);
+    ok(await p.isHidden("#pagBox [data-igual]") && await p.isVisible("#pagBox [data-dif]") && (await txt("#pagBox [data-novo]")) === "R$ 850,00", "valor diferente pergunta: daqui pra frente ou só este mês");
+    await p.click("#pagBox [data-pgok=fixa]"); await espera(400);
+    { const s = await e(); ok(s.renda[1].v === 85000 && s.meses["2026-12"].rec.adi === "850,00" && s.saldo === 205000, "contar daqui pra frente: a renda passa a R$ 850 e o saldo soma R$ 850"); }
+    await desfaz();
+    { const s = await e(); ok(s.renda[1].v === 80000 && !s.meses["2026-12"].rec.adi && s.saldo === 120000, "Desfazer volta a renda prevista para R$ 800"); }
+    await p.fill("#pagBox [data-pgv]", "850"); await espera(150);
+    await p.click("#pagBox [data-dif] [data-pgok=mes]"); await espera(400);
+    { const s = await e(); ok(s.renda[1].v === 80000 && s.meses["2026-12"].rec.adi === "850,00" && s.saldo === 205000, "só este mês: anota R$ 850 sem mudar a renda prevista"); }
+    await p.click("#nav [data-t=mes]"); await espera(300);
+    ok((await p.inputValue("#m-adi")) === "850,00", "a aba Mês mostra o Adiantamento recebido");
+    await p.click("#nav [data-t=inicio]"); await espera(300);
+    ok(await p.isHidden("#pagBox [data-pg]"), "depois de anotado não pergunta mais");
+
+    // --- Próximas contas ---
+    await grava(cenA());
+    ok((await txt("#h-plan")) === "Próximas contas até 07/01" && (await p.$$("#planLista .prx, #planLista .vence")).length === 7, "Próximas contas até a véspera do pagamento: 7 itens (contas de dezembro e de janeiro, planejados)");
+    const linha = (id, ym) => '#planLista [data-lc="' + id + '"][data-ym="' + ym + '"]';
+    ok((await txt(linha("cur", "2026-12"))).includes("atrasada · venceu"), "conta vencida e não paga aparece como atrasada");
+    ok((await txt(linha("cel", "2026-12"))).includes("sem dia: sai aos poucos em dezembro") && (await txt(linha("cel", "2027-01"))).includes("sem dia: sai aos poucos em janeiro"), "conta sem dia mostra o nome do mês");
+    ok((await txt(linha("cur", "2027-01"))).includes("jan") && (await txt(linha("luz", "2026-12"))).includes("dia21"), "o chip do dia mostra o mês quando é outro mês");
+    // Paguei numa conta deste mês
+    await p.click(linha("luz", "2026-12")); await espera();
+    ok(await p.isVisible("#aFolha") && (await txt("#aTit")) === "Luz" && await p.isVisible("#aFolha [data-ac=pago]") && (await txt("#aFolha [data-ac=pago]")).includes("tira R$ 120,00 do saldo"), "tocar na conta abre a folha com Paguei (e quanto sai do saldo)");
+    await p.click("#aFolha [data-ac=pago]"); await espera(400);
+    { const s = await e();
+      ok(await p.isHidden("#aFolha") && s.meses["2026-12"].pago.luz === true && s.saldo === 108000 && s.movs.some(m => m.t === "conta" && m.v === -12000), "Paguei marca paga e tira do saldo");
+      ok(!(await p.$(linha("luz", "2026-12"))) && (await txt("#hSaldo")).includes("1.080,00"), "a conta sai das próximas e o saldo muda na hora");
+      ok((await txt("#aviso button")) === "Desfazer" && !(await txt("#aviso")).includes("Não descontar"), "o aviso do Paguei no Início tem Desfazer: " + await txt("#aviso")); }
+    { const idMov = (await e()).movs.find(m => m.t === "conta").id;
+      await desfaz();
+      const s = await e();
+      ok(s.saldo === 120000 && !s.movs.some(m => m.t === "conta") && s.apagados.includes(idMov), "Desfazer devolve o saldo e o movimento da conta vai para apagados");
+      ok(!s.meses["2026-12"].pago.luz && !!(await p.$(linha("luz", "2026-12"))) && (await txt("#hSaldo")).includes("1.200,00"), "Desfazer desmarca a conta e ela volta para as Próximas contas");
+      ok((await txt("#aviso")).includes("Luz aberta de novo"), "aviso confirma: " + await txt("#aviso")); }
+    // Não vai ter este mês
+    await grava(cenA());
+    await p.click(linha("cel", "2026-12")); await espera(); await p.click("#aFolha [data-ac=pula]"); await espera(400);
+    { const s = await e(); ok(s.meses["2026-12"].val.cel === 0 && s.meses["2026-12"].obs.cel === "Não vai ter este mês" && s.saldo === 120000 && !(await p.$(linha("cel", "2026-12"))) && await p.$(linha("cel", "2027-01")), "Não vai ter este mês: só dezembro sai, sem mexer no saldo"); }
+    await desfaz();
+    { const s = await e(); ok(s.meses["2026-12"].val.cel === undefined && !!(await p.$(linha("cel", "2026-12"))), "Desfazer devolve a conta"); }
+    // Mudar valor
+    await p.click(linha("cur", "2026-12")); await espera(); await p.click("#aFolha [data-ac=valor]"); await espera();
+    ok((await txt("#aTit")) === "Mudar valor" && (await p.inputValue("#aValor")) === "200,00", "Mudar valor abre com o valor do mês");
+    await p.fill("#aValor", "180"); await p.click('#aForm [type=submit]'); await espera(400);
+    { const s = await e(); ok(s.meses["2026-12"].val.cur === 18000 && s.fixos.find(f => f.id === "cur").v === 20000 && (await txt(linha("cur", "2026-12"))).includes("R$ 180,00") && (await txt(linha("cur", "2027-01"))).includes("R$ 200,00"), "valor muda só em dezembro"); }
+    await desfaz();
+    { const s = await e(); ok(s.meses["2026-12"].val.cur === undefined && (await txt(linha("cur", "2026-12"))).includes("R$ 200,00"), "Desfazer volta o valor"); }
+    // Passar para o mês que vem
+    await p.click(linha("luz", "2026-12")); await espera(); await p.click("#aFolha [data-ac=adia]"); await espera(400);
+    { const s = await e(), nova = s.fixos[s.fixos.length - 1];
+      ok(s.fixos.length === 5 && nova.tipo === "unica" && nova.desde === "2027-01" && nova.v === 12000 && nova.venc === 21 && s.meses["2026-12"].val.luz === 0, "Passar para o mês que vem: sai de dezembro e vira conta única de janeiro (" + nova.n + ")");
+      ok(!(await p.$(linha("luz", "2026-12"))) && s.saldo === 120000, "sai das próximas contas sem mexer no saldo"); }
+    await desfaz();
+    { const s = await e(); ok(s.fixos.length === 4 && s.meses["2026-12"].val.luz === undefined && !!(await p.$(linha("luz", "2026-12"))), "Desfazer volta a conta para dezembro e tira a de janeiro"); }
+    // conta de mês futuro: sem Paguei
+    await p.click(linha("cur", "2027-01")); await espera();
+    ok(!(await p.$("#aFolha [data-ac=pago]")) && (await txt("#aFolha")).includes("o Paguei aparece quando chegar o mês dela") && await p.isVisible("#aFolha [data-ac=pula]") && await p.isVisible("#aFolha [data-ac=adia]"), "conta de janeiro não mostra Paguei (aparece quando chegar o mês dela)");
+    await p.click("#aFolha [data-afecha]"); await espera(150);
+    ok(await p.isHidden("#aFolha"), "× fecha a folha");
+    // planejado atrasado: Saiu?
+    ok((await txt("#planLista .vence")).includes("Saiu? Lazer") && (await txt("#planLista .vence")).includes("Era para"), "planejado atrasado pergunta se saiu");
+    await p.click('#planLista .vence [data-pc="pa"]'); await espera(400);
+    { const s = await e(); ok(s.lanc.length === 1 && s.lanc[0].v === -4000 && s.lanc[0].cat === "cg-lazer" && !s.plan.some(x => x.id === "pa") && s.apagados.includes("pa") && s.saldo === 116000, "Saiu, confirmar vira lançamento e sai do saldo"); }
+    await desfaz();
+    { const s = await e(); ok(s.lanc.length === 0 && s.plan.some(x => x.id === "pa") && s.saldo === 120000 && !!(await p.$('#planLista .vence [data-pc="pa"]')), "Desfazer volta o planejado"); }
+    await p.click('#planLista .vence [data-pm="pa"]'); await espera();
+    ok(await p.isVisible("#folha") && (await txt("#fTit")) === "Gasto planejado" && (await p.inputValue("#fValor")) === "40,00", "Mudar valor do planejado atrasado abre o gasto planejado");
+    await p.click("#fFechar"); await espera(150);
+    await R.semRolagem(p, "Início com as próximas contas");
+
+    // --- Caixinhas ---
+    await grava(cenA());
+    ok(await p.isHidden("#cCaixa") && await p.isVisible("#novaCxIni"), "sem caixinhas: só o + Nova caixinha");
+    await p.click("#novaCxIni"); await espera();
+    ok((await txt("#aTit")) === "Nova caixinha" && await p.evaluate(() => document.activeElement.id === "aNome"), "Nova caixinha abre com o nome em foco");
+    await p.click('#aForm [type=submit]'); await espera(150);
+    ok(!(await e()).caixas.length && (await txt("#aviso")).includes("Dê um nome"), "sem nome não cria");
+    await p.fill("#aNome", "Férias de janeiro"); await p.fill("#aIni", "100"); await p.click('#aForm [type=submit]'); await espera(400);
+    { const s = await e(); ok(s.caixas.length === 1 && s.caixas[0].n === "Férias de janeiro" && s.caixas[0].ini === 10000 && s.caixas[0].paga === "" && s.saldo === 120000, "cria a caixinha com o que já tem guardado (não sai do saldo)"); }
+    ok(await p.isVisible("#cCaixa") && await p.isHidden("#novaCxIni") && (await txt("#cxTag")) === "R$ 100,00" && (await txt("#cxLista")).includes("guardado à parte"), "o cartão Caixinhas aparece com o total");
+    ok((await livreTela()) === L0.livre, "caixinha sem conta não muda o Livre");
+    await p.click("#cxLista [data-cxg]"); await espera(); await p.fill("#aValor", "200"); await p.click('#aForm [type=submit]'); await espera(400);
+    { const s = await e(); ok(s.saldo === 100000 && (await txt("#cxLista .cxv")) === "R$ 300,00" && s.movs.some(m => m.t === "caixa" && m.v === -20000) && (await txt("#hSaldo")).includes("1.000,00"), "Guardar tira do saldo e soma na caixinha"); }
+    ok((await livreTela()) === L0.livre - 20000 && (await txt("#hLivre")).includes(reais(L0.livre - 20000)), "guardar sem conta diminui o Livre");
+    await p.click("#cxLista [data-cxt]"); await espera(); await p.fill("#aValor", "50"); await p.click('#aForm [type=submit]'); await espera(400);
+    ok((await e()).saldo === 105000 && (await txt("#cxLista .cxv")) === "R$ 250,00", "Tirar devolve ao saldo");
+    await desfaz();
+    ok((await e()).saldo === 100000 && (await txt("#cxLista .cxv")) === "R$ 300,00", "Desfazer do Tirar volta como estava");
+    // caixinha que paga a conta de luz: o guardado volta no dia 21 e conta no Livre
+    const lAntes = await livreTela();
+    await p.click("#cCaixa [data-novacx]"); await espera();
+    await p.fill("#aNome", "Conta de luz"); await p.fill("#aIni", "120"); await p.selectOption("#aPaga", "luz"); await p.click('#aForm [type=submit]'); await espera(400);
+    { const s = await e(), cx = s.caixas[1];
+      ok(cx.paga === "luz" && cx.ini === 12000 && s.saldo === 100000, "caixinha com destino: paga a Luz, sem mexer no saldo");
+      ok((await livreTela()) === lAntes + 12000 && (await txt("#hLivre")).includes(reais(lAntes + 12000)) && (await txt("#livreConta")).includes("+ caixinha R$ 120,00"), "caixinha com destino aumenta o Livre: " + await txt("#livreConta"));
+      ok((await txt("#cxLista")).includes("paga Luz (dia 21) · volta no dia da conta"), "a caixinha diz qual conta paga"); }
+    await desfaz();
+    ok((await e()).caixas.length === 1 && (await livreTela()) === lAntes, "Desfazer da caixinha nova (vazia) tira a caixinha");
+    await p.reload(); await espera(600);
+    ok((await e()).caixas.length === 1 && (await txt("#cxLista .cxv")) === "R$ 300,00", "caixinhas ficam salvas ao recarregar");
+
+    // --- Conferir com o banco ---
+    await grava(cenA());
+    const tCf = await p.evaluate(() => Date.now());
+    await p.click("#irConferir"); await espera();
+    ok((await txt("#aTit")) === "Conferir com o banco" && (await txt("#aForm .fsub")).includes("R$ 1.200,00") && await p.isDisabled("#cfOk"), "Conferir abre com o saldo do app e Aplicar desligado");
+    await p.fill("#cfBanco", "1.200,00"); await espera(150);
+    ok((await txt("#cfRes .cf-dif")) === "Bate certinho" && (await txt("#cfOk")) === "Confirmar" && await p.isEnabled("#cfOk"), "mesmo saldo: Bate certinho");
+    await p.click("#cfOk"); await espera(400);
+    { const s = await e(); ok(s.saldoEm === H && !s.lanc.length && !s.movs.length && s.saldo === 120000 && (await txt("#hEm")) === "Atualizado hoje", "Confirmar marca o saldo como conferido hoje sem criar nada");
+      ok(s.mud && s.mud.saldo >= tCf && s.mud.saldo === s.atualizado, "mud.saldo marcado no localStorage (conferido conta como digitado)"); }
+    // saíram, com partes em categorias
+    await p.click("#irConferir"); await espera(); await p.fill("#cfBanco", "1.150,00"); await espera(150);
+    ok((await txt("#cfRes .cf-dif.sai")) === "R$ 50,00 saíram sem registro" && (await txt("#cfResto")).includes("Não sei: R$ 50,00 (tudo)"), "banco menor: R$ 50 saíram sem registro");
+    ok(!(await txt("#cGcat").catch(() => "")).includes("Alimentação"), "antes: Alimentação não aparece no Por categoria");
+    await p.click('#cfRes [data-ac=cfc][data-i="0"][data-cat="cg-alim"]'); await espera(150);
+    ok((await p.inputValue('#cfRes [data-cfv="0"]')) === "50,00", "escolher a categoria já põe o que falta");
+    await p.fill('#cfRes [data-cfv="0"]', "30"); await espera(100);
+    ok((await txt("#cfResto")) === "Não sei: R$ 20,00", "o resto aparece como não sei: " + await txt("#cfResto"));
+    await p.click("#cfRes [data-ac=cfadd]"); await espera(150);
+    await p.click('#cfRes [data-ac=cfc][data-i="1"][data-cat="cg-transp"]'); await espera(150);
+    ok((await p.inputValue('#cfRes [data-cfv="1"]')) === "20,00" && (await txt("#cfResto")) === "Tudo repartido.", "+ Outra categoria recebe o resto");
+    await p.click("#cfOk"); await espera(400);
+    { const s = await e();
+      ok(s.saldo === 115000 && s.lanc.length === 2 && s.lanc.every(l => l.obs === "Conferido com o banco" && l.d === H) && s.lanc.map(l => l.cat + l.v).join() === "cg-alim-3000,cg-transp-2000" && !s.movs.length, "Aplicar cria os lançamentos nas categorias e o saldo fica igual ao banco");
+      ok((await txt("#hSaldo")).includes("1.150,00") && (await txt("#aviso")).includes("Saldo igual ao banco"), "o saldo na tela é o do banco");
+      ok(s.mud.saldo === s.atualizado && s.mud.saldo >= tCf, "mud.saldo marcado depois de conferir com lançamentos");
+      const g = await txt("#cGcat");
+      ok(await p.isVisible("#cGcat") && g.includes("Alimentação") && g.includes("R$ 30,00") && g.includes("Transporte"), "Por categoria passa a mostrar o gasto conferido: " + g.slice(0, 120)); }
+    { const ali = await p.$$eval("#gcatLista .orc", os => os.map(o => o.textContent).find(t => t.includes("Alimentação")) || "");
+      ok(ali.includes("Sem verba este mês"), "categoria sem verba com gasto mostra Sem verba este mês: " + ali); }
+    await desfaz();
+    { const s = await e(); ok(s.saldo === 120000 && !s.lanc.length && s.apagados.length >= 2 && !(await txt("#cGcat")).includes("Alimentação"), "Desfazer tira os lançamentos e volta o saldo"); }
+    // parte menor que a diferença: o resto vira ajuste
+    await p.click("#irConferir"); await espera(); await p.fill("#cfBanco", "1.150,00"); await espera(150);
+    await p.click('#cfRes [data-ac=cfc][data-i="0"][data-cat="cg-alim"]'); await espera(100); await p.fill('#cfRes [data-cfv="0"]', "10"); await p.click("#cfOk"); await espera(400);
+    { const s = await e(); ok(s.saldo === 115000 && s.lanc.length === 1 && s.lanc[0].v === -1000 && s.movs.length === 1 && s.movs[0].t === "ajuste" && s.movs[0].v === -4000, "o que não foi repartido vira ajuste (não sei)"); }
+    await desfaz();
+    // entraram
+    await p.click("#irConferir"); await espera(); await p.fill("#cfBanco", "1.240,00"); await espera(150);
+    ok((await txt("#cfRes .cf-dif.entra")) === "R$ 40,00 entraram sem registro" && !!(await p.$('#cfRes [data-cat="cr-freela"]')) && !(await p.$('#cfRes [data-cat="cg-alim"]')), "banco maior: entraram, com as categorias de receita");
+    await p.click('#cfRes [data-ac=cfc][data-i="0"][data-cat="cr-freela"]'); await espera(100); await p.click("#cfOk"); await espera(400);
+    { const s = await e(); ok(s.saldo === 124000 && s.lanc.length === 1 && s.lanc[0].v === 4000 && s.lanc[0].cat === "cr-freela", "Aplicar cria a receita e o saldo fica igual ao banco"); }
+    await desfaz();
+    ok((await e()).saldo === 120000 && !(await e()).lanc.length, "Desfazer da receita volta o saldo");
+    // botão negativo (cheque especial)
+    await p.click("#irConferir"); await espera();
+    ok((await p.getAttribute("#cfNeg", "aria-pressed")) === "false", "saldo positivo: Negativo começa desligado");
+    await p.fill("#cfBanco", "100"); await p.click("#cfNeg"); await espera(150);
+    ok((await p.getAttribute("#cfNeg", "aria-pressed")) === "true" && (await txt("#cfRes .cf-dif.sai")) === "R$ 1.300,00 saíram sem registro", "Negativo: R$ 100 no banco vira −R$ 100");
+    await p.click("#cfOk"); await espera(400);
+    { const s = await e(); ok(s.saldo === -10000 && s.movs.length === 1 && s.movs[0].v === -130000 && (await txt("#hSaldo")).includes("−R$ 100,00"), "saldo fica negativo como no banco"); }
+    await desfaz();
+    ok((await e()).saldo === 120000 && !(await e()).movs.length, "Desfazer volta o saldo positivo");
+    await grava(cenA({ saldo: -5000 }));
+    await p.click("#irConferir"); await espera();
+    ok((await p.getAttribute("#cfNeg", "aria-pressed")) === "true", "saldo do app negativo: Negativo já vem ligado");
+    await p.click("#aFolha [data-afecha]"); await espera(150);
+
+    // --- Por categoria ---
+    await grava(cenA({ plan: [] }));
+    ok(await p.isHidden("#cGcat"), "sem verba e sem gasto no mês: Por categoria não aparece");
+    await grava(cenA({ verba: [{ id: "cg-merc", modo: "valor", v: 60000 }] }));
+    { const g = FL.gastoCats(cenA({ verba: [{ id: "cg-merc", modo: "valor", v: 60000 }] }), H);
+      ok(g.somaFalta === 60000 && g.somaFalta > L0.livre, "cenário de teste: verbas (R$ 600) maiores que o Livre (" + reais(L0.livre) + ")");
+      const linhas = await p.$$eval("#gcatLista .orc", os => os.map(o => [o.textContent, parseFloat(o.querySelector(".bar i").style.width)]));
+      ok(linhas.length === 2 && linhas[0][0].includes("Mercado") && linhas[0][0].includes("de R$ 600,00") && linhas[0][0].includes("Faltam R$ 600,00") && linhas[0][1] === 0, "Mercado com verba: barra vazia e quanto falta: " + linhas[0][0]);
+      ok(linhas[1][0].includes("Lazer") && linhas[1][0].includes("Sem verba este mês") && linhas[1][0].includes("R$ 130,00 planejado"), "Lazer sem verba, só com planejado: Sem verba este mês: " + linhas[1][0]);
+      ok(await p.isVisible("#gcatLista .cat-aviso") && (await txt("#gcatLista .cat-aviso")).includes("As verbas somam mais que o Livre até 07/01"), "aviso: as verbas somam mais que o Livre"); }
+    await grava(cenA({ verba: [{ id: "cg-merc", modo: "valor", v: 60000 }], lanc: [{ id: "lm", d: "2026-12-10", v: -15000, cat: "cg-merc", obs: "", em: 1 }], saldo: 105000 }));
+    { const t = await p.$eval("#gcatLista .orc", o => [o.textContent, parseFloat(o.querySelector(".bar i").style.width)]);
+      const Lm = FL.livreAte(cenA({ verba: [{ id: "cg-merc", modo: "valor", v: 60000 }], lanc: [{ id: "lm", d: "2026-12-10", v: -15000, cat: "cg-merc", obs: "", em: 1 }], saldo: 105000 }), H);
+      ok(t[0].includes("R$ 150,00") && t[0].includes("Faltam R$ 450,00") && t[1] === 25, "gasto de R$ 150 na verba de R$ 600: barra em 25% e faltam R$ 450: " + t[0]);
+      ok(45000 > Lm.livre ? await p.isVisible("#gcatLista .cat-aviso") : !(await p.$("#gcatLista .cat-aviso")), "o aviso das verbas só aparece quando passam do Livre (" + reais(Lm.livre) + ")"); }
+    await grava(cenA({ verba: [{ id: "cg-merc", modo: "valor", v: 10000 }], lanc: [{ id: "lm", d: "2026-12-10", v: -15000, cat: "cg-merc", obs: "", em: 1 }], saldo: 105000 }));
+    { const t = await p.$eval("#gcatLista .orc", o => [o.className, o.textContent, parseFloat(o.querySelector(".bar i").style.width)]);
+      ok(t[0].includes("passou") && t[1].includes("Passou R$ 50,00") && t[2] === 100 && !(await p.$("#gcatLista .cat-aviso")), "passou da verba: barra cheia, Passou R$ 50 e sem o aviso (verbas cabem no Livre)"); }
+    await p.click("#irVerba"); await espera(500);
+    ok(await p.isVisible("#t-planejar") && await p.isVisible("#cCats"), "Ajustar verba leva às categorias no Planejar");
+    await R.semRolagem(p, "Planejar com Previsão e cenários");
+    await fx.close();
   }
 
   // offline

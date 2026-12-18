@@ -1206,11 +1206,48 @@ test("gastoCats: verba do mês de hoje (cenário deste mês), gasto lançado no 
   assert.equal(livreDez, 200000); assert.notEqual(F.cenario(S, S.cen, "2027-01").livre, livreDez);
   assert.equal(inv.verba, 20000); assert.equal(inv.falta, 20000);
   assert.equal(g.somaFalta, 11000 + 0 + 20000);
-  assert.equal(g.itens.length, 3, "categoria sem verba não entra");
+  // categoria de gasto sem verba, mas com gasto no mês: aparece no fim, sem limite (semVerba), e não muda somaFalta
+  assert.equal(g.itens.length, 4, "as 3 com verba + Outros (sem verba, com gasto)");
+  assert.deepEqual(g.itens[3], { id: "cg-outros", n: "Outros", verba: 0, gasto: 7000, plan: 0, falta: 0, passou: 0, semVerba: true });
+  assert.ok(g.itens.slice(0, 3).every(i => !("semVerba" in i)), "as com verba não levam semVerba");
   assert.deepEqual(F.gastoCats(F.limpar({}), H18), { itens: [], somaFalta: 0 });
   // virada do mês: em 01/01 só contam os lançamentos de janeiro (os planejados de dezembro ainda abertos contam como atrasados)
   const j = F.gastoCats(S, "2027-01-01").itens[0];
   assert.deepEqual([j.gasto, j.plan], [0, 3000 + 1000 + 8000]);
+});
+
+test("gastoCats: categoria sem verba entra só com gasto ou planejado no mês; receita nunca entra; somaFalta não muda", () => {
+  const base = {
+    cen: "previsto", renda: [{ id: "r", n: "Salário", v: 300000 }], fixos: [{ id: "alu", n: "Aluguel", v: 100000 }],
+    cats: [{ id: "cg-lazer", n: "Lazer", tipo: "gasto" }, { id: "cg-transp", n: "Transporte", tipo: "gasto" }, { id: "cg-farm", n: "Farmácia", tipo: "gasto" },
+      { id: "cg-roupa", n: "Roupa", tipo: "gasto" }, { id: "cr-outros", n: "Outras receitas", tipo: "receita" }],
+    verba: [{ id: "cg-lazer", modo: "valor", v: 20000 }]
+  };
+  // sem gasto nem planejado nas sem verba: só a com verba aparece
+  const S0 = F.limpar(clone(base)), g0 = F.gastoCats(S0, H18);
+  assert.deepEqual(g0.itens.map(i => i.id), ["cg-lazer"]); assert.equal(g0.somaFalta, 20000);
+  const S = F.limpar(Object.assign(clone(base), {
+    lanc: [{ id: "a", d: "2026-12-05", v: -2500, cat: "cg-transp" }, { id: "b", d: "2026-11-29", v: -9000, cat: "cg-roupa" },
+      { id: "c", d: "2026-12-06", v: 150000, cat: "cr-outros" }, { id: "d", d: "2026-12-07", v: -1000, cat: "cg-lazer" }],
+    plan: [{ id: "p", d: "2026-12-30", v: -4000, cat: "cg-farm" }, { id: "q", d: "2027-01-10", v: -6000, cat: "cg-roupa" }]
+  }));
+  const g = F.gastoCats(S, H18);
+  assert.deepEqual(g.itens.map(i => i.id), ["cg-lazer", "cg-transp", "cg-farm"], "com verba primeiro; Roupa (só novembro e janeiro) fica fora; receita nunca");
+  assert.deepEqual(g.itens[1], { id: "cg-transp", n: "Transporte", verba: 0, gasto: 2500, plan: 0, falta: 0, passou: 0, semVerba: true });
+  assert.deepEqual(g.itens[2], { id: "cg-farm", n: "Farmácia", verba: 0, gasto: 0, plan: 4000, falta: 0, passou: 0, semVerba: true }, "só planejado também entra");
+  assert.equal(g.somaFalta, 20000 - 1000, "somaFalta só das com verba");
+  // categoria de receita com lançamento positivo e até negativo: nunca aparece
+  S.lanc.push({ id: "e", d: "2026-12-08", v: -3000, cat: "cr-outros" });
+  assert.ok(!F.gastoCats(S, H18).itens.some(i => i.id === "cr-outros"));
+  // sem verba com só receita (estorno) no mês: gasto 0, não aparece
+  S.lanc.push({ id: "f", d: "2026-12-09", v: 2000, cat: "cg-roupa" });
+  assert.ok(!F.gastoCats(S, H18).itens.some(i => i.id === "cg-roupa"), "estorno sozinho não cria linha");
+  // virada do mês: em 01/01 Roupa aparece pelo planejado de janeiro; Transporte (gasto de dezembro) some
+  const j = F.gastoCats(S, "2027-01-01");
+  assert.deepEqual(j.itens.map(i => i.id), ["cg-lazer", "cg-farm", "cg-roupa"], "Farmácia continua como planejado atrasado");
+  assert.equal(j.itens[2].plan, 6000);
+  // formato antigo sem cats: só as padrão (todas sem verba e sem gasto): nada aparece
+  assert.deepEqual(F.gastoCats(F.limpar({ saldo: 1000 }), H18).itens, []);
 });
 
 test("dados: caixinhas e movimentos de caixinha sobrevivem ao limpar; t desconhecido vira ajuste sem cx; caixas está no mud", () => {
