@@ -1373,7 +1373,9 @@ function pagueiConta(ym,id){const f=S.fixos.find(x=>x.id===id);if(!f)return;cons
   d.pago[id]=true;builtTab=null;MV.vibrar(12);changed();
   if(ym!==hojeYM()){aviso(n+" paga em "+mesMin(ym)+" · o saldo não muda",{t:"Desfazer",f:desfaz});return}
   const g=gastoMes(ym)[id]||0,v=g>0?0:F.hiNoMes(S,f,ym);
-  if(v)mexeSaldo(-v,n+" paga","Não descontar","conta");
+  /* Desfazer de verdade (18/12/2026): desmarca a conta e devolve o saldo (antes só "Não descontar", e a conta ficava paga) */
+  if(v){S.saldo-=v;S.saldoEm=F.isoHoje();const m={id:F.uid(),d:F.isoHoje(),em:Date.now(),v:-v,t:"conta",txt:semValor(n+" paga")};S.movs.push(m);changed();
+    aviso(n+" paga: −"+F.fmt(v).replace(/\s/g,"\u00a0")+" no saldo",{t:"Desfazer",f:()=>{delete mesDe(ym).pago[id];tiraMov(m.id);S.saldo+=v;builtTab=null;changed();aviso(n+" aberta de novo")}})}
   else aviso(n+(g>0?" fechada: os "+F.fmt(g)+" lançados já saíram do saldo":" paga"),{t:"Desfazer",f:desfaz});
   const ck=checks(ym);if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}
 /* Desfazer de Não vai ter / Mudar valor / Passar: voltarConta devolve os dois meses e a lista de despesas (objetos novos: redesenha o Planejar) */
