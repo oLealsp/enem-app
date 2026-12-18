@@ -877,3 +877,384 @@ test("guardião 17/12: lançamento corrigido em aparelhos diferentes: o valor na
     confere(B, A, { x: -3000, saldo: 60000, ids: ["x"] }, "duas correções");
   }
 });
+
+/* ---------- Livre até o próximo pagamento, dia de pagamento, próximas contas, caixinhas e conferir com o banco (18/12/2026) ----------
+   Base: baseViavel (Salário no 5º dia útil = 07/12 e 08/01; Adiantamento no dia 20). Hoje = sexta, 18/12/2026. */
+const H18 = "2026-12-18";
+const comRec = (rec, extra) => baseViavel(Object.assign({ meses: { "2026-12": { rec, pago: { alu: true, laz: true } } } }, extra || {}));
+const clone = x => JSON.parse(JSON.stringify(x));
+
+test("proximoPagReal: pula o pagamento que já caiu (renda anotada no mês), ignora o extra, vira o ano; null sem campos", () => {
+  const S = baseViavel();
+  assert.deepEqual(F.proximoPagReal(S, H18), { d: "2026-12-20", n: "Adiantamento", campo: "ca", renda: "adi" });
+  // o adiantamento do dia 20 caiu no dia 18 e foi anotado: o próximo é o salário do 5º dia útil de janeiro (1º/01 é feriado)
+  assert.deepEqual(F.proximoPagReal(comRec({ sal: "2.000,00", adi: "1.000,00" }), H18), { d: "2027-01-08", n: "Salário", campo: "cs", renda: "sal" });
+  // salário de dezembro anotado antes do dia 7 (caiu adiantado): no dia 05/12 o próximo já é o adiantamento
+  assert.equal(F.proximoPagReal(S, "2026-12-05").d, "2026-12-20", "rec do salário já anotado em dezembro");
+  assert.equal(F.proximoPagReal(comRec({}), "2026-12-05").d, "2026-12-07", "sem anotação, o salário do dia 7 é o próximo");
+  // renda anotada vazia ("") não conta como recebida
+  assert.equal(F.proximoPagReal(comRec({ sal: "2.000,00", adi: "  " }), H18).d, "2026-12-20");
+  // o campo do Extra a receber (férias, 13º) não é o próximo pagamento, mesmo antes do dia 20
+  const E = baseViavel({ extra: 50000, campos: baseViavel().campos.concat([{ id: "ce", n: "Férias", tipo: "dia", d: 19, renda: "extra" }]) });
+  assert.equal(F.proximoPagReal(E, H18).d, "2026-12-20");
+  // virada do ano: no dia 31/12 o próximo é 08/01/2027
+  assert.equal(F.proximoPagReal(S, "2026-12-31").d, "2027-01-08");
+  // sem campos, ou só campo sem renda ligada / só extra: null
+  assert.equal(F.proximoPagReal(baseViavel({ campos: [] }), H18), null);
+  assert.equal(F.proximoPagReal(baseViavel({ campos: [{ id: "x", n: "Sem renda", tipo: "dia", d: 20, renda: "" }, { id: "e", tipo: "dia", d: 25, renda: "extra" }] }), H18), null);
+  assert.equal(F.proximoPagReal(F.limpar({}), H18), null, "estado vazio");
+});
+
+test("livreAte: livre = ponto mais baixo até a véspera do próximo pagamento; por dia; conta atrasada sai hoje, paga não sai; planejado no dia", () => {
+  const L = F.livreAte(baseViavel(), H18);
+  assert.equal(L.pag.d, "2026-12-20"); assert.equal(L.fim, "2026-12-19"); assert.equal(L.dias, 2);
+  assert.equal(L.livre, 100000 - 15000, "Luz (venceu dia 15, não paga) sai hoje; Cartão (dia 25) fica depois do pagamento");
+  assert.equal(L.porDia, 42500); assert.equal(L.contas, 15000); assert.equal(L.saldo, 100000); assert.ok(L.plan === 0 && L.caixa === 0, "sem planejado nem caixinha (−0 aceito: −soma de lista vazia)");
+  assert.deepEqual(L.lista, [{ t: "conta", id: "luz", ym: "2026-12", n: "Luz", v: 15000, d: "2026-12-15", atrasada: true, tipo: "fixa" }]);
+  // conta paga não sai
+  const P = baseViavel({ meses: { "2026-12": { rec: { sal: "2.000,00" }, pago: { alu: true, laz: true, luz: true } } } });
+  assert.equal(F.livreAte(P, H18).livre, 100000); assert.deepEqual(F.livreAte(P, H18).lista, []);
+  // planejado sai no dia dele (dentro da janela); o de depois do pagamento fica fora
+  const Q = baseViavel({ plan: [{ id: "p1", d: "2026-12-19", v: -5000, cat: "cg-outros", obs: "presente" }, { id: "p2", d: "2026-12-28", v: -7000, cat: "cg-outros" }] });
+  const q = F.livreAte(Q, H18);
+  assert.equal(q.livre, 100000 - 15000 - 5000); assert.equal(q.plan, 5000); assert.deepEqual(q.min, { d: "2026-12-19", s: 80000 });
+  assert.deepEqual(q.lista.map(x => [x.t, x.id, x.ym, x.d, x.v, x.atrasada]), [["conta", "luz", "2026-12", "2026-12-15", 15000, true], ["plan", "p1", "2026-12", "2026-12-19", 5000, false]]);
+  assert.equal(q.lista[1].n, "Outros · presente");
+  // planejado atrasado: sai hoje e vem marcado
+  const A = baseViavel({ plan: [{ id: "p0", d: "2026-12-16", v: -2000, cat: "cg-outros" }] });
+  const a = F.livreAte(A, H18); assert.equal(a.livre, 100000 - 15000 - 2000); assert.equal(a.lista.find(x => x.id === "p0").atrasada, true);
+  // livre negativo: por dia = 0, e avisa
+  const N = F.livreAte(baseViavel({ saldo: 10000 }), H18);
+  assert.equal(N.livre, -5000); assert.equal(N.porDia, 0); assert.equal(N.negativo, true); assert.equal(N.passaLimite, false);
+  assert.equal(F.livreAte(baseViavel({ saldo: 15000 }), H18).porDia, 0, "livre exatamente zero");
+  // por dia arredonda para baixo
+  assert.equal(F.livreAte(baseViavel({ saldo: 15001 + 15000 }), H18).porDia, 7500);
+});
+
+test("livreAte: adiantamento já anotado vai até o salário de janeiro; caixinha que paga uma conta devolve no dia dela (limites)", () => {
+  const S = comRec({ sal: "2.000,00", adi: "1.000,00" }, { saldo: 200000 });
+  const L = F.livreAte(S, H18), laz7 = Math.round(30000 * 7 / 31);
+  assert.equal(L.pag.d, "2027-01-08"); assert.equal(L.fim, "2027-01-07"); assert.equal(L.dias, 21);
+  assert.equal(L.entra, 0, "o adiantamento já caiu: não entra de novo");
+  assert.equal(L.livre, 200000 - 15000 - 50000 - 80000 - laz7, "Luz hoje, Cartão 25/12, Aluguel 05/01 e Lazer de janeiro espalhado");
+  assert.equal(L.porDia, Math.floor(L.livre / 21));
+  assert.deepEqual(L.lista.map(x => [x.id, x.ym, x.d]), [["luz", "2026-12", "2026-12-15"], ["car", "2026-12", "2026-12-25"], ["alu", "2027-01", "2027-01-05"], ["laz", "2027-01", ""]],
+    "contas em ordem; conta sem dia com d vazio e no fim");
+  assert.equal(L.lista.find(x => x.id === "laz").atrasada, false);
+  // caixinha que paga o Cartão: volta no dia 25/12
+  const C = clone(S); C.caixas = [{ id: "cx1", n: "Cartão", paga: "car", ini: 20000 }];
+  const c = F.livreAte(C, H18);
+  assert.equal(c.caixa, 20000); assert.equal(c.livre, L.livre + 20000);
+  const ev = F.saldoAte(C, H18, H18, c.pag).dias.find(x => x.d === "2026-12-25").ev.find(e => e.t === "caixa");
+  assert.deepEqual([ev.v, ev.id, ev.ym], [20000, "cx1", "2026-12"]);
+  // no máximo o valor da conta
+  C.caixas[0].ini = 70000; assert.equal(F.livreAte(C, H18).caixa, 50000, "caixinha maior que a conta devolve só a conta");
+  // no máximo o saldo da caixinha (ini + guardado − resgatado)
+  C.caixas[0].ini = 0; C.movs = [{ id: "g1", d: "2026-12-17", em: 1, v: -12000, t: "caixa", txt: "Guardado", cx: "cx1" }, { id: "g2", d: "2026-12-17", em: 2, v: 2000, t: "caixa", txt: "Resgatado", cx: "cx1" }];
+  assert.equal(F.livreAte(C, H18).caixa, 10000);
+  // caixinha sem destino não conta
+  const D = clone(S); D.caixas = [{ id: "cx2", n: "Reserva", paga: "", ini: 90000 }];
+  assert.equal(F.livreAte(D, H18).caixa, 0); assert.equal(F.livreAte(D, H18).livre, L.livre);
+  // conta já paga: a caixinha não devolve nada
+  const E = clone(C); E.caixas[0].ini = 20000; E.movs = []; E.meses["2026-12"].pago.car = true;
+  assert.equal(F.livreAte(E, H18).caixa, 0);
+  // duas caixinhas para a mesma conta: somam, até o valor da conta
+  const G = clone(S); G.caixas = [{ id: "a", n: "A", paga: "car", ini: 30000 }, { id: "b", n: "B", paga: "car", ini: 30000 }];
+  assert.equal(F.livreAte(G, H18).caixa, 50000);
+});
+
+test("livreAte (comentário da lógica): o dia a dia não é descontado do livre", () => {
+  // logica.js: "O dia a dia não é descontado: o Livre é o dinheiro do dia a dia, e o 'por dia' mostra o ritmo."
+  const sem = F.livreAte(baseViavel(), H18), com = F.livreAte(baseViavel({ dia: 31000 }), H18);
+  assert.equal(com.livre, sem.livre, "com dia a dia de R$ 310/mês o livre deveria ser o mesmo (hoje sai " + (sem.livre - com.livre) + " centavos)");
+  assert.equal(com.contas, sem.contas, "o dia a dia não deveria entrar em 'contas'");
+});
+
+test("livreAte: caixinha que paga uma conta sem dia não devolve mais do que sai dessa conta até o pagamento", () => {
+  // conta sem dia de R$ 140 em dezembro: de 18 a 31 são 14 dias, só 2 (R$ 20) caem até a véspera do dia 20
+  const T = baseViavel({ fixos: [{ id: "sd", n: "Farmácia", v: 14000, venc: 0 }], meses: {} });
+  const sem = F.livreAte(T, H18);
+  assert.equal(sem.livre, 100000 - 2000);
+  const C = clone(T); C.caixas = [{ id: "cx", n: "Farmácia", paga: "sd", ini: 14000 }];
+  const com = F.livreAte(C, H18);
+  assert.ok(com.livre <= C.saldo, "com a caixinha cobrindo a conta, o livre deveria ser no máximo o saldo (R$ 1.000), veio " + com.livre);
+  assert.equal(com.caixa, 2000, "a caixinha deveria devolver só os R$ 20 da conta que caem na janela, devolveu " + com.caixa);
+});
+
+test("saldoAte: 4º parâmetro pag (dado de fora) define o fim; sem ele continua igual", () => {
+  const S = comRec({ sal: "2.000,00", adi: "1.000,00" });
+  assert.equal(F.saldoAte(S, H18).fim, "2026-12-19", "sem o 4º parâmetro: o próximo campo depois de hoje, como antes");
+  assert.equal(F.saldoAte(S, H18).pag.d, "2026-12-20");
+  const j = F.saldoAte(S, H18, H18, F.proximoPagReal(S, H18));
+  assert.equal(j.fim, "2027-01-07"); assert.equal(j.pag.d, "2027-01-08");
+  assert.equal(F.saldoAte(S, H18, H18, null).fim, "2026-12-31", "pag null = até o fim do mês");
+  assert.equal(F.saldoAte(S, H18, H18, null).pag, null);
+  assert.deepEqual(F.saldoAte(baseViavel(), H18, H18, undefined), F.saldoAte(baseViavel(), H18), "undefined = calcular como antes");
+  // eventos de conta e planejado levam id e mês (para a tela agir); "Dá para gastar?" (__teste) não leva
+  const P = baseViavel({ plan: [{ id: "p1", d: "2026-12-19", v: -5000, cat: "cg-outros" }, { id: "__teste", d: "2026-12-19", v: -100, cat: "" }] });
+  const evs = [].concat(...F.saldoAte(P, H18).dias.map(x => x.ev));
+  assert.deepEqual(evs.filter(e => e.t === "conta").map(e => [e.id, e.ym]), [["luz", "2026-12"]]);
+  assert.deepEqual(evs.filter(e => e.t === "plan").map(e => [e.id, e.ym]), [["p1", "2026-12"]]);
+  assert.equal(evs.find(e => e.t === "teste").id, undefined);
+});
+
+test("pagamentosPendentes: campo deste mês com dia chegado e renda sem anotação; extra só com valor", () => {
+  assert.deepEqual(F.pagamentosPendentes(baseViavel(), H18), [], "salário anotado; adiantamento (dia 20) ainda não chegou");
+  assert.deepEqual(F.pagamentosPendentes(comRec({}), H18), [{ campo: "cs", renda: "sal", n: "Salário", d: "2026-12-07", previsto: 200000 }]);
+  // no dia 20, os dois (em ordem de dia); o próprio dia conta
+  assert.deepEqual(F.pagamentosPendentes(comRec({}), "2026-12-20").map(p => [p.campo, p.d, p.previsto]), [["cs", "2026-12-07", 200000], ["ca", "2026-12-20", 100000]]);
+  assert.deepEqual(F.pagamentosPendentes(comRec({ sal: "2.000,00", adi: "980,00" }), "2026-12-20"), [], "anotado (mesmo com outro valor) não aparece");
+  // renda com valor zero ou campo sem renda não aparece
+  const Z = baseViavel({ renda: [{ id: "sal", n: "Salário", v: 0 }, { id: "adi", n: "Adiantamento", v: 100000 }], meses: {} });
+  assert.deepEqual(F.pagamentosPendentes(Z, "2026-12-20").map(p => p.renda), ["adi"]);
+  // extra no dia dele: só com Extra a receber > 0
+  const campos = baseViavel().campos.concat([{ id: "ce", n: "Férias", tipo: "dia", d: 10, renda: "extra" }]);
+  assert.deepEqual(F.pagamentosPendentes(baseViavel({ campos }), H18), [], "extra zerado não aparece");
+  assert.deepEqual(F.pagamentosPendentes(baseViavel({ campos, extra: 50000 }), H18), [{ campo: "ce", renda: "extra", n: "Férias", d: "2026-12-10", previsto: 50000 }]);
+  assert.deepEqual(F.pagamentosPendentes(baseViavel({ campos, extra: 50000 }), "2026-12-09"), [], "extra antes do dia dele não aparece");
+  // mês novo: o que ficou sem anotar em dezembro não aparece em janeiro antes do dia do campo
+  assert.deepEqual(F.pagamentosPendentes(comRec({}), "2027-01-07"), [], "08/01 ainda não chegou");
+  assert.equal(F.pagamentosPendentes(comRec({}), "2027-01-08")[0].d, "2027-01-08");
+  assert.deepEqual(F.pagamentosPendentes(F.limpar({}), H18), []);
+});
+
+test("registrarRenda e voltarRenda: anota no mês, soma só a diferença no saldo, fixa o valor; o extra zera; desfazer volta tudo", () => {
+  const S = comRec({ sal: "2.000,00" }), antes = clone(S);
+  const v1 = F.registrarRenda(S, H18, "adi", 61333, false);
+  assert.equal(S.meses["2026-12"].rec.adi, "613,33"); assert.equal(S.saldo, 100000 + 61333); assert.equal(S.saldoEm, H18);
+  assert.equal(S.movs.length, 1); assert.deepEqual([S.movs[0].t, S.movs[0].v, S.movs[0].d], ["renda", 61333, H18]);
+  assert.equal(S.renda.find(r => r.id === "adi").v, 100000, "sem fixar, o valor da renda não muda");
+  assert.equal(F.proximoPagReal(S, H18).d, "2027-01-08", "o adiantamento anotado sai do próximo pagamento");
+  assert.deepEqual(F.pagamentosPendentes(S, "2026-12-20"), [], "e da lista de pagamentos pendentes");
+  // registrar de novo com outro valor soma só a diferença; fixar muda a renda
+  const v2 = F.registrarRenda(S, H18, "adi", 70000, true);
+  assert.equal(S.meses["2026-12"].rec.adi, "700,00"); assert.equal(S.saldo, 100000 + 70000); assert.equal(S.movs.length, 2); assert.equal(S.movs[1].v, 70000 - 61333);
+  assert.equal(S.renda.find(r => r.id === "adi").v, 70000);
+  // corrigir para menos tira a diferença
+  const v3 = F.registrarRenda(S, H18, "adi", 65000, false); assert.equal(S.saldo, 165000); assert.equal(S.movs[2].v, -5000);
+  // mesmo valor: nenhum movimento
+  const v4 = F.registrarRenda(S, H18, "adi", 65000, false); assert.equal(v4.mov, null); assert.equal(S.movs.length, 3);
+  // desfazer em ordem inversa volta ao estado de cada passo
+  F.voltarRenda(S, v4); F.voltarRenda(S, v3);
+  assert.equal(S.saldo, 170000); assert.equal(S.meses["2026-12"].rec.adi, "700,00");
+  F.voltarRenda(S, v2);
+  assert.equal(S.saldo, 161333); assert.equal(S.meses["2026-12"].rec.adi, "613,33"); assert.equal(S.renda.find(r => r.id === "adi").v, 100000, "fixar desfeito");
+  F.voltarRenda(S, v1);
+  assert.equal(S.saldo, antes.saldo); assert.equal(S.meses["2026-12"].rec.adi, undefined, "a anotação sai do mês");
+  assert.deepEqual(S.movs, []); assert.equal(S.apagados.length, 3, "os movimentos desfeitos vão para apagados (a junção não traz de volta)");
+  assert.deepEqual(S.meses, antes.meses); assert.deepEqual(S.renda, antes.renda);
+  // renda que não existe: nada muda
+  assert.equal(F.registrarRenda(S, H18, "nao-existe", 1000), null); assert.equal(S.saldo, antes.saldo);
+  // mês sem nada anotado ainda: cria o mês
+  const M = baseViavel({ meses: {} }); F.registrarRenda(M, H18, "sal", 200000);
+  assert.deepEqual(M.meses["2026-12"].rec, { sal: "2.000,00" }); assert.equal(M.saldo, 300000);
+  // extra: zera o Extra a receber e soma no saldo
+  const E = baseViavel({ extra: 50000 }), ve = F.registrarRenda(E, H18, "extra", 48000);
+  assert.equal(E.extra, 0); assert.equal(E.saldo, 148000); assert.equal(E.movs[0].t, "renda"); assert.equal(E.saldoEm, H18);
+  F.voltarRenda(E, ve); assert.equal(E.extra, 50000); assert.equal(E.saldo, 100000); assert.deepEqual(E.movs, []); assert.ok(E.apagados.includes(ve.mov));
+  F.voltarRenda(E, null); assert.equal(E.saldo, 100000, "voltar com nada não quebra");
+});
+
+test("pularNoMes, mudarValorMes, adiarConta e voltarConta", () => {
+  const S = comRec({ sal: "2.000,00", adi: "1.000,00" }, { saldo: 200000 });
+  const L0 = F.livreAte(S, H18), antes = clone(S);
+  // pular: valor 0 e observação; some do livre e da lista
+  const a1 = F.pularNoMes(S, "2026-12", "car");
+  assert.equal(S.meses["2026-12"].val.car, 0); assert.equal(S.meses["2026-12"].obs.car, "Não vai ter este mês");
+  const L1 = F.livreAte(S, H18);
+  assert.equal(L1.livre, L0.livre + 50000); assert.ok(!L1.lista.some(x => x.id === "car"));
+  assert.ok(!F.contasAte(S, H18, L1.fim).some(x => x.id === "car"));
+  assert.equal(S.meses["2026-12"].pago.alu, true, "o resto do mês fica");
+  F.voltarConta(S, a1); assert.deepEqual(S.meses, antes.meses); assert.deepEqual(S.fixos, antes.fixos);
+  // pular num mês que ainda não existia: voltar apaga o mês criado
+  const a2 = F.pularNoMes(S, "2027-01", "alu"); assert.equal(S.meses["2027-01"].val.alu, 0);
+  assert.ok(!F.livreAte(S, H18).lista.some(x => x.id === "alu"));
+  F.voltarConta(S, a2); assert.equal(S.meses["2027-01"], undefined); assert.deepEqual(S.meses, antes.meses);
+  // mudar o valor do mês (barbeiro mais caro, conta menor); negativo vira 0
+  const a3 = F.mudarValorMes(S, "2026-12", "car", 42000);
+  assert.equal(S.meses["2026-12"].val.car, 42000); assert.equal(F.livreAte(S, H18).livre, L0.livre + 8000);
+  assert.equal(F.livreAte(S, H18).lista.find(x => x.id === "car").v, 42000);
+  F.voltarConta(S, a3); assert.deepEqual(S.meses, antes.meses);
+  const a4 = F.mudarValorMes(S, "2026-12", "car", -10); assert.equal(S.meses["2026-12"].val.car, 0); F.voltarConta(S, a4);
+  // adiar uma única: muda de mês
+  const U = baseViavel({ fixos: baseViavel().fixos.concat([{ id: "u1", n: "Dentista", v: 12000, tipo: "unica", desde: "2026-12", venc: 22, campo: "ca" }]) }), uAntes = clone(U);
+  const a5 = F.adiarConta(U, "2026-12", "u1");
+  assert.equal(U.fixos.find(f => f.id === "u1").desde, "2027-01"); assert.equal(U.fixos.length, uAntes.fixos.length, "não cria outra");
+  assert.ok(!F.fixosDoMes(U, "2026-12").some(f => f.id === "u1")); assert.ok(F.fixosDoMes(U, "2027-01").some(f => f.id === "u1"));
+  F.voltarConta(U, a5); assert.deepEqual(U.fixos, uAntes.fixos); assert.deepEqual(U.meses, uAntes.meses);
+  // adiar uma fixa: zera este mês e cria uma única no mês seguinte com o valor
+  const a6 = F.adiarConta(S, "2026-12", "car");
+  assert.equal(S.meses["2026-12"].val.car, 0); assert.equal(S.meses["2026-12"].obs.car, "Passou para janeiro/2027");
+  const nova = S.fixos[S.fixos.length - 1];
+  assert.equal(S.fixos.length, antes.fixos.length + 1);
+  assert.deepEqual([nova.tipo, nova.desde, nova.v, nova.venc, nova.campo, nova.on, nova.n], ["unica", "2027-01", 50000, 25, "ca", true, "Cartão (de dez)"]);
+  assert.notEqual(nova.id, "car");
+  const jan = F.fixosDoMes(S, "2027-01").filter(f => f.id === "car" || f.id === nova.id);
+  assert.equal(jan.length, 2, "em janeiro aparecem o Cartão de janeiro e o que passou de dezembro");
+  assert.ok(!F.fixosDoMes(S, "2027-02").some(f => f.id === nova.id), "a única não volta em fevereiro");
+  assert.equal(F.livreAte(S, H18).livre, L0.livre + 50000, "dezembro fica sem o Cartão (o de janeiro vence dia 25, depois do salário)");
+  assert.deepEqual(F.limpar(S).fixos, S.fixos, "a única criada sobrevive ao limpar");
+  F.voltarConta(S, a6);
+  assert.deepEqual(S.meses, antes.meses, "voltar restaura os meses exatamente"); assert.deepEqual(S.fixos, antes.fixos, "e a lista de despesas");
+  // variável adia pelo máximo; conta que não existe: null
+  const a7 = F.adiarConta(S, "2027-01", "laz"); assert.equal(S.fixos[S.fixos.length - 1].v, 30000); assert.equal(S.fixos[S.fixos.length - 1].desde, "2027-02");
+  F.voltarConta(S, a7); assert.deepEqual(S.fixos, antes.fixos); assert.deepEqual(S.meses, antes.meses);
+  assert.equal(F.adiarConta(S, "2026-12", "nao-existe"), null);
+  // pular uma conta já pulada e adiar: não cria única de R$ 0
+  const a8 = F.pularNoMes(S, "2026-12", "car"), n0 = S.fixos.length; F.adiarConta(S, "2026-12", "car"); assert.equal(S.fixos.length, n0);
+  F.voltarConta(S, a8); assert.deepEqual(S.meses, antes.meses); assert.deepEqual(S.fixos, antes.fixos);
+});
+
+test("caixinhas: guardar tira do saldo, tirar devolve (até o saldo dela), desfazer acerta; histórico mostra, resumo não conta; previsão soma", () => {
+  const S = baseViavel({ meses: { "2026-12": { rec: { sal: "2.000,00", adi: "1.000,00" }, pago: { alu: true, laz: true, luz: true, car: true } } } });
+  const c0 = F.calcular(S, "2026-12");
+  const c = F.novaCaixa(S, "Férias de janeiro", "", 30000);
+  assert.deepEqual([c.n, c.paga, c.ini], ["Férias de janeiro", "", 30000]); assert.ok(c.id); assert.equal(S.caixas.length, 1);
+  assert.equal(F.caixaSaldo(S, c), 30000); assert.equal(F.totalCaixas(S), 30000);
+  assert.equal(F.novaCaixa(S, "", "car", -5).ini, 0, "ini negativo vira 0"); assert.equal(S.caixas[1].n, "Caixinha"); S.caixas.pop();
+  // guardar
+  const g = F.guardarCaixa(S, H18, c.id, 10000);
+  assert.deepEqual([g.t, g.v, g.cx, g.d], ["caixa", -10000, c.id, H18]); assert.equal(S.saldo, 90000); assert.equal(S.saldoEm, H18);
+  assert.equal(F.caixaSaldo(S, c), 40000); assert.equal(F.totalCaixas(S), 40000);
+  assert.equal(F.guardarCaixa(S, H18, c.id, 0), null); assert.equal(F.guardarCaixa(S, H18, "nao-existe", 100), null); assert.equal(S.saldo, 90000);
+  // previsão: caixinha entra no fim (sem caixinhas, igual a antes); guardar não muda o fim (sai do saldo, entra na caixinha)
+  const c1 = F.calcular(S, "2026-12");
+  assert.equal(c1.pior, c0.pior + 30000, "R$ 300 de antes + R$ 100 guardados − R$ 100 do saldo"); assert.equal(c1.melhor, c0.melhor + 30000);
+  assert.deepEqual(c1.P.fin, c0.P.fin.map(v => v + 30000)); assert.deepEqual(c1.P.acc, c0.P.acc.map(v => v - 10000));
+  // histórico mostra a linha; resumo do mês não conta como entrou nem saiu
+  const h = F.historico(S); assert.equal(h.itens[0].tipo, "caixa"); assert.equal(h.itens[0].saldo, 90000);
+  S.lanc.push({ id: "l1", d: H18, v: -2500, cat: "cg-outros", obs: "", em: 1 }); S.saldo -= 2500;
+  const r = F.resumoHist(F.historico(S).itens, "2026-12");
+  assert.equal(r.saiu, 2500); assert.equal(r.entrou, 0); assert.equal(r.n, 1); assert.deepEqual(r.cats, [{ n: "Outros", v: 2500 }]);
+  // tirar: devolve, no máximo o saldo da caixinha
+  const t = F.tirarCaixa(S, H18, c.id, 100000);
+  assert.equal(t.v, 40000); assert.equal(t.t, "caixa"); assert.equal(S.saldo, 87500 + 40000); assert.equal(F.caixaSaldo(S, c), 0);
+  assert.equal(F.tirarCaixa(S, H18, c.id, 100), null, "caixinha vazia"); assert.equal(F.tirarCaixa(S, H18, "nao-existe", 100), null);
+  assert.equal(F.resumoHist(F.historico(S).itens, "2026-12").entrou, 0, "resgate não é receita");
+  // desfazer: tira o movimento, acerta o saldo e guarda o id em apagados
+  assert.equal(F.desfazerMov(S, t.id), true); assert.equal(S.saldo, 87500); assert.equal(F.caixaSaldo(S, c), 40000); assert.ok(S.apagados.includes(t.id));
+  assert.equal(F.desfazerMov(S, g.id), true); assert.equal(S.saldo, 97500); assert.equal(F.caixaSaldo(S, c), 30000);
+  assert.equal(F.desfazerMov(S, "l1"), true, "também desfaz lançamento"); assert.equal(S.saldo, 100000); assert.deepEqual(S.lanc, []);
+  assert.equal(F.desfazerMov(S, "nao-existe"), false); assert.equal(S.saldo, 100000);
+  // várias caixinhas somam
+  F.novaCaixa(S, "Reserva", "", 5000); assert.equal(F.totalCaixas(S), 35000);
+  assert.equal(F.totalCaixas(F.limpar({})), 0); assert.equal(F.caixaSaldo(S, null), 0);
+  // estado sem caixinhas (formato antigo): previsão igual a antes
+  const V = clone(baseViavel()); delete V.caixas;
+  assert.deepEqual(F.calcular(V, "2026-12"), F.calcular(baseViavel(), "2026-12"));
+});
+
+test("conferir com o banco: a diferença vira lançamentos nas categorias (até a diferença), o resto vira ajuste; voltar desfaz", () => {
+  const S = baseViavel({ saldoEm: "2026-12-15" }), antes = clone(S);
+  // banco R$ 80 a menos; partes somam mais que a diferença: a segunda é cortada
+  const v1 = F.aplicarConferencia(S, H18, 92000, [{ cat: "cg-alim", v: 5000 }, { cat: "cg-transp", v: 10000 }, { cat: "cg-lazer", v: 1000 }]);
+  assert.equal(S.saldo, 92000); assert.equal(S.saldoEm, H18);
+  assert.deepEqual(S.lanc.map(l => [l.cat, l.v, l.d, l.obs]), [["cg-alim", -5000, H18, "Conferido com o banco"], ["cg-transp", -3000, H18, "Conferido com o banco"]]);
+  assert.deepEqual(S.movs, [], "sem resto, sem ajuste"); assert.equal(v1.ids.length, 2);
+  F.voltarConferencia(S, v1);
+  assert.equal(S.saldo, 100000); assert.equal(S.saldoEm, "2026-12-15"); assert.deepEqual(S.lanc, []); assert.deepEqual(S.apagados.slice().sort(), v1.ids.slice().sort());
+  // partes menores que a diferença: o resto vira ajuste; parte sem categoria ou zero é ignorada
+  const v2 = F.aplicarConferencia(S, H18, 92000, [{ cat: "cg-alim", v: 3000 }, { cat: "", v: 2000 }, { cat: "cg-merc", v: 0 }]);
+  assert.deepEqual(S.lanc.map(l => [l.cat, l.v]), [["cg-alim", -3000]]);
+  assert.deepEqual(S.movs.map(m => [m.t, m.v, m.txt]), [["ajuste", -5000, "Conferido com o banco"]]);
+  assert.equal(S.saldo, 92000); assert.equal(F.historico(S).inicio.saldo, 100000, "o histórico bate: começa no saldo de antes");
+  F.voltarConferencia(S, v2); assert.equal(S.saldo, 100000); assert.deepEqual(S.movs, []); assert.deepEqual(S.lanc, []);
+  // banco a mais: lançamento positivo; sem partes: tudo ajuste positivo
+  const v3 = F.aplicarConferencia(S, H18, 105000, [{ cat: "cr-outros", v: 3000 }]);
+  assert.deepEqual(S.lanc.map(l => [l.cat, l.v]), [["cr-outros", 3000]]); assert.deepEqual(S.movs.map(m => [m.t, m.v]), [["ajuste", 2000]]); assert.equal(S.saldo, 105000);
+  F.voltarConferencia(S, v3);
+  const v4 = F.aplicarConferencia(S, H18, 101000); assert.deepEqual(S.movs.map(m => m.v), [1000]); assert.deepEqual(S.lanc, []);
+  F.voltarConferencia(S, v4);
+  // bateu: nada criado
+  const v5 = F.aplicarConferencia(S, H18, 100000, [{ cat: "cg-alim", v: 500 }]);
+  assert.deepEqual(v5.ids, []); assert.deepEqual(S.lanc, []); assert.deepEqual(S.movs, []); assert.equal(S.saldoEm, H18, "conferido hoje");
+  F.voltarConferencia(S, v5); F.voltarConferencia(S, null);
+  assert.equal(S.saldo, antes.saldo); assert.equal(S.saldoEm, antes.saldoEm); assert.deepEqual(S.lanc, antes.lanc); assert.deepEqual(S.movs, antes.movs);
+  // o voltado não volta pela junção (ids em apagados)
+  const M = F.limpar(F.mesclar(F.limpar(S), F.limpar(S))); assert.deepEqual(M.lanc, []);
+});
+
+test("marcarChave: saldo conferido conta como digitado, mesmo com lançamentos junto", () => {
+  const S = baseMud(), foto = F.fotoMud(S);
+  F.aplicarConferencia(S, "2026-12-14", 90000, [{ cat: "cg-lazer", v: 4000 }]);
+  F.marcarMud(S, foto, dia(14));
+  assert.equal(S.mud.saldo, dia(10), "marcarMud sozinho não marca o saldo (mudou junto com lançamentos)");
+  const outras = clone(S.mud);
+  F.marcarChave(S, "saldo");
+  assert.equal(S.mud.saldo, dia(14)); assert.equal(S.mud.saldo, S.atualizado); assert.equal(S.mud["*"], S.atualizado);
+  F.MUD_CHAVES.filter(k => k !== "saldo").forEach(k => assert.equal(S.mud[k], outras[k], k + " não muda"));
+  // na junção, o saldo conferido ganha de um aparelho que só lançou depois, e o lançamento dele entra pela diferença
+  const B = mexe(baseMud(), dia(15), X => { X.lanc.push({ id: "b1", d: "2026-12-15", v: -1000, cat: "cg-lazer", obs: "", em: dia(15) }); X.saldo -= 1000; });
+  for (const M of [F.limpar(F.mesclar(S, B)), F.limpar(F.mesclar(B, S))]) {
+    assert.equal(M.saldo, 90000 - 1000); assert.equal(M.saldoEm, "2026-12-14"); assert.equal(M.lanc.length, 3);
+  }
+});
+
+test("gastoCats: verba do mês de hoje (cenário deste mês), gasto lançado no mês, planejado até o mês, falta e passou", () => {
+  const S = F.limpar({ cen: "previsto", renda: [{ id: "r", n: "Salário", v: 300000 }],
+    fixos: [{ id: "alu", n: "Aluguel", v: 100000 }, { id: "nova", n: "Curso", v: 50000, desde: "2027-01" }],
+    cats: [{ id: "cg-lazer", n: "Lazer", tipo: "gasto" }, { id: "cg-merc", n: "Mercado", tipo: "gasto" }, { id: "cg-inv", n: "Investir", tipo: "gasto" }, { id: "cg-outros", n: "Outros", tipo: "gasto" }],
+    verba: [{ id: "cg-lazer", modo: "valor", v: 20000 }, { id: "cg-merc", modo: "valor", v: 40000 }, { id: "cg-inv", modo: "pct", v: 10 }],
+    lanc: [{ id: "a", d: "2026-12-02", v: -5000, cat: "cg-lazer" }, { id: "b", d: "2026-11-30", v: -9999, cat: "cg-lazer" }, { id: "c", d: "2026-12-10", v: -45000, cat: "cg-merc" },
+      { id: "d", d: "2026-12-11", v: 1000, cat: "cg-merc" }, { id: "e", d: "2026-12-12", v: -7000, cat: "cg-outros" }],
+    plan: [{ id: "p", d: "2026-12-27", v: -3000, cat: "cg-lazer" }, { id: "q", d: "2026-11-28", v: -1000, cat: "cg-lazer" }, { id: "r", d: "2027-01-03", v: -8000, cat: "cg-lazer" }] });
+  const g = F.gastoCats(S, H18), [laz, merc, inv] = g.itens;
+  assert.deepEqual(laz, { id: "cg-lazer", n: "Lazer", verba: 20000, gasto: 5000, plan: 4000, falta: 11000, passou: 0 }, "lançado de novembro fica fora; planejado atrasado conta, o de janeiro não");
+  assert.deepEqual([merc.gasto, merc.plan, merc.falta, merc.passou], [44000, 0, 0, 4000], "receita na categoria desconta o gasto");
+  // % pelo cenário de dezembro (sem o Curso que começa em janeiro)
+  const livreDez = F.cenario(S, S.cen, "2026-12").livre;
+  assert.equal(livreDez, 200000); assert.notEqual(F.cenario(S, S.cen, "2027-01").livre, livreDez);
+  assert.equal(inv.verba, 20000); assert.equal(inv.falta, 20000);
+  assert.equal(g.somaFalta, 11000 + 0 + 20000);
+  assert.equal(g.itens.length, 3, "categoria sem verba não entra");
+  assert.deepEqual(F.gastoCats(F.limpar({}), H18), { itens: [], somaFalta: 0 });
+  // virada do mês: em 01/01 só contam os lançamentos de janeiro (os planejados de dezembro ainda abertos contam como atrasados)
+  const j = F.gastoCats(S, "2027-01-01").itens[0];
+  assert.deepEqual([j.gasto, j.plan], [0, 3000 + 1000 + 8000]);
+});
+
+test("dados: caixinhas e movimentos de caixinha sobrevivem ao limpar; t desconhecido vira ajuste sem cx; caixas está no mud", () => {
+  const x = { saldo: 1000, caixas: [{ id: "cx1", n: "Férias", paga: "car", ini: 20000, em: 1796955000000 }, { id: "cx2", n: "Reserva", ini: -50, extra: "lixo" }, "lixo", null],
+    movs: [{ id: "m1", d: "2026-12-18", em: 5, v: -5000, t: "caixa", txt: "Guardado · Férias", cx: "cx1" }, { id: "m2", d: "2026-12-18", em: 6, v: 300, t: "qualquer", txt: "?", cx: "cx1" },
+      { id: "m3", d: "2026-12-18", em: 7, v: -200, t: "ajuste", txt: "Saldo corrigido", cx: "cx9" }] };
+  const o = F.limpar(x);
+  assert.deepEqual(o.caixas, [{ id: "cx1", n: "Férias", paga: "car", ini: 20000, em: 1796955000000 }, { id: "cx2", n: "Reserva", paga: "", ini: 0, em: 0 }]);
+  assert.deepEqual(o.movs[0], x.movs[0], "mov de caixinha fica inteiro, com cx");
+  assert.deepEqual(o.movs[1], { id: "m2", d: "2026-12-18", em: 6, v: 300, t: "ajuste", txt: "?" }, "t desconhecido vira ajuste e não leva cx");
+  assert.equal(o.movs[2].cx, undefined, "só mov de caixinha guarda cx");
+  assert.deepEqual(F.limpar(clone(o)), o, "limpar de novo não muda nada");
+  assert.deepEqual(F.limpar({ tipo: "atlas-financeiro", dados: clone(o) }), o, "no arquivo exportado");
+  assert.deepEqual(F.limpar({ saldo: 1 }).caixas, [], "formato antigo sem caixinhas");
+  assert.deepEqual(F.padrao().caixas, []);
+  assert.equal(F.caixaSaldo(o, o.caixas[0]), 25000);
+  assert.ok(F.MUD_CHAVES.includes("caixas"));
+  const foto = F.fotoMud(o); F.novaCaixa(o, "Nova", "", 0); F.marcarMud(o, foto, 999);
+  assert.equal(o.mud.caixas, 999, "criar caixinha marca 'caixas'"); assert.equal(o.mud.saldo, 0, "e não marca o saldo");
+});
+
+test("junção: caixinha criada num aparelho entra; o guardado conta uma vez no saldo; juntar de novo não muda nada", () => {
+  const ids = S => S.movs.map(m => m.id).sort();
+  // A cria a caixinha e guarda R$ 100; B (mais recente) só lança um gasto
+  let cxId, gId;
+  const A = mexe(baseMud(), dia(12), S => { const c = F.novaCaixa(S, "Férias", "", 0); cxId = c.id; gId = F.guardarCaixa(S, "2026-12-12", c.id, 10000).id; });
+  const B = mexe(baseMud(), dia(13), S => { S.lanc.push({ id: "b1", d: "2026-12-13", v: -1500, cat: "cg-lazer", obs: "", em: dia(13) }); S.saldo -= 1500; });
+  assert.equal(A.mud.caixas, dia(12)); assert.equal(A.mud.saldo, dia(10), "guardar não conta como saldo digitado");
+  for (const [M, ordem] of [[F.limpar(F.mesclar(A, B)), "(A, B)"], [F.limpar(F.mesclar(B, A)), "(B, A)"]]) {
+    assert.deepEqual(M.caixas.map(c => c.id), [cxId], ordem + ": caixinha de A");
+    assert.deepEqual(ids(M), [gId], ordem + ": movimento de caixinha");
+    assert.equal(M.movs[0].cx, cxId, ordem + ": com cx");
+    assert.equal(M.saldo, 100000 - 10000 - 1500, ordem + ": guardado e gasto saem uma vez");
+    assert.equal(F.caixaSaldo(M, M.caixas[0]), 10000, ordem);
+    assert.equal(M.saldo + F.totalCaixas(M), 100000 - 1500, ordem + ": nenhum dinheiro some");
+    assert.deepEqual(F.limpar(F.mesclar(M, A)), M, ordem + ": de novo com A");
+    assert.deepEqual(F.limpar(F.mesclar(M, B)), M, ordem + ": de novo com B");
+  }
+  // os dois já com o mesmo movimento (sincronizados): não conta duas vezes
+  const M = F.limpar(F.mesclar(A, B)), B2 = mexe(clone(M), dia(14), S => { S.juros = 9; });
+  assert.equal(F.limpar(F.mesclar(M, B2)).saldo, M.saldo);
+  // desfeito num aparelho (vai para apagados) continua desfeito e o dinheiro volta
+  const A2 = mexe(clone(M), dia(15), S => { F.desfazerMov(S, gId); });
+  for (const X of [F.limpar(F.mesclar(A2, B2)), F.limpar(F.mesclar(B2, A2))]) {
+    assert.deepEqual(X.movs, []); assert.equal(X.saldo, 100000 - 1500); assert.equal(F.caixaSaldo(X, X.caixas[0]), 0);
+  }
+});
