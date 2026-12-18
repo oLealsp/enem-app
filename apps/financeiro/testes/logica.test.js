@@ -588,3 +588,292 @@ test("verba sugerida em categorias: usa a categoria de mesmo nome, mantém o id 
   const S2 = F.limpar(Object.assign({}, S, { verba: r.verba, cats: r.cats }));
   assert.equal(S2.verba.length, 5); assert.equal(S2.compras[0].cat, "v-ap");
 });
+
+/* ---------- junção parte por parte (mud), bug de 13/12/2026 ----------
+   Um navegador com dados de antes de 07/12 salvou uma lição da trilha (o que mexe no "atualizado") antes de sincronizar,
+   e a junção ficou com o arquivo inteiro dele, desfazendo o fechamento de domingo. Tudo fictício. */
+const dia = (d, h) => Date.UTC(2026, 11, d, h || 12);
+const cl = x => JSON.parse(JSON.stringify(x));
+// aparelho velho: formato de antes de 07/12 (sem campos, sem venc/campo nas despesas, sem mud, sem categorias)
+const velho07 = () => ({ atualizado: dia(5), saldo: 50000, saldoEm: "2026-12-05", renda: [{ id: "r1", n: "Salário", v: 200000 }],
+  fixos: [{ id: "alu", n: "Aluguel", v: 80000, on: true, nota: "", desde: "" }],
+  pend: [{ id: "p1", n: "Empréstimo", v: 10000, pago: false, nota: "" }],
+  meses: { "2026-12": { rec: {}, pago: {} } }, extrato: [{ d: "2026-12-04", n: "Mercado da esquina", v: -5000, c: "outros" }] });
+// remoto depois do fechamento de domingo, editado fora do app (sem mud, ou com mud de uma gravação antiga do app)
+const remoto13 = mud => Object.assign({ atualizado: dia(13, 18), saldo: 32000, saldoEm: "2026-12-13", renda: [{ id: "r1", n: "Salário", v: 200000 }],
+  fixos: [{ id: "alu", n: "Aluguel", v: 80000, on: true, nota: "Salário (5º dia útil) · dia 10", desde: "", tipo: "fixa", max: 0, venc: 10, ate: "", parc: 0, campo: "cs" },
+    { id: "luz", n: "Luz", v: 12000, on: true, nota: "Adiantamento (dia 20) · dia 25", desde: "", tipo: "fixa", max: 0, venc: 25, ate: "", parc: 0, campo: "ca" }],
+  campos: [{ id: "cs", n: "Salário", tipo: "util", d: 5, renda: "r1" }, { id: "ca", n: "Adiantamento", tipo: "dia", d: 20, renda: "" }],
+  pend: [{ id: "p1", n: "Empréstimo", v: 10000, pago: true, nota: "" }, { id: "p2", n: "Amigo", v: 4000, pago: false, nota: "" }],
+  conf: [{ id: "c1", t: "Pix de R$ 20 a identificar", ok: false }],
+  verba: [{ id: "cg-lazer", n: "Lazer", modo: "valor", v: 20000, compra: false }],
+  cats: [{ id: "cg-merc", n: "Mercado", tipo: "gasto", desp: "" }, { id: "cg-lazer", n: "Lazer", tipo: "gasto", desp: "" }, { id: "cr-extra", n: "Salário extra", tipo: "receita", desp: "" }],
+  meses: { "2026-12": { rec: { r1: "2.000,00" }, pago: { alu: true } } },
+  extrato: [{ d: "2026-12-04", n: "Mercado da esquina", v: -5000, c: "mercado" }, { d: "2026-12-12", n: "Padaria", v: -1500, c: "comida" }],
+  lanc: [{ id: "l1", d: "2026-12-11", v: -2500, cat: "cg-lazer", obs: "", em: dia(11) }] }, mud === undefined ? {} : { mud });
+const fechamentoFicou = (M, msg) => {
+  const R = F.limpar(remoto13());
+  assert.equal(M.saldo, 32000, msg + ": saldo do fechamento"); assert.equal(M.saldoEm, "2026-12-13", msg + ": saldoEm");
+  for (const k of ["campos", "fixos", "pend", "verba", "cats", "conf"]) assert.deepEqual(M[k], R[k], msg + ": " + k + " do fechamento");
+  assert.equal(M.meses["2026-12"].pago.alu, true, msg + ": conta paga no fechamento"); assert.equal(M.meses["2026-12"].rec.r1, "2.000,00", msg + ": renda recebida");
+  assert.equal(M.extrato.find(x => x.n === "Mercado da esquina").c, "mercado", msg + ": categoria do extrato corrigida no fechamento");
+  assert.equal(M.extrato.length, 2, msg + ": extrato sem linha repetida");
+  assert.deepEqual(M.lanc.map(l => l.id), ["l1"], msg + ": lançamento que já estava no remoto");
+};
+
+test("bug de 13/12: aparelho velho que só fez uma lição da trilha não desfaz o fechamento de domingo (remoto sem mud ou com '*' antigo)", () => {
+  for (const mud of [undefined, { "*": dia(11), saldo: dia(11), fixos: dia(11), campos: dia(11) }]) {
+    const tipo = mud ? "remoto com mud antigo" : "remoto sem mud";
+    const V = F.limpar(velho07()), foto = F.fotoMud(V);
+    assert.equal(V.mud["*"], dia(5)); assert.equal(V.mud.fixos, dia(5), "formato antigo: tudo conta como mexido no atualizado dele");
+    V.trilha.feitas.m1e1 = "2026-12-14"; F.marcarMud(V, foto, dia(14));
+    assert.ok(V.atualizado > remoto13().atualizado, "o aparelho velho é o mais recente (era assim que o bug acontecia)");
+    assert.equal(V.mud.saldo, dia(5)); assert.equal(V.mud.fixos, dia(5), "a lição não marca saldo nem despesas");
+    // como a sincronização chama: mesclar(local, remoto cru); e a ordem trocada
+    for (const [M, ordem] of [[F.limpar(F.mesclar(V, remoto13(mud))), "(aparelho, remoto)"], [F.limpar(F.mesclar(remoto13(mud), V)), "(remoto, aparelho)"],
+      [F.limpar(F.mesclar(V, F.limpar(remoto13(mud)))), "(aparelho, remoto validado)"]]) {
+      const msg = tipo + " " + ordem;
+      fechamentoFicou(M, msg);
+      assert.deepEqual(M.trilha.feitas, { m1e1: "2026-12-14" }, msg + ": a lição do aparelho fica");
+      assert.equal(M.atualizado, dia(14)); assert.equal(M.mud["*"], M.atualizado, msg + ": '*' = atualizado");
+      assert.equal(M.mud.fixos, dia(13, 18), msg + ": mud fica com o maior de cada parte");
+      // juntar de novo com qualquer um dos dois não muda nada
+      assert.deepEqual(F.limpar(F.mesclar(M, V)), M, msg + ": de novo com o aparelho");
+      assert.deepEqual(F.limpar(F.mesclar(M, remoto13(mud))), M, msg + ": de novo com o remoto");
+    }
+  }
+});
+
+test("bug de 13/12: lançamento feito no aparelho velho entra pela diferença no saldo do fechamento", () => {
+  const V = F.limpar(velho07()), foto = F.fotoMud(V);
+  V.lanc.push({ id: "l9", d: "2026-12-14", v: -3000, cat: "cg-merc", obs: "pão", em: dia(14) }); V.saldo -= 3000; V.saldoEm = "2026-12-14";
+  F.marcarMud(V, foto, dia(14));
+  assert.equal(V.mud.saldo, dia(5), "saldo que mudou junto com um lançamento não conta como digitado");
+  for (const M of [F.limpar(F.mesclar(V, remoto13())), F.limpar(F.mesclar(remoto13(), V))]) {
+    assert.equal(M.saldo, 32000 - 3000, "saldo do fechamento − o lançamento novo");
+    assert.equal(M.saldoEm, "2026-12-13");
+    assert.deepEqual(M.lanc.map(l => l.id).sort(), ["l1", "l9"], "l1 (já no saldo do remoto) não conta duas vezes");
+    assert.deepEqual(M.fixos, F.limpar(remoto13()).fixos);
+    assert.equal(F.limpar(F.mesclar(M, remoto13())).saldo, M.saldo, "juntar de novo não desconta outra vez");
+    assert.equal(F.limpar(F.mesclar(M, V)).saldo, M.saldo);
+  }
+});
+
+// base sincronizada nos dois aparelhos, já no formato novo
+const baseMud = () => {
+  const S = F.limpar({ saldo: 100000, saldoEm: "2026-12-10", extra: 0, juros: 7, renda: [{ id: "r1", n: "Salário", v: 200000 }],
+    fixos: [{ id: "alu", n: "Aluguel", v: 80000 }], verba: [{ id: "cg-lazer", n: "Lazer", modo: "valor", v: 10000 }],
+    meses: { "2026-12": { rec: {}, pago: { alu: true }, val: {}, obs: { alu: "pago no pix" } } },
+    extrato: [{ d: "2026-12-04", n: "Mercado da esquina", v: -5000, c: "outros" }],
+    lanc: [{ id: "x", d: "2026-12-09", v: -2000, cat: "cg-lazer", obs: "", em: dia(9) }] });
+  F.marcarTudo(S, dia(10)); return S;
+};
+const mexe = (S, agora, f) => { const foto = F.fotoMud(S); f(S); F.marcarMud(S, foto, agora); return S; };
+
+test("saldo digitado à mão por último ganha; lançamento só do outro entra pela diferença; apagado só no outro sai", () => {
+  // B digita o saldo do banco no dia 13 (e o app grava o ajuste ao sair do campo)
+  const B = mexe(baseMud(), dia(13), S => { S.saldo = 70000; S.saldoEm = "2026-12-13"; });
+  mexe(B, dia(13) + 1, S => { S.movs.push({ id: "aj", d: "2026-12-13", em: dia(13), v: -30000, t: "ajuste", txt: "Saldo corrigido à mão" }); });
+  assert.equal(B.mud.saldo, dia(13), "o ajuste gravado depois não desmarca o saldo digitado");
+  // A, mais recente no arquivo, lança um gasto e apaga "x" (devolve ao saldo), sem digitar saldo
+  const A = mexe(baseMud(), dia(14), S => {
+    S.lanc.push({ id: "a1", d: "2026-12-14", v: -3000, cat: "cg-lazer", obs: "", em: dia(14) }); S.saldo -= 3000;
+    S.lanc = S.lanc.filter(l => l.id !== "x"); S.saldo += 2000; S.apagados.push("x");
+  });
+  assert.equal(A.mud.saldo, dia(10)); assert.ok(A.atualizado > B.atualizado);
+  for (const M of [F.limpar(F.mesclar(A, B)), F.limpar(F.mesclar(B, A))]) {
+    assert.equal(M.saldo, 70000 - 3000 + 2000, "saldo digitado em B + gasto só de A + o apagado só em A volta");
+    assert.equal(M.saldoEm, "2026-12-13");
+    assert.deepEqual(M.lanc.map(l => l.id), ["a1"]); assert.deepEqual(M.movs.map(m => m.id), ["aj"]); assert.ok(M.apagados.includes("x"));
+    assert.equal(M.mud.saldo, dia(13));
+    assert.equal(F.limpar(F.mesclar(M, A)).saldo, M.saldo, "juntar de novo não muda o saldo"); assert.equal(F.limpar(F.mesclar(M, B)).saldo, M.saldo);
+  }
+});
+
+test("cada parte vem de quem mexeu nela por último: A muda despesas, B muda verba, os dois ficam", () => {
+  const A = mexe(baseMud(), dia(11), S => { S.juros = 8; });
+  mexe(A, dia(15), S => { S.fixos.push({ id: "luz", n: "Luz", v: 12000, on: true, nota: "", desde: "", tipo: "fixa", max: 0, venc: 25, ate: "", parc: 0, campo: "" }); S.meses["2026-12"].obs.alu = "pago em dinheiro"; S.meses["2026-12"].pago.luz = true; });
+  const B = mexe(baseMud(), dia(12), S => { S.verba[0].v = 25000; S.juros = 9; S.meses["2026-12"].obs.alu = "pago no cartão"; S.extrato[0].c = "mercado"; });
+  assert.ok(A.atualizado > B.atualizado, "A é o mais recente no arquivo inteiro");
+  for (const M of [F.limpar(F.mesclar(A, B)), F.limpar(F.mesclar(B, A))]) {
+    assert.deepEqual(M.fixos.map(f => f.id), ["alu", "luz"], "despesa nova de A");
+    assert.equal(M.verba[0].v, 25000, "verba de B");
+    assert.equal(M.juros, 9, "juros: B mexeu depois de A (dia 12 > dia 11), mesmo com A mais recente no arquivo");
+    assert.equal(M.meses["2026-12"].obs.alu, "pago em dinheiro", "no mês, o que diverge fica com quem mexeu por último (A, dia 15)");
+    assert.equal(M.meses["2026-12"].pago.luz, true); assert.equal(M.meses["2026-12"].pago.alu, true, "pagamentos marcados se somam");
+    assert.equal(M.extrato.length, 1); assert.equal(M.extrato[0].c, "mercado", "categoria do extrato de B (só B mexeu no extrato)");
+    assert.equal(M.mud.fixos, dia(15)); assert.equal(M.mud.verba, dia(12)); assert.equal(M.mud.juros, dia(12)); assert.equal(M.mud["*"], dia(15));
+    assert.equal(M.saldo, 100000);
+  }
+});
+
+test("marcarMud: marca só o que mudou; saldo só quando digitado; '*' = atualizado", () => {
+  const S = baseMud(), cheio = k => F.MUD_CHAVES.filter(x => x !== k).every(x => S.mud[x] === dia(10));
+  let foto = F.fotoMud(S);
+  // nada mudou: só o "*" e o atualizado andam
+  foto = F.marcarMud(S, foto, dia(11)); assert.ok(cheio(null)); assert.equal(S.mud["*"], dia(11)); assert.equal(S.atualizado, dia(11));
+  // saldo digitado
+  S.saldo = 90000; foto = F.marcarMud(S, foto, dia(12));
+  assert.equal(S.mud.saldo, dia(12)); assert.ok(cheio("saldo")); assert.equal(S.mud["*"], S.atualizado);
+  assert.deepEqual(foto, F.fotoMud(S), "devolve a foto nova");
+  // só o dia do saldo mudou: conta como digitado também
+  S.saldoEm = "2026-12-13"; foto = F.marcarMud(S, foto, dia(13)); assert.equal(S.mud.saldo, dia(13));
+  // lançamento mexe no saldo pela diferença: não marca o saldo
+  S.lanc.push({ id: "n1", d: "2026-12-14", v: -1000, cat: "", obs: "", em: dia(14) }); S.saldo -= 1000; S.saldoEm = "2026-12-14";
+  foto = F.marcarMud(S, foto, dia(14)); assert.equal(S.mud.saldo, dia(13)); assert.equal(S.mud["*"], dia(14));
+  // conta paga (movimento + mês): marca o mês, não o saldo
+  S.movs.push({ id: "m1", d: "2026-12-15", em: dia(15), v: -12000, t: "conta", txt: "Luz paga" }); S.saldo -= 12000; S.meses["2026-12"].pago.luz = true;
+  foto = F.marcarMud(S, foto, dia(15)); assert.equal(S.mud.saldo, dia(13)); assert.equal(S.mud.meses, dia(15));
+  // só despesas
+  S.fixos[0].v = 85000; foto = F.marcarMud(S, foto, dia(16)); assert.equal(S.mud.fixos, dia(16)); assert.equal(S.mud.verba, dia(10)); assert.equal(S.mud.cats, dia(10));
+  // a trilha não é parte marcada (junta pelo mesclarTrilha), mas anda o "*"
+  S.trilha.feitas.m1e1 = "2026-12-17"; F.marcarMud(S, foto, dia(17)); assert.equal(S.mud["*"], dia(17)); assert.equal(S.mud.fixos, dia(16));
+  // arquivo de formato antigo (sem mud): o que não mudou fica no atualizado dele
+  const V = F.limpar(velho07()), fV = F.fotoMud(V); V.cats = V.cats.slice(0, 3); F.marcarMud(V, fV, dia(14));
+  assert.equal(V.mud.cats, dia(14)); assert.equal(V.mud.fixos, dia(5)); assert.equal(V.mud["*"], dia(14));
+});
+
+test("marcarTudo e limpar: tudo marcado agora; formato antigo vira tudo = atualizado; limpar de novo não muda nada", () => {
+  const S = F.limpar(velho07()); F.marcarTudo(S, dia(16));
+  assert.ok(F.MUD_CHAVES.every(k => S.mud[k] === dia(16))); assert.equal(S.mud["*"], dia(16)); assert.equal(S.atualizado, dia(16));
+  // formato antigo sem mud
+  const o = F.limpar(velho07());
+  assert.deepEqual(Object.keys(o.mud).sort(), F.MUD_CHAVES.concat("*").sort());
+  assert.ok(F.MUD_CHAVES.every(k => o.mud[k] === dia(5))); assert.equal(o.mud["*"], dia(5));
+  assert.deepEqual(F.limpar({}).mud["*"], 0);
+  // editado fora do app ("*" diferente do atualizado): tudo pelo menos no atualizado, sem perder o que já era mais novo
+  const ext = F.limpar(Object.assign(velho07(), { mud: { "*": dia(1), fixos: dia(20), verba: "lixo", cats: -5, juros: NaN } }));
+  assert.equal(ext.mud.fixos, dia(20)); assert.equal(ext.mud.verba, dia(5)); assert.equal(ext.mud.cats, dia(5)); assert.equal(ext.mud.juros, dia(5)); assert.equal(ext.mud["*"], dia(5));
+  // formato novo: guarda como está
+  const nv = cl(baseMud()); nv.mud.fixos = dia(12); nv.mud.saldo = dia(11);
+  assert.deepEqual(F.limpar(nv).mud, nv.mud);
+  // dentro do arquivo exportado
+  assert.deepEqual(F.limpar({ tipo: "atlas-financeiro", dados: nv }).mud, nv.mud);
+  // idempotente em todos os formatos (inclusive pelo JSON, como fica no localStorage)
+  for (const x of [velho07(), remoto13(), remoto13({ "*": dia(11), saldo: dia(11) }), nv, S, F.limpar(F.mesclar(F.limpar(velho07()), remoto13()))]) {
+    const a = F.limpar(x); assert.deepEqual(F.limpar(cl(a)), a); assert.deepEqual(F.limpar(a), a); assert.equal(a.mud["*"], a.atualizado);
+  }
+});
+
+test("junção sem mud nos dois (formato antigo): continua como antes, o mais recente ganha e o saldo acerta pela diferença", () => {
+  const a = F.limpar({ atualizado: 5, saldo: 100, extra: 1000, fixos: [{ id: "f1", n: "Velha", v: 100 }], verba: [{ id: "cg-lazer", n: "Lazer", modo: "valor", v: 1 }], extrato: [{ d: "2026-10-01", n: "a", v: -1, c: "x" }] });
+  const b = F.limpar({ atualizado: 9, saldo: 500, extra: 2000, fixos: [{ id: "f2", n: "Nova", v: 200 }], verba: [], extrato: [{ d: "2026-10-01", n: "a", v: -1, c: "y" }] });
+  for (const m of [F.mesclar(a, b), F.mesclar(b, a)]) {
+    assert.equal(m.saldo, 500); assert.equal(m.extra, 2000); assert.deepEqual(m.fixos.map(f => f.id), ["f2"]); assert.deepEqual(m.verba, [], "lista vazia do mais recente fica vazia");
+    assert.equal(m.extrato.length, 1); assert.equal(m.extrato[0].c, "y", "extrato: no que diverge, o mais recente");
+    assert.equal(m.atualizado, 9); assert.ok(F.MUD_CHAVES.every(k => m.mud[k] === 9)); assert.equal(m.mud["*"], 9);
+  }
+  // lançamentos dos dois lados, sem mud (o atualizado mexido direto, como no app antigo)
+  const A = base(), B = base();
+  delete A.mud; delete B.mud;
+  A.lanc.push({ id: "x", d: "2026-12-10", v: -3000, cat: "c1", obs: "", em: 1 }); A.saldo -= 3000; A.atualizado = 10;
+  B.lanc.push({ id: "y", d: "2026-12-10", v: -2000, cat: "c3", obs: "", em: 2 }); B.saldo -= 2000; B.atualizado = 20;
+  B.movs.push({ id: "m", d: "2026-12-10", em: 3, v: -80000, t: "conta", txt: "Aluguel paga" }); B.saldo -= 80000;
+  assert.equal(F.limpar(F.mesclar(A, B)).saldo, 100000 - 3000 - 2000 - 80000);
+  assert.equal(F.limpar(F.mesclar(B, A)).saldo, 100000 - 3000 - 2000 - 80000);
+});
+
+/* ---------- achados do guardião dos dados (17/12/2026) ---------- */
+// aparelho velho sem o mês atual: só o mês passado, com valores velhos (formato novo, gravado no dia 5)
+const r1 = { id: "r1", n: "Salário", v: 200000 }, aluF = { id: "alu", n: "Aluguel", v: 80000 };
+const velhoSemMes = () => { const S = F.limpar({ saldo: 50000, saldoEm: "2026-12-05", renda: [r1], fixos: [aluF],
+  meses: { "2026-11": { rec: { r1: "1.900,00" }, pago: { alu: true }, val: { alu: 75000 }, obs: { alu: "anotação velha" } } } });
+  F.marcarTudo(S, dia(5)); return S; };
+// remoto do fechamento: corrigiu o mês passado (que os dois têm) e já preencheu o mês atual
+const remotoMeses = () => ({ atualizado: dia(13, 18), saldo: 32000, saldoEm: "2026-12-13", renda: [r1], fixos: [aluF],
+  meses: { "2026-11": { rec: { r1: "2.000,00" }, pago: { alu: true }, val: { alu: 82000 }, obs: { alu: "corrigido no fechamento" } },
+    "2026-12": { rec: { r1: "2.100,00" }, pago: {}, val: {}, obs: { alu: "vence dia 10" } } } });
+const mesVazio = () => ({ rec: {}, pago: {}, val: {}, obs: {} }); // o que mesDe() da tela cria só de desenhar
+
+test("guardião 17/12: o mês vazio que a tela cria só de desenhar não marca 'meses'; rec/val/obs do remoto sobrevivem à junção", () => {
+  const remotos = [[remotoMeses(), "remoto sem mud"], [(() => { const R = F.limpar(remotoMeses()); F.marcarTudo(R, dia(13, 18)); return R; })(), "remoto com mud"]];
+  for (const [R, tipo] of remotos) {
+    const V = velhoSemMes(), foto = F.fotoMud(V);
+    assert.equal(V.meses["2026-12"], undefined, "o aparelho velho não tem o mês atual");
+    V.meses["2026-12"] = mesVazio(); // depois da foto, como paint() → mesDe(S.tab)
+    assert.deepEqual(F.fotoMud(V), foto, "o mês vazio não muda a foto");
+    V.trilha.feitas.m1e1 = "2026-12-14"; F.marcarMud(V, foto, dia(14)); // a lição chama changed()
+    assert.equal(V.mud.meses, dia(5), tipo + ": a lição com o mês vazio criado não marca 'meses'");
+    assert.equal(V.mud["*"], dia(14)); assert.ok(V.atualizado > R.atualizado, "o aparelho velho é o mais recente no arquivo");
+    const Vs = F.limpar(cl(V)); // como volta do localStorage
+    assert.deepEqual(Vs.meses["2026-12"], mesVazio(), "o mês vazio fica guardado (não é descartado)");
+    for (const [M, ordem] of [[F.limpar(F.mesclar(Vs, R)), "(aparelho, remoto)"], [F.limpar(F.mesclar(R, Vs)), "(remoto, aparelho)"]]) {
+      const msg = tipo + " " + ordem, nov = M.meses["2026-11"], dez = M.meses["2026-12"];
+      assert.equal(nov.rec.r1, "2.000,00", msg + ": renda recebida do remoto no mês que os dois têm");
+      assert.equal(nov.val.alu, 82000, msg + ": valor de verdade do remoto");
+      assert.equal(nov.obs.alu, "corrigido no fechamento", msg + ": observação do remoto");
+      assert.equal(nov.pago.alu, true, msg + ": pagamento marcado continua");
+      assert.equal(dez.rec.r1, "2.100,00", msg + ": mês atual do remoto"); assert.equal(dez.obs.alu, "vence dia 10", msg);
+      assert.equal(M.mud.meses, dia(13, 18), msg + ": 'meses' continua com o remoto");
+      assert.deepEqual(M.trilha.feitas, { m1e1: "2026-12-14" }, msg + ": a lição do aparelho fica");
+      assert.deepEqual(F.limpar(F.mesclar(M, Vs)), M, msg + ": juntar de novo com o aparelho não muda nada");
+      assert.deepEqual(F.limpar(F.mesclar(M, R)), M, msg + ": juntar de novo com o remoto não muda nada");
+    }
+  }
+});
+
+test("guardião 17/12: mês com conteúdo de verdade continua marcando 'meses' (pago, rec, val, obs, e esvaziar um mês cheio)", () => {
+  const casos = [["conta paga", m => { m["2026-12"].pago.alu = true; }], ["renda recebida", m => { m["2026-12"].rec.r1 = "2.000,00"; }],
+    ["valor de verdade", m => { m["2026-12"].val.alu = 81000; }], ["voltou ao previsto (null)", m => { m["2026-12"].val.alu = null; }],
+    ["observação", m => { m["2026-12"].obs.alu = "pix"; }], ["observação apagada (\"\")", m => { m["2026-12"].obs.alu = ""; }],
+    ["renda digitada e apagada (\"\")", m => { m["2026-12"].rec.r1 = ""; }],
+    ["esvaziar o mês passado (desmarcar a única conta etc.)", m => { m["2026-11"] = mesVazio(); }]];
+  for (const [nome, f] of casos) {
+    const V = velhoSemMes(), foto = F.fotoMud(V);
+    V.meses["2026-12"] = mesVazio(); f(V.meses); F.marcarMud(V, foto, dia(14));
+    assert.equal(V.mud.meses, dia(14), nome + ": marca 'meses'");
+    assert.equal(V.mud.fixos, dia(5), nome + ": não marca outras partes"); assert.equal(V.mud.saldo, dia(5), nome);
+  }
+  // mês vazio criado e depois preenchido numa segunda gravação: a segunda marca
+  const V = velhoSemMes(); let foto = F.fotoMud(V);
+  V.meses["2026-12"] = mesVazio(); foto = F.marcarMud(V, foto, dia(14)); assert.equal(V.mud.meses, dia(5));
+  V.meses["2026-12"].pago.alu = true; F.marcarMud(V, foto, dia(15)); assert.equal(V.mud.meses, dia(15));
+});
+
+test("guardião 17/12: lançamento corrigido em aparelhos diferentes: o valor na lista é o que está no saldo (de quem digitou o saldo)", () => {
+  const soma = S => [...S.lanc, ...S.movs].reduce((a, x) => a + x.v, 0), baseDe = S => S.saldo - soma(S);
+  const vx = S => (S.lanc.find(l => l.id === "x") || {}).v;
+  const corrige = S => { S.lanc.find(l => l.id === "x").v = -5000; S.saldo -= 3000; }; // x: −R$ 20 → −R$ 50, o saldo acompanha
+  const lancaA1 = S => { S.lanc.push({ id: "a1", d: "2026-12-14", v: -1000, cat: "cg-lazer", obs: "", em: dia(14) }); S.saldo -= 1000; };
+  const confere = (A, B, esperado, msg) => {
+    for (const [M, ordem] of [[F.limpar(F.mesclar(A, B)), "(A, B)"], [F.limpar(F.mesclar(B, A)), "(B, A)"]]) {
+      const m = msg + " " + ordem;
+      assert.equal(vx(M), esperado.x, m + ": valor de x na lista");
+      assert.equal(M.saldo, esperado.saldo, m + ": saldo");
+      assert.equal(baseDe(M), baseDe(B), m + ": saldo − lista = o mesmo de B (de onde vem o saldo), sem dinheiro sumindo nem contando duas vezes");
+      assert.deepEqual(M.lanc.map(l => l.id).sort(), esperado.ids, m + ": lançamentos");
+      assert.equal(M.mud.saldo, B.mud.saldo, m + ": saldo de B");
+      assert.deepEqual(F.limpar(F.mesclar(M, A)), M, m + ": juntar de novo com A não muda nada");
+      assert.deepEqual(F.limpar(F.mesclar(M, B)), M, m + ": juntar de novo com B não muda nada");
+      assert.deepEqual(F.limpar(F.mesclar(A, M)), M, m + ": e na ordem trocada");
+    }
+  };
+  // (a) A corrige x e lança a1 (o mais recente no arquivo); B digita o saldo do banco no dia 13 sem saber da correção
+  {
+    const A = mexe(baseMud(), dia(12), corrige); mexe(A, dia(14), lancaA1);
+    const B = mexe(baseMud(), dia(13), S => { S.saldo = 70000; S.saldoEm = "2026-12-13"; });
+    assert.equal(A.mud.saldo, dia(10), "a correção mexe no saldo pela diferença, não conta como digitado");
+    assert.ok(A.atualizado > B.atualizado && B.mud.saldo > A.mud.saldo);
+    confere(A, B, { x: -2000, saldo: 70000 - 1000, ids: ["a1", "x"] }, "correção no aparelho sem o saldo");
+  }
+  // (b) B corrige x e depois digita o saldo; A (mais recente) só lança a1 e ainda tem o x antigo
+  {
+    const B = mexe(baseMud(), dia(12), corrige); mexe(B, dia(13), S => { S.saldo = 90000; S.saldoEm = "2026-12-13"; });
+    const A = mexe(baseMud(), dia(14), lancaA1);
+    confere(A, B, { x: -5000, saldo: 90000 - 1000, ids: ["a1", "x"] }, "correção no aparelho do saldo");
+  }
+  // (c) B corrige x e digita o saldo; A (mais recente) apaga x: devolve o valor que está no saldo de B (R$ 50, não R$ 20)
+  {
+    const B = mexe(baseMud(), dia(12), corrige); mexe(B, dia(13), S => { S.saldo = 90000; S.saldoEm = "2026-12-13"; });
+    const A = mexe(baseMud(), dia(14), S => { S.lanc = S.lanc.filter(l => l.id !== "x"); S.saldo += 2000; S.apagados.push("x"); });
+    confere(A, B, { x: undefined, saldo: 90000 + 5000, ids: [] }, "corrigido num, apagado no outro");
+    assert.ok(F.limpar(F.mesclar(A, B)).apagados.includes("x"), "o apagado continua apagado");
+  }
+  // (d) os dois corrigem x com valores diferentes; o saldo foi digitado em A: fica o valor de A
+  {
+    const A = mexe(baseMud(), dia(12), S => { S.lanc.find(l => l.id === "x").v = -3000; S.saldo -= 1000; });
+    mexe(A, dia(13), S => { S.saldo = 60000; S.saldoEm = "2026-12-13"; });
+    const B = mexe(baseMud(), dia(14), corrige);
+    confere(B, A, { x: -3000, saldo: 60000, ids: ["x"] }, "duas correções");
+  }
+});
