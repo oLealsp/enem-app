@@ -177,7 +177,8 @@
     function serie(pior) {
       let a = S.saldo + S.extra + resto.receber - resto.fix - (pior ? resto.hi : resto.lo) - resto.plan, j = 0; const acc = [a];
       for (let i = 0; i < N; i++) { const neg = a < 0 ? (S.limite > 0 ? Math.min(-a, S.limite) : -a) : 0, ji = Math.round(neg * taxa); j += ji; a = a + renda - custos[i].fix - (pior ? custos[i].hi : custos[i].lo) - S.dia - ji - somaPlan(planos[i]); acc.push(a); }
-      return { acc, fin: acc.map(v => v - pend), j };
+      const cx = totalCaixas(S);
+      return { acc, fin: acc.map(v => v - pend + cx), j };
     }
     const P = serie(true), M = serie(false), meta = (S.meta && S.meta.v) || 0;
     const pior = P.fin[N], melhor = M.fin[N];
@@ -307,7 +308,7 @@
   }
   /* resumo de um mês do histórico: o que entrou, o que saiu (ajustes à mão ficam de fora) e saídas por categoria */
   function resumoHist(itens, ym) {
-    const doMes = itens.filter(i => i.d.slice(0, 7) === ym && i.tipo !== "ajuste"), cats = {};
+    const doMes = itens.filter(i => i.d.slice(0, 7) === ym && i.tipo !== "ajuste" && i.tipo !== "caixa"), cats = {};
     doMes.forEach(i => { if (i.v >= 0) return; const k = i.tipo === "lanc" ? i.txt : i.tipo === "conta" ? "Contas do mês" : i.txt; cats[k] = (cats[k] || 0) - i.v; });
     return { entrou: doMes.filter(i => i.v > 0).reduce((a, i) => a + i.v, 0), saiu: doMes.filter(i => i.v < 0).reduce((a, i) => a - i.v, 0),
       cats: Object.keys(cats).map(n => ({ n, v: cats[n] })).sort((a, b) => b.v - a.v), n: doMes.length };
@@ -336,24 +337,28 @@
      Sai cada conta não paga no dia do vencimento (atrasada ou sem mês pago: hoje), no máximo (pior caso), menos o que já foi
      lançado ou planejado na categoria ligada; contas sem dia e o dia a dia se espalham pelos dias do mês; os planejados saem no dia
      deles; pagamentos no meio do caminho entram (se a renda daquele mês ainda não foi anotada). Ponto mais baixo e juros do limite. */
-  function saldoAte(S, hoje, apos) {
+  function saldoAte(S, hoje, apos, pagDado) {
     apos = okData(apos) && apos > hoje ? apos : hoje;
-    const pag = proximoPag(S, apos), hYM = hoje.slice(0, 7);
+    const pag = pagDado !== undefined ? pagDado : proximoPag(S, apos), hYM = hoje.slice(0, 7);
     let fim = pag ? somaDia(pag.d, -1) : apos.slice(0, 7) + "-" + pad(diasNoMes(apos.slice(0, 7)));
     const teto = somaDia(hoje, 75); if (fim > teto) fim = teto; if (fim < hoje) fim = hoje;
-    const ev = {}, add = (d, n, v, t) => { if (v) (ev[d] = ev[d] || []).push({ n, v, t }); };
+    const ev = {}, add = (d, n, v, t, id, ym) => { if (v) (ev[d] = ev[d] || []).push(id ? { n, v, t, id, ym } : { n, v, t }); };
+    /* caixinha com destino (18/12/2026): o dinheiro guardado volta no dia da conta que ela paga */
+    const cxResta = {}; (S.caixas || []).forEach(c => { if (c.paga) cxResta[c.id] = caixaSaldo(S, c); });
+    const daCaixa = (d, f, v) => (S.caixas || []).forEach(c => { if (c.paga !== f.id || !(cxResta[c.id] > 0) || v <= 0) return; const x = Math.min(cxResta[c.id], v); cxResta[c.id] -= x; v -= x; add(d, "Da caixinha " + (c.n || ""), x, "caixa", c.id, d.slice(0, 7)); });
     const espalha = (de, ate, ult, v, n, t) => {   // reparte v pelos dias de "de" até o fim do mês, e soma só os que caem até "ate"
-      const ym = de.slice(0, 7), d0 = +de.slice(8), qt = ult - d0 + 1;
-      for (let i = 0; i < qt; i++) { const d = ym + "-" + pad(d0 + i); if (d > ate) break; add(d, n, -(Math.round(v * (i + 1) / qt) - Math.round(v * i / qt)), t); }
+      const ym = de.slice(0, 7), d0 = +de.slice(8), qt = ult - d0 + 1; let tot = 0;
+      for (let i = 0; i < qt; i++) { const d = ym + "-" + pad(d0 + i); if (d > ate) break; const x = Math.round(v * (i + 1) / qt) - Math.round(v * i / qt); tot += x; add(d, n, -x, t); }
+      return tot;   // o que caiu até "ate"
     };
     for (let ym = hYM; ym <= fim.slice(0, 7); ym = somaMes(ym, 1)) {
       const m = (S.meses && S.meses[ym]) || {}, pago = m.pago || {}, rec = m.rec || {}, ult = diasNoMes(ym), primeiro = ym === hYM ? hoje : ym + "-01";
       const g = gastoLigado(S, ym, planMes(S, ym, ym === hYM));
       fixosDoMes(S, ym).forEach(f => {
         if (pago[f.id]) return; const v = Math.max(0, hiNoMes(S, f, ym) - (g[f.id] || 0)); if (!v) return;
-        if (!f.venc) { espalha(primeiro, fim, ult, v, "Gastos sem dia", "dia"); return; }
+        if (!f.venc) { const na = espalha(primeiro, fim, ult, v, "Gastos sem dia", "dia"); if (primeiro <= fim) daCaixa(primeiro, f, na); return; }
         let d = ym + "-" + pad(Math.min(f.venc, ult)); if (d < primeiro) d = primeiro;
-        if (d <= fim) add(d, f.n || "Conta sem nome", -v, "conta");
+        if (d <= fim) { add(d, f.n || "Conta sem nome", -v, "conta", f.id, ym); daCaixa(d, f, v); }
       });
       if (S.dia > 0) espalha(primeiro, fim, ult, ym === hYM ? Math.round(S.dia * (ult - +hoje.slice(8) + 1) / ult) : S.dia, "Dia a dia", "dia");
       (S.campos || []).forEach(c => {
@@ -363,7 +368,7 @@
         add(d, c.n || r.n || "Renda", r.v, "renda");
       });
     }
-    (S.plan || []).forEach(p => { const d = p.d < hoje ? hoje : p.d; if (d <= fim) add(d, nomeCatDe(S, p.cat) + (p.obs ? " · " + p.obs : ""), p.v, p.id === "__teste" ? "teste" : "plan"); });
+    (S.plan || []).forEach(p => { const d = p.d < hoje ? hoje : p.d; if (d <= fim) add(d, nomeCatDe(S, p.cat) + (p.obs ? " · " + p.obs : ""), p.v, p.id === "__teste" ? "teste" : "plan", p.id === "__teste" ? "" : p.id, d.slice(0, 7)); });
     const taxa = (S.juros || 0) / 100 / 30, dias = []; let s = S.saldo, juros = 0, min = null;
     for (let d = hoje; d <= fim; d = somaDia(d, 1)) {
       const es = ev[d] || [], v = es.reduce((a, e) => a + e.v, 0); s += v; dias.push({ d, v, s, ev: es });
@@ -467,6 +472,152 @@
       const gasto = ls.filter(l => l.cat === i.id).reduce((a, l) => a - l.v, 0), plan = pl.filter(l => l.cat === i.id).reduce((a, l) => a - l.v, 0);
       return Object.assign({}, i, { gasto: Math.max(0, gasto), plan, falta: Math.max(0, i.recebe - gasto - plan), passou: Math.max(0, gasto + plan - i.recebe) });
     });
+  }
+
+  /* ---------- Livre até o próximo pagamento, dia de pagamento, próximas contas, caixinhas e conferir com o banco (18/12/2026) ----------
+     O Início responde uma pergunta: quanto dá para gastar até o próximo pagamento. Livre = o ponto mais baixo do saldo dia a dia até a
+     véspera do próximo pagamento que ainda não caiu (saldo − contas não pagas − planejados + caixinhas que pagam uma conta). O dia a dia
+     não é descontado: o Livre é o dinheiro do dia a dia, e o "por dia" mostra o ritmo. */
+  const rendaNoMes = (S, ym, id) => String((((S.meses || {})[ym] || {}).rec || {})[id] || "").trim();
+  /* próximo pagamento que ainda não caiu (pula o campo cuja renda do mês já foi anotada) */
+  function proximoPagReal(S, hoje) {
+    const cs = (S.campos || []).filter(c => c.renda && c.renda !== "extra" && temRenda(S, c)); if (!cs.length) return null;
+    let ym = hoje.slice(0, 7);
+    for (let k = 0; k < 4; k++, ym = somaMes(ym, 1)) {
+      const ds = cs.map(c => ({ d: ym + "-" + pad(diaDoCampo(c, ym)), c })).filter(x => x.d > hoje && !rendaNoMes(S, ym, x.c.renda))
+        .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+      if (ds.length) { const r = S.renda.find(x => x.id === ds[0].c.renda); return { d: ds[0].d, n: ds[0].c.n || (r && r.n) || "Pagamento", campo: ds[0].c.id, renda: ds[0].c.renda }; }
+    }
+    return null;
+  }
+  const caixaSaldo = (S, c) => (c ? c.ini : 0) - (S.movs || []).filter(m => m.t === "caixa" && c && m.cx === c.id).reduce((a, m) => a + m.v, 0);
+  const totalCaixas = S => (S.caixas || []).reduce((a, c) => a + caixaSaldo(S, c), 0);
+  /* contas e planejados até "fim" que ainda não saíram, para a lista "Próximas contas" (cada uma com id e mês, para agir nela) */
+  function contasAte(S, hoje, fim) {
+    const out = [], hYM = hoje.slice(0, 7);
+    for (let ym = hYM; ym <= fim.slice(0, 7); ym = somaMes(ym, 1)) {
+      const m = (S.meses && S.meses[ym]) || {}, pago = m.pago || {}, ult = diasNoMes(ym), g = gastoLigado(S, ym, planMes(S, ym, ym === hYM));
+      fixosDoMes(S, ym).forEach(f => {
+        if (pago[f.id]) return; const v = Math.max(0, hiNoMes(S, f, ym) - (g[f.id] || 0)); if (!v) return;
+        let d = f.venc ? ym + "-" + pad(Math.min(f.venc, ult)) : ""; if (d && d > fim) return;
+        out.push({ t: "conta", id: f.id, ym, n: f.n || "Conta sem nome", v, d, atrasada: !!d && d < hoje, tipo: f.tipo });
+      });
+    }
+    (S.plan || []).forEach(p => { if (p.d <= fim) out.push({ t: "plan", id: p.id, ym: p.d.slice(0, 7), n: nomeCatDe(S, p.cat) + (p.obs ? " · " + p.obs : ""), v: -p.v, d: p.d, atrasada: p.d < hoje }); });
+    return out.sort((a, b) => ((a.d || "9") < (b.d || "9") ? -1 : (a.d || "9") > (b.d || "9") ? 1 : 0));
+  }
+  function livreAte(S, hoje) {
+    /* o dia a dia (S.dia) não entra: o Livre é ele */
+    const pag = proximoPagReal(S, hoje), a = saldoAte(Object.assign({}, S, { dia: 0 }), hoje, hoje, pag);
+    const ev = [].concat(...a.dias.map(x => x.ev)), soma = t => ev.filter(e => e.t === t).reduce((x, e) => x + e.v, 0);
+    const livre = a.min.s, dias = a.dias.length;
+    return { pag, fim: a.fim, dias, livre, porDia: livre > 0 ? Math.floor(livre / dias) : 0, saldo: S.saldo,
+      contas: (-soma("conta") - soma("dia")) || 0, plan: -soma("plan") || 0, caixa: soma("caixa") || 0, entra: soma("renda") || 0, min: a.min,
+      negativo: a.negativo, passaLimite: a.passaLimite, juros: a.juros, lista: contasAte(S, hoje, a.fim) };
+  }
+  /* dia de pagamento: campos deste mês cujo dia já chegou e cuja renda ainda não foi anotada (e o extra a receber, no dia dele) */
+  function pagamentosPendentes(S, hoje) {
+    const ym = hoje.slice(0, 7), out = [];
+    (S.campos || []).forEach(c => {
+      const d = ym + "-" + pad(diaDoCampo(c, ym)); if (d > hoje) return;
+      if (c.renda === "extra") { if (S.extra > 0) out.push({ campo: c.id, renda: "extra", n: c.n || "Extra a receber", d, previsto: S.extra }); return; }
+      const r = S.renda.find(x => x.id === c.renda); if (!r || !r.v || rendaNoMes(S, ym, r.id)) return;
+      out.push({ campo: c.id, renda: r.id, n: c.n || r.n || "Pagamento", d, previsto: r.v });
+    });
+    return out.sort((a, b) => (a.d < b.d ? -1 : 1));
+  }
+  const garanteMes = (S, ym) => { S.meses = S.meses || {}; const m = S.meses[ym] = S.meses[ym] || {}; ["rec", "pago", "val", "obs"].forEach(k => { m[k] = m[k] || {}; }); return m; };
+  const novoMov = (S, hoje, v, t, txt, extra) => { const m = Object.assign({ id: uid(), d: hoje, em: Date.now(), v, t, txt: str(txt, 120) }, extra || {}); S.movs.push(m); S.saldo += v; S.saldoEm = hoje; return m; };
+  /* tira um movimento ou lançamento (Desfazer): sai da lista, vai para apagados e o valor volta ao saldo */
+  function desfazerMov(S, id) {
+    for (const k of ["movs", "lanc"]) { const i = (S[k] || []).findIndex(x => x.id === id); if (i > -1) { S.saldo -= S[k][i].v; S[k].splice(i, 1); S.apagados.push(id); return true; } }
+    return false;
+  }
+  /* "Caiu o pagamento?": anota o valor de verdade no mês (aba Mês) e soma no saldo a diferença; fixar = contar com esse valor nos
+     próximos meses. Extra: zera o "Extra a receber" e soma no saldo. Devolve o que precisa para desfazer. */
+  function registrarRenda(S, hoje, rendaId, valor, fixar) {
+    const ym = hoje.slice(0, 7), v = Math.max(0, Math.round(valor || 0)), volta = { rendaId, ym, mov: null };
+    if (rendaId === "extra") {
+      volta.extra = S.extra; S.extra = 0;
+      if (v) volta.mov = novoMov(S, hoje, v, "renda", "Recebido · Extra").id;
+      return volta;
+    }
+    const r = S.renda.find(x => x.id === rendaId); if (!r) return null;
+    const m = garanteMes(S, ym), antes = parseValor(m.rec[r.id] || "");
+    volta.rec = m.rec[r.id]; volta.rv = r.v;
+    m.rec[r.id] = simples(v);
+    if (v - antes) volta.mov = novoMov(S, hoje, v - antes, "renda", (v - antes > 0 ? "Recebido" : "Corrigido") + " · " + (r.n || "renda")).id;
+    if (fixar) r.v = v;
+    return volta;
+  }
+  function voltarRenda(S, vo) {
+    if (!vo) return; if (vo.mov) desfazerMov(S, vo.mov);
+    if (vo.rendaId === "extra") { S.extra = vo.extra; return; }
+    const r = S.renda.find(x => x.id === vo.rendaId), m = garanteMes(S, vo.ym);
+    if (vo.rec === undefined) delete m.rec[vo.rendaId]; else m.rec[vo.rendaId] = vo.rec;
+    if (r) r.v = vo.rv;
+  }
+  /* conta deste mês que não vai acontecer, que muda de valor ou que passa para o mês que vem. Cada uma devolve o estado de antes
+     (os dois meses e a lista de despesas) para o Desfazer. */
+  const antesConta = (S, ym) => { const n = somaMes(ym, 1), cl = x => (x === undefined ? undefined : JSON.parse(JSON.stringify(x))); return { ym, n, m: cl((S.meses || {})[ym]), mn: cl((S.meses || {})[n]), fixos: cl(S.fixos) }; };
+  function voltarConta(S, a) {
+    if (!a) return; [[a.ym, a.m], [a.n, a.mn]].forEach(([k, v]) => { if (v === undefined) delete S.meses[k]; else S.meses[k] = v; }); S.fixos = a.fixos;
+  }
+  function pularNoMes(S, ym, id) {
+    const a = antesConta(S, ym), m = garanteMes(S, ym); m.val[id] = 0; m.obs[id] = "Não vai ter este mês"; return a;
+  }
+  function mudarValorMes(S, ym, id, v) {
+    const a = antesConta(S, ym), m = garanteMes(S, ym); m.val[id] = Math.max(0, Math.round(v || 0)); return a;
+  }
+  /* passa o valor deste mês para o mês que vem: a única muda de mês; as outras ficam zeradas neste mês e ganham uma única no próximo */
+  function adiarConta(S, ym, id) {
+    const f = (S.fixos || []).find(x => x.id === id); if (!f) return null;
+    const a = antesConta(S, ym), n = a.n, v = hiNoMes(S, f, ym);
+    if (f.tipo === "unica") { f.desde = n; return a; }
+    const m = garanteMes(S, ym); m.val[id] = 0; m.obs[id] = "Passou para " + nomeMes(n).toLowerCase();
+    if (v > 0) S.fixos.push({ id: uid(), n: str((f.n || "Conta") + " (de " + curtoMes(ym).toLowerCase() + ")", 80), v, on: true, nota: str("Passou de " + nomeMes(ym).toLowerCase() + (f.nota ? " · " + f.nota : ""), 90), desde: n, tipo: "unica", max: 0, venc: f.venc || 0, ate: "", parc: 0, campo: f.campo || "" });
+    return a;
+  }
+  /* caixinhas: guardar tira do saldo, tirar devolve; não é gasto nem conta paga */
+  function novaCaixa(S, n, paga, ini) {
+    const c = { id: uid(), n: str(n || "Caixinha", 40), paga: str(paga || "", 20), ini: Math.max(0, Math.round(ini || 0)), em: Date.now() };
+    S.caixas = S.caixas || []; S.caixas.push(c); return c;
+  }
+  function guardarCaixa(S, hoje, id, v) {
+    const c = (S.caixas || []).find(x => x.id === id); v = Math.round(v || 0); if (!c || v <= 0) return null;
+    return novoMov(S, hoje, -v, "caixa", "Guardado · " + (c.n || "caixinha"), { cx: c.id });
+  }
+  function tirarCaixa(S, hoje, id, v) {
+    const c = (S.caixas || []).find(x => x.id === id); v = Math.min(Math.round(v || 0), caixaSaldo(S, c)); if (!c || v <= 0) return null;
+    return novoMov(S, hoje, v, "caixa", "Resgatado · " + (c.n || "caixinha"), { cx: c.id });
+  }
+  /* conferir com o banco: a diferença vira lançamentos nas categorias escolhidas (partes: [{cat, v > 0}]); o que sobrar vira ajuste.
+     O saldo fica igual ao do banco. Devolve o que precisa para desfazer. */
+  function aplicarConferencia(S, hoje, banco, partes) {
+    banco = Math.round(banco || 0); const dif = banco - S.saldo, sinal = dif < 0 ? -1 : 1, volta = { saldo: S.saldo, saldoEm: S.saldoEm, ids: [] };
+    let resto = Math.abs(dif);
+    (partes || []).forEach(p => {
+      const v = Math.min(Math.round(p.v || 0), resto); if (!(v > 0) || !p.cat) return;
+      const l = { id: uid(), d: hoje, v: sinal * v, cat: str(p.cat, 20), obs: "Conferido com o banco", em: Date.now() };
+      S.lanc.push(l); volta.ids.push(l.id); resto -= v;
+    });
+    if (resto) { const m = { id: uid(), d: hoje, em: Date.now(), v: sinal * resto, t: "ajuste", txt: "Conferido com o banco" }; S.movs.push(m); volta.ids.push(m.id); }
+    S.saldo = banco; S.saldoEm = hoje;
+    return volta;
+  }
+  function voltarConferencia(S, vo) {
+    if (!vo) return;
+    vo.ids.forEach(id => { ["lanc", "movs"].forEach(k => { const i = S[k].findIndex(x => x.id === id); if (i > -1) { S[k].splice(i, 1); S.apagados.push(id); } }); });
+    S.saldo = vo.saldo; S.saldoEm = vo.saldoEm;
+  }
+  /* gasto por categoria no mês de hoje: verba (o que a categoria pede no cenário deste mês), lançado e planejado */
+  function gastoCats(S, hoje) {
+    const ym = hoje.slice(0, 7), d = distribuirVerba(cenario(S, S.cen, ym).livre, verbaCats(S)), ls = lancDoMes(S, ym), pl = planMes(S, ym, true);
+    const itens = d.itens.map(i => {
+      const gasto = Math.max(0, ls.filter(l => l.cat === i.id).reduce((a, l) => a - l.v, 0)), plan = pl.filter(p => p.cat === i.id).reduce((a, p) => a - p.v, 0);
+      return { id: i.id, n: i.n, verba: i.quer, gasto, plan, falta: Math.max(0, i.quer - gasto - plan), passou: Math.max(0, gasto + plan - i.quer) };
+    });
+    return { itens, somaFalta: itens.reduce((a, i) => a + i.falta, 0) };
   }
 
   /* ---------- Trilha do dinheiro (14/12/2026) ----------
@@ -596,7 +747,7 @@
   /* limites altos de propósito (só contra arquivo quebrado): os antigos, 60 por lista e 300 compras, cortavam o item
      mais novo, que entra no fim (bug de 07/12/2026) */
   const lista = (a, f) => (Array.isArray(a) ? a.filter(o => o && typeof o === "object").slice(0, 2000).map(f) : []);
-  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], plan: [], apagados: [], trilha: trilhaPadrao(), mud: {} });
+  const padrao = () => ({ v: 1, atualizado: 0, saldo: 0, saldoEm: "", extra: 0, limite: 0, juros: 7, dia: 0, meta: { v: 0, mes: "" }, renda: [], faixas: [], fixos: [], campos: [], pend: [], conf: [], meses: {}, extrato: [], tab: "", cen: "conservador", cenCfg: cenPadrao(), verba: [], compras: [], lanc: [], cats: catsPadrao(), movs: [], plan: [], apagados: [], trilha: trilhaPadrao(), caixas: [], mud: {} });
   /* Quando cada parte foi mexida (17/12/2026). Antes, a junção ficava com o arquivo inteiro do aparelho que mexeu por último:
      em 13/12, um navegador com dados de antes de 07/12 salvou uma lição da trilha e desfez o fechamento de domingo (saldo,
      despesas, campos, pendências, verba). Agora cada parte vem de quem mexeu nela por último.
@@ -604,7 +755,7 @@
      (o Claude no fechamento): tudo conta como mexido no "atualizado" dele, como era antes.
      saldo (junto com saldoEm) só conta quando é digitado (ou restaurado/importado); lançamentos e contas pagas mexem nele
      pela diferença, e a junção já soma o que só o outro aparelho lançou. */
-  const MUD_CHAVES = ["saldo", "extra", "limite", "juros", "dia", "meta", "renda", "faixas", "fixos", "campos", "pend", "conf", "meses", "extrato", "cen", "cenCfg", "verba", "compras", "cats"];
+  const MUD_CHAVES = ["saldo", "extra", "limite", "juros", "dia", "meta", "renda", "faixas", "fixos", "campos", "pend", "conf", "meses", "extrato", "cen", "cenCfg", "verba", "compras", "cats", "caixas"];
   function mudDe(src) {
     const at = num(src && src.atualizado) ? src.atualizado : 0, m = src && src.mud && typeof src.mud === "object" ? src.mud : {};
     const externo = m["*"] !== at, o = {};
@@ -629,6 +780,8 @@
     m["*"] = agora; S.mud = m; S.atualizado = agora;
     return nova;
   }
+  /* saldo conferido com o banco: conta como digitado, mesmo com lançamentos novos junto */
+  function marcarChave(S, k) { const m = mudDe(S); m[k] = S.atualizado; S.mud = m; }
   /* importar, restaurar e apagar: tudo conta como mexido agora */
   function marcarTudo(S, agora) {
     const m = {}; MUD_CHAVES.forEach(k => { m[k] = agora; }); m["*"] = agora; S.mud = m; S.atualizado = agora;
@@ -685,7 +838,10 @@
     /* envelopes da verba (formato até 13/12/2026) viram categorias de gasto com o mesmo id, sem perder nenhum */
     o.verba.forEach(v => { if (!o.cats.some(c => c.id === v.id)) o.cats.push({ id: v.id, n: v.n, tipo: "gasto", desp: "" }); });
     o.movs = (Array.isArray(src.movs) ? src.movs : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-10000)
-      .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, em: em(r.em), v: Math.round(r.v), t: ["conta", "renda", "ajuste"].indexOf(r.t) > -1 ? r.t : "ajuste", txt: str(r.txt, 120) }));
+      .map(r => Object.assign({ id: str(r.id, 20) || uid(), d: r.d, em: em(r.em), v: Math.round(r.v), t: ["conta", "renda", "ajuste", "caixa"].indexOf(r.t) > -1 ? r.t : "ajuste", txt: str(r.txt, 120) }, r.t === "caixa" ? { cx: str(r.cx, 20) } : {}));
+    /* caixinhas (18/12/2026): {id, n, paga (id da conta que ela paga, ou ""), ini (já guardado antes, em centavos), em};
+       o saldo de cada uma é ini menos os movimentos "caixa" dela (guardar tira do saldo, tirar devolve) */
+    o.caixas = lista(src.caixas, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 40), paga: str(r.paga, 20), ini: Math.max(0, cent(r.ini)), em: em(r.em) })).slice(0, 50);
     /* gastos planejados (10/12/2026): sempre gasto (v negativo); a data pode ser futura */
     o.plan = (Array.isArray(src.plan) ? src.plan : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-2000)
       .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, v: -Math.abs(Math.round(r.v)), cat: str(r.cat, 20), obs: str(r.obs, 200), em: em(r.em) }));
@@ -736,6 +892,6 @@
     return o;
   }
 
-  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, MUD_CHAVES, mudDe, fotoMud, marcarMud, marcarTudo, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, proximoPagReal, caixaSaldo, totalCaixas, contasAte, livreAte, pagamentosPendentes, garanteMes, desfazerMov, registrarRenda, voltarRenda, pularNoMes, mudarValorMes, adiarConta, voltarConta, novaCaixa, guardarCaixa, tirarCaixa, aplicarConferencia, voltarConferencia, gastoCats, marcarChave, MUD_CHAVES, mudDe, fotoMud, marcarMud, marcarTudo, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);
