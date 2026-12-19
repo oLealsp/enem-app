@@ -554,28 +554,34 @@
     if (!vo) return; if (vo.mov) desfazerMov(S, vo.mov);
     if (vo.rendaId === "extra") { S.extra = vo.extra; return; }
     const r = S.renda.find(x => x.id === vo.rendaId), m = garanteMes(S, vo.ym);
-    if (vo.rec === undefined) delete m.rec[vo.rendaId]; else m.rec[vo.rendaId] = vo.rec;
+    /* grava o vazio em vez de apagar a chave: a junção com a nuvem traria o valor de volta (achado do guardião, 19/12/2026) */
+    m.rec[vo.rendaId] = vo.rec === undefined ? "" : vo.rec;
     if (r) r.v = vo.rv;
   }
-  /* conta deste mês que não vai acontecer, que muda de valor ou que passa para o mês que vem. Cada uma devolve o estado de antes
-     (os dois meses e a lista de despesas) para o Desfazer. */
-  const antesConta = (S, ym) => { const n = somaMes(ym, 1), cl = x => (x === undefined ? undefined : JSON.parse(JSON.stringify(x))); return { ym, n, m: cl((S.meses || {})[ym]), mn: cl((S.meses || {})[n]), fixos: cl(S.fixos) }; };
+  /* conta deste mês que não vai acontecer, que muda de valor ou que passa para o mês que vem. Cada uma devolve só o que mexeu
+     daquela conta (valor e observação do mês, a despesa criada ou o mês da única) para o Desfazer. Antes devolvia a foto
+     inteira dos meses e das despesas, e apagava o que chegasse do outro aparelho nesses segundos (guardião, 19/12/2026). */
+  const antesConta = (S, ym, id) => { const m = (S.meses || {})[ym] || {}; return { ym, id, val: (m.val || {})[id], obs: (m.obs || {})[id] }; };
   function voltarConta(S, a) {
-    if (!a) return; [[a.ym, a.m], [a.n, a.mn]].forEach(([k, v]) => { if (v === undefined) delete S.meses[k]; else S.meses[k] = v; }); S.fixos = a.fixos;
+    if (!a) return;
+    /* grava o vazio (val null, obs ""): apagar a chave deixaria a junção trazer de volta o valor da nuvem */
+    const m = garanteMes(S, a.ym); m.val[a.id] = a.val === undefined ? null : a.val; m.obs[a.id] = a.obs === undefined ? "" : a.obs;
+    if (a.novo) { const i = (S.fixos || []).findIndex(x => x.id === a.novo); if (i > -1) S.fixos.splice(i, 1); }
+    if (a.desde !== undefined) { const f = (S.fixos || []).find(x => x.id === a.id); if (f) f.desde = a.desde; }
   }
   function pularNoMes(S, ym, id) {
-    const a = antesConta(S, ym), m = garanteMes(S, ym); m.val[id] = 0; m.obs[id] = "Não vai ter este mês"; return a;
+    const a = antesConta(S, ym, id), m = garanteMes(S, ym); m.val[id] = 0; m.obs[id] = "Não vai ter este mês"; return a;
   }
   function mudarValorMes(S, ym, id, v) {
-    const a = antesConta(S, ym), m = garanteMes(S, ym); m.val[id] = Math.max(0, Math.round(v || 0)); return a;
+    const a = antesConta(S, ym, id), m = garanteMes(S, ym); m.val[id] = Math.max(0, Math.round(v || 0)); return a;
   }
   /* passa o valor deste mês para o mês que vem: a única muda de mês; as outras ficam zeradas neste mês e ganham uma única no próximo */
   function adiarConta(S, ym, id) {
     const f = (S.fixos || []).find(x => x.id === id); if (!f) return null;
-    const a = antesConta(S, ym), n = a.n, v = hiNoMes(S, f, ym);
-    if (f.tipo === "unica") { f.desde = n; return a; }
+    const a = antesConta(S, ym, id), n = somaMes(ym, 1), v = hiNoMes(S, f, ym);
+    if (f.tipo === "unica") { a.desde = f.desde; f.desde = n; return a; }
     const m = garanteMes(S, ym); m.val[id] = 0; m.obs[id] = "Passou para " + nomeMes(n).toLowerCase();
-    if (v > 0) S.fixos.push({ id: uid(), n: str((f.n || "Conta") + " (de " + curtoMes(ym).toLowerCase() + ")", 80), v, on: true, nota: str("Passou de " + nomeMes(ym).toLowerCase() + (f.nota ? " · " + f.nota : ""), 90), desde: n, tipo: "unica", max: 0, venc: f.venc || 0, ate: "", parc: 0, campo: f.campo || "" });
+    if (v > 0) S.fixos.push({ id: a.novo = uid(), n: str((f.n || "Conta") + " (de " + curtoMes(ym).toLowerCase() + ")", 80), v, on: true, nota: str("Passou de " + nomeMes(ym).toLowerCase() + (f.nota ? " · " + f.nota : ""), 90), desde: n, tipo: "unica", max: 0, venc: f.venc || 0, ate: "", parc: 0, campo: f.campo || "" });
     return a;
   }
   /* caixinhas: guardar tira do saldo, tirar devolve; não é gasto nem conta paga */
@@ -607,8 +613,10 @@
   }
   function voltarConferencia(S, vo) {
     if (!vo) return;
-    vo.ids.forEach(id => { ["lanc", "movs"].forEach(k => { const i = S[k].findIndex(x => x.id === id); if (i > -1) { S[k].splice(i, 1); S.apagados.push(id); } }); });
-    S.saldo = vo.saldo; S.saldoEm = vo.saldoEm;
+    /* tira só o que a conferência criou, pela diferença: voltar o saldo inteiro apagaria o que a sincronização somou
+       nesse meio-tempo (guardião, 19/12/2026) */
+    vo.ids.forEach(id => desfazerMov(S, id));
+    S.saldoEm = vo.saldoEm;
   }
   /* gasto por categoria no mês de hoje: verba (o que a categoria pede no cenário deste mês), lançado e planejado */
   function gastoCats(S, hoje) {
@@ -821,7 +829,8 @@
     Object.keys(ms).filter(okMes).sort().slice(-120).forEach(k => {
       const m = ms[k] || {}, rec = {}, pago = {}, val = {}, obs = {};
       Object.keys(m.rec || {}).slice(0, 2000).forEach(i => { if (typeof m.rec[i] === "string") rec[i.slice(0, 20)] = m.rec[i].slice(0, 20); });
-      Object.keys(m.pago || {}).slice(0, 2000).forEach(i => { if (m.pago[i] === true) pago[i.slice(0, 20)] = true; });
+      /* pago false = desmarcada de propósito (19/12/2026): guarda o vazio para a junção não trazer o "pago" de volta */
+      Object.keys(m.pago || {}).slice(0, 2000).forEach(i => { if (typeof m.pago[i] === "boolean") pago[i.slice(0, 20)] = m.pago[i]; });
       /* val: valor de verdade da conta naquele mês (null = voltou ao previsto); obs: observação ("" = apagada). Guardam o vazio
          para a junção com o outro aparelho não trazer de volta o que foi apagado */
       Object.keys(m.val || {}).slice(0, 2000).forEach(i => { const x = m.val[i]; if (x === null || num(x)) val[i.slice(0, 20)] = x === null ? null : Math.max(0, Math.round(x)); });
@@ -847,7 +856,7 @@
       .map(r => Object.assign({ id: str(r.id, 20) || uid(), d: r.d, em: em(r.em), v: Math.round(r.v), t: ["conta", "renda", "ajuste", "caixa"].indexOf(r.t) > -1 ? r.t : "ajuste", txt: str(r.txt, 120) }, r.t === "caixa" ? { cx: str(r.cx, 20) } : {}));
     /* caixinhas (18/12/2026): {id, n, paga (id da conta que ela paga, ou ""), ini (já guardado antes, em centavos), em};
        o saldo de cada uma é ini menos os movimentos "caixa" dela (guardar tira do saldo, tirar devolve) */
-    o.caixas = lista(src.caixas, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 40), paga: str(r.paga, 20), ini: Math.max(0, cent(r.ini)), em: em(r.em) })).slice(0, 50);
+    o.caixas = lista(src.caixas, r => ({ id: str(r.id, 20) || uid(), n: str(r.n, 40), paga: str(r.paga, 20), ini: Math.max(0, cent(r.ini)), em: em(r.em) }));
     /* gastos planejados (10/12/2026): sempre gasto (v negativo); a data pode ser futura */
     o.plan = (Array.isArray(src.plan) ? src.plan : []).filter(r => r && typeof r === "object" && okData(r.d) && num(r.v) && r.v !== 0).slice(-2000)
       .map(r => ({ id: str(r.id, 20) || uid(), d: r.d, v: -Math.abs(Math.round(r.v)), cat: str(r.cat, 20), obs: str(r.obs, 200), em: em(r.em) }));
@@ -879,7 +888,11 @@
     ["lanc", "movs"].forEach(k => {
       /* a lista parte do mesmo aparelho do saldo: um lançamento corrigido fica com o valor que está no saldo */
       const lst = cl(sN[k] || []), ids = new Set(lst.map(x => x.id)), emS = new Set(ids);
-      (outro(sN)[k] || []).forEach(x => { if (!ids.has(x.id)) { lst.push(cl(x)); ids.add(x.id); } });
+      const doOutro = new Map((outro(sN)[k] || []).map(x => [x.id, x]));
+      /* navegador antigo (antes do v19) transforma guardado/resgatado de caixinha em "ajuste" sem a caixinha: o mesmo id que
+         tem caixinha no outro lado fica com ela (o valor é o mesmo, o saldo não muda) */
+      lst.forEach(x => { const y = doOutro.get(x.id); if (y && y.t === "caixa" && y.cx && !x.cx) { x.t = "caixa"; x.cx = y.cx; } });
+      doOutro.forEach(x => { if (!ids.has(x.id)) { lst.push(cl(x)); ids.add(x.id); } });
       o[k] = lst.filter(x => {
         if (apag.has(x.id)) { if (emS.has(x.id) && !apS.has(x.id)) delta -= x.v; return false; }
         if (!emS.has(x.id)) delta += x.v;
@@ -891,6 +904,11 @@
     const pn = o.plan || [], idsP = new Set(pn.map(x => x.id));
     (velho.plan || []).forEach(x => { if (!idsP.has(x.id)) pn.push(cl(x)); });
     o.plan = pn.filter(x => !apag.has(x.id));
+    /* caixinhas juntam pelo id: criada em dois aparelhos, as duas ficam (guardião, 19/12/2026). Ainda não existe apagar caixinha;
+       quando existir, ela precisa ir para apagados. */
+    const cV = de("caixas"), cx = cl(cV.caixas || []), idsC = new Set(cx.map(x => x.id));
+    (outro(cV).caixas || []).forEach(x => { if (!idsC.has(x.id)) { cx.push(cl(x)); idsC.add(x.id); } });
+    o.caixas = cx.filter(x => !apag.has(x.id));
     o.apagados = [...apag].slice(-20000);
     o.trilha = mesclarTrilha(novo.trilha, velho.trilha);
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);

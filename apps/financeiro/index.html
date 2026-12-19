@@ -1004,7 +1004,7 @@ function buildMes(){
     const ob=(d.obs&&d.obs[c.id])||"";if(ob){const o=document.createElement("small");o.className="obs";o.textContent="Obs.: "+ob;t.appendChild(o)}
     const ed=document.createElement("button");ed.type="button";ed.className="x ed";ed.textContent="✎";ed.setAttribute("aria-label","Valor deste mês e observação de "+c.n);ed.setAttribute("aria-expanded",String(mAbertos.has(c.id)));
     ed.addEventListener("click",e=>{e.preventDefault();if(mAbertos.has(c.id))mAbertos.delete(c.id);else mAbertos.add(c.id);buildMes()});
-    i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else delete d.pago[c.id];changed();
+    i.addEventListener("change",()=>{if(i.checked)d.pago[c.id]=true;else d.pago[c.id]=false;changed();
       if(ym===hojeYM()){const g=gastoMes(ym)[c.id]||0,v=g>0?0:F.hiNoMes(S,c.f,ym);
         if(v)mexeSaldo(i.checked?-v:v,c.n+(i.checked?" paga":" desmarcada"),i.checked?"Não descontar":"Não devolver","conta");
         else if(g>0)aviso(c.n+(i.checked?" fechada: os "+F.fmt(g)+" lançados já saíram do saldo":" aberta de novo"))}
@@ -1223,7 +1223,7 @@ $("fForm").addEventListener("submit",e=>{e.preventDefault();
   fecharFolha();MV.vibrar(12);changed();if(comp)MV.celebrar(CORES_FIN,true);
   const o=c&&c.desp&&fTipo==="gasto"?F.orcamento(S,hojeYM(),hojeYM()).itens.find(i=>i.desp===c.desp):null,vb=c&&!o&&fTipo==="gasto"?F.orcamentoVerba(S,hojeYM(),hojeYM()).find(i=>i.id===c.id):null;
   aviso((fTipo==="gasto"?"−":"+")+F.fmt(abs)+" · "+(c?c.n:"lançado")+(o?(o.passou?" · passou "+F.fmt(o.passou)+" do orçamento":" · faltam "+F.fmt(o.falta)):vb?(vb.passou?" · passou "+F.fmt(vb.passou)+" da verba":" · faltam "+F.fmt(vb.falta)+" da verba"):""),
-    {t:"Desfazer",f:()=>{const i=S.lanc.indexOf(l);if(i<0)return;S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;if(comp)comp.feito="";builtTab=null;changed();aviso("Lançamento desfeito"+(comp?"; o item voltou para a fila":""))}})});
+    {t:"Desfazer",f:()=>{const i=S.lanc.findIndex(x=>x.id===l.id);if(i<0){aviso("Não deu para desfazer: apague pelo Histórico.");return}S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;const cp=comp&&S.compras.find(x=>x.id===comp.id);if(cp)cp.feito="";builtTab=null;changed();aviso("Lançamento desfeito"+(comp?"; o item voltou para a fila":""))}})});
 /* comprou sem precisar lançar (pago por outra conta, já lançado antes): só vai para Comprados */
 $("fSoComprei").addEventListener("click",()=>{const it=fCompra&&S.compras.find(x=>x.id===fCompra);fecharFolha();if(!it)return;it.feito=F.isoHoje();MV.vibrar(15);changed();
   aviso("Comprado: "+(it.n||"item")+" · sem lançar",{t:"Desfazer",f:()=>{it.feito="";changed()}})});
@@ -1237,13 +1237,14 @@ $("hSaldo").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.pr
 /* ---------- gasto planejado (10/12/2026): não mexe no saldo até sair; no dia, "Saiu?" ---------- */
 function criaPlan(o){const p={id:F.uid(),d:o.d,v:-Math.abs(o.v),cat:o.cat||"",obs:o.obs||"",em:Date.now()};S.plan.push(p);builtTab=null;MV.vibrar(12);changed();
   aviso("Planejado para "+quando(p.d)+" · "+F.fmt(-p.v),{t:"Desfazer",f:()=>{tiraPlan(p);changed();aviso("Planejado desfeito")}})}
-function tiraPlan(p){const i=S.plan.indexOf(p);if(i>-1)S.plan.splice(i,1);if(S.apagados.indexOf(p.id)<0)S.apagados.push(p.id);builtTab=null}
-function voltaPlan(p){if(S.plan.indexOf(p)<0)S.plan.push(p);S.apagados=S.apagados.filter(x=>x!==p.id);builtTab=null}
+/* procuram pelo id: a sincronização troca o S por outro objeto (guardião, 19/12/2026) */
+function tiraPlan(p){const i=S.plan.findIndex(x=>x.id===p.id);if(i>-1)S.plan.splice(i,1);if(S.apagados.indexOf(p.id)<0)S.apagados.push(p.id);builtTab=null}
+function voltaPlan(p){if(!S.plan.some(x=>x.id===p.id))S.plan.push(p);S.apagados=S.apagados.filter(x=>x!==p.id);builtTab=null}
 /* saiu: vira lançamento (mexe no saldo e entra no histórico); mud = valor, dia, categoria ou observação corrigidos */
 function confirmaPlan(p,mud){const hoje=F.isoHoje(),m=mud||{},d=(m.d||p.d)>hoje?hoje:(m.d||p.d);
   const l={id:F.uid(),d,v:m.v!=null?m.v:p.v,cat:m.cat!=null?m.cat:p.cat,obs:m.obs!=null?m.obs:p.obs,em:Date.now()};
   tiraPlan(p);S.lanc.push(l);S.saldo+=l.v;S.saldoEm=hoje;MV.vibrar(12);changed();const c=catDe(l.cat);
-  aviso("−"+F.fmt(-l.v)+" · "+(c?c.n:"lançado")+" · saiu do saldo",{t:"Desfazer",f:()=>{const i=S.lanc.indexOf(l);if(i<0)return;S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;voltaPlan(p);changed();aviso("Voltou para as próximas contas")}})}
+  aviso("−"+F.fmt(-l.v)+" · "+(c?c.n:"lançado")+" · saiu do saldo",{t:"Desfazer",f:()=>{const i=S.lanc.findIndex(x=>x.id===l.id);if(i<0){aviso("Não deu para desfazer: apague pelo Histórico.");return}S.lanc.splice(i,1);S.apagados.push(l.id);S.saldo-=l.v;voltaPlan(p);changed();aviso("Voltou para as próximas contas")}})}
 function naoGastei(p){tiraPlan(p);changed();aviso("Planejado cancelado · nada saiu do saldo",{t:"Desfazer",f:()=>{voltaPlan(p);changed()}})}
 
 /* ---------- Início "um número" (18/12/2026): quanto dá para gastar até o próximo pagamento ----------
@@ -1369,16 +1370,16 @@ function menuConta(ym,id){
     {acoes:{pago:()=>{fecharA();pagueiConta(ym,id)},pula:()=>{fecharA();pularConta(ym,id)},valor:()=>valorConta(ym,id),adia:()=>{fecharA();adiaConta(ym,id)}}})}
 /* Paguei: o mesmo caminho da aba Mês (conta do mês atual sai do saldo, com "Não descontar" no aviso) */
 function pagueiConta(ym,id){const f=S.fixos.find(x=>x.id===id);if(!f)return;const d=mesDe(ym);if(d.pago[id])return;const n=f.n||"Conta";
-  const desfaz=()=>{delete mesDe(ym).pago[id];builtTab=null;changed();aviso(n+" aberta de novo")};
+  const desfaz=()=>{mesDe(ym).pago[id]=false;builtTab=null;changed();aviso(n+" aberta de novo")};
   d.pago[id]=true;builtTab=null;MV.vibrar(12);changed();
   if(ym!==hojeYM()){aviso(n+" paga em "+mesMin(ym)+" · o saldo não muda",{t:"Desfazer",f:desfaz});return}
   const g=gastoMes(ym)[id]||0,v=g>0?0:F.hiNoMes(S,f,ym);
   /* Desfazer de verdade (18/12/2026): desmarca a conta e devolve o saldo (antes só "Não descontar", e a conta ficava paga) */
   if(v){S.saldo-=v;S.saldoEm=F.isoHoje();const m={id:F.uid(),d:F.isoHoje(),em:Date.now(),v:-v,t:"conta",txt:semValor(n+" paga")};S.movs.push(m);changed();
-    aviso(n+" paga: −"+F.fmt(v).replace(/\s/g,"\u00a0")+" no saldo",{t:"Desfazer",f:()=>{delete mesDe(ym).pago[id];tiraMov(m.id);S.saldo+=v;builtTab=null;changed();aviso(n+" aberta de novo")}})}
+    aviso(n+" paga: −"+F.fmt(v).replace(/\s/g,"\u00a0")+" no saldo",{t:"Desfazer",f:()=>{mesDe(ym).pago[id]=false;tiraMov(m.id);S.saldo+=v;builtTab=null;changed();aviso(n+" aberta de novo")}})}
   else aviso(n+(g>0?" fechada: os "+F.fmt(g)+" lançados já saíram do saldo":" paga"),{t:"Desfazer",f:desfaz});
   const ck=checks(ym);if(ck.length>1&&ck.every(x=>d.pago[x.id]))MV.celebrar(CORES_FIN,true)}
-/* Desfazer de Não vai ter / Mudar valor / Passar: voltarConta devolve os dois meses e a lista de despesas (objetos novos: redesenha o Planejar) */
+/* Desfazer de Não vai ter / Mudar valor / Passar: voltarConta devolve só o que mexeu daquela conta (redesenha o Planejar) */
 function voltaConta(a){F.voltarConta(S,a);builtTab=null;buildDesp();changed();aviso("Voltou como estava")}
 function pularConta(ym,id){const f=S.fixos.find(x=>x.id===id);if(!f)return;const a=F.pularNoMes(S,ym,id);builtTab=null;MV.vibrar(10);changed();
   aviso((f.n||"Conta")+" fora de "+mesMin(ym),{t:"Desfazer",f:()=>voltaConta(a)})}
@@ -1423,7 +1424,7 @@ function folhaNovaCaixa(){const fx=S.fixos.filter(f=>f.on!==false).slice().sort(
     '<div class="btns"><button class="btn pri" type="submit">Criar caixinha</button><button class="btn" type="button" data-afecha>Cancelar</button></div>',
     {foco:"#aNome",ok:()=>{const n=$("aNome").value.trim();if(!n){aviso("Dê um nome à caixinha.");$("aNome").focus();return}
       const c=F.novaCaixa(S,n,$("aPaga").value,Math.abs(F.parseValor($("aIni").value)));fecharA();MV.vibrar(12);changed();
-      aviso("Caixinha criada: "+c.n,{t:"Desfazer",f:()=>{if(S.movs.some(m=>m.cx===c.id)){aviso("Já tem dinheiro guardado nela: tire antes.");return}const i=S.caixas.indexOf(c);if(i>-1)S.caixas.splice(i,1);changed()}})}})}
+      aviso("Caixinha criada: "+c.n,{t:"Desfazer",f:()=>{if(S.movs.some(m=>m.cx===c.id)){aviso("Já tem dinheiro guardado nela: tire antes.");return}const i=S.caixas.findIndex(x=>x.id===c.id);if(i>-1)S.caixas.splice(i,1);changed()}})}})}
 
 /* 6. gasto por categoria este mês (versão curta: só com verba ou com gasto) */
 function paintGcat(){const g=F.gastoCats(S,F.isoHoje()),its=g.itens.filter(i=>i.verba>0||i.gasto>0||i.plan>0);
@@ -1439,8 +1440,13 @@ function paintGcat(){const g=F.gastoCats(S,F.isoHoje()),its=g.itens.filter(i=>i.
 let cfPartes=[],cfNeg=false;
 const difCf=()=>{const i=$("cfBanco");if(!i)return null;const t=i.value.trim();if(!t)return null;const v=F.parseValor(t);return (cfNeg||v<0?-1:1)*Math.abs(v)-S.saldo};
 const restoCf=()=>{const d=difCf();return d?Math.abs(d)-cfPartes.reduce((a,p)=>a+(p.cat?Math.abs(F.parseValor(p.v||"")):0),0):0};
-function abrirConferir(){cfPartes=[{cat:"",v:""}];cfNeg=S.saldo<0;const hoje=F.isoHoje();
+/* sincroniza antes de conferir: um lançamento do outro aparelho que ainda não chegou viraria diferença e contaria duas vezes
+   (guardião, 19/12/2026). Sem internet, a folha avisa. */
+async function abrirConferir(){const b=$("irConferir");let semSync=false;
+  if(SY.token()){if(b)b.disabled=true;for(let t=0;syB&&t<50;t++)await new Promise(r=>setTimeout(r,200));semSync=!(await sincronizar());if(b)b.disabled=false}
+  cfPartes=[{cat:"",v:""}];cfNeg=S.saldo<0;const hoje=F.isoHoje();
   abrirA(cab("Conferir com o banco")+'<p class="fsub">No app: <b>'+F.fmt(S.saldo)+'</b>'+(S.saldoEm?" · atualizado "+(S.saldoEm===hoje?"hoje":"em "+ddmm(S.saldoEm)):"")+'</p>'+
+    (semSync?'<p class="hint">Não deu para sincronizar agora. Se lançou algo no outro aparelho, abra ele antes, para não contar duas vezes.</p>':'')+
     '<div class="field"><label for="cfBanco">Saldo no banco agora</label><div class="inp grande"><span>R$</span><input id="cfBanco" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>'+
     '<div class="btns"><button type="button" class="mini" data-ac="cfneg" id="cfNeg" aria-pressed="'+cfNeg+'">Negativo (cheque especial)</button></div>'+
     '<div id="cfRes" aria-live="polite"></div>'+
@@ -1648,12 +1654,12 @@ function changed(typing){
 }
 function tudo(){renderCopias();buildList("renda");C=F.calcular(S,hojeYM());buildDesp();buildCats();buildList("pend");buildConf();builtTab=null;renderSync();paint()}
 async function sincronizar(manual){
-  if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Seus dados.");return}
-  if(syB)return;syB=true;status("Sincronizando…");
+  if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Seus dados.");return false}
+  if(syB)return false;syB=true;status("Sincronizando…");
   try{const r=await SY.sincronizarArquivo({arquivo:"atlas/financeiro.json",chaveMeta:"atlas:financeiro:sync",msg:"financeiro",estado:()=>S,limpar:F.limpar,mesclar:F.mesclar,
       aplicar:n=>{const tab=S.tab;S=n;S.tab=tab;guardar();if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))tudo()}});
-    status("Sincronizado");if(manual)aviso(r==="nada"?"Já estava tudo igual.":"Sincronizado.")}
-  catch(e){status("Salvo neste aparelho");if(manual)aviso(e&&e.message?e.message:"Sem internet agora.")}
+    status("Sincronizado");if(manual)aviso(r==="nada"?"Já estava tudo igual.":"Sincronizado.");return true}
+  catch(e){status("Salvo neste aparelho");if(manual)aviso(e&&e.message?e.message:"Sem internet agora.");return false}
   finally{syB=false}
 }
 function renderSync(){
@@ -1687,12 +1693,20 @@ var AJUDA_ABAS={
 "inicio": {
 "t": "o Início",
 "p": [
-"<b>Pode gastar este mês</b>: o que sobra da renda depois das contas. Troque o cenário com 1 toque: <b>Conservador</b> (padrão, com uma margem pequena), <b>Previsto</b> ou <b>Pessimista</b>.",
-"Embaixo, a verba de cada categoria neste mês: quanto ela recebe, quanto já foi gasto e quanto falta. \"Não cabe\" quer dizer que o dinheiro acabou antes de chegar nela.",
-"<b>− Gasto</b> e <b>+ Receita</b>: digite o valor, toque na categoria, escreva uma observação se quiser e toque em <b>Lançar</b>. O saldo, a previsão e o orçamento mudam na hora. Errou? <b>Desfazer</b> no aviso.",
-"<b>Dá para gastar?</b>: digite quanto, escolha quando (hoje, sábado ou outro dia) e, se quiser, a categoria. Verde: não prejudica nada. Amarelo: dá, mas tem custo (cheque especial, passa do orçamento ou da sobra do mês). Vermelho: falta para as contas ou atrasa a meta. Embaixo, até quanto fica tudo no verde.",
-"<b>Planejar</b> guarda o gasto em <b>A sair</b> sem mexer no saldo; a previsão e as próximas consultas já contam com ele. No dia, toque em <b>Saiu, confirmar</b> (ou Mudar valor, ou Não gastei). Na folha de gasto, escolher um dia futuro também planeja.",
-"<b>Saldo hoje</b> e o cartão do pior caso mostram como a conta termina até o mês da meta. Toque no saldo para ver o <b>histórico</b>.",
+"<b>Livre até dd/mm</b>: quanto dá para gastar no dia a dia (mercado, lanche, transporte, rolê) até a véspera do próximo pagamento. As contas que faltam pagar e os gastos planejados já saíram dele. Embaixo, quanto dá por dia.",
+"Toque em <b>Como chega nesse número</b> para ver a conta. Se aparecer <b>Falta</b>, o dinheiro não chega até o pagamento: segure os gastos ou mexa nas próximas contas.",
+"<b>Conferir com o banco</b> (2 ou 3 vezes por semana): digite o saldo do banco. No cheque especial, toque em <b>Negativo</b>. Se não bater, diga em quais categorias foi a diferença; o que não lembrar fica como \"não sei\". O saldo fica igual ao do banco. Assim não precisa lançar cada salgado.",
+"<b>Caiu o pagamento?</b> aparece no dia do salário ou do adiantamento, com o valor previsto. Veio igual? <b>Caiu</b>. Veio diferente? Corrija o valor e escolha: contar com ele <b>daqui pra frente</b> ou <b>só este mês</b>. Não caiu? <b>Ainda não</b>.",
+"Depois do <b>Caiu</b>, o app pergunta se quer guardar parte na caixinha. Toque em <b>Guardar</b> e digite quanto.",
+"<b>− Gasto</b> e <b>+ Receita</b>: digite o valor, toque na categoria, escreva uma observação se quiser e toque em <b>Lançar</b>. O saldo e o Livre mudam na hora. Errou? <b>Desfazer</b> no aviso.",
+"<b>Dá para gastar?</b>: digite quanto, escolha quando e, se quiser, a categoria. Verde: não prejudica nada. Amarelo: dá, mas tem custo. Vermelho: falta para as contas ou atrasa a meta. <b>Planejar</b> guarda o gasto sem mexer no saldo.",
+"<b>Próximas contas</b>: o que sai até o pagamento. Toque numa conta e escolha: <b>Paguei</b> (sai do saldo; só aparece no mês da conta), <b>Não vai ter este mês</b>, <b>Mudar valor</b> (só este mês) ou <b>Passar para o mês que vem</b>. Errou? <b>Desfazer</b> no aviso.",
+"Gasto planejado (ex.: barbeiro) também aparece ali. No dia: <b>Saiu, confirmar</b>, <b>Mudar valor</b> ou <b>Não gastei</b> (ele sai da lista e o dinheiro volta para o Livre). Na folha de gasto, escolher um dia futuro também planeja.",
+"<b>Caixinhas</b>: toque em <b>+ Nova caixinha</b> e dê um nome. Se quiser, diga quanto já tem e qual conta ela paga (ex.: aluguel).",
+"<b>Guardar</b> tira do saldo; <b>Tirar</b> devolve. Não é gasto nem conta paga. O dinheiro guardado não entra no Livre, menos o da caixinha que paga uma conta: ele volta no dia dessa conta.",
+"<b>Por categoria este mês</b>: quanto já foi em cada categoria e a verba dela. Se as verbas somarem mais que o Livre, siga o Livre. <b>Ajustar verba</b> muda os valores.",
+"O saldo de hoje e o <b>Histórico</b> ficam dentro do cartão do Livre. O mês inteiro e os cenários ficam em <b>Previsão e cenários ›</b>, no fim.",
+"Rotina: no dia do pagamento, <b>Caiu</b> e guardar na caixinha. Pagou uma conta, <b>Paguei</b>. Na semana, conferir com o banco 2 ou 3 vezes.",
 "O <b>olhinho</b> no topo esconde todos os valores, para mostrar o app a alguém.",
 "<b>Trilha do dinheiro</b>: uma etapa por semana (20 a 30 min) de leitura com fontes, perguntas e uma missão. Toque na linha dourada para começar ou continuar; se fechar no meio, ela volta de onde parou.",
 "Primeira vez: em <b>Planejar</b>, digite saldo, renda e contas. Depois toque em <b>Usar a sugestão</b> para dar verba às categorias."
@@ -1705,6 +1719,7 @@ var AJUDA_ABAS={
 "<b>Até o próximo pagamento</b>: o saldo dia a dia até a véspera do próximo salário ou adiantamento, com o ponto mais baixo e o aviso do cheque especial. As contas saem no vencimento; os gastos planejados, no dia deles.",
 "Escolha o mês nas abas do topo.",
 "Digite o que entrou de verdade em cada renda e marque cada conta quando pagar. A previsão conta o que ainda falta neste mês.",
+"O <b>Caiu</b> e o <b>Paguei</b> do Início já anotam aqui a renda recebida e a conta paga. Não precisa marcar de novo.",
 "Conta veio diferente (celular, luz)? Toque em <b>✎</b>, troque o valor daquele mês e toque em <b>Salvar e marcar pago</b>. Ali também vai uma <b>observação</b> (ex.: paguei na conta da sobrinha).",
 "Com campos de pagamento, as contas aparecem embaixo do pagamento que as paga (salário, adiantamento), em ordem de vencimento. Despesa com <b>a partir de</b>, parcelada ou única só aparece nos meses dela.",
 "<b>Para confirmar</b>: anote o que precisa conferir no banco (uma cobrança estranha, por exemplo) e marque quando resolver."
@@ -1718,7 +1733,8 @@ var AJUDA_ABAS={
 "<b>Sugerir ordem de pagamento</b> distribui as despesas pelos campos pelo vencimento e pelos valores, para cada campo fechar. Mostra antes o que muda; só vale se tocar em Aplicar. Os campos (dia útil ou dia do mês) mudam em <b>Campos de pagamento</b>.",
 "<b>Pendências</b>: dívidas sem data. Dívida com data entra como despesa única.",
 "<b>Categorias e verba</b>: as categorias são as do lançamento rápido; cada categoria de gasto pode receber um valor (R$) ou uma parte (%) do que sobra depois das contas. As com verba recebem de cima para baixo (↑ ↓ mudam a prioridade). Marque <b>Compras</b> nas que pagam a fila de compras.",
-"<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas."
+"<b>Margem dos cenários</b> muda quanto o Conservador e o Pessimista tiram da renda e somam às contas.",
+"<b>Previsão e cenários</b> (no fim): quanto dá para gastar no mês inteiro, como termina o período e a previsão mês a mês até a meta. Troque o cenário com 1 toque: <b>Conservador</b> (padrão), <b>Previsto</b> ou <b>Pessimista</b>. Para o dia a dia, siga o Livre do Início."
 ],
 "d": "Tudo é salvo enquanto você digita."
 },
@@ -1736,7 +1752,8 @@ var AJUDA_ABAS={
 "p": [
 "<b>Histórico do saldo</b>: tudo que mexeu no saldo, do mais novo para o mais antigo, com o saldo depois de cada linha. Gastos e receitas lançados, contas pagas, renda recebida e saldo corrigido à mão.",
 "No topo: o que entrou, o que saiu e para onde foi o dinheiro no mês. ‹ › trocam o mês.",
-"Toque num gasto ou numa receita para corrigir ou apagar (o valor volta para o saldo)."
+"Toque num gasto ou numa receita para corrigir ou apagar (o valor volta para o saldo).",
+"<b>Guardado</b> e <b>Resgatado</b> são as caixinhas: mexem no saldo, mas não contam como gasto nem receita. <b>Conferido com o banco</b> é a diferença do Conferir: a parte com categoria conta como gasto ou receita; o \"não sei\" não entra no resumo do mês."
 ]
 },
 "dados": {
