@@ -1450,3 +1450,40 @@ test("guardião 6: 60 caixinhas passam pelo limpar e pela junção sem corte", (
   assert.equal(F.totalCaixas(o), caixas.reduce((s, c) => s + c.ini, 0));
   assert.equal(F.limpar(F.mesclar(o, F.limpar({ saldo: 1000 }))).caixas.length, 60);
 });
+
+/* aviso de sincronização no Início (19/12/2026): sem chave com dados, ou mudança que não foi para a nuvem há mais de 2 minutos */
+test("avisoSync: sem chave avisa só quando há dados (atualizado)", () => {
+  const agora = Date.UTC(2026, 11, 19, 15, 0);
+  assert.deepEqual(F.avisoSync(false, 0, agora - 1000, agora), { tipo: "sem" }, "sem chave e com dados: avisa");
+  assert.deepEqual(F.avisoSync("", 0, agora - 1000, agora), { tipo: "sem" }, "chave vazia conta como sem chave");
+  assert.deepEqual(F.avisoSync(false, agora, agora - 1000, agora), { tipo: "sem" }, "sem chave, o base não importa");
+  assert.equal(F.avisoSync(false, 0, 0, agora), null, "aparelho novo (atualizado 0): sem aviso");
+  assert.equal(F.avisoSync(false, 0, undefined, agora), null, "sem atualizado: sem aviso");
+});
+
+test("avisoSync: com chave, pendente só depois de 2 minutos sem ir para a nuvem", () => {
+  const agora = Date.UTC(2026, 11, 19, 15, 0), min = 60 * 1000, base = agora - 60 * min;
+  assert.equal(F.avisoSync(true, base, agora - 1 * min, agora), null, "mudou há 1 minuto: ainda dá tempo de sincronizar sozinho");
+  assert.equal(F.avisoSync(true, base, agora - 2 * min, agora), null, "exatamente 2 minutos: ainda sem aviso");
+  assert.deepEqual(F.avisoSync(true, base, agora - 3 * min, agora), { tipo: "pendente", desde: agora - 3 * min }, "mudou há 3 minutos: pendente, com a hora da mudança");
+  assert.deepEqual(F.avisoSync(true, 0, agora - 3 * min, agora), { tipo: "pendente", desde: agora - 3 * min }, "nunca sincronizou (base 0) e tem dados: pendente");
+  assert.deepEqual(F.avisoSync("github_pat_x", base, agora - 3 * min, agora), { tipo: "pendente", desde: agora - 3 * min }, "chave em texto conta como ligada");
+});
+
+test("avisoSync: sincronizado (base >= atualizado) não avisa", () => {
+  const agora = Date.UTC(2026, 11, 19, 15, 0), at = agora - 10 * 60 * 1000;
+  assert.equal(F.avisoSync(true, at, at, agora), null, "base igual ao atualizado");
+  assert.equal(F.avisoSync(true, at + 5, at, agora), null, "base maior (outro aparelho mais novo baixado)");
+  assert.equal(F.avisoSync(true, 0, 0, agora), null, "com chave e sem dados");
+});
+
+test("avisoSync: valores inválidos não quebram nem inventam aviso", () => {
+  const agora = Date.UTC(2026, 11, 19, 15, 0), velho = agora - 10 * 60 * 1000;
+  for (const at of [NaN, "123", null, undefined, -Infinity, Infinity, {}]) {
+    assert.equal(F.avisoSync(true, 0, at, agora), null, "atualizado inválido com chave: " + String(at));
+    assert.equal(F.avisoSync(false, 0, at, agora), null, "atualizado inválido sem chave: " + String(at));
+  }
+  for (const b of [NaN, "999999999999999", null, undefined, {}])
+    assert.deepEqual(F.avisoSync(true, b, velho, agora), { tipo: "pendente", desde: velho }, "base inválido conta como nunca sincronizado: " + String(b));
+  assert.doesNotThrow(() => F.avisoSync(undefined, undefined, undefined, undefined));
+});

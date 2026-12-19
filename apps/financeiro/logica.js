@@ -618,6 +618,16 @@
     vo.ids.forEach(id => desfazerMov(S, id));
     S.saldoEm = vo.saldoEm;
   }
+  /* aviso de sincronização no Início (19/12/2026): a Samanta marcada como paga em 18/12 nunca chegou à nuvem (nenhuma
+     sincronização entre 08:12 de 18/12 e 07:59 de 19/12) e o dono não tinha como saber. token = sincronização ligada;
+     base = "atualizado" da última sincronização que deu certo (atlas:financeiro:sync); atualizado = do estado; agora em ms.
+     null = tudo certo; "sem" = este aparelho não sincroniza e tem dados; "pendente" = mudança há mais de 2 min sem ir para a nuvem. */
+  function avisoSync(token, base, atualizado, agora) {
+    const at = num(atualizado) ? atualizado : 0, b = num(base) ? base : 0;
+    if (!token) return at ? { tipo: "sem" } : null;
+    if (at > b && agora - at > 2 * 60 * 1000) return { tipo: "pendente", desde: at };
+    return null;
+  }
   /* gasto por categoria no mês de hoje: verba (o que a categoria pede no cenário deste mês), lançado e planejado */
   function gastoCats(S, hoje) {
     const ym = hoje.slice(0, 7), d = distribuirVerba(cenario(S, S.cen, ym).livre, verbaCats(S)), ls = lancDoMes(S, ym), pl = planMes(S, ym, true);
@@ -916,6 +926,6 @@
     return o;
   }
 
-  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, proximoPagReal, caixaSaldo, totalCaixas, contasAte, livreAte, pagamentosPendentes, garanteMes, desfazerMov, registrarRenda, voltarRenda, pularNoMes, mudarValorMes, adiarConta, voltarConta, novaCaixa, guardarCaixa, tirarCaixa, aplicarConferencia, voltarConferencia, gastoCats, marcarChave, MUD_CHAVES, mudDe, fotoMud, marcarMud, marcarTudo, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
+  const F = { valMes, loNoMes, hiNoMes, TIPOS, TIPO_NOMES, fimDe, parcelaNoMes, vMin, vMax, custoMes, feriados, diaUtil, diaDoCampo, descCampo, entraCampo, temRenda, porVenc, porCampo, sugerirCampos, difMeses, ativoNoMes, fixosDoMes, somaFixos, restoDoMes, parseValor, fmt, fmt0, simples, pad, isoHoje, okData, okMes, somaMes, nomeMes, curtoMes, horizonte, calcular, juntarExtrato, uid, padrao, limpar, mesclar, proximoPagReal, caixaSaldo, totalCaixas, contasAte, livreAte, pagamentosPendentes, garanteMes, desfazerMov, registrarRenda, voltarRenda, pularNoMes, mudarValorMes, adiarConta, voltarConta, novaCaixa, guardarCaixa, tirarCaixa, aplicarConferencia, voltarConferencia, gastoCats, avisoSync, marcarChave, MUD_CHAVES, mudDe, fotoMud, marcarMud, marcarTudo, CENARIOS, CEN_NOMES, cenPadrao, cenario, distribuirVerba, filaCompras, verbaSugerida, okLink, catsPadrao, lancDoMes, gastoLigado, orcamento, usoCats, historico, resumoHist, planMes, somaPlan, somaDia, proximoPag, saldoAte, livreMes, viabilidade, verbaCats, verbaSugeridaCats, orcamentoVerba, INTERVALOS, trilhaPadrao, etapasDe, perguntasDe, etapaAtual, progressoTrilha, passosEtapa, aquecimento, responder, vencendo, paraRevisar, limparTrilha, mesclarTrilha, seuDinheiro, taxaParcelado };
   if (typeof module !== "undefined" && module.exports) module.exports = F; else raiz.FinLogica = F;
 })(typeof window !== "undefined" ? window : this);

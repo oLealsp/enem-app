@@ -47,6 +47,14 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.click("#irPrev"); await pg.waitForTimeout(500);
   ok(await pg.isVisible("#t-planejar") && await pg.isVisible("#cPrev #svgProj"), "Previsão e cenários › no Início leva ao gráfico no Planejar");
   await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+  // aviso de sincronização (19/12/2026): sem chave e com dados, o Início avisa que este aparelho não sincroniza
+  ok(await pg.isVisible("#avSync") && (await pg.textContent("#avSync")).includes("Este aparelho não sincroniza") && (await pg.textContent("#avSyncBt")) === "Ligar", "sem chave e com dados: aviso 'não sincroniza' no topo do Início com Ligar");
+  await pg.setViewportSize({ width: 360, height: 780 }); await pg.waitForTimeout(150);
+  await R.semRolagem(pg, "Início com o aviso 'não sincroniza' a 360px");
+  await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(150);
+  await pg.click("#avSyncBt"); await pg.waitForTimeout(400);
+  ok(await pg.isVisible("#t-dados") && await pg.isHidden("#t-inicio") && await pg.isVisible("#sytk"), "Ligar leva a Dados, onde se cola a chave");
+  await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
   const hero = await pg.evaluate(() => { const h = document.querySelector(".hero2"); return [getComputedStyle(h).backgroundImage.includes("gradient"), getComputedStyle(document.querySelector("#hSaldo")).color]; });
   ok(hero[0] && hero[1] === "rgb(233, 223, 196)", "cartão principal na cor da moeda, saldo em marfim");
   const nb = await pg.evaluate(() => { const n = document.getElementById("nav"), r = n.getBoundingClientRect(); return [getComputedStyle(n).position, Math.round(r.bottom), innerHeight, n.querySelectorAll("a").length]; });
@@ -324,6 +332,10 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await o.pg.goto(URL); await o.pg.waitForTimeout(900);
   ok((await est(o.pg)).saldo === -20000 && (await o.pg.textContent("#hSaldo")).includes("200,00"), "notebook recebe os dados do celular");
   ok((await o.pg.textContent("#status")).includes("Sincronizado"), "status mostra Sincronizado");
+  ok(await o.pg.isHidden("#avSync"), "sincronizado: sem aviso de sincronização no Início (notebook)");
+  await pg.click("#nav [data-t=inicio]"); await pg.waitForTimeout(300);
+  ok(await pg.isHidden("#avSync"), "depois de colar a chave e sincronizar, o aviso 'não sincroniza' some (celular)");
+  await pg.click("#nav [data-t=dados]"); await pg.waitForTimeout(200);
   { // Conferir com o banco sincroniza antes de abrir (19/12/2026): o lançamento do outro aparelho entra antes de comparar
     const k = "atlas/financeiro.json", nv = gh.ler(k), agora = Date.now();
     nv.lanc.push({ id: "tel1", d: "2026-12-01", v: -1000, cat: "cg-outros", obs: "do celular", em: agora }); nv.saldo -= 1000;
@@ -795,6 +807,66 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     ok(await p.isVisible("#t-planejar") && await p.isVisible("#cCats"), "Ajustar verba leva às categorias no Planejar");
     await R.semRolagem(p, "Planejar com Previsão e cenários");
     await fx.close();
+  }
+
+  // aviso "ainda não foi para a nuvem" e o ✕ do Para confirmar depois de a sincronização trocar o estado (19/12/2026)
+  {
+    const FL = require("../logica.js"), g2 = github(), k = "atlas/financeiro.json";
+    const sx = await b.newContext({ viewport: { width: 360, height: 780 }, timezoneId: "America/Sao_Paulo" });
+    await sx.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); await g2.rota(sx);
+    const T0 = new Date("2026-12-19T10:00:00-03:00").getTime(), MIN = 60000;
+    await sx.clock.install({ time: T0 });
+    await sx.addInitScript(tk => localStorage.setItem("atlas:sync-token", tk), TK);
+    const p = await sx.newPage(); p.on("pageerror", e => R.erros.push(String(e))); p.on("dialog", d => d.accept());
+    const fora = r => r.fulfill({ status: 500, body: "{}" });
+    await sx.route("https://api.github.com/**", fora); // sem internet: rota registrada depois tem prioridade
+    const S0 = at => Object.assign(FL.limpar({ saldo: 50000, saldoEm: "2026-12-19", renda: [{ id: "r1", n: "Salário", v: 200000 }],
+      conf: [{ id: "ca", t: "Conferir A", ok: false }, { id: "cb", t: "Conferir B", ok: false }, { id: "cc", t: "Conferir C", ok: false }] }), { atualizado: at });
+    const grava = async (S, base) => { await p.goto(URL + "logica.js"); await p.evaluate(([t, m]) => { localStorage.setItem("atlas:financeiro", t); localStorage.setItem("atlas:financeiro:sync", m); }, [JSON.stringify(S), JSON.stringify({ sha: "s9", base })]); await p.goto(URL); await p.waitForTimeout(800); };
+    const est2 = () => p.evaluate(() => window.__fin.S());
+
+    // mudou há 1 minuto e a sincronização falhou: ainda sem aviso; passados mais 2 minutos, o aviso aparece sozinho
+    await grava(S0(T0 - 1 * MIN), T0 - 60 * MIN);
+    ok((await est2()).atualizado === T0 - 1 * MIN, "abrir o app não mexe no atualizado (cenário do teste vale)");
+    ok(await p.isHidden("#avSync"), "com chave, mudança de 1 minuto atrás sem ir para a nuvem: ainda sem aviso");
+    await p.clock.fastForward(2 * MIN + 5000); await p.waitForTimeout(300);
+    ok(await p.isVisible("#avSync") && (await p.textContent("#avSync")).includes("ainda não foi para a nuvem"), "um minuto depois (relógio do aviso), passa de 2 minutos e aparece 'ainda não foi para a nuvem'");
+
+    // mudou às 09:50 e o base é antigo: aviso com a hora, botão Sincronizar
+    await grava(S0(T0 - 10 * MIN), T0 - 60 * MIN);
+    { const t = await p.textContent("#avSync");
+      ok(await p.isVisible("#avSync") && t.includes("O que você mudou às 09:50 ainda não foi para a nuvem") && (await p.textContent("#avSyncBt")) === "Sincronizar", "com chave, base antigo e sem internet: aviso com a hora da mudança (fuso de São Paulo): " + t); }
+    ok(!g2.ler(k), "nada chegou ao GitHub enquanto estava sem internet");
+    await R.semRolagem(p, "Início com o aviso 'ainda não foi para a nuvem' a 360px");
+    await sx.unroute("https://api.github.com/**", fora);
+    await p.click("#avSyncBt"); await p.waitForTimeout(1200);
+    { const rem = g2.ler(k), meta = await p.evaluate(() => JSON.parse(localStorage.getItem("atlas:financeiro:sync")));
+      ok(rem && rem.saldo === 50000 && rem.conf.length === 3, "Sincronizar com internet envia os dados ao GitHub");
+      ok(meta.base >= (await est2()).atualizado, "depois de sincronizar, o base guardado alcança o atualizado");
+      ok(await p.isHidden("#avSync"), "sincronizado: o aviso some"); }
+
+    // ✕ do Para confirmar: a sincronização troca o S enquanto um campo está em foco (a tela não é redesenhada);
+    // o ✕ do item A tem que tirar o A, e não o último (antes: indexOf do objeto velho dava -1 e o splice(-1) apagava o C)
+    await p.click("#nav [data-t=mes]"); await p.waitForTimeout(300);
+    ok((await p.$$("#conf .chk")).length === 3, "Para confirmar com 3 itens");
+    { const nv = g2.ler(k), t = await p.evaluate(() => Date.now()) + 1000;
+      nv.saldo = 45000; nv.atualizado = t; nv.mud = Object.assign({}, nv.mud, { "*": t, saldo: t });
+      g2.arquivos[k] = { txt: JSON.stringify(nv), sha: g2.arquivos[k].sha + 1 }; }
+    // a sincronização roda ao voltar para a tela (visibilitychange); o foco continua no campo de anotar
+    const troca = await p.evaluate(async () => { const v = window.__fin.S(); document.getElementById("confIn").focus(); document.dispatchEvent(new Event("visibilitychange"));
+      for (let i = 0; i < 40 && window.__fin.S() === v; i++) await new Promise(r => setTimeout(r, 100)); const n = window.__fin.S(); return { trocou: v !== n, conf: n.conf.map(c => c.id), saldo: n.saldo, foco: document.activeElement.id }; });
+    ok(troca.trocou && troca.saldo === 45000 && troca.foco === "confIn" && troca.conf.join() === "ca,cb,cc", "a sincronização baixou o arquivo novo e trocou o estado com o campo em foco: " + JSON.stringify(troca));
+    await p.click("#conf .chk:first-child .x"); await p.waitForTimeout(400);
+    { const s = await est2(), lsConf = (await est(p)).conf.map(c => c.id);
+      ok(s.conf.map(c => c.id).join() === "cb,cc" && lsConf.join() === "cb,cc", "✕ no A depois da troca tira o A, não o último: " + s.conf.map(c => c.id).join());
+      ok((await p.$$("#conf .chk")).length === 2 && !(await p.textContent("#conf")).includes("Conferir A") && (await p.textContent("#conf")).includes("Conferir C"), "a lista na tela fica com B e C"); }
+    // item que já não existe no estado: o ✕ não apaga nada
+    await p.fill("#confIn", "Conferir D"); await p.press("#confIn", "Enter"); await p.waitForTimeout(200);
+    ok((await p.$$("#conf .chk")).length === 3 && (await est2()).conf.length === 3, "anotar o D");
+    await p.evaluate(() => { const S = window.__fin.S(); S.conf = S.conf.filter(c => c.t !== "Conferir D"); }); // o D sai do estado sem redesenhar
+    await p.click("#conf .chk:last-child .x"); await p.waitForTimeout(300);
+    ok((await est2()).conf.map(c => c.id).join() === "cb,cc", "✕ de um item que já saiu do estado não apaga outro: " + (await est2()).conf.map(c => c.id).join());
+    await sx.close();
   }
 
   // offline
