@@ -418,6 +418,8 @@ html.tri-on,html.tri-on body{overflow:hidden}
 .livre-exp{background:rgba(20,15,5,.32);border-radius:16px;padding:12px 14px;margin-top:6px;font-size:14px;line-height:1.5;color:var(--g-iv)}
 .livre-exp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .livre-exp b{font-variant-numeric:tabular-nums}
+.avsync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--g-warn);color:var(--g-ink);border-radius:12px;font-size:14px;line-height:1.35}
+.avsync button{flex:none;min-height:44px}
 .hoje-l{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(233,223,196,.22);margin-top:12px;padding-top:8px}
 .hoje-l .lbl{margin:0}
 .hsv{font:650 22px var(--fd);font-variation-settings:"SOFT" 100;color:var(--g-iv);white-space:nowrap;font-variant-numeric:tabular-nums;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
@@ -481,6 +483,8 @@ html.oculto .cf-dif{color:var(--ink)!important}
     </section>
 
     <!-- 1. a resposta: quanto dá para gastar até o próximo pagamento (Livre) -->
+    <!-- aviso de sincronização (19/12/2026): mudança que não foi para a nuvem ou aparelho sem sincronização -->
+    <div class="avsync" id="avSync" role="status" hidden></div>
     <section class="hero2" id="cLivre" aria-live="polite">
       <svg class="hero-emb" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="29" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M50 30v40M41 38h13a6 6 0 0 1 0 12h-8a6 6 0 0 0 0 12h13" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
       <button type="button" class="livre-bt" id="livreBt" aria-expanded="false" aria-controls="livreExp">
@@ -1055,7 +1059,7 @@ function buildConf(){
     const t=document.createElement("span");t.className="t";t.textContent=c.t;
     const x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";x.setAttribute("aria-label","Remover");
     i.addEventListener("change",()=>{c.ok=i.checked;changed();if(i.checked){MV.pop(l);MV.vibrar(12)}});
-    x.addEventListener("click",e=>{e.preventDefault();S.conf.splice(S.conf.indexOf(c),1);buildConf();changed()});
+    x.addEventListener("click",e=>{e.preventDefault();const i=S.conf.findIndex(x=>x.id===c.id);if(i>-1)S.conf.splice(i,1);buildConf();changed()});
     l.append(i,t,x);box.appendChild(l)});
 }
 $("confForm").addEventListener("submit",e=>{e.preventDefault();const t=$("confIn").value.trim();if(!t)return;S.conf.push({id:F.uid(),t:t.slice(0,200),ok:false});$("confIn").value="";buildConf();changed()});
@@ -1264,7 +1268,14 @@ const sinalV=v=>((v>0?"+":"−")+F.fmt(Math.abs(v))).replace(/\s/g,"\u00a0");
 function paintInicio(){paintLivre();paintPag();paintProx();paintCaixas();paintGcat()}
 
 /* 1. cartão principal: Livre até a véspera do pagamento, por dia, de onde vem o número e o saldo de hoje */
-function paintLivre(){
+function paintSync(){const el=$("avSync");if(!el)return;let base=0;try{base=(JSON.parse(localStorage.getItem("atlas:financeiro:sync"))||{}).base||0}catch(e){}
+  const a=F.avisoSync(!!SY.token(),base,S.atualizado,Date.now());el.hidden=!a;if(!a){el.innerHTML="";return}
+  if(a.tipo==="sem"){el.innerHTML='<span>Este aparelho não sincroniza: o que você marcar aqui não aparece nos outros.</span><button class="mini" type="button" id="avSyncBt">Ligar</button>';$("avSyncBt").onclick=()=>{location.hash="dados"}}
+  else{const d=new Date(a.desde),h=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    el.innerHTML='<span>O que você mudou às '+h+' ainda não foi para a nuvem. Com internet, toque em Sincronizar.</span><button class="mini" type="button" id="avSyncBt">Sincronizar</button>';
+    $("avSyncBt").onclick=()=>sincronizar(true).then(paintSync)}}
+setInterval(()=>{if(!document.hidden&&!$("t-inicio").hidden)paintSync()},60000);
+function paintLivre(){paintSync();
   const hoje=F.isoHoje();L=F.livreAte(S,hoje);
   const pag=L.pag,ate=ddmm(L.fim),neg=L.livre<0&&!OCULTO;
   setText($("livreLbl"),"Livre até "+ate);
@@ -1658,8 +1669,8 @@ async function sincronizar(manual){
   if(syB)return false;syB=true;status("Sincronizando…");
   try{const r=await SY.sincronizarArquivo({arquivo:"atlas/financeiro.json",chaveMeta:"atlas:financeiro:sync",msg:"financeiro",estado:()=>S,limpar:F.limpar,mesclar:F.mesclar,
       aplicar:n=>{const tab=S.tab;S=n;S.tab=tab;guardar();if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))tudo()}});
-    status("Sincronizado");if(manual)aviso(r==="nada"?"Já estava tudo igual.":"Sincronizado.");return true}
-  catch(e){status("Salvo neste aparelho");if(manual)aviso(e&&e.message?e.message:"Sem internet agora.");return false}
+    status("Sincronizado");paintSync();if(manual)aviso(r==="nada"?"Já estava tudo igual.":"Sincronizado.");return true}
+  catch(e){status("Salvo neste aparelho");paintSync();if(manual)aviso(e&&e.message?e.message:"Sem internet agora.");return false}
   finally{syB=false}
 }
 function renderSync(){
@@ -1693,6 +1704,7 @@ var AJUDA_ABAS={
 "inicio": {
 "t": "o Início",
 "p": [
+"Aviso amarelo no topo? <b>Este aparelho não sincroniza</b>: o que marcar ali não vai para os outros; toque em <b>Ligar</b>. <b>Ainda não foi para a nuvem</b>: com internet, toque em <b>Sincronizar</b>. Sem aviso, está tudo junto.",
 "<b>Livre até dd/mm</b>: quanto dá para gastar no dia a dia (mercado, lanche, transporte, rolê) até a véspera do próximo pagamento. As contas que faltam pagar e os gastos planejados já saíram dele. Embaixo, quanto dá por dia.",
 "Toque em <b>Como chega nesse número</b> para ver a conta. Se aparecer <b>Falta</b>, o dinheiro não chega até o pagamento: segure os gastos ou mexa nas próximas contas.",
 "<b>Conferir com o banco</b> (2 ou 3 vezes por semana): digite o saldo do banco. No cheque especial, toque em <b>Negativo</b>. Se não bater, diga em quais categorias foi a diferença; o que não lembrar fica como \"não sei\". O saldo fica igual ao do banco. Assim não precisa lançar cada salgado.",
