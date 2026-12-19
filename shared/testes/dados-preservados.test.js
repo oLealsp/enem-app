@@ -30,7 +30,7 @@ test("Inglês: unidades, questões, revisões, textos, dias, calibração e prov
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
 });
 
-test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba, compras, lançamentos, categorias, histórico, gastos planejados e trilha sobrevivem", () => {
+test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, verba, compras, lançamentos, categorias, histórico, gastos planejados, trilha e caixinhas sobrevivem", () => {
   const F = require("../../apps/financeiro/logica.js");
   const x = { v: 1, atualizado: 9, saldo: -29413, extra: 500, limite: 33000, juros: 7, dia: 45000, meta: { v: 10000, mes: "2027-02" },
     renda: [{ id: "r1", n: "Salário", v: 86033, nota: "5º dia útil" }], faixas: [],
@@ -40,7 +40,7 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
       { id: "x4", n: "Parcela", v: 34700, on: true, nota: "faltam 4", desde: "2027-01", tipo: "parcelada", max: 0, venc: 25, ate: "", parc: 4, campo: "c20" },
       { id: "x5", n: "Irmã", v: 60000, on: true, nota: "", desde: "2026-12", tipo: "unica", max: 0, venc: 7, ate: "", parc: 0, campo: "" }],
     campos: [{ id: "c5", n: "Salário", tipo: "util", d: 5, renda: "r1" }, { id: "c20", n: "Adiantamento", tipo: "dia", d: 20, renda: "" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
-    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true }, val: { x1: 9230, x2: null }, obs: { x1: "paguei na conta da sobrinha", x3: "" } } },
+    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33", r2: "" }, pago: { x1: true, x2: false }, val: { x1: 9230, x2: null }, obs: { x1: "paguei na conta da sobrinha", x3: "" } } },  // pago false e rec "" = desfeito de propósito (19/12/2026)
     extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
     cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },
     verba: [{ id: "v1", n: "Investir", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],
@@ -48,13 +48,16 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
     lanc: [{ id: "l1", d: "2026-12-10", v: -4590, cat: "g1", obs: "almoço com o pessoal", em: 1796900000000 }, { id: "l2", d: "2026-12-09", v: 10000, cat: "r9", obs: "freela", em: 1796800000000 }],
     cats: [{ id: "g1", n: "Restaurante", tipo: "gasto", desp: "x3" }, { id: "g2", n: "Ônibus", tipo: "gasto", desp: "" }, { id: "r9", n: "Freela", tipo: "receita", desp: "" },
       { id: "v1", n: "Investir", tipo: "gasto", desp: "" }, { id: "v2", n: "Aparência", tipo: "gasto", desp: "" }],
-    movs: [{ id: "m1", d: "2026-12-08", em: 1796700000000, v: -8650, t: "conta", txt: "TIM paga" }, { id: "m2", d: "2026-12-08", em: 1796700001000, v: 86033, t: "renda", txt: "Recebido · Salário" }, { id: "m3", d: "2026-12-09", em: 1796750000000, v: -120, t: "ajuste", txt: "Saldo corrigido à mão" }],
+    movs: [{ id: "m1", d: "2026-12-08", em: 1796700000000, v: -8650, t: "conta", txt: "TIM paga" }, { id: "m2", d: "2026-12-08", em: 1796700001000, v: 86033, t: "renda", txt: "Recebido · Salário" }, { id: "m3", d: "2026-12-09", em: 1796750000000, v: -120, t: "ajuste", txt: "Saldo corrigido à mão" },
+      { id: "m4", d: "2026-12-18", em: 1796960000000, v: -5000, t: "caixa", txt: "Guardado · Férias", cx: "cx1" }],
+    // caixinhas (18/12/2026): uma que paga uma conta e uma sem destino
+    caixas: [{ id: "cx1", n: "Férias", paga: "x4", ini: 20000, em: 1796955000000 }, { id: "cx2", n: "Reserva", paga: "", ini: 0, em: 1796955001000 }],
     plan: [{ id: "q1", d: "2026-12-12", v: -20000, cat: "g1", obs: "rolê de sábado", em: 1796950000000 }, { id: "q2", d: "2027-01-09", v: -5000, cat: "", obs: "", em: 1796950001000 }],
     apagados: ["l0", "m0"],
     trilha: { feitas: { "m1e1": "2026-12-14" }, missoes: { "m1e1": "2026-12-15" }, resp: { "m1e1l1q1": { n: 2, ok: true, nivel: 1, ult: "2026-12-14", prox: "2026-12-21" }, "m1e1l2q2": { n: 1, ok: false, nivel: 0, ult: "2026-12-14", prox: "2026-12-14" } },
       atual: { e: "m1e2", passo: "l1", y: 840, aq: ["m1e1l2q2"], r: { "m1e1l2q2": 1 }, ok: 1, tot: 2, ini: "2026-12-20" } },
     // quando cada parte foi mexida (17/12/2026); "*" = atualizado
-    mud: { saldo: 8, extra: 3, limite: 3, juros: 3, dia: 3, meta: 4, renda: 3, faixas: 3, fixos: 9, campos: 6, pend: 7, conf: 7, meses: 9, extrato: 5, cen: 3, cenCfg: 3, verba: 2, compras: 2, cats: 1, "*": 9 } };
+    mud: { saldo: 8, extra: 3, limite: 3, juros: 3, dia: 3, meta: 4, renda: 3, faixas: 3, fixos: 9, campos: 6, pend: 7, conf: 7, meses: 9, extrato: 5, cen: 3, cenCfg: 3, verba: 2, compras: 2, cats: 1, caixas: 8, "*": 9 } };
   assert.deepEqual(Object.keys(x.mud).filter(k => k !== "*").sort(), F.MUD_CHAVES.slice().sort(), "o teste cobre todas as partes do mud");
   const o = F.limpar(x);
   assert.deepEqual(ida(F, "limpar", x), o);
