@@ -133,6 +133,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     ok((await est(pg)).saldo === s0 - (pago0 ? 0 : 80000), "voltar ao previsto acerta o saldo pela diferença");
     await pg.uncheck(sel + " input[type=checkbox]"); await pg.waitForTimeout(150);
     ok((await est(pg)).saldo === s0 + (pago0 ? 80000 : 0), "desmarcar devolve ao saldo");
+    ok((await est(pg)).meses[ym].pago[id] === false, "desmarcar grava pago false (a junção não traz o pago de volta)");
     if ((await est(pg)).saldo !== s0) { await pg.click("#aviso button"); await pg.waitForTimeout(200); }
     ok((await est(pg)).saldo === s0, "Não devolver mantém o saldo"); }
   await pg.click("#nav [data-t=planejar]"); await pg.waitForTimeout(200);
@@ -323,6 +324,25 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await o.pg.goto(URL); await o.pg.waitForTimeout(900);
   ok((await est(o.pg)).saldo === -20000 && (await o.pg.textContent("#hSaldo")).includes("200,00"), "notebook recebe os dados do celular");
   ok((await o.pg.textContent("#status")).includes("Sincronizado"), "status mostra Sincronizado");
+  { // Conferir com o banco sincroniza antes de abrir (19/12/2026): o lançamento do outro aparelho entra antes de comparar
+    const k = "atlas/financeiro.json", nv = gh.ler(k), agora = Date.now();
+    nv.lanc.push({ id: "tel1", d: "2026-12-01", v: -1000, cat: "cg-outros", obs: "do celular", em: agora }); nv.saldo -= 1000;
+    nv.atualizado = agora; nv.mud = Object.assign({}, nv.mud, { "*": agora });
+    gh.arquivos[k] = { txt: JSON.stringify(nv), sha: gh.arquivos[k].sha + 1 };
+    await o.pg.click("#nav [data-t=inicio]"); await o.pg.waitForTimeout(200);
+    await o.pg.click("#irConferir"); await o.pg.waitForTimeout(900);
+    const s = await est(o.pg), fs0 = await o.pg.textContent("#aForm .fsub");
+    ok(s.lanc.some(l => l.id === "tel1") && s.saldo === -21000 && fs0.includes("210,00"), "Conferir com chave: sincroniza antes e abre com o saldo que já tem o lançamento do outro aparelho: " + fs0);
+    ok(!(await o.pg.textContent("#aForm")).includes("Não deu para sincronizar"), "sincronizou: sem aviso");
+    await o.pg.click("#aFolha [data-afecha]"); await o.pg.waitForTimeout(150);
+    const cai = r => r.fulfill({ status: 500, body: "{}" });
+    await o.ctx.route("https://api.github.com/**", cai);
+    await o.pg.click("#irConferir"); await o.pg.waitForTimeout(900);
+    ok(await o.pg.isVisible("#aFolha") && (await o.pg.textContent("#aForm")).includes("Não deu para sincronizar agora"), "sem conseguir sincronizar: abre a folha com o aviso");
+    ok((await est(o.pg)).saldo === -21000, "e o saldo do aparelho fica como estava");
+    await o.pg.click("#aFolha [data-afecha]"); await o.pg.waitForTimeout(150);
+    await o.ctx.unroute("https://api.github.com/**", cai);
+  }
 
   // animações (aprovadas em 03/12/2026): só visual, os dados continuam iguais
   await pg.click("#nav [data-t=mes]"); await pg.waitForTimeout(250);
@@ -626,28 +646,28 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
       await desfaz();
       const s = await e();
       ok(s.saldo === 120000 && !s.movs.some(m => m.t === "conta") && s.apagados.includes(idMov), "Desfazer devolve o saldo e o movimento da conta vai para apagados");
-      ok(!s.meses["2026-12"].pago.luz && !!(await p.$(linha("luz", "2026-12"))) && (await txt("#hSaldo")).includes("1.200,00"), "Desfazer desmarca a conta e ela volta para as Próximas contas");
+      ok(s.meses["2026-12"].pago.luz === false && !!(await p.$(linha("luz", "2026-12"))) && (await txt("#hSaldo")).includes("1.200,00"), "Desfazer desmarca a conta (pago false gravado) e ela volta para as Próximas contas");
       ok((await txt("#aviso")).includes("Luz aberta de novo"), "aviso confirma: " + await txt("#aviso")); }
     // Não vai ter este mês
     await grava(cenA());
     await p.click(linha("cel", "2026-12")); await espera(); await p.click("#aFolha [data-ac=pula]"); await espera(400);
     { const s = await e(); ok(s.meses["2026-12"].val.cel === 0 && s.meses["2026-12"].obs.cel === "Não vai ter este mês" && s.saldo === 120000 && !(await p.$(linha("cel", "2026-12"))) && await p.$(linha("cel", "2027-01")), "Não vai ter este mês: só dezembro sai, sem mexer no saldo"); }
     await desfaz();
-    { const s = await e(); ok(s.meses["2026-12"].val.cel === undefined && !!(await p.$(linha("cel", "2026-12"))), "Desfazer devolve a conta"); }
+    { const s = await e(); ok(s.meses["2026-12"].val.cel === null && s.meses["2026-12"].obs.cel === "" && !!(await p.$(linha("cel", "2026-12"))), "Desfazer devolve a conta (grava val null e obs vazia, para a junção não trazer o pulado de volta)"); }
     // Mudar valor
     await p.click(linha("cur", "2026-12")); await espera(); await p.click("#aFolha [data-ac=valor]"); await espera();
     ok((await txt("#aTit")) === "Mudar valor" && (await p.inputValue("#aValor")) === "200,00", "Mudar valor abre com o valor do mês");
     await p.fill("#aValor", "180"); await p.click('#aForm [type=submit]'); await espera(400);
     { const s = await e(); ok(s.meses["2026-12"].val.cur === 18000 && s.fixos.find(f => f.id === "cur").v === 20000 && (await txt(linha("cur", "2026-12"))).includes("R$ 180,00") && (await txt(linha("cur", "2027-01"))).includes("R$ 200,00"), "valor muda só em dezembro"); }
     await desfaz();
-    { const s = await e(); ok(s.meses["2026-12"].val.cur === undefined && (await txt(linha("cur", "2026-12"))).includes("R$ 200,00"), "Desfazer volta o valor"); }
+    { const s = await e(); ok(s.meses["2026-12"].val.cur === null && (await txt(linha("cur", "2026-12"))).includes("R$ 200,00"), "Desfazer volta o valor (val null gravado)"); }
     // Passar para o mês que vem
     await p.click(linha("luz", "2026-12")); await espera(); await p.click("#aFolha [data-ac=adia]"); await espera(400);
     { const s = await e(), nova = s.fixos[s.fixos.length - 1];
       ok(s.fixos.length === 5 && nova.tipo === "unica" && nova.desde === "2027-01" && nova.v === 12000 && nova.venc === 21 && s.meses["2026-12"].val.luz === 0, "Passar para o mês que vem: sai de dezembro e vira conta única de janeiro (" + nova.n + ")");
       ok(!(await p.$(linha("luz", "2026-12"))) && s.saldo === 120000, "sai das próximas contas sem mexer no saldo"); }
     await desfaz();
-    { const s = await e(); ok(s.fixos.length === 4 && s.meses["2026-12"].val.luz === undefined && !!(await p.$(linha("luz", "2026-12"))), "Desfazer volta a conta para dezembro e tira a de janeiro"); }
+    { const s = await e(); ok(s.fixos.length === 4 && s.meses["2026-12"].val.luz === null && s.meses["2026-12"].obs.luz === "" && !!(await p.$(linha("luz", "2026-12"))), "Desfazer volta a conta para dezembro e tira a de janeiro (val null e obs vazia gravados)"); }
     // conta de mês futuro: sem Paguei
     await p.click(linha("cur", "2027-01")); await espera();
     ok(!(await p.$("#aFolha [data-ac=pago]")) && (await txt("#aFolha")).includes("o Paguei aparece quando chegar o mês dela") && await p.isVisible("#aFolha [data-ac=pula]") && await p.isVisible("#aFolha [data-ac=adia]"), "conta de janeiro não mostra Paguei (aparece quando chegar o mês dela)");

@@ -40,7 +40,7 @@ test("Financeiro: valores, listas, meses, confirmações, extrato, cenário, ver
       { id: "x4", n: "Parcela", v: 34700, on: true, nota: "faltam 4", desde: "2027-01", tipo: "parcelada", max: 0, venc: 25, ate: "", parc: 4, campo: "c20" },
       { id: "x5", n: "Irmã", v: 60000, on: true, nota: "", desde: "2026-12", tipo: "unica", max: 0, venc: 7, ate: "", parc: 0, campo: "" }],
     campos: [{ id: "c5", n: "Salário", tipo: "util", d: 5, renda: "r1" }, { id: "c20", n: "Adiantamento", tipo: "dia", d: 20, renda: "" }], pend: [{ id: "p1", n: "Irmã", v: 30000, pago: true, nota: "" }],
-    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33" }, pago: { x1: true }, val: { x1: 9230, x2: null }, obs: { x1: "paguei na conta da sobrinha", x3: "" } } },
+    conf: [{ id: "c1", t: "Conferir Google", ok: true }], meses: { "2026-12": { rec: { r1: "860,33", r2: "" }, pago: { x1: true, x2: false }, val: { x1: 9230, x2: null }, obs: { x1: "paguei na conta da sobrinha", x3: "" } } },  // pago false e rec "" = desfeito de propósito (19/12/2026)
     extrato: [{ d: "2026-10-01", n: "Juros", v: -1510, c: "juros" }], tab: "2026-12",
     cen: "previsto", cenCfg: { cons: { r: 4, c: 12 }, pess: { r: 20, c: 40 } },
     verba: [{ id: "v1", n: "Investir", modo: "pct", v: 10, compra: false }, { id: "v2", n: "Aparência", modo: "valor", v: 10000, compra: true }],

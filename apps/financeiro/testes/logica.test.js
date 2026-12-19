@@ -1040,9 +1040,11 @@ test("registrarRenda e voltarRenda: anota no mês, soma só a diferença no sald
   F.voltarRenda(S, v2);
   assert.equal(S.saldo, 161333); assert.equal(S.meses["2026-12"].rec.adi, "613,33"); assert.equal(S.renda.find(r => r.id === "adi").v, 100000, "fixar desfeito");
   F.voltarRenda(S, v1);
-  assert.equal(S.saldo, antes.saldo); assert.equal(S.meses["2026-12"].rec.adi, undefined, "a anotação sai do mês");
+  assert.equal(S.saldo, antes.saldo); assert.equal(S.meses["2026-12"].rec.adi, "", "a anotação fica vazia (gravada, para a junção não trazer de volta)");
   assert.deepEqual(S.movs, []); assert.equal(S.apagados.length, 3, "os movimentos desfeitos vão para apagados (a junção não traz de volta)");
-  assert.deepEqual(S.meses, antes.meses); assert.deepEqual(S.renda, antes.renda);
+  const mesesVazio = clone(antes.meses); mesesVazio["2026-12"].rec.adi = "";
+  assert.deepEqual(S.meses, mesesVazio, "o resto dos meses fica igual"); assert.deepEqual(S.renda, antes.renda);
+  assert.equal(F.limpar(S).meses["2026-12"].rec.adi, "", "o vazio sobrevive ao limpar");
   // renda que não existe: nada muda
   assert.equal(F.registrarRenda(S, H18, "nao-existe", 1000), null); assert.equal(S.saldo, antes.saldo);
   // mês sem nada anotado ainda: cria o mês
@@ -1058,6 +1060,9 @@ test("registrarRenda e voltarRenda: anota no mês, soma só a diferença no sald
 test("pularNoMes, mudarValorMes, adiarConta e voltarConta", () => {
   const S = comRec({ sal: "2.000,00", adi: "1.000,00" }, { saldo: 200000 });
   const L0 = F.livreAte(S, H18), antes = clone(S);
+  /* desde 19/12/2026 o voltar grava o vazio (val null, obs "") em vez de apagar a chave: a junção não traz o valor de volta */
+  const comVazio = (meses, pares) => { const x = clone(meses); pares.forEach(([ym, id]) => { const m = x[ym] = x[ym] || { rec: {}, pago: {}, val: {}, obs: {} }; m.val[id] = null; m.obs[id] = ""; }); return x; };
+  const E1 = comVazio(antes.meses, [["2026-12", "car"]]), E2 = comVazio(E1, [["2027-01", "alu"]]), E3 = comVazio(E2, [["2027-01", "laz"]]);
   // pular: valor 0 e observação; some do livre e da lista
   const a1 = F.pularNoMes(S, "2026-12", "car");
   assert.equal(S.meses["2026-12"].val.car, 0); assert.equal(S.meses["2026-12"].obs.car, "Não vai ter este mês");
@@ -1065,23 +1070,25 @@ test("pularNoMes, mudarValorMes, adiarConta e voltarConta", () => {
   assert.equal(L1.livre, L0.livre + 50000); assert.ok(!L1.lista.some(x => x.id === "car"));
   assert.ok(!F.contasAte(S, H18, L1.fim).some(x => x.id === "car"));
   assert.equal(S.meses["2026-12"].pago.alu, true, "o resto do mês fica");
-  F.voltarConta(S, a1); assert.deepEqual(S.meses, antes.meses); assert.deepEqual(S.fixos, antes.fixos);
-  // pular num mês que ainda não existia: voltar apaga o mês criado
+  F.voltarConta(S, a1); assert.deepEqual(S.meses, E1); assert.deepEqual(S.fixos, antes.fixos);
+  assert.equal(F.livreAte(S, H18).livre, L0.livre, "com o vazio, o Livre volta ao de antes");
+  // pular num mês que ainda não existia: voltar deixa o mês só com o vazio daquela conta
   const a2 = F.pularNoMes(S, "2027-01", "alu"); assert.equal(S.meses["2027-01"].val.alu, 0);
   assert.ok(!F.livreAte(S, H18).lista.some(x => x.id === "alu"));
-  F.voltarConta(S, a2); assert.equal(S.meses["2027-01"], undefined); assert.deepEqual(S.meses, antes.meses);
+  F.voltarConta(S, a2); assert.deepEqual(S.meses["2027-01"], { rec: {}, pago: {}, val: { alu: null }, obs: { alu: "" } }); assert.deepEqual(S.meses, E2);
+  assert.ok(F.livreAte(S, H18).lista.some(x => x.id === "alu") === F.livreAte(antes, H18).lista.some(x => x.id === "alu"), "a conta volta como antes");
   // mudar o valor do mês (barbeiro mais caro, conta menor); negativo vira 0
   const a3 = F.mudarValorMes(S, "2026-12", "car", 42000);
   assert.equal(S.meses["2026-12"].val.car, 42000); assert.equal(F.livreAte(S, H18).livre, L0.livre + 8000);
   assert.equal(F.livreAte(S, H18).lista.find(x => x.id === "car").v, 42000);
-  F.voltarConta(S, a3); assert.deepEqual(S.meses, antes.meses);
+  F.voltarConta(S, a3); assert.deepEqual(S.meses, E2); assert.equal(F.livreAte(S, H18).livre, L0.livre);
   const a4 = F.mudarValorMes(S, "2026-12", "car", -10); assert.equal(S.meses["2026-12"].val.car, 0); F.voltarConta(S, a4);
   // adiar uma única: muda de mês
   const U = baseViavel({ fixos: baseViavel().fixos.concat([{ id: "u1", n: "Dentista", v: 12000, tipo: "unica", desde: "2026-12", venc: 22, campo: "ca" }]) }), uAntes = clone(U);
   const a5 = F.adiarConta(U, "2026-12", "u1");
   assert.equal(U.fixos.find(f => f.id === "u1").desde, "2027-01"); assert.equal(U.fixos.length, uAntes.fixos.length, "não cria outra");
   assert.ok(!F.fixosDoMes(U, "2026-12").some(f => f.id === "u1")); assert.ok(F.fixosDoMes(U, "2027-01").some(f => f.id === "u1"));
-  F.voltarConta(U, a5); assert.deepEqual(U.fixos, uAntes.fixos); assert.deepEqual(U.meses, uAntes.meses);
+  F.voltarConta(U, a5); assert.deepEqual(U.fixos, uAntes.fixos); assert.deepEqual(U.meses, comVazio(uAntes.meses, [["2026-12", "u1"]]));
   // adiar uma fixa: zera este mês e cria uma única no mês seguinte com o valor
   const a6 = F.adiarConta(S, "2026-12", "car");
   assert.equal(S.meses["2026-12"].val.car, 0); assert.equal(S.meses["2026-12"].obs.car, "Passou para janeiro/2027");
@@ -1095,14 +1102,14 @@ test("pularNoMes, mudarValorMes, adiarConta e voltarConta", () => {
   assert.equal(F.livreAte(S, H18).livre, L0.livre + 50000, "dezembro fica sem o Cartão (o de janeiro vence dia 25, depois do salário)");
   assert.deepEqual(F.limpar(S).fixos, S.fixos, "a única criada sobrevive ao limpar");
   F.voltarConta(S, a6);
-  assert.deepEqual(S.meses, antes.meses, "voltar restaura os meses exatamente"); assert.deepEqual(S.fixos, antes.fixos, "e a lista de despesas");
+  assert.deepEqual(S.meses, E2, "voltar restaura o valor e a observação da conta"); assert.deepEqual(S.fixos, antes.fixos, "e a lista de despesas (a única criada sai)");
   // variável adia pelo máximo; conta que não existe: null
   const a7 = F.adiarConta(S, "2027-01", "laz"); assert.equal(S.fixos[S.fixos.length - 1].v, 30000); assert.equal(S.fixos[S.fixos.length - 1].desde, "2027-02");
-  F.voltarConta(S, a7); assert.deepEqual(S.fixos, antes.fixos); assert.deepEqual(S.meses, antes.meses);
+  F.voltarConta(S, a7); assert.deepEqual(S.fixos, antes.fixos); assert.deepEqual(S.meses, E3);
   assert.equal(F.adiarConta(S, "2026-12", "nao-existe"), null);
   // pular uma conta já pulada e adiar: não cria única de R$ 0
   const a8 = F.pularNoMes(S, "2026-12", "car"), n0 = S.fixos.length; F.adiarConta(S, "2026-12", "car"); assert.equal(S.fixos.length, n0);
-  F.voltarConta(S, a8); assert.deepEqual(S.meses, antes.meses); assert.deepEqual(S.fixos, antes.fixos);
+  F.voltarConta(S, a8); assert.deepEqual(S.meses, E3); assert.deepEqual(S.fixos, antes.fixos);
 });
 
 test("caixinhas: guardar tira do saldo, tirar devolve (até o saldo dela), desfazer acerta; histórico mostra, resumo não conta; previsão soma", () => {
@@ -1294,4 +1301,152 @@ test("junção: caixinha criada num aparelho entra; o guardado conta uma vez no 
   for (const X of [F.limpar(F.mesclar(A2, B2)), F.limpar(F.mesclar(B2, A2))]) {
     assert.deepEqual(X.movs, []); assert.equal(X.saldo, 100000 - 1500); assert.equal(F.caixaSaldo(X, X.caixas[0]), 0);
   }
+});
+
+/* ---------- achados do guardião (19/12/2026): Desfazer e junção com a nuvem ---------- */
+// ação → cópia vai para a nuvem → Desfazer local → junta com a nuvem nos dois sentidos
+const juntaDoisLados = (L, N) => [F.limpar(F.mesclar(L, N)), F.limpar(F.mesclar(N, L))];
+
+test("guardião 1a: Desfazer do Caiu? grava rec vazio e a junção com a nuvem não traz o valor de volta", () => {
+  let vo;
+  const A = mexe(baseMud(), dia(11), S => { vo = F.registrarRenda(S, "2026-12-11", "r1", 200000, false); });
+  assert.equal(A.saldo, 300000);
+  const nuvem = clone(A);
+  const L = mexe(clone(A), dia(12), S => { F.voltarRenda(S, vo); });
+  assert.equal(L.meses["2026-12"].rec.r1, ""); assert.equal(L.saldo, 100000);
+  for (const M of juntaDoisLados(L, nuvem)) {
+    assert.equal(M.meses["2026-12"].rec.r1, "", "a renda desfeita continua sem anotação");
+    assert.equal(M.saldo, 100000, "e o dinheiro não volta ao saldo"); assert.deepEqual(M.movs, []);
+    assert.equal(F.pagamentosPendentes(M, "2026-12-11").length, F.pagamentosPendentes(baseMud(), "2026-12-11").length, "o Caiu? volta a perguntar como antes");
+  }
+  // por que gravar o vazio: com a chave apagada, a nuvem traria "2.000,00" de volta
+  const velho = clone(L); delete velho.meses["2026-12"].rec.r1;
+  assert.equal(F.limpar(F.mesclar(velho, nuvem)).meses["2026-12"].rec.r1, "2.000,00");
+});
+
+test("guardião 1b: Desfazer de Não vai ter / Passar grava val null e obs de antes; a junção não traz o pulado nem a única de volta", () => {
+  let a1, a2;
+  const A = mexe(baseMud(), dia(11), S => { a1 = F.pularNoMes(S, "2026-12", "alu"); });
+  const nuvem = clone(A);
+  const L = mexe(clone(A), dia(12), S => { F.voltarConta(S, a1); });
+  assert.equal(L.meses["2026-12"].val.alu, null); assert.equal(L.meses["2026-12"].obs.alu, "pago no pix", "a observação de antes volta");
+  for (const M of juntaDoisLados(L, nuvem)) {
+    assert.equal(M.meses["2026-12"].val.alu, null, "o valor 0 da nuvem não volta");
+    assert.equal(M.meses["2026-12"].obs.alu, "pago no pix", "nem o 'Não vai ter este mês'");
+    assert.equal(F.hiNoMes(M, M.fixos[0], "2026-12"), 80000, "a conta volta ao previsto");
+  }
+  // conta sem observação antes: obs "" gravado
+  const B = mexe(baseMud(), dia(11), S => { a2 = F.mudarValorMes(S, "2027-01", "alu", 90000); S.meses["2027-01"].obs.alu = "mais caro"; });
+  const nB = clone(B), LB = mexe(clone(B), dia(12), S => { F.voltarConta(S, a2); });
+  for (const M of juntaDoisLados(LB, nB)) assert.deepEqual([M.meses["2027-01"].val.alu, M.meses["2027-01"].obs.alu], [null, ""]);
+  // Passar para o mês que vem: a única criada vai para a nuvem; o Desfazer a tira e ela não volta
+  let a3;
+  const C = mexe(baseMud(), dia(11), S => { a3 = F.adiarConta(S, "2026-12", "alu"); });
+  assert.ok(a3.novo && C.fixos.some(f => f.id === a3.novo));
+  const nC = clone(C), LC = mexe(clone(C), dia(12), S => { F.voltarConta(S, a3); });
+  for (const M of juntaDoisLados(LC, nC)) {
+    assert.deepEqual(M.fixos.map(f => f.id), ["alu"], "a única criada não volta");
+    assert.equal(M.meses["2026-12"].val.alu, null); assert.equal(M.meses["2026-12"].obs.alu, "pago no pix");
+  }
+});
+
+test("guardião 1c: desmarcar pago grava false; limpar guarda o false; a junção não traz o pago de volta", () => {
+  const o = F.limpar({ meses: { "2026-12": { pago: { a: true, b: false, c: "sim", d: 1, e: null } } } });
+  assert.deepEqual(o.meses["2026-12"].pago, { a: true, b: false }, "só booleano fica; false é guardado");
+  assert.deepEqual(F.limpar(clone(o)).meses, o.meses, "limpar de novo não muda");
+  const nuvem = baseMud(); assert.equal(nuvem.meses["2026-12"].pago.alu, true);
+  const L = mexe(baseMud(), dia(12), S => { S.meses["2026-12"].pago.alu = false; });
+  for (const M of juntaDoisLados(L, nuvem)) {
+    assert.equal(M.meses["2026-12"].pago.alu, false, "desmarcada continua desmarcada");
+    assert.equal(F.custoMes(M, "2026-12").fix, F.custoMes(F.limpar({ fixos: M.fixos }), "2026-12").fix, "e volta a contar no mês");
+  }
+  // por que gravar false: com a chave apagada, a nuvem traria o true de volta
+  const velho = clone(L); delete velho.meses["2026-12"].pago.alu;
+  assert.equal(F.limpar(F.mesclar(velho, nuvem)).meses["2026-12"].pago.alu, true);
+});
+
+test("guardião 2: caixinhas criadas em dois aparelhos ficam as duas, com os guardados; apagada filtra", () => {
+  let cA, cB, gA, gB;
+  const A = mexe(baseMud(), dia(11), S => { cA = F.novaCaixa(S, "Férias", "", 1000); gA = F.guardarCaixa(S, "2026-12-11", cA.id, 10000); });
+  const B = mexe(baseMud(), dia(12), S => { cB = F.novaCaixa(S, "Reserva", "", 0); gB = F.guardarCaixa(S, "2026-12-12", cB.id, 5000); });
+  for (const M of juntaDoisLados(A, B)) {
+    assert.deepEqual(M.caixas.map(c => c.id).sort(), [cA.id, cB.id].sort(), "as duas caixinhas");
+    assert.deepEqual(M.movs.map(m => m.id).sort(), [gA.id, gB.id].sort());
+    assert.equal(M.saldo, 100000 - 10000 - 5000, "cada guardado sai uma vez");
+    assert.equal(F.caixaSaldo(M, M.caixas.find(c => c.id === cA.id)), 11000); assert.equal(F.caixaSaldo(M, M.caixas.find(c => c.id === cB.id)), 5000);
+    assert.equal(M.saldo + F.totalCaixas(M), 100000 + 1000, "nenhum dinheiro some");
+    assert.deepEqual(F.limpar(F.mesclar(M, A)), M, "juntar de novo com A não muda"); assert.deepEqual(F.limpar(F.mesclar(M, B)), M, "nem com B");
+  }
+  // id em apagados: a caixinha sai dos dois lados
+  const A2 = clone(A); A2.apagados.push(cA.id);
+  for (const M of juntaDoisLados(A2, B)) assert.deepEqual(M.caixas.map(c => c.id), [cB.id]);
+});
+
+test("guardião 3: mesmo mov como 'ajuste' sem cx (navegador antigo) e 'caixa' com cx do outro lado fica caixa; saldo não muda", () => {
+  let cx, g;
+  const A = mexe(baseMud(), dia(11), S => { cx = F.novaCaixa(S, "Férias", "", 0); g = F.guardarCaixa(S, "2026-12-11", cx.id, 10000); });
+  const M0 = F.limpar(F.mesclar(A, A));
+  // o navegador antigo (mais recente) regravou o guardado como ajuste sem cx; também é ele que tem o saldo por último
+  const V = mexe(clone(M0), dia(13), S => { S.movs[0].t = "ajuste"; delete S.movs[0].cx; S.juros = 9; });
+  F.marcarChave(V, "saldo");
+  assert.equal(F.limpar(V).movs[0].cx, undefined);
+  for (const M of juntaDoisLados(V, A)) {
+    assert.equal(M.movs.length, 1); assert.equal(M.movs[0].id, g.id);
+    assert.deepEqual([M.movs[0].t, M.movs[0].cx, M.movs[0].v], ["caixa", cx.id, -10000], "fica com a caixinha do outro lado");
+    assert.equal(M.saldo, 90000, "o saldo não muda"); assert.equal(F.caixaSaldo(M, M.caixas[0]), 10000, "o guardado volta a contar na caixinha");
+  }
+  // ajuste dos dois lados continua ajuste
+  const W = mexe(clone(M0), dia(12), S => { S.movs[0].t = "ajuste"; delete S.movs[0].cx; });
+  const W2 = mexe(clone(W), dia(13), S => { S.juros = 9; });
+  assert.equal(F.limpar(F.mesclar(W, W2)).movs[0].t, "ajuste");
+});
+
+test("guardião 4: voltarConta não apaga a despesa nem o mês que chegaram do outro aparelho depois da ação", () => {
+  let a;
+  const A = mexe(baseMud(), dia(11), S => { a = F.adiarConta(S, "2026-12", "alu"); });
+  // o outro aparelho recebe isso e cria uma despesa nova, com valor do mês e pago em janeiro
+  const B = mexe(F.limpar(F.mesclar(A, A)), dia(12), S => {
+    S.fixos.push({ id: "curso", n: "Curso", v: 5000, on: true, nota: "", desde: "", tipo: "fixa", max: 0, venc: 10, ate: "", parc: 0, campo: "" });
+    F.garanteMes(S, "2026-12").val.curso = 4500; F.garanteMes(S, "2027-01").pago.curso = true;
+  });
+  const L = F.limpar(F.mesclar(A, B));
+  assert.ok(L.fixos.some(f => f.id === "curso") && L.fixos.some(f => f.id === a.novo));
+  F.voltarConta(L, a);
+  assert.deepEqual(L.fixos.map(f => f.id), ["alu", "curso"], "a única criada sai; o Curso do outro aparelho fica");
+  assert.equal(L.meses["2026-12"].val.curso, 4500, "o valor do mês do outro aparelho fica");
+  assert.equal(L.meses["2027-01"].pago.curso, true, "e o mês seguinte também");
+  assert.deepEqual([L.meses["2026-12"].val.alu, L.meses["2026-12"].obs.alu], [null, "pago no pix"]);
+  // única que muda de mês: só o desde dela volta; outra mudança nas despesas fica
+  const U = baseViavel({ fixos: baseViavel().fixos.concat([{ id: "u1", n: "Dentista", v: 12000, tipo: "unica", desde: "2026-12" }, { id: "u2", n: "Óculos", v: 30000, tipo: "unica", desde: "2026-12" }]) });
+  const au = F.adiarConta(U, "2026-12", "u1"); assert.equal(au.desde, "2026-12");
+  U.fixos.find(f => f.id === "u2").v = 35000;
+  F.voltarConta(U, au);
+  assert.equal(U.fixos.find(f => f.id === "u1").desde, "2026-12"); assert.equal(U.fixos.find(f => f.id === "u2").v, 35000, "mudança no meio do caminho fica");
+});
+
+test("guardião 5: voltarConferencia depois de a junção somar um lançamento do outro aparelho mantém esse lançamento no saldo", () => {
+  let vo;
+  const A = mexe(baseMud(), dia(11), S => { vo = F.aplicarConferencia(S, "2026-12-11", 92000, [{ cat: "cg-lazer", v: 5000 }]); });
+  F.marcarChave(A, "saldo");
+  assert.equal(A.saldo, 92000); assert.equal(vo.ids.length, 2);
+  const B = mexe(baseMud(), dia(12), S => { S.lanc.push({ id: "b1", d: "2026-12-12", v: -1500, cat: "cg-lazer", obs: "", em: dia(12) }); S.saldo -= 1500; });
+  const L = F.limpar(F.mesclar(A, B)); assert.equal(L.saldo, 92000 - 1500, "a junção soma o lançamento de B");
+  F.voltarConferencia(L, vo);
+  assert.equal(L.saldo, 100000 - 1500, "volta só o que a conferência mexeu; o lançamento de B continua no saldo");
+  assert.equal(L.saldoEm, "2026-12-10", "saldoEm volta");
+  assert.deepEqual(L.lanc.map(l => l.id).sort(), ["b1", "x"]); assert.deepEqual(L.movs, []);
+  assert.ok(vo.ids.every(id => L.apagados.includes(id)));
+  // juntar de novo com os dois aparelhos não traz a conferência de volta nem conta B duas vezes
+  const L2 = mexe(L, dia(13), () => {});
+  for (const M of [...juntaDoisLados(L2, B), ...juntaDoisLados(L2, A)]) {
+    assert.equal(M.saldo, 98500); assert.deepEqual(M.lanc.map(l => l.id).sort(), ["b1", "x"]);
+  }
+});
+
+test("guardião 6: 60 caixinhas passam pelo limpar e pela junção sem corte", () => {
+  const caixas = Array.from({ length: 60 }, (_, i) => ({ id: "cx" + i, n: "Caixinha " + i, paga: "", ini: i * 100, em: i }));
+  const o = F.limpar({ saldo: 1000, caixas });
+  assert.equal(o.caixas.length, 60); assert.deepEqual(o.caixas, caixas);
+  assert.equal(F.totalCaixas(o), caixas.reduce((s, c) => s + c.ini, 0));
+  assert.equal(F.limpar(F.mesclar(o, F.limpar({ saldo: 1000 }))).caixas.length, 60);
 });
