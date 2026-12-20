@@ -21,10 +21,10 @@
   const AREAS = ["Casa", "Estudo", "Trabalho", "Finanças", "Saúde", "Pessoal"];
   const CATS = [["estudo", "Estudo", "#2340D8"], ["trabalho", "Trabalho", "#475569"], ["saude", "Saúde e treino", "#C2410C"], ["financas", "Finanças", "#0D6A5A"], ["casa", "Casa", "#0E7C86"], ["pessoal", "Pessoal", "#7C3AED"], ["", "Sem categoria", "#7D8391"]];
   const HCOL = ["#0E9AA7", "#2F7BEA", "#E0533D", "#B04BC4", "#7B61D9", "#2E9E5B", "#E08A00", "#D6336C", "#8D6E63", "#5F7A8A"];
-  const ICONES_APP = ["link", "wallet", "book", "dumbbell", "spark", "shield", "scissors", "glass", "globe", "car", "coin", "owl", "glove", "scroll", "grid", "quill"];
+  const ICONES_APP = ["link", "wallet", "book", "dumbbell", "spark", "shield", "scissors", "glass", "globe", "car", "coin", "owl", "glove", "scroll", "grid", "quill", "pom"];
   /* Apps novos do repositório: entram uma vez em "Meus apps" de quem já usa o ATLAS (o id fica em "oferecidos").
      Se a pessoa tirar o app depois, ele não volta. */
-  const APPS_NOVOS = [{ id: "diario", n: "Diário", u: "../diario/", i: "quill", c: "#3A2350", k: "app" }];
+  const APPS_NOVOS = [{ id: "diario", n: "Diário", u: "../diario/", i: "quill", c: "#3A2350", k: "app" }, { id: "dieta", n: "Dieta", u: "../dieta/", i: "pom", c: "#5A1A2E", k: "app" }];
   /* Itens neutros. Os do dono ficam no aparelho (Ajustes) e no arquivo de importação, nunca aqui. */
   const REVISAO_PADRAO = [
     ["financas", "Olhar as finanças da semana"],
@@ -410,7 +410,7 @@
     const sm = arr(src.semanas, 500); o.semanas = sm ? juntaSemanas(sm.map(cleanSemana).filter(Boolean), []) : [];
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
-    /* app novo (Diário, 10/12/2026) aparece uma vez para quem já tinha o ATLAS */
+    /* app novo (Diário, 10/12/2026; Dieta, 20/12/2026) aparece uma vez para quem já tinha o ATLAS */
     o.oferecidos = (strs(src.oferecidos, 50, 20) || []).filter((x, i, a) => a.indexOf(x) === i);
     APPS_NOVOS.forEach(n => {
       if (o.oferecidos.includes(n.id)) return;
