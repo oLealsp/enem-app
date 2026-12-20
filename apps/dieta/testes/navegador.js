@@ -611,6 +611,48 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok(R.erros.length === 0, "estados vazios sem erros de página " + JSON.stringify(R.erros));
   await ctx.close();
 
+  /* ================= 11d. editar perfil e meta: desde fica, gasto aprendido fica (só ritmo) ou é recalculado (corpo) ================= */
+  { const D8 = L.somaDias(HOJE, -8), D7 = L.somaDias(HOJE, -7);
+    const pf = { sexo: "m", ano: +HOJE.slice(0, 4) - 30, alt: 175, peso: 90, alvo: 80, ativ: 1.45, obj: "perder", ritmo: 0.5, prot: 1.8, u: 1 };
+    const gastoAprendido = L.gastoCalculado(pf, 90, HOJE) + 180;   // diferente da fórmula: veio de uma revisão antiga
+    const mt = Object.assign(L.metaDe(pf, 90, gastoAprendido, HOJE), { desde: D8, u: 5 });
+    const sem = Object.assign(L.padrao(), { atualizado: 1, perfil: pf, meta: mt,
+      checkins: [{ d: D7, de: mt.kcal - 100, para: mt.kcal, gasto: gastoAprendido, obs: gastoAprendido + 40, ok: "aplicado", u: 4 }],
+      plano: Object.assign(L.montarCardapio({ kcal: mt.kcal, prot: mt.p, refeicoes: L.padrao().cfg.refeicoes, evitar: [], semente: 1, meus: [], ini: L.segunda(HOJE) }), { u: 1 }) });
+    sem.pesos[D8] = { kg: 90, u: 1 }; sem.pesos[L.somaDias(HOJE, -1)] = { kg: 90, u: 1 };
+    ({ ctx, pg } = await novo({}, sem));
+    await pg.goto(URL); await espera(pg, 700);
+    const s0 = await est(pg);
+    ok(s0.meta.desde === D8 && s0.meta.gasto === gastoAprendido, "(conferência) semeado: meta desde hoje − 8 com gasto aprendido " + gastoAprendido);
+    // só o ritmo
+    await ir(pg, "ajustes"); await pg.click("#editarPerfil"); await espera(pg, 500);
+    ok(await visivel(pg, "#onb") && (await txt(pg, "#oTit")) === "Perfil e meta", "editar: abre o formulário em passos no modo editar");
+    await pg.click("#oProg [data-p='3']"); await espera(pg, 700);
+    await pg.click('[data-ritmo="0.75"]'); await espera(pg, 300);
+    await pg.click("#oComecar"); await espera(pg, 800);
+    let s1 = await est(pg);
+    const esp1 = await pg.evaluate(([h, g]) => { const L = window.DietaLogica, S = window.__dieta.S(); return L.metaDe(S.perfil, L.pesoAtual(S), g, h); }, [HOJE, gastoAprendido]);
+    ok(s1.perfil.ritmo === 0.75 && s1.perfil.alt === 175 && await pg.isHidden("#onb"), "editar só o ritmo: perfil grava ritmo 0,75 (altura igual)");
+    ok(s1.meta.desde === D8, "editar só o ritmo: meta.desde continua hoje − 8 (" + s1.meta.desde + ", esperado " + D8 + ")");
+    ok(s1.meta.gasto === gastoAprendido, "editar só o ritmo: o gasto aprendido fica (" + s1.meta.gasto + ", esperado " + gastoAprendido + ")");
+    ok(s1.meta.u > 5 && s1.meta.u !== s0.meta.u, "editar só o ritmo: meta.u muda (" + s0.meta.u + " → " + s1.meta.u + ")");
+    ok(s1.meta.kcal === esp1.kcal && s1.meta.kcal < s0.meta.kcal, "editar só o ritmo: kcal pelo gasto aprendido e ritmo mais puxado " + s0.meta.kcal + " → " + s1.meta.kcal + " (esperado " + esp1.kcal + ")");
+    ok(s1.checkins.length === 1 && s1.checkins[0].d === D7 && s1.checkins[0].gasto === gastoAprendido, "editar só o ritmo: a revisão antiga continua guardada");
+    // a altura (corpo mudou): recalcula o gasto pela fórmula
+    await pg.click("#editarPerfil"); await espera(pg, 500);
+    await pg.click("#oProg [data-p='0']"); await espera(pg, 700);
+    await pg.fill("#oAlt", "180"); await espera(pg, 200);
+    await pg.click("#oComecar"); await espera(pg, 800);
+    const s2 = await est(pg);
+    const esp2 = await pg.evaluate(h => { const L = window.DietaLogica, S = window.__dieta.S(), pa = L.pesoAtual(S), g = L.gastoCalculado(S.perfil, pa, h); return { g, m: L.metaDe(S.perfil, pa, g, h) }; }, HOJE);
+    ok(s2.perfil.alt === 180 && s2.perfil.ritmo === 0.75 && await pg.isHidden("#onb"), "editar a altura: perfil grava 180 cm (ritmo continua 0,75)");
+    ok(s2.meta.desde === D8, "editar a altura: meta.desde continua hoje − 8 (" + s2.meta.desde + ")");
+    ok(s2.meta.gasto === esp2.g && s2.meta.gasto !== gastoAprendido, "editar a altura: gasto recalculado pela fórmula (" + s2.meta.gasto + ", esperado " + esp2.g + "; aprendido era " + gastoAprendido + ")");
+    ok(s2.meta.kcal === esp2.m.kcal && s2.meta.u >= s1.meta.u, "editar a altura: kcal coerente com o gasto novo (" + s2.meta.kcal + ", esperado " + esp2.m.kcal + ")");
+    ok(s2.checkins.length === 1 && s2.checkins[0].d === D7, "editar a altura: a revisão antiga continua guardada");
+    ok(R.erros.length === 0, "editar perfil sem erros de página " + JSON.stringify(R.erros));
+    await ctx.close(); }
+
   /* ================= 12. sincronização entre dois aparelhos ================= */
   const semPular = { viewport: { width: 390, height: 844 } };
   const A = await novo(semPular); await A.ctx.addInitScript(tk => { localStorage.setItem("atlas:sync-token", tk); localStorage.setItem("atlas:dieta:pulou", "1"); }, TK);
