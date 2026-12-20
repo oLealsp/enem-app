@@ -651,7 +651,7 @@ function sincronizar(manual){
   if(!SY||!SY.token()){setSync("local","neste aparelho");if(manual)aviso("Cole a chave do GitHub em Ajustes › Sincronização.");return Promise.resolve()}
   if(SYB)return Promise.resolve();SYB=true;setSync("warn","sincronizando…");
   return SY.sincronizarArquivo({arquivo:"atlas/dieta.json",chaveMeta:"atlas:dieta:sync",msg:"dieta",
-    estado:()=>S,limpar:L.limpar,mesclar:L.mesclar,
+    estado:()=>S,limpar:x=>L.daNuvem(S,x),mesclar:L.mesclar,
     aplicar:novo=>{S=novo;persistir();
       if(!$("onb").hidden&&ONB.modo==="inicio"&&S.perfil){esconderOnb();return}
       if(podeRedesenhar())rota();else PEND=true}

@@ -1319,3 +1319,38 @@ test("famílias: rótulos; ovo (maionese, salpicão), glúten de trigo e cevada 
   const vinho = L.itemDe(ali("vinho"), 1, 0, "jantar", 1);
   assert.ok(!L.trocas([], vinho, ["f:gluten"]).some(x => fam("f:gluten").has(x.a.id)));
 });
+
+/* ---------- daNuvem: o que vem da nuvem ao só baixar (20/12/2026) ---------- */
+test("daNuvem: arquivo de versão antiga (cfg sem recip) junta e não apaga meta, recipientes nem goles; novo substitui", () => {
+  const U = 1797000000000, D = "2026-12-20";
+  const caneca = { id: "r-caneca", n: "Caneca 400", ml: 400 };
+  const local = L.limpar({ cfg: { aguaMeta: 3000, recip: [caneca], u: U - 1000 },
+    dias: { [D]: { itens: [], agua: { ml: 400, n: 2, reg: [{ t: U, ml: 400, n: "Caneca 400" }], u: U } } } });
+  // aparelho v3: cfg sem aguaMeta e sem recip, com u mais novo; água em copos com o mesmo u
+  const v3 = { v: 1, cfg: { refeicoes: [], evitar: ["beterraba"], copos: 8, u: U + 5000 }, dias: { [D]: { itens: [], agua: { n: 2, u: U } } } };
+  const confere = (o, msg) => {
+    assert.equal(o.cfg.aguaMeta, 3000, msg + ": meta 3000 mantida");
+    assert.deepEqual(o.cfg.recip, [caneca], msg + ": Caneca mantida");
+    assert.equal(L.aguaDia(o, D), 400, msg + ": 400 ml mantidos");
+    assert.deepEqual(o.dias[D].agua.reg, [{ t: U, ml: 400, n: "Caneca 400" }], msg + ": gole (reg) mantido");
+    assert.deepEqual(o.cfg.evitar, ["beterraba"], msg + ": o resto da cfg mais nova vence");
+    assert.equal(o.cfg.u, U + 5000);
+  };
+  const r = L.daNuvem(copia(local), copia(v3));
+  confere(r, "remoto v3");
+  assert.deepEqual(L.limpar(copia(r)), r, "idempotente com limpar");
+  // arquivo exportado
+  const rArq = L.daNuvem(copia(local), { tipo: "atlas-dieta", dados: copia(v3) });
+  confere(rArq, "arquivo exportado v3");
+  assert.deepEqual(L.limpar(copia(rArq)), rArq, "idempotente com limpar (arquivo)");
+  // remoto novo (com recip) substitui como antes
+  const novo = { cfg: { aguaMeta: 2000, recip: [{ id: "copo", n: "Copo", ml: 250 }], u: U + 9000 }, dias: { [D]: { itens: [], agua: { ml: 250, u: U + 9000 } } } };
+  const rNovo = L.daNuvem(copia(local), copia(novo));
+  assert.deepEqual(rNovo, L.limpar(copia(novo)), "remoto novo: igual a limpar(remoto)");
+  assert.equal(rNovo.cfg.aguaMeta, 2000); assert.equal(L.aguaDia(rNovo, D), 250);
+  assert.deepEqual(L.daNuvem(copia(local), { tipo: "atlas-dieta", dados: copia(novo) }), L.limpar(copia(novo)), "arquivo novo também substitui");
+  // local nulo: só valida o remoto
+  assert.deepEqual(L.daNuvem(null, copia(v3)), L.limpar(copia(v3)), "local nulo + v3");
+  assert.deepEqual(L.daNuvem(null, copia(novo)), L.limpar(copia(novo)), "local nulo + novo");
+  assert.deepEqual(L.daNuvem(undefined, null), L.padrao(), "nada dos dois lados: estado padrão");
+});

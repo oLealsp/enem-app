@@ -602,6 +602,14 @@
     return o;
   }
 
+  /* O que veio da nuvem ao só baixar. Se o arquivo foi gravado por uma versão antiga do app (cfg sem recipientes), ele não traz
+     a meta de água em ml, os recipientes nem os goles: em vez de substituir, junta com o estado do aparelho (nada local se perde). */
+  function daNuvem(local, remoto) {
+    const r = remoto && typeof remoto === "object" && remoto.tipo === "atlas-dieta" ? remoto.dados : remoto;
+    const antigo = !!(r && typeof r === "object" && r.cfg && typeof r.cfg === "object" && !("recip" in r.cfg));
+    return antigo && local ? limpar(mesclar(local, remoto)) : limpar(remoto);
+  }
+
   const L = { pad, isoHoje, okData, somaDias, diasEntre, segunda, porExtenso, diaMes, SEMANA, SEM_CURTA, tiraAcento,
     REFEICOES, IDS_REF, PARTE_KCAL, PARTE_PROT, partes, ativas, refeicaoDaHora,
     ATIVIDADES, RITMOS, KCAL_KG, idade, tmb, imc, pesoProteina, piso, macros, ajusteDia, metaDe, gastoCalculado, metaInicial, recalcularMeta, metaManual,
@@ -610,6 +618,6 @@
     serie, tendencia, pesoAtual, ultimaPesagem, ritmo, previsao, degraus, diaValido, gastoObservado, ultimoCheckin, checkin, registrarCheckin,
     semana, sequencia, serieKcal, DOSES, kcalDose, kcalSemanaBebida, bebidaPoupada,
     COPO_ANTIGO, AGUA_ML_KG, RECIPIENTES, FRACOES, metaAgua, aguaMl, aguaDia, beberAgua, tirarAgua, limparAgua, limparRecipientes,
-    uid, padrao, limparItem, limparAlimento, limparPerfil, limparMeta, limparPlano, limparBebida, limparCfg, limpar, mesclar };
+    uid, padrao, daNuvem, limparItem, limparAlimento, limparPerfil, limparMeta, limparPlano, limparBebida, limparCfg, limpar, mesclar };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.DietaLogica = L;
 })(typeof window !== "undefined" ? window : this);
