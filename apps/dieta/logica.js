@@ -180,6 +180,8 @@
     if (!best || best.e > 0.2) { const q = Math.max(5, Math.round(gr / 5) * 5); return { q, mi: -1, gr: q }; }
     return { q: best.q, mi: best.mi, gr: best.q * a.med[best.mi].q };
   }
+  /* 1 se os dois alimentos estão numa mesma família do "não como" (ovo e ovo mexido), senão 0 */
+  const mesmaFamilia = (x, y) => (FAMILIAS.some(f => f[2].includes(x) && f[2].includes(y)) ? 1 : 0);
   /* "Troquei": alimentos do mesmo grupo na quantidade que dá as mesmas calorias */
   function trocas(meus, alvo, evitar) {
     const a = alimentoPor(alvo.a, meus); if (!a) return [];
@@ -189,7 +191,7 @@
       .map(b => { const gr = kcal / b.kcal * 100; if (gr > 800) return null; const m = medidaPara(b, gr), nu = nutrir(b, m.gr);
         return { a: b, q: m.q, mi: m.mi, m: nomeMedida(b, m.mi), gr: m.gr, kcal: nu.kcal, p: nu.p, dif: Math.abs(nu.kcal - kcal) / kcal }; })
       .filter(x => x && x.dif <= 0.25)
-      .sort((x, y) => (["carne", "leite", "feijao"].includes(a.t) ? Math.abs(x.p - alvo.p) - Math.abs(y.p - alvo.p) : 0) || x.dif - y.dif || x.a.n.localeCompare(y.a.n, "pt-BR"))
+      .sort((x, y) => (mesmaFamilia(a.id, y.a.id) - mesmaFamilia(a.id, x.a.id)) || (["carne", "leite", "feijao"].includes(a.t) ? Math.abs(x.p - alvo.p) - Math.abs(y.p - alvo.p) : 0) || x.dif - y.dif || x.a.n.localeCompare(y.a.n, "pt-BR"))
       .slice(0, 14);
   }
 
@@ -197,15 +199,17 @@
      Modelos com comida brasileira comum e barata (Guia Alimentar: comida de verdade primeiro).
      Cada item: [alimento, quantidade, índice da medida, papel, passo]. Papel: p = fonte de proteína (ajusta pela proteína),
      c = base (ajusta pelas calorias), x = fixo. */
+  /* Castanha-do-pará fica em 1 unidade fixa: tem muito selênio (uma a duas por dia bastam); o que cresce é a de caju. */
   const MODELOS = {
     cafe: [
       ["Pão com ovo mexido", [["pao-frances", 1, 0, "c", 0.5], ["ovo-mexido", 2, 0, "p", 1], ["cafe-leite", 1, 0, "x"], ["banana-prata", 1, 0, "x", 1]]],
       ["Tapioca com queijo e mamão", [["tapioca", 1, 0, "c", 0.5], ["minas", 1, 0, "p", 1], ["cafe", 1, 0, "x"], ["mamao", 1, 0, "x"]]],
       ["Cuscuz com ovo", [["cuscuz", 1, 0, "c", 0.5], ["ovo", 2, 0, "p", 1], ["cafe-leite", 1, 0, "x"]]],
       ["Iogurte com aveia e banana", [["iogurte-nat", 1, 0, "p", 0.5], ["aveia", 2, 0, "c", 1], ["banana-nanica", 1, 0, "x", 1]]],
-      ["Pão integral com queijo e peito de peru", [["pao-int", 2, 0, "c", 1], ["peito-peru", 2, 0, "p", 1], ["minas", 1, 0, "x", 1], ["cafe", 1, 0, "x"]]]],
+      ["Pão integral com queijo e peito de peru", [["pao-int", 2, 0, "c", 1], ["peito-peru", 2, 0, "p", 1], ["minas", 1, 0, "x", 1], ["cafe", 1, 0, "x"]]],
+      ["Crepioca com frango", [["crepioca", 1, 0, "c", 0.5], ["frango-cozido", 2, 0, "p", 1], ["cafe", 1, 0, "x"], ["mamao", 1, 0, "x"]]]],
     "lanche-m": [
-      ["Fruta e castanhas", [["maca", 1, 0, "x"], ["castanha-para", 2, 0, "c", 1]]],
+      ["Fruta e castanhas", [["maca", 1, 0, "x"], ["castanha-para", 1, 0, "x"], ["castanha-caju", 1, 1, "c", 0.5]]],
       ["Iogurte natural", [["iogurte-nat", 1, 0, "p", 0.5]]],
       ["Banana com pasta de amendoim", [["banana-prata", 1, 0, "x", 1], ["pasta-amendoim", 1, 0, "c", 0.5]]]],
     almoco: [
@@ -215,13 +219,15 @@
       ["Macarrão com carne moída", [["macarrao", 1, 0, "c", 0.5], ["carne-moida", 4, 0, "p", 1], ["salada", 1, 0, "x"], ["parmesao", 1, 0, "x"]]],
       ["Arroz, feijão, peixe e brócolis", [["arroz", 4, 0, "c", 1], ["feijao", 1, 0, "x"], ["tilapia", 1, 0, "p", 0.5], ["brocolis", 3, 0, "x", 1], ["salada", 1, 0, "x"], ["azeite", 1, 1, "x"]]],
       ["Arroz integral, lentilha e frango", [["arroz-int", 4, 0, "c", 1], ["lentilha", 1, 0, "x"], ["frango-peito", 1, 0, "p", 0.5], ["cenoura", 2, 0, "x", 1], ["salada", 1, 0, "x"]]],
-      ["Batata-doce, feijão e patinho", [["batata-doce", 1, 1, "c", 0.5], ["feijao", 1, 0, "x"], ["patinho", 1, 0, "p", 0.5], ["chuchu", 2, 0, "x", 1], ["salada", 1, 0, "x"]]]],
+      ["Batata-doce, feijão e patinho", [["batata-doce", 1, 1, "c", 0.5], ["feijao", 1, 0, "x"], ["patinho", 1, 0, "p", 0.5], ["chuchu", 2, 0, "x", 1], ["salada", 1, 0, "x"]]],
+      ["Arroz, feijão, alcatra e legumes", [["arroz", 4, 0, "c", 1], ["feijao", 1, 0, "x"], ["alcatra", 1, 0, "p", 0.5], ["legumes-vapor", 1, 0, "x", 1], ["salada", 1, 0, "x"]]]],
     lanche: [
       ["Iogurte com banana e aveia", [["iogurte-nat", 1, 0, "p", 0.5], ["banana-prata", 1, 0, "x", 1], ["aveia", 1, 0, "c", 1]]],
       ["Pão com queijo e café", [["pao-frances", 1, 0, "c", 0.5], ["minas", 1, 0, "p", 1], ["cafe", 1, 0, "x"]]],
       ["Sanduíche de atum", [["pao-int", 2, 0, "c", 1], ["atum-agua", 3, 1, "p", 1], ["tomate", 2, 1, "x", 1]]],
       ["Ovos cozidos e fruta", [["ovo", 2, 0, "p", 1], ["maca", 1, 0, "c", 0.5]]],
-      ["Banana com pasta de amendoim", [["banana-nanica", 1, 0, "c", 0.5], ["pasta-amendoim", 1, 0, "p", 0.5]]]],
+      ["Banana com pasta de amendoim", [["banana-nanica", 1, 0, "c", 0.5], ["pasta-amendoim", 1, 0, "p", 0.5]]],
+      ["Iogurte proteico com banana e aveia", [["iogurte-prot-zl", 1, 0, "p", 0.5], ["banana-prata", 1, 0, "x", 1], ["aveia", 1, 0, "c", 1]]]],
     jantar: [
       ["Omelete com salada e pão", [["omelete", 1, 0, "p", 0.5], ["pao-frances", 1, 0, "c", 0.5], ["salada", 1, 0, "x"]]],
       ["Arroz, feijão, frango e legumes", [["arroz", 3, 0, "c", 1], ["feijao", 1, 0, "x"], ["frango-peito", 1, 0, "p", 0.5], ["cenoura-cozida", 2, 0, "x", 1], ["salada", 1, 0, "x"]]],
@@ -229,23 +235,32 @@
       ["Cuscuz com frango desfiado", [["cuscuz", 1, 0, "c", 0.5], ["frango-peito", 3, 1, "p", 1], ["salada", 1, 0, "x"]]],
       ["Tapioca com frango e queijo", [["tapioca", 1, 0, "c", 0.5], ["frango-peito", 3, 1, "p", 1], ["minas", 1, 0, "x", 1]]],
       ["Arroz, feijão, carne de panela e chuchu", [["arroz", 3, 0, "c", 1], ["feijao", 1, 0, "x"], ["carne-panela", 1, 0, "p", 0.5], ["chuchu", 2, 0, "x", 1], ["salada", 1, 0, "x"]]],
-      ["Batata, peixe e salada", [["batata", 1, 0, "c", 0.5], ["merluza", 1, 0, "p", 0.5], ["salada", 1, 0, "x"], ["azeite", 1, 1, "x"]]]],
+      ["Batata, peixe e salada", [["batata", 1, 0, "c", 0.5], ["merluza", 1, 0, "p", 0.5], ["salada", 1, 0, "x"], ["azeite", 1, 1, "x"]]],
+      ["Wrap de frango com salada", [["wrap", 1, 0, "c", 0.5], ["frango-cozido", 3, 0, "p", 1], ["alface", 2, 0, "x", 1], ["tomate", 2, 1, "x", 1]]]],
     ceia: [
       ["Iogurte natural", [["iogurte-nat", 1, 0, "p", 0.5]]],
-      ["Leite", [["leite", 1, 0, "p", 0.5]]],
-      ["Fruta", [["mamao", 1, 0, "c", 0.5]]],
+      ["Leite", [["leite-desn", 1, 0, "p", 0.5]]],
+      ["Iogurte com mamão", [["iogurte-desn", 1, 0, "p", 0.5], ["mamao", 1, 0, "x"]]],
+      ["Iogurte proteico", [["iogurte-prot-zl", 1, 0, "p", 0.5]]],
       ["Ovo cozido", [["ovo", 1, 0, "p", 1]]],
-      ["Castanhas", [["castanha-para", 3, 0, "c", 1]]]]
+      ["Castanhas", [["castanha-para", 1, 0, "x"], ["castanha-caju", 1, 1, "c", 0.5]]]]
   };
   /* "Não como": grupos prontos (valem para todos os alimentos da família) ou alimentos soltos */
   const FAMILIAS = [
-    ["f:ovo", "Ovo", ["ovo", "ovo-frito", "ovo-mexido", "omelete"]],
-    ["f:lactose", "Leite e derivados", ["leite", "leite-desn", "iogurte-nat", "iogurte-desn", "iogurte-frutas", "iogurte-grego", "minas", "mussarela", "prato", "parmesao", "requeijao", "requeijao-light", "ricota", "cottage", "whey", "leite-po", "creme-leite", "cafe-leite", "omelete", "vitamina", "leite-cond", "pao-queijo"]],
-    ["f:gluten", "Glúten (trigo)", ["pao-frances", "pao-forma", "pao-int", "macarrao", "torrada", "bisc-cream", "bisc-maisena", "bisc-recheado", "bolo", "bolo-choc", "pizza", "esfiha", "x-burguer", "misto", "cachorro-quente", "lasanha", "pastel", "coxinha", "granola", "barra-cereal"]],
-    ["f:peixe", "Peixe e frutos do mar", ["tilapia", "merluza", "salmao", "atum-oleo", "atum-agua", "sardinha", "camarao", "sushi"]],
-    ["f:porco", "Carne de porco", ["lombo", "bisteca", "linguica", "presunto", "mortadela", "salsicha", "feijoada"]],
-    ["f:vermelha", "Carne vermelha", ["patinho", "carne-moida", "contra-file", "carne-panela", "costela", "figado", "hamburguer", "strogo-carne", "feijoada"]],
-    ["f:amendoim", "Amendoim e castanhas", ["amendoim", "pasta-amendoim", "castanha-para", "castanha-caju", "nozes", "pacoca"]]];
+    ["f:ovo", "Ovo", ["ovo", "ovo-frito", "ovo-mexido", "omelete", "omelete-simples", "clara", "ovo-codorna", "crepioca", "maionese", "salada-maionese", "salpicao"]],
+    ["f:lactose", "Lactose (troca por zero lactose)", ["leite", "leite-desn", "iogurte-nat", "iogurte-desn", "iogurte-frutas", "iogurte-grego", "minas", "mussarela", "prato", "parmesao", "requeijao", "requeijao-light", "ricota", "cottage", "whey", "leite-po", "creme-leite", "cafe-leite", "omelete", "vitamina", "leite-cond", "pao-queijo", "coalho", "cream-cheese", "baiao", "pizza-calabresa", "pizza", "misto", "lasanha", "pudim", "doce-leite", "chocolate", "sorvete", "brigadeiro", "strogo-frango", "strogo-carne", "pure"]],
+    ["f:gluten", "Glúten (trigo, cevada)", ["pao-frances", "pao-forma", "pao-int", "macarrao", "torrada", "bisc-cream", "bisc-maisena", "bisc-recheado", "bolo", "bolo-choc", "pizza", "esfiha", "x-burguer", "misto", "cachorro-quente", "lasanha", "pastel", "coxinha", "granola", "barra-cereal", "pao-hamburguer", "pao-sirio", "wrap", "macarrao-int", "frango-empanado", "nuggets", "peixe-frito", "kibe", "sand-natural", "wrap-frango", "pao-chapa", "empada", "enroladinho", "pizza-calabresa", "yakisoba", "almondega", "cerveja", "chope", "cerveja-zero", "puro-malte", "ipa"]],
+    ["f:peixe", "Peixe e frutos do mar", ["tilapia", "merluza", "salmao", "atum-oleo", "atum-agua", "sardinha", "camarao", "sushi", "peixe-frito", "pescada", "bacalhau", "sardinha-assada", "moqueca"]],
+    ["f:porco", "Carne de porco", ["lombo", "bisteca", "linguica", "presunto", "mortadela", "salsicha", "feijoada", "bacon", "enroladinho", "pizza-calabresa", "tropeiro", "cachorro-quente"]],
+    ["f:vermelha", "Carne vermelha", ["patinho", "carne-moida", "contra-file", "carne-panela", "costela", "figado", "hamburguer", "strogo-carne", "feijoada", "alcatra", "maminha", "picanha", "fraldinha", "cupim", "carne-seca", "carne-sol", "almondega", "arroz-carreteiro", "kibe", "esfiha", "pastel", "x-burguer", "lasanha", "marmita-pf"]],
+    ["f:amendoim", "Amendoim e castanhas", ["amendoim", "pasta-amendoim", "castanha-para", "castanha-caju", "nozes", "pacoca", "amendoa", "pe-moleque", "bebida-amendoa"]]];
+  /* Quem não come um alimento do cardápio ganha a versão parecida que pode comer, em vez de perder a refeição.
+     Hoje: leite e derivados viram a versão zero lactose (desnatada ou light quando existe); omelete vira omelete sem queijo. */
+  const SUBSTITUTOS = { leite: "leite-zl-desn", "leite-desn": "leite-zl-desn", "iogurte-nat": "iogurte-zl", "iogurte-desn": "iogurte-zl", "iogurte-frutas": "iogurte-zl",
+    "iogurte-grego": "iogurte-grego-zl", minas: "minas-zl", mussarela: "mussarela-zl", prato: "mussarela-zl", requeijao: "requeijao-zl", "requeijao-light": "requeijao-zl",
+    whey: "whey-iso", "creme-leite": "creme-leite-zl", "cafe-leite": "cafe-leite-zl", vitamina: "vitamina-zl", omelete: "omelete-simples" };
+  /* o alimento que vale no cardápio para quem evita "evs" (Set): ele mesmo, o substituto, ou null */
+  function podeComer(id, evs) { if (!evs.has(id)) return id; const s = SUBSTITUTOS[id]; return s && !evs.has(s) ? s : null; };
   function expandeEvitar(lista) {
     const o = new Set();
     (lista || []).forEach(k => { const f = FAMILIAS.find(x => x[0] === k); if (f) f[2].forEach(id => o.add(id)); else o.add(k); });
@@ -256,7 +271,7 @@
   /* monta uma refeição de um modelo para chegar perto das calorias e da proteína pedidas */
   function montarRefeicao(modelo, alvoKcal, alvoProt, meus, evitar) {
     const ev = new Set(evitar || []);
-    const its = modelo.filter(x => !ev.has(x[0])).map(x => { const a = alimentoPor(x[0], meus); return a ? { a, x, base: nutrir(a, gramasDe(a, x[1], x[2])) } : null; }).filter(Boolean);
+    const its = modelo.map(x => { const id = podeComer(x[0], ev); return id ? [id].concat(x.slice(1)) : null; }).filter(Boolean).map(x => { const a = alimentoPor(x[0], meus); return a ? { a, x, base: nutrir(a, gramasDe(a, x[1], x[2])) } : null; }).filter(Boolean);
     const de = papel => its.filter(i => i.x[3] === papel), tot = (l, k) => soma(l.map(i => i.base[k]));
     const P = de("p"), C = de("c"), X = de("x");
     let sp = 1, sc = 1;
@@ -285,7 +300,7 @@
     const dias = [];
     for (let i = 0; i < 7; i++) dias.push({});
     Object.keys(pk).forEach((r, ri) => {
-      let cands = MODELOS[r].filter(m => !m[1].some(x => evs.has(x[0])));
+      let cands = MODELOS[r].filter(m => !m[1].some(x => !podeComer(x[0], evs)));
       if (!cands.length) cands = MODELOS[r];
       cands = embaralha(cands, (opt.semente || 1) + ri * 7);
       for (let i = 0; i < 7; i++) {
@@ -424,10 +439,58 @@
     return { dias, kcalSemana: ks, previsto: Math.round(previsto), bebido, doses: r1(doses), poupado, latas: Math.floor(poupado / kcalDose("cerveja")), gordura: Math.round(poupado / 7.7) };
   }
 
+  /* ---------- água ----------
+     Meta: 35 ml por kg (do peso usado na proteína: com IMC 30 ou mais, o peso de IMC 27), arredondada a 50 ml, entre 1,5 e 4 L.
+     cfg.aguaMeta: 0 = automática, -1 = sem cartão de água, 500 a 8000 = à mão. Antes de 20/12/2026 a água era contada em copos de 250 ml
+     ({n, u}); esse formato continua valendo (n × 250 ml). */
+  const COPO_ANTIGO = 250, AGUA_ML_KG = 35;
+  const RECIPIENTES = [{ id: "copo", n: "Copo", ml: 250 }, { id: "americano", n: "Copo americano", ml: 190 }, { id: "garrafinha", n: "Garrafinha", ml: 500 }, { id: "garrafa", n: "Garrafa", ml: 1000 }];
+  const FRACOES = [[0.25, "¼"], [0.5, "½"], [0.75, "¾"], [1, "inteira"]];
+  function metaAgua(S) {
+    const m = S && S.cfg && num(S.cfg.aguaMeta) ? S.cfg.aguaMeta : 0;
+    if (m < 0) return { ml: 0, auto: false, kg: 0 };
+    if (m > 0) return { ml: m, auto: false, kg: 0 };
+    const kg = pesoAtual(S); if (!num(kg) || kg <= 0) return { ml: 2000, auto: true, kg: 0 };
+    const pk = S.perfil && num(S.perfil.alt) && S.perfil.alt > 0 ? pesoProteina(kg, S.perfil.alt) : kg;
+    return { ml: lim(Math.round(pk * AGUA_ML_KG / 50) * 50, 1500, 4000), auto: true, kg: r1(pk) };
+  }
+  const aguaMl = a => (!a || typeof a !== "object" ? 0 : num(a.ml) ? a.ml : num(a.n) ? a.n * COPO_ANTIGO : 0);
+  const aguaDia = (S, d) => aguaMl(S.dias[d] && S.dias[d].agua);
+  /* anota água bebida (ml), com o nome do recipiente; guarda cada gole para poder desfazer o último */
+  function beberAgua(S, d, ml, agora, nome) {
+    ml = Math.round(ml); if (!num(ml) || ml <= 0 || ml > 5000) return false;
+    const e = S.dias[d] || (S.dias[d] = { itens: [] }), tot = aguaMl(e.agua) + ml; if (tot > 20000) return false;
+    const reg = (e.agua && Array.isArray(e.agua.reg) ? e.agua.reg : []).concat([{ t: agora, ml, n: str(nome, 30) }]).slice(-80);
+    e.agua = Object.assign({}, e.agua, { ml: tot, n: Math.round(tot / COPO_ANTIGO), reg, u: agora }); return true;
+  }
+  /* tira o último gole anotado (no formato antigo, sem goles, tira um copo de 250 ml); devolve quantos ml tirou.
+     Com "t" (o horário do gole), tira exatamente aquele gole, para o Desfazer não levar um gole que chegou de outro aparelho. */
+  function tirarAgua(S, d, agora, t) {
+    const e = S.dias[d]; if (!e || !e.agua) return 0;
+    const reg = Array.isArray(e.agua.reg) ? e.agua.reg.slice() : [], tem = aguaMl(e.agua);
+    let ult;
+    if (t !== undefined) { const i = reg.map(g => g.t).lastIndexOf(t); if (i < 0) return 0; ult = reg.splice(i, 1)[0]; } else ult = reg.pop();
+    const tira = Math.min(tem, ult ? ult.ml : COPO_ANTIGO); if (!tira) return 0;
+    e.agua = Object.assign({}, e.agua, { ml: tem - tira, n: Math.round((tem - tira) / COPO_ANTIGO), reg, u: agora }); return tira;
+  }
+  function limparAgua(a) {
+    if (!a || typeof a !== "object") return null;
+    const o = { ml: Math.round(lim(aguaMl(a), 0, 20000)), u: nnum(a.u, 0, 1e14, 0) };
+    if (num(a.n)) o.n = lim(a.n, 0, 80);   // copos: o formato antigo fica guardado e, ao anotar, vira um espelho (ml ÷ 250) para versões antigas do app
+    if (Array.isArray(a.reg)) o.reg = a.reg.filter(g => g && typeof g === "object" && num(g.ml) && g.ml > 0)
+      .map(g => ({ t: nnum(g.t, 0, 1e14, 0), ml: Math.round(lim(g.ml, 1, 5000)), n: str(g.n, 30) })).slice(-80);
+    return o;
+  }
+  function limparRecipientes(l) {
+    const o = (Array.isArray(l) ? l : []).filter(r => r && typeof r === "object" && num(r.ml) && r.ml >= 10 && str(r.n, 30).trim()).slice(0, 8)
+      .map(r => ({ id: str(r.id, 24) || "r-" + uid(), n: str(r.n, 30).trim(), ml: Math.round(lim(r.ml, 10, 5000)) }));
+    return o.length ? o : RECIPIENTES.map(r => Object.assign({}, r));
+  }
+
   /* ---------- dados ---------- */
   const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
   const uid = () => "i" + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 7);
-  const padrao = () => ({ v: 1, atualizado: 0, perfil: null, meta: null, cfg: { refeicoes: REFEICOES.map(r => Object.assign({}, r)), evitar: [], copos: 8, u: 0 },
+  const padrao = () => ({ v: 1, atualizado: 0, perfil: null, meta: null, cfg: { refeicoes: REFEICOES.map(r => Object.assign({}, r)), evitar: [], copos: 8, aguaMeta: 0, recip: RECIPIENTES.map(r => Object.assign({}, r)), u: 0 },
     dias: {}, pesos: {}, meus: [], salvas: [], plano: null, bebida: null, checkins: [], apagados: [] });
   const nnum = (x, a, b, d) => (num(x) ? lim(x, a, b) : d);
   const faixa = (x, a, b, d) => (num(x) && x >= a && x <= b ? x : d);   // fora da faixa = "não informado" (0 não vira o mínimo)
@@ -479,6 +542,10 @@
     if (!o.refeicoes.some(r => r.on)) o.refeicoes.find(r => r.id === "almoco").on = true;
     o.evitar = (Array.isArray(c.evitar) ? c.evitar : []).filter(x => typeof x === "string" && x).map(x => x.slice(0, 40)).slice(0, 200);
     o.copos = nnum(c.copos, 0, 30, 8); o.u = nnum(c.u, 0, 1e14, 0);
+    /* meta de água em ml; quem vem do formato antigo (só copos): 0 copos = sem cartão, 8 (o padrão) = automática, outro número = copos × 250 ml */
+    if (num(c.aguaMeta)) o.aguaMeta = c.aguaMeta < 0 ? -1 : c.aguaMeta === 0 ? 0 : Math.round(lim(c.aguaMeta, 500, 8000));
+    else o.aguaMeta = o.copos === 0 ? -1 : o.copos === 8 ? 0 : Math.round(lim(o.copos * COPO_ANTIGO, 500, 8000));
+    o.recip = limparRecipientes(c.recip);
     return o;
   }
   /* Valida um estado (do aparelho ou de arquivo). Aceita o arquivo exportado ({tipo:"atlas-dieta", dados}). */
@@ -490,8 +557,8 @@
     const ds = src.dias && typeof src.dias === "object" ? src.dias : {};
     Object.keys(ds).filter(okData).sort().forEach(d => { const e = ds[d] && typeof ds[d] === "object" ? ds[d] : {};
       const itens = (Array.isArray(e.itens) ? e.itens : []).map(limparItem).filter(Boolean).slice(0, 300);
-      const agua = e.agua && typeof e.agua === "object" ? { n: nnum(e.agua.n, 0, 50, 0), u: nnum(e.agua.u, 0, 1e14, 0) } : null;
-      if (itens.length || (agua && (agua.u || agua.n))) o.dias[d] = agua ? { itens, agua } : { itens }; });
+      const agua = limparAgua(e.agua);
+      if (itens.length || (agua && (agua.u || agua.ml || agua.n))) o.dias[d] = agua ? { itens, agua } : { itens }; });
     const ps = src.pesos && typeof src.pesos === "object" ? src.pesos : {};
     Object.keys(ps).filter(okData).sort().forEach(d => { const x = ps[d]; const kg = x && typeof x === "object" ? x.kg : x;
       if (num(kg) && kg >= 0 && kg <= 350) o.pesos[d] = { kg: Math.round(kg * 100) / 100, u: x && num(x.u) ? x.u : 0 }; });
@@ -509,10 +576,14 @@
   /* Junta dois estados (sincronização e importação) sem perder nada: cada item, pesagem, alimento e refeição salva vence pelo
      horário da última mudança; o que foi apagado de propósito (apagados) continua apagado. */
   function mesclar(a, b) {
+    const temAgua = x => !!(x && typeof x === "object" && (x.tipo === "atlas-dieta" ? x.dados && x.dados.cfg : x.cfg) && "recip" in (x.tipo === "atlas-dieta" ? x.dados.cfg : x.cfg));
+    const ta = temAgua(a), tb = temAgua(b);
     a = limpar(JSON.parse(JSON.stringify(a))); b = limpar(b);
     const o = padrao(), apag = new Set(a.apagados.concat(b.apagados));
     o.atualizado = Math.max(a.atualizado, b.atualizado);
     o.perfil = maisNovo(a.perfil, b.perfil); o.meta = maisNovo(a.meta, b.meta); o.cfg = maisNovo(a.cfg, b.cfg);
+    /* cfg vinda de uma versão antiga (sem meta de água em ml nem recipientes) vence pelo horário, mas não apaga esses dois campos */
+    if (ta !== tb) { const nova = ta ? a.cfg : b.cfg; if (o.cfg !== nova) o.cfg = Object.assign({}, o.cfg, { aguaMeta: nova.aguaMeta, recip: nova.recip }); }
     o.plano = maisNovo(a.plano, b.plano); o.bebida = maisNovo(a.bebida, b.bebida);
     new Set(Object.keys(a.dias).concat(Object.keys(b.dias))).forEach(d => {
       const x = a.dias[d] || { itens: [] }, y = b.dias[d] || { itens: [] }, m = new Map();
@@ -531,13 +602,22 @@
     return o;
   }
 
+  /* O que veio da nuvem ao só baixar. Se o arquivo foi gravado por uma versão antiga do app (cfg sem recipientes), ele não traz
+     a meta de água em ml, os recipientes nem os goles: em vez de substituir, junta com o estado do aparelho (nada local se perde). */
+  function daNuvem(local, remoto) {
+    const r = remoto && typeof remoto === "object" && remoto.tipo === "atlas-dieta" ? remoto.dados : remoto;
+    const antigo = !!(r && typeof r === "object" && r.cfg && typeof r.cfg === "object" && !("recip" in r.cfg));
+    return antigo && local ? limpar(mesclar(local, remoto)) : limpar(remoto);
+  }
+
   const L = { pad, isoHoje, okData, somaDias, diasEntre, segunda, porExtenso, diaMes, SEMANA, SEM_CURTA, tiraAcento,
     REFEICOES, IDS_REF, PARTE_KCAL, PARTE_PROT, partes, ativas, refeicaoDaHora,
     ATIVIDADES, RITMOS, KCAL_KG, idade, tmb, imc, pesoProteina, piso, macros, ajusteDia, metaDe, gastoCalculado, metaInicial, recalcularMeta, metaManual,
     todos, alimentoPor, unidade, nutrir, gramasDe, nomeMedida, itemDe, itemRapido, requantificar, totais, itensDia, porRefeicao, buscar, recentes, repetirDe, copiaItens,
-    medidaPara, trocas, FAMILIAS, expandeEvitar, MODELOS, montarRefeicao, montarCardapio, totaisPlanoDia, diaPlano, marcaPlano, comeuDoPlano, alimentosDosModelos,
+    medidaPara, trocas, FAMILIAS, expandeEvitar, SUBSTITUTOS, podeComer, MODELOS, montarRefeicao, montarCardapio, totaisPlanoDia, diaPlano, marcaPlano, comeuDoPlano, alimentosDosModelos,
     serie, tendencia, pesoAtual, ultimaPesagem, ritmo, previsao, degraus, diaValido, gastoObservado, ultimoCheckin, checkin, registrarCheckin,
     semana, sequencia, serieKcal, DOSES, kcalDose, kcalSemanaBebida, bebidaPoupada,
-    uid, padrao, limparItem, limparAlimento, limparPerfil, limparMeta, limparPlano, limparBebida, limparCfg, limpar, mesclar };
+    COPO_ANTIGO, AGUA_ML_KG, RECIPIENTES, FRACOES, metaAgua, aguaMl, aguaDia, beberAgua, tirarAgua, limparAgua, limparRecipientes,
+    uid, padrao, daNuvem, limparItem, limparAlimento, limparPerfil, limparMeta, limparPlano, limparBebida, limparCfg, limpar, mesclar };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.DietaLogica = L;
 })(typeof window !== "undefined" ? window : this);
