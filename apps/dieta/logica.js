@@ -332,6 +332,33 @@
     return { d: somaDias(hoje, Math.round(sem * 7)), semanas: Math.round(sem * 10) / 10 };
   }
 
+  /* degraus até o peso alvo (como o Happy Scale): a cada "passo" kg a partir do peso do começo; cada degrau diz se já foi
+     alcançado (pela tendência) e, se não, a data prevista no ritmo atual. Devolve no máximo 12 degraus. */
+  function degraus(S, hoje, passo) {
+    passo = passo || 2;
+    const tend = tendencia(S.pesos), alvo = S.perfil && S.perfil.alvo;
+    if (!tend.length || !num(alvo) || !alvo) return null;
+    const ini = tend[0].t, desce = alvo < ini, atual = tend[tend.length - 1].t;
+    const sinal = desce ? -1 : 1, total = Math.abs(alvo - ini);
+    if (total < 0.5) return null;
+    /* degraus em números redondos (múltiplos do passo), o primeiro pelo menos 1 kg depois do começo; o último é o alvo
+       (um degrau a menos de 1 kg do alvo fica de fora) */
+    const kgSem = ritmo(tend, hoje), lista = [], marcas = [];
+    let m = desce ? Math.floor((ini - 1) / passo) * passo : Math.ceil((ini + 1) / passo) * passo;
+    while ((desce ? m > alvo : m < alvo) && marcas.length < 11) { if (Math.abs(m - alvo) >= 1) marcas.push(m); m += sinal * passo; }
+    marcas.push(alvo);
+    for (const alvoDegrau of marcas) {
+      const kg = Math.round(alvoDegrau * 10) / 10;
+      const feito = desce ? atual <= kg : atual >= kg;
+      let d = "";
+      if (feito) { const x = tend.find(p => (desce ? p.t <= kg : p.t >= kg)); d = x ? x.d : hoje; }
+      else { const pv = previsao(atual, kgSem, kg, hoje); d = pv ? pv.d : ""; }
+      lista.push({ kg, feito, d, prev: !feito && !!d });
+    }
+    const pct = Math.max(0, Math.min(1, (desce ? ini - atual : atual - ini) / total));
+    return { ini: Math.round(ini * 10) / 10, alvo, atual, pct: Math.round(pct * 1000) / 1000, feitos: lista.filter(x => x.feito).length, lista };
+  }
+
   /* ---------- gasto real e revisão da semana ---------- */
   /* dia que vale para a conta: anotado com pelo menos 40% da meta (dia pela metade engana a conta) */
   const diaValido = (S, d) => { const k = totais(itensDia(S, d)).kcal, m = S.meta ? S.meta.kcal : 2000; return k >= m * 0.4; };
@@ -509,7 +536,7 @@
     ATIVIDADES, RITMOS, KCAL_KG, idade, tmb, imc, pesoProteina, piso, macros, ajusteDia, metaDe, gastoCalculado, metaInicial, recalcularMeta, metaManual,
     todos, alimentoPor, unidade, nutrir, gramasDe, nomeMedida, itemDe, itemRapido, requantificar, totais, itensDia, porRefeicao, buscar, recentes, repetirDe, copiaItens,
     medidaPara, trocas, FAMILIAS, expandeEvitar, MODELOS, montarRefeicao, montarCardapio, totaisPlanoDia, diaPlano, marcaPlano, comeuDoPlano, alimentosDosModelos,
-    serie, tendencia, pesoAtual, ultimaPesagem, ritmo, previsao, diaValido, gastoObservado, ultimoCheckin, checkin, registrarCheckin,
+    serie, tendencia, pesoAtual, ultimaPesagem, ritmo, previsao, degraus, diaValido, gastoObservado, ultimoCheckin, checkin, registrarCheckin,
     semana, sequencia, serieKcal, DOSES, kcalDose, kcalSemanaBebida, bebidaPoupada,
     uid, padrao, limparItem, limparAlimento, limparPerfil, limparMeta, limparPlano, limparBebida, limparCfg, limpar, mesclar };
   if (typeof module !== "undefined" && module.exports) module.exports = L; else raiz.DietaLogica = L;
