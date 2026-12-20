@@ -22,7 +22,7 @@ Toda ideia, pergunta ou projeto novo passa por este filtro antes de virar trabal
 4. Atrapalha os planos ou os hábitos (mais telas, mais toques, mais coisa para manter, distração)? O ganho cobre o custo? Funcionalidade antes de enfeite: nada de app "Megazord".
 5. Veredito: **Agora** / **Fila** (com a posição) / **Não**.
 
-Fila atual: 1. hub e trilha (ativo) · 2. Trilha do dinheiro, módulos 3 a 12 (escrever um módulo quando o anterior estiver perto do fim; cada um com a mesma seriedade de fontes) · 3. aba Investir no financeiro (reavaliar em fevereiro de 2027, perto da primeira compra). Guardado para a próxima mudança na fila de compras: princípios na hora de comprar (veja apps/financeiro/CLAUDE.md). (Feitos: saldo dia a dia até o próximo pagamento e "Dá para gastar?" em 10/12/2026; lista de compras com verba por categoria e Trilha do dinheiro, módulos 1 e 2, em 14/12/2026; Início do Financeiro em torno do Livre até o pagamento, Caiu?, próximas contas, caixinhas e conferir com o banco em 18/12/2026.)
+Fila atual: 1. hub e trilha (ativo) · 2. Trilha do dinheiro, módulos 3 a 12 (escrever um módulo quando o anterior estiver perto do fim; cada um com a mesma seriedade de fontes) · 3. aba Investir no financeiro (reavaliar em fevereiro de 2027, perto da primeira compra). Guardado para a próxima mudança na fila de compras: princípios na hora de comprar (veja apps/financeiro/CLAUDE.md). (Feitos: saldo dia a dia até o próximo pagamento e "Dá para gastar?" em 10/12/2026; lista de compras com verba por categoria e Trilha do dinheiro, módulos 1 e 2, em 14/12/2026; Início do Financeiro em torno do Livre até o pagamento, Caiu?, próximas contas, caixinhas e conferir com o banco em 18/12/2026; app Dieta (diário de calorias, cardápio da semana com Comi/Troquei, meta que se ajusta pelo peso, no ATLAS) em 20/12/2026.)
 
 ## Regras
 - Cada app fica em apps/<nome>/ e tem o próprio CLAUDE.md. Altere só o app citado na tarefa. Para mudar shared/, avise antes.
@@ -71,5 +71,6 @@ Se um agente encontra algo fora da função dele, não resolve: descreve em "Pen
 - ingles: veja apps/ingles/CLAUDE.md (migrado do artefato do claude.ai)
 - financeiro: veja apps/financeiro/CLAUDE.md (substitui o artefato do claude.ai)
 - diario: veja apps/diario/CLAUDE.md (diário e cadernos, só no aparelho, com senha)
+- dieta: veja apps/dieta/CLAUDE.md (dieta e calorias, cardápio da semana, peso)
 - Estética: Gravura do ATLAS em todos os apps (tema escuro; área da Fátima no claro). Kit e guia em shared/gravura.css e shared/GRAVURA.md.
 - Projetos (Valdória, Barbearia, Bar, Garagem, Curso de IA) não entram no repositório: são só links no hub.

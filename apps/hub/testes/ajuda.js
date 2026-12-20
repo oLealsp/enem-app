@@ -1,4 +1,4 @@
-// Teste do "Como usar" (tutorial curto no topo de cada aba) nos 6 apps.
+// Teste do "Como usar" (tutorial curto no topo de cada aba) nos 7 apps (a Dieta entrou em 20/12/2026).
 // Rodar na raiz do repositório: node apps/hub/testes/ajuda.js
 const { chromium } = require("playwright");
 const { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.js");
@@ -9,7 +9,8 @@ const APPS = [
   ["treino", "Treino", "tab", ["trilha", "treino", "lib", "dados"]],
   ["ingles", "Inglês", "tab", ["hoje", "trilha", "leitura", "progresso", "metodo"]],
   ["enem", "Trilha", "hash", ["hoje", "trilha", "inicio", "desempenho", "dados"]],
-  ["diario", "Diário", "hash", ["hoje", "dias", "cadernos", "padroes", "dados"]]
+  ["diario", "Diário", "hash", ["hoje", "dias", "cadernos", "padroes", "dados"]],
+  ["dieta", "Dieta", "hash", ["hoje", "semana", "evolucao", "comida", "ajustes"]]
 ];
 
 (async () => {
@@ -25,6 +26,9 @@ const APPS = [
     if (app === "diario") { // o Diário abre com senha: cria uma de teste
       await pg.fill("#cSenha", "1234"); await pg.fill("#cSenha2", "1234"); await pg.click("#fCriar button[type=submit]"); await pg.waitForTimeout(900);
       await pg.check("#codOk"); await pg.click("#codSeguir"); await pg.waitForTimeout(300);
+    }
+    if (app === "dieta") { // aparelho zerado: o formulário da meta abre por cima; "Pular por agora"
+      await pg.click("#oPular"); await pg.waitForTimeout(300);
     }
     const ir = async k => { if (modo === "hash") await pg.evaluate(h => { location.hash = h }, k); else await pg.click("#tabs [data-tab=" + k + "]"); await pg.waitForTimeout(250); };
     for (const k of abas) {

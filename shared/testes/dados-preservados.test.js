@@ -136,7 +136,7 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
   assert.deepEqual(o.destino, x.destino, "Destino: contagem, recorde, recaídas, tipo, custo e tempo");
   assert.deepEqual(o.semanas, x.semanas, "revisões de domingo (Obra da semana)");
-  assert.deepEqual(o.apps, x.apps, "apps (o Diário já vem no padrão)"); assert.deepEqual(o.oferecidos, ["diario"]);
+  assert.deepEqual(o.apps, x.apps, "apps (o Diário e a Dieta já vêm no padrão)"); assert.deepEqual(o.oferecidos, ["diario", "dieta"]);
 });
 
 test("Diário: dias (humor, emoções, texto, coisa boa), páginas com etiquetas e margem, tranca e apagados sobrevivem", () => {
@@ -160,4 +160,34 @@ test("Trilha (enem): registro de treino com n3 (acertos no nível 3) e registros
   const m = E.mesclarHab(o, { 0: { reg: [antigo] } });
   assert.deepEqual(m[0].reg, [antigo, novo], "junção não perde o n3 nem duplica");
   assert.ok(E.estadoTreino({ reg: [antigo] }, true).dom, "domínio antigo continua valendo");
+});
+
+test("Dieta (20/12/2026): perfil, meta, refeições renomeadas, não como, dias com itens e água, pesagens (apagada kg 0), alimentos próprios, refeições salvas, cardápio, bebida, revisões e apagados sobrevivem", () => {
+  const D = require("../../apps/dieta/logica.js");
+  const refs = D.REFEICOES.map(r => Object.assign({}, r, r.id === "jantar" ? { n: "Janta" } : r.id === "ceia" ? { on: false } : r.id === "lanche-m" ? { on: true } : {}));
+  const plano = Object.assign(D.montarCardapio({ kcal: 2100, prot: 150, refeicoes: refs, evitar: ["f:lactose"], semente: 3, meus: [], ini: "2026-12-21" }), { u: 1796950000000 });
+  const x = { v: 1, atualizado: 1796960000000,
+    perfil: { sexo: "f", ano: 1999, alt: 163, peso: 74.5, alvo: 65, ativ: 1.375, obj: "perder", ritmo: 0.5, prot: 1.6, u: 1796900000000 },
+    meta: { kcal: 1750, p: 119, c: 190, g: 49, f: 25, gasto: 2120, tmb: 1450, avisos: [], manual: true, desde: "2026-12-01", u: 1796900000001 },
+    cfg: { refeicoes: refs, evitar: ["f:lactose", "jilo"], copos: 9, u: 1796900000002 },
+    dias: { "2026-12-19": { itens: [
+        { id: "a1", r: "cafe", a: "tapioca", n: "Tapioca (goma hidratada)", t: "cereal", q: 1, m: "tapioca média", gr: 60, kcal: 144, p: 0, c: 35.4, g: 0, f: 0.3, alc: 0, pl: "pl:2026-12-19:cafe", u: 1796880000000 },
+        { id: "a2", r: "lanche-m", a: "", n: "Salgado da cantina", t: "", q: 1, m: "porção", gr: 0, kcal: 310, p: 9, c: 0, g: 0, f: 0, alc: 0, pl: "", u: 1796885000000 },
+        { id: "a3", r: "jantar", a: "vinho", n: "Vinho tinto seco", t: "alcool", q: 1, m: "taça (150 ml)", gr: 150, kcal: 128, p: 0.2, c: 3.9, g: 0, f: 0, alc: 14.3, pl: "", u: 1796890000000 }],
+      agua: { n: 7, u: 1796890000001 } },
+      "2026-12-18": { itens: [], agua: { n: 4, u: 1796800000000 } } },
+    pesos: { "2026-12-01": { kg: 75.2, u: 1796100000000 }, "2026-12-08": { kg: 0, u: 1796700000000 }, "2026-12-19": { kg: 74.4, u: 1796880000000 } },
+    meus: [{ id: "m-1", n: "Bolo de caneca", t: "doce", kcal: 280, p: 8, c: 35, g: 11, f: 3, med: [{ n: "caneca", q: 120 }], s: "P", ml: 0, alc: 0, u: 1796000000000 }],
+    salvas: [{ id: "s1", n: "Café de sempre", r: "cafe", itens: [{ a: "cuscuz", n: "Cuscuz de milho cozido", t: "cereal", q: 1, m: "fatia média", gr: 120, kcal: 136, p: 2.6, c: 30.4, g: 0.8, f: 2.5, alc: 0 }], u: 1796500000000 }],
+    plano,
+    bebida: { desde: "2026-12-01", cerveja: 0, destilado: 1, vinho: 4, caipirinha: 2, u: 1796100000000 },
+    checkins: [{ d: "2026-12-15", de: 1800, para: 1750, gasto: 2120, obs: 2050, ok: "aplicado", u: 1796700000000 }],
+    apagados: ["a0", "s0"] };
+  const o = D.limpar(x);
+  assert.deepEqual(ida(D, "limpar", x), o, "validar de novo não muda nada");
+  for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+  assert.deepEqual(D.limpar({ tipo: "atlas-dieta", dados: x }), o, "arquivo exportado");
+  const m = D.mesclar(x, D.padrao());
+  for (const k of Object.keys(x)) if (k !== "dias") assert.deepEqual(m[k], x[k], "junção com aparelho vazio: " + k);
+  assert.deepEqual(m.dias, x.dias, "junção com aparelho vazio: dias");
 });

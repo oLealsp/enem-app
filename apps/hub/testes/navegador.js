@@ -329,6 +329,16 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
       await pg.click("#tranca a.voltar"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(200); }
     ok(pg.url().includes("/apps/hub/"), "Diário: ← ATLAS na tela da senha volta ao hub"); }
 
+  // Dieta (20/12/2026): já vem em Meus apps, com o emblema da romã, abre dentro do ATLAS e volta
+  { const tile = await pg.$("a.app[href='../dieta/']");
+    ok(tile && !(await tile.getAttribute("target")) && (await tile.textContent()).includes("Dieta"), "Dieta em Meus apps, abre dentro do ATLAS");
+    ok(tile && !!(await tile.$("span.ico.emb svg")) && (await tile.innerHTML()).includes("#5A1A2E"), "Dieta com o emblema em gravura (romã, beterraba)");
+    if (tile) { await tile.click(); await pg.waitForURL("**/apps/dieta/**"); await pg.waitForTimeout(400);
+      ok(await pg.isVisible("#onb"), "a Dieta abre com o formulário da meta (aparelho sem dieta)");
+      await pg.click("#oPular"); await pg.waitForTimeout(200);
+      await pg.click("a.voltar"); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(200); }
+    ok(pg.url().includes("/apps/hub/"), "Dieta: ← ATLAS volta ao hub"); }
+
   // 7. modo offline
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(500);
   await ctx.setOffline(true); const p2 = await ctx.newPage(); await p2.goto(BASE + "apps/hub/").catch(() => { }); await p2.waitForTimeout(600);
