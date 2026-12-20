@@ -181,11 +181,75 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   const cafe2 = itensHoje(s).filter(i => i.r === "cafe");
   ok(cafe2.length === 2 && cafe2.map(i => i.a).sort().join() === "arroz,feijao" && cafe2.every(i => i.id && i.u > 0), "usar a salva anota os 2 itens no café");
 
-  // água
-  await pg.click("#aguaMais"); await espera(pg, 120); await pg.click("#aguaMais"); await espera(pg, 120); await pg.click("#aguaMenos"); await espera(pg, 200);
+  // água (em ml): recipientes, −, Desfazer, folha com fração e ml digitado, outro dia
+  const MA = await pg.evaluate(() => window.DietaLogica.metaAgua(window.__dieta.S()));
+  const brl = n => n.toLocaleString("pt-BR");
+  const agH = (s, d) => (s && s.dias[d || HOJE] && s.dias[d || HOJE].agua) || null;
+  const ultGole = (s, d) => { const a = agH(s, d); return a && a.reg && a.reg.length ? a.reg[a.reg.length - 1] : null; };
+  ok(MA.auto && MA.ml >= 1500 && MA.ml <= 4000 && MA.ml % 50 === 0, "(conferência) meta de água automática: " + MA.ml + " ml (" + MA.kg + " kg)");
+  ok((await txt(pg, "#aguaTotal")) === "0 de " + brl(MA.ml) + " ml" && (await txt(pg, "#aguaFalta")).includes(brl(MA.ml)) && !(await existe(pg, "#aguaUltimo")), "água vazia: '0 de " + brl(MA.ml) + " ml', falta tudo, sem 'Último': " + await txt(pg, "#aguaTotal"));
+  ok(await pg.isDisabled("#aguaMenos"), "sem água anotada, o − fica desligado");
+  ok((await pg.$$eval("[data-a=agua-rec]", l => l.map(b => b.dataset.k).join())) === "copo,americano,garrafinha,garrafa", "um botão por recipiente: copo, americano, garrafinha, garrafa");
+  ok(!(await existe(pg, "#aguaMais")) && !(await existe(pg, "#aguaN")), "o '+ 1 copo' e o contador de copos antigos saíram");
+  await pg.click("[data-a=agua-rec][data-k=copo]"); await espera(pg, 250);
   s = await est(pg);
-  ok(s.dias[HOJE].agua && s.dias[HOJE].agua.n === 1 && s.dias[HOJE].agua.u > 0, "água: +2 −1 = 1 copo, com horário");
-  ok((await txt(pg, "#aguaN")) === "1 de 8 copos", "contador da água: " + await txt(pg, "#aguaN"));
+  ok(agH(s) && agH(s).ml === 250 && agH(s).n === 1 && agH(s).u > 0 && ultGole(s).n === "Copo" && ultGole(s).ml === 250, "toque em Copo: 250 ml, n=1 (espelho), gole com nome " + JSON.stringify(agH(s)));
+  ok((await txt(pg, "#aguaTotal")) === "250 de " + brl(MA.ml) + " ml", "#aguaTotal: " + await txt(pg, "#aguaTotal"));
+  ok((await txt(pg, "#aguaFalta")).replace(/\s/g, "").includes(brl(MA.ml - 250)), "#aguaFalta mostra quanto falta (" + brl(MA.ml - 250) + "): " + await txt(pg, "#aguaFalta"));
+  ok(/^Último: Copo · 250 ml às \d\d:\d\d$/.test(await txt(pg, "#aguaUltimo")), "#aguaUltimo: " + await txt(pg, "#aguaUltimo"));
+  ok((await txt(pg, "#aviso")).startsWith("Anotei 250 ml"), "aviso 'Anotei 250 ml' com Desfazer");
+  await pg.click("[data-a=agua-rec][data-k=garrafinha]"); await espera(pg, 250);
+  s = await est(pg);
+  ok(agH(s).ml === 750 && agH(s).n === 3 && agH(s).reg.length === 2, "+ Garrafinha: 750 ml, n=3");
+  // − com Desfazer
+  await pg.click("#aguaMenos"); await espera(pg, 250);
+  s = await est(pg);
+  ok(agH(s).ml === 250 && agH(s).reg.length === 1 && (await txt(pg, "#aviso")).startsWith("Tirei 500 ml"), "− tira o último gole (a garrafinha): 250 ml, aviso 'Tirei 500 ml'");
+  await pg.click("#aviso button"); await espera(pg, 300);
+  s = await est(pg);
+  ok(agH(s).ml === 750 && ultGole(s).n === "Garrafinha" && ultGole(s).ml === 500 && (await txt(pg, "#aguaTotal")) === "750 de " + brl(MA.ml) + " ml", "Desfazer do − devolve a garrafinha (750 ml, com o nome)");
+  // Anotei com Desfazer: tira exatamente o gole anotado, mesmo que outro gole (de outro aparelho) chegue depois
+  await pg.click("[data-a=agua-rec][data-k=americano]"); await espera(pg, 250);
+  s = await est(pg);
+  ok(agH(s).ml === 940 && ultGole(s).n === "Copo americano", "+ Copo americano: 940 ml");
+  await pg.evaluate(d => { const L = window.DietaLogica, S = window.__dieta.S(); L.beberAgua(S, d, 100, Date.now() + 5, "Gole de outro aparelho"); }, HOJE);
+  await pg.click("#aviso button"); await espera(pg, 300);
+  s = await est(pg);
+  ok(agH(s).ml === 850 && !agH(s).reg.some(g => g.n === "Copo americano") && ultGole(s).n === "Gole de outro aparelho", "Desfazer de 'Anotei' tira só o copo americano; o gole mais novo fica (850 ml) " + JSON.stringify(agH(s).reg.map(g => g.n)));
+  await pg.evaluate(d => { window.DietaLogica.tirarAgua(window.__dieta.S(), d, Date.now()); }, HOJE);   // tira o gole semeado: volta a 750
+  await pg.click("#diaAnt"); await espera(pg, 150); await pg.click("#diaProx"); await espera(pg, 300);
+  ok((await txt(pg, "#aguaTotal")) === "750 de " + brl(MA.ml) + " ml", "(conferência) de volta a 750 ml: " + await txt(pg, "#aguaTotal"));
+  // folha: recipiente + fração
+  await pg.click("#aguaOutro"); await espera(pg, 450);
+  ok(await visivel(pg, "#aguaFolha"), "'Parte ou outro valor' abre a folha #aguaFolha");
+  ok((await pg.getAttribute("[data-a=agua-escolhe][data-k=garrafinha]", "aria-pressed")) === "true" && (await pg.inputValue("#aguaQtd")) === "250", "a folha começa no recipiente do último gole (garrafinha ½ = 250): " + await pg.inputValue("#aguaQtd"));
+  await R.semRolagem(pg, "folha da água");
+  await pg.click("[data-a=agua-escolhe][data-k=garrafa]"); await espera(pg, 120);
+  await pg.click('[data-a=agua-frac][data-f="0.25"]'); await espera(pg, 120);
+  ok((await pg.inputValue("#aguaQtd")) === "250" && (await txt(pg, "#aguaPrev")) === "= 250 ml" && (await pg.getAttribute('[data-a=agua-frac][data-f="0.25"]', "aria-pressed")) === "true", "Garrafa + ¼ = 250 ml: " + await txt(pg, "#aguaPrev"));
+  await pg.click('[data-a=agua-frac][data-f="0.75"]'); await espera(pg, 120);
+  ok((await pg.inputValue("#aguaQtd")) === "750" && (await txt(pg, "#aguaPrev")) === "= 750 ml", "Garrafa + ¾ = 750 ml");
+  await pg.click("#aguaAnotar"); await espera(pg, 700);
+  s = await est(pg);
+  ok(agH(s).ml === 1500 && ultGole(s).n === "Garrafa ¾" && ultGole(s).ml === 750 && await pg.isHidden("#folha"), "Anotar: 750 ml com o nome 'Garrafa ¾' e a folha fecha (1.500 ml) " + JSON.stringify(ultGole(s)));
+  // folha: ml digitado
+  await pg.click("#aguaOutro"); await espera(pg, 450);
+  await pg.fill("#aguaQtd", "0"); await espera(pg, 100);
+  ok(await pg.isDisabled("#aguaAnotar"), "0 ml: Anotar desligado");
+  await pg.fill("#aguaQtd", "330"); await espera(pg, 100);
+  ok((await txt(pg, "#aguaPrev")) === "= 330 ml" && !(await pg.isDisabled("#aguaAnotar")), "ml digitado: '= 330 ml'");
+  ok((await pg.$$eval("#aguaFolha [data-a=agua-escolhe][aria-pressed=true]", l => l.length)) === 0, "com ml digitado, nenhum recipiente fica marcado");
+  await pg.click("#aguaAnotar"); await espera(pg, 700);
+  s = await est(pg);
+  ok(agH(s).ml === 1830 && ultGole(s).n === "Outro valor" && ultGole(s).ml === 330, "ml digitado anota 330 ml com o nome 'Outro valor' (1.830 ml)");
+  // troca de dia com ‹ ›
+  await pg.click("#diaAnt"); await espera(pg, 300);
+  ok((await txt(pg, "#aguaTotal")) === "0 de " + brl(MA.ml) + " ml", "‹ ontem: a água começa em 0: " + await txt(pg, "#aguaTotal"));
+  await pg.click("[data-a=agua-rec][data-k=garrafinha]"); await espera(pg, 250);
+  s = await est(pg);
+  ok(agH(s, ONTEM) && agH(s, ONTEM).ml === 500 && agH(s).ml === 1830 && s.dias[ONTEM].itens.length === 1, "água anotada ontem fica em ontem (500 ml), hoje continua 1.830, os itens de ontem continuam");
+  await pg.click("#diaProx"); await espera(pg, 300);
+  ok((await txt(pg, "#aguaTotal")) === brl(1830) + " de " + brl(MA.ml) + " ml", "› volta a hoje: " + await txt(pg, "#aguaTotal"));
 
   // peso: a pesagem do começo esconde o cartão; apagada (na Evolução), o cartão volta
   ok(!(await pg.$("#pesoHoje")), "com a pesagem de hoje, 'Pesou hoje?' não aparece");
@@ -203,7 +267,9 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   const antes = itensHoje(s).map(i => i.id).sort().join();
   await pg.reload(); await espera(pg, 700);
   s = await est(pg);
-  ok(itensHoje(s).map(i => i.id).sort().join() === antes && s.dias[HOJE].agua.n === 1 && s.pesos[HOJE].kg === 91.6, "recarregar: itens, água e peso continuam");
+  ok(itensHoje(s).map(i => i.id).sort().join() === antes && s.dias[HOJE].agua.ml === 1830 && s.dias[HOJE].agua.reg.length === 4 && s.dias[ONTEM].agua.ml === 500 && s.pesos[HOJE].kg === 91.6, "recarregar: itens, água (ml e goles) e peso continuam");
+  const MA2 = await pg.evaluate(() => window.DietaLogica.metaAgua(window.__dieta.S()).ml);   // o peso mudou para 91,6 (IMC abaixo de 30): a meta automática acompanha
+  ok((await txt(pg, "#aguaTotal")) === brl(1830) + " de " + brl(MA2) + " ml" && /Outro valor · 330 ml/.test(await txt(pg, "#aguaUltimo")), "recarregar: o cartão da água mostra 1.830 ml e o último gole: " + await txt(pg, "#aguaTotal") + " / " + await txt(pg, "#aguaUltimo"));
   ok(await pg.isHidden("#onb"), "recarregar: o formulário da meta não reaparece");
   ok((await pg.$$(".it[data-id]")).length === itensHoje(s).length, "recarregar: os itens aparecem na tela (" + itensHoje(s).length + ")");
 
@@ -652,6 +718,211 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
     ok(s2.checkins.length === 1 && s2.checkins[0].d === D7, "editar a altura: a revisão antiga continua guardada");
     ok(R.erros.length === 0, "editar perfil sem erros de página " + JSON.stringify(R.erros));
     await ctx.close(); }
+
+  /* ================= 11e. água: formato antigo, meta (automática, à mão, sem cartão), recipientes, Lactose, recarregar ================= */
+  { const brl = n => n.toLocaleString("pt-BR");
+    const errosConsole = [];
+    const comConsole = p => p.on("console", m => { if (m.type() === "error" && !/Failed to load resource|ERR_FAILED|fonts\.g/.test(m.text())) errosConsole.push(m.text()); });
+    const agS = (s, d) => (s && s.dias[d || HOJE] && s.dias[d || HOJE].agua) || null;
+    // estado de uma versão antiga: cfg sem aguaMeta nem recip (só copos: 8) e o dia de hoje com 3 copos {n, u}
+    const antiga = JSON.parse(JSON.stringify(semente));
+    delete antiga.cfg.aguaMeta; delete antiga.cfg.recip; antiga.cfg.copos = 8;
+    antiga.dias[HOJE] = { itens: [], agua: { n: 3, u: 5 } };
+    const MA = L.metaAgua(L.limpar(antiga));
+    ok(MA.auto && MA.ml > 1000 && L.limpar(antiga).cfg.aguaMeta === 0 && L.limpar(antiga).cfg.recip.length === 4, "(conferência) cfg antiga (8 copos) vira meta automática de " + MA.ml + " ml e os 4 recipientes de fábrica");
+    ({ ctx, pg } = await novo({}, antiga)); comConsole(pg);
+    await pg.goto(URL); await espera(pg, 700);
+    ok((await txt(pg, "#aguaTotal")) === "750 de " + brl(MA.ml) + " ml", "dia gravado no formato antigo {n:3,u}: aparece como 750 ml: " + await txt(pg, "#aguaTotal"));
+    ok(!(await existe(pg, "#aguaUltimo")), "formato antigo: sem goles, sem 'Último'");
+    await pg.click("[data-a=agua-rec][data-k=copo]"); await espera(pg, 300);
+    let s = await est(pg);
+    ok(agS(s).ml === 1000 && agS(s).n === 4 && agS(s).reg.length === 1 && agS(s).u > 5, "formato antigo + Copo (250 ml): 1.000 ml e n=4 (a versão antiga lê 4 copos) " + JSON.stringify(agS(s)));
+    ok((await txt(pg, "#aguaTotal")) === brl(1000) + " de " + brl(MA.ml) + " ml", "#aguaTotal: " + await txt(pg, "#aguaTotal"));
+    // − no formato antigo: tira o gole novo, depois um copo de 250
+    await pg.click("#aguaMenos"); await espera(pg, 250); await pg.click("#aguaMenos"); await espera(pg, 250);
+    s = await est(pg);
+    ok(agS(s).ml === 500 && agS(s).n === 2, "− duas vezes: tira o copo novo e um copo antigo (500 ml, n=2)");
+    await pg.click("#aviso button"); await espera(pg, 300);
+    await pg.click("[data-a=agua-rec][data-k=copo]"); await espera(pg, 300);
+    s = await est(pg);
+    ok(agS(s).ml === 1000 && agS(s).n === 4, "Desfazer e mais um Copo: volta a 1.000 ml, n=4");
+
+    // Ajustes › Água: as três opções da meta
+    await ir(pg, "ajustes"); await espera(pg, 300);
+    ok(await visivel(pg, "#cAgua") && (await pg.getAttribute("[data-a=agua-modo][data-v=auto]", "aria-pressed")) === "true", "Ajustes: seção #cAgua com a meta Automática marcada");
+    ok((await txt(pg, "#aguaAuto")).replace(/\s/g, "").includes(brl(MA.ml) + "ml"), "#aguaAuto mostra a meta automática (" + brl(MA.ml) + " ml): " + await txt(pg, "#aguaAuto"));
+    await pg.click("[data-a=agua-modo][data-v=mao]"); await espera(pg, 300);
+    s = await est(pg);
+    ok(s.cfg.aguaMeta === MA.ml && (await pg.inputValue("#aguaMetaMl")) === String(MA.ml) && (await pg.getAttribute("[data-a=agua-modo][data-v=mao]", "aria-pressed")) === "true" && !(await existe(pg, "#aguaAuto")),
+      "À mão: começa no número da automática (" + MA.ml + ") e mostra #aguaMetaMl");
+    await pg.fill("#aguaMetaMl", "2.500"); await pg.press("#aguaMetaMl", "Tab"); await espera(pg, 250);
+    s = await est(pg);
+    ok(s.cfg.aguaMeta === 2500 && s.cfg.u > 1, "meta à mão '2.500' (com ponto) grava 2500 ml");
+    await pg.fill("#aguaMetaMl", "300"); await pg.press("#aguaMetaMl", "Tab"); await espera(pg, 250);
+    s = await est(pg);
+    ok(s.cfg.aguaMeta === 2500 && (await pg.inputValue("#aguaMetaMl")) === "2500" && /500 a 8\.000/.test(await txt(pg, "#aviso")), "meta à mão de 300 ml é recusada (fica 2500, aviso de 500 a 8.000)");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok((await txt(pg, "#aguaTotal")) === brl(1000) + " de " + brl(2500) + " ml" && (await txt(pg, "#aguaFalta")).replace(/\s/g, "").includes(brl(1500)), "Hoje com meta à mão: '1.000 de 2.500 ml', faltam 1.500: " + await txt(pg, "#aguaTotal"));
+    await ir(pg, "ajustes"); await pg.click("[data-a=agua-modo][data-v=sem]"); await espera(pg, 300);
+    s = await est(pg);
+    ok(s.cfg.aguaMeta === -1 && !(await existe(pg, "#aguaMetaMl")), "Sem cartão: aguaMeta = -1");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok(!(await existe(pg, "#aguaCard")) && !(await existe(pg, "[data-a=agua-rec]")), "Sem cartão: o cartão da água some do Hoje");
+    ok(agS(await est(pg)).ml === 1000, "Sem cartão: a água anotada continua guardada (1.000 ml)");
+    await ir(pg, "ajustes"); await pg.click("[data-a=agua-modo][data-v=auto]"); await espera(pg, 300);
+    s = await est(pg);
+    ok(s.cfg.aguaMeta === 0 && await visivel(pg, "#aguaAuto"), "Automática de novo: aguaMeta = 0");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok((await txt(pg, "#aguaTotal")) === brl(1000) + " de " + brl(MA.ml) + " ml", "o cartão volta com a meta automática");
+
+    // recipientes: editar
+    await ir(pg, "ajustes"); await espera(pg, 300);
+    const recs = async () => (await est(pg)).cfg.recip;
+    ok((await pg.$$("#recipLista [data-rcn]")).length === 4, "#recipLista com os 4 recipientes");
+    await pg.fill("[data-rcn=copo]", "Copo grande"); await pg.press("[data-rcn=copo]", "Tab"); await espera(pg, 200);
+    await pg.fill("[data-rcm=copo]", "300"); await pg.press("[data-rcm=copo]", "Tab"); await espera(pg, 200);
+    let rc = await recs();
+    ok(rc[0].id === "copo" && rc[0].n === "Copo grande" && rc[0].ml === 300 && rc.length === 4, "editar: copo vira 'Copo grande', 300 ml (mesmo id) " + JSON.stringify(rc[0]));
+    await pg.fill("[data-rcm=copo]", "5"); await pg.press("[data-rcm=copo]", "Tab"); await espera(pg, 200);
+    await pg.fill("[data-rcn=copo]", "  "); await pg.press("[data-rcn=copo]", "Tab"); await espera(pg, 200);
+    rc = await recs();
+    ok(rc[0].n === "Copo grande" && rc[0].ml === 300 && (await pg.inputValue("[data-rcm=copo]")) === "300" && (await pg.inputValue("[data-rcn=copo]")) === "Copo grande", "editar: 5 ml e nome vazio são recusados (o campo volta ao valor guardado)");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok(/Copo grande/.test(await txt(pg, "[data-a=agua-rec][data-k=copo]")) && /300 ml/.test(await txt(pg, "[data-a=agua-rec][data-k=copo]")), "o botão do Hoje mostra 'Copo grande · 300 ml': " + await txt(pg, "[data-a=agua-rec][data-k=copo]"));
+    await pg.click("[data-a=agua-rec][data-k=copo]"); await espera(pg, 300);
+    s = await est(pg);
+    ok(agS(s).ml === 1300 && agS(s).reg.slice(-1)[0].n === "Copo grande" && agS(s).reg.slice(-1)[0].ml === 300, "tocar no recipiente editado soma 300 ml com o nome novo");
+    // recipientes: apagar (com Desfazer) até sobrar um; o último não apaga
+    await ir(pg, "ajustes"); await espera(pg, 300);
+    await pg.click("[data-a=recip-del][data-k=garrafa]"); await espera(pg, 300);
+    rc = await recs();
+    ok(rc.length === 3 && !rc.some(r => r.id === "garrafa") && /Apaguei Garrafa/.test(await txt(pg, "#aviso")), "apagar a Garrafa (aviso com Desfazer)");
+    await pg.click("#aviso button"); await espera(pg, 300);
+    rc = await recs();
+    ok(rc.map(r => r.id).join() === "copo,americano,garrafinha,garrafa" && rc[3].ml === 1000, "Desfazer devolve a Garrafa no mesmo lugar");
+    for (const k of ["garrafa", "americano", "garrafinha"]) { await pg.click(`[data-a=recip-del][data-k=${k}]`); await espera(pg, 250); }
+    rc = await recs();
+    ok(rc.length === 1 && rc[0].id === "copo", "apagar até sobrar um: só o Copo grande");
+    ok(await pg.isDisabled("[data-a=recip-del][data-k=copo]"), "o último recipiente tem o apagar desligado");
+    await pg.evaluate(() => document.querySelector("[data-a=recip-del][data-k=copo]").click()); await espera(pg, 250);
+    ok((await recs()).length === 1, "tocar no apagar do último não apaga");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok((await pg.$$("[data-a=agua-rec]")).length === 1, "Hoje com um recipiente só: um botão");
+    // recipientes: adicionar até 8
+    await ir(pg, "ajustes"); await espera(pg, 300);
+    for (let i = 0; i < 9; i++) { if (await pg.isDisabled("#recipAdd")) break; await pg.click("#recipAdd"); await espera(pg, 120); }
+    rc = await recs();
+    ok(rc.length === 8 && new Set(rc.map(r => r.id)).size === 8 && rc.slice(1).every(r => r.n === "Novo recipiente" && r.ml === 300), "adicionar até 8: 8 recipientes, ids diferentes " + JSON.stringify(rc.map(r => r.id)));
+    ok(await pg.isDisabled("#recipAdd") && /No máximo 8/.test(await txt(pg, "#cAgua")), "com 8, o botão de adicionar fica desligado e diz 'No máximo 8.'");
+    await pg.evaluate(() => document.getElementById("recipAdd").click()); await espera(pg, 200);
+    ok((await recs()).length === 8, "o nono não entra");
+    const novoId = rc[1].id;
+    await pg.fill(`[data-rcn="${novoId}"]`, "Garrafa térmica da academia"); await pg.press(`[data-rcn="${novoId}"]`, "Tab"); await espera(pg, 200);
+    await pg.fill(`[data-rcm="${novoId}"]`, "1.200"); await pg.press(`[data-rcm="${novoId}"]`, "Tab"); await espera(pg, 200);
+    rc = await recs();
+    ok(rc[1].n === "Garrafa térmica da academia" && rc[1].ml === 1200, "o recipiente novo vira 'Garrafa térmica da academia', '1.200' → 1200 ml");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok((await pg.$$("[data-a=agua-rec]")).length === 8, "Hoje mostra os 8 recipientes");
+    // folha com recipiente do dono e fração
+    await pg.click("#aguaOutro"); await espera(pg, 450);
+    await pg.click(`[data-a=agua-escolhe][data-k="${novoId}"]`); await espera(pg, 100); await pg.click('[data-a=agua-frac][data-f="0.5"]'); await espera(pg, 100);
+    ok((await txt(pg, "#aguaPrev")) === "= 600 ml", "folha: Garrafa térmica (1.200) ½ = 600 ml: " + await txt(pg, "#aguaPrev"));
+    await pg.click("#aguaAnotar"); await espera(pg, 700);
+    s = await est(pg);
+    ok(agS(s).ml === 1900 && agS(s).reg.slice(-1)[0].n === "Garrafa térmica da academia ½", "anota 600 ml com o nome 'Garrafa térmica da academia ½' (1.900 ml)");
+    // meta à mão de novo, para conferir depois de recarregar
+    await ir(pg, "ajustes"); await pg.click("[data-a=agua-modo][data-v=mao]"); await espera(pg, 300);
+    await pg.fill("#aguaMetaMl", "3200"); await pg.click("#aguaMetaUsar"); await espera(pg, 250);
+    ok((await est(pg)).cfg.aguaMeta === 3200, "'Usar' grava a meta à mão de 3.200 ml");
+
+    // Semana › Não como › Lactose: o cardápio passa às versões zero lactose
+    await ir(pg, "semana"); await pg.click("#naoComo"); await espera(pg, 300);
+    ok(await visivel(pg, "#dicaLactose") && /Lactose/.test(await txt(pg, "#dicaLactose")), "Não como mostra a dica da lactose (#dicaLactose): " + (await txt(pg, "#dicaLactose")).slice(0, 50));
+    const LACT = new Set(L.FAMILIAS.find(f => f[0] === "f:lactose")[2]);
+    const idsPlano = st => [].concat(...st.plano.dias.map(d => [].concat(...Object.values(d).map(x => x.itens.map(i => i.a)))));
+    const antesL = idsPlano(await est(pg));
+    ok(antesL.some(id => LACT.has(id)), "(conferência) antes, o cardápio tem itens da família lactose: " + [...new Set(antesL.filter(id => LACT.has(id)))].join(", "));
+    await pg.click('[data-a=ev][data-k="f:lactose"]'); await espera(pg, 500);
+    s = await est(pg);
+    const depoisL = idsPlano(s);
+    ok(s.cfg.evitar.includes("f:lactose") && (await pg.getAttribute('[data-a=ev][data-k="f:lactose"]', "aria-pressed")) === "true", "marcar Lactose grava f:lactose e o chip fica marcado");
+    ok(depoisL.length > 20 && !depoisL.some(id => LACT.has(id)), "cardápio sem nenhum id da família lactose " + JSON.stringify([...new Set(depoisL.filter(id => LACT.has(id)))]));
+    ok(depoisL.some(id => /-zl$/.test(id)), "o cardápio passa a ter ids zero lactose (-zl): " + [...new Set(depoisL.filter(id => /-zl$/.test(id)))].join(", "));
+    ok(depoisL.every(id => L.alimentoPor(id)), "todos os ids do cardápio existem na base");
+
+    // recarregar: tudo continua
+    const antesR = await est(pg);
+    await pg.reload(); await espera(pg, 800);
+    s = await est(pg);
+    ok(agS(s).ml === 1900 && agS(s).reg.length === agS(antesR).reg.length && s.cfg.aguaMeta === 3200 && s.cfg.recip.length === 8 && s.cfg.recip[1].n === "Garrafa térmica da academia" && s.cfg.recip[0].n === "Copo grande",
+      "recarregar: água (1.900 ml e goles), meta à mão 3.200 e os 8 recipientes continuam");
+    ok(s.cfg.evitar.includes("f:lactose") && JSON.stringify(idsPlano(s)) === JSON.stringify(depoisL), "recarregar: Lactose marcada e o mesmo cardápio zero lactose");
+    await ir(pg, "hoje"); await espera(pg, 300);
+    ok((await txt(pg, "#aguaTotal")) === brl(1900) + " de " + brl(3200) + " ml" && (await pg.$$("[data-a=agua-rec]")).length === 8, "recarregar: o Hoje mostra '1.900 de 3.200 ml' e os 8 botões");
+    await ir(pg, "ajustes"); await espera(pg, 300);
+    ok((await pg.getAttribute("[data-a=agua-modo][data-v=mao]", "aria-pressed")) === "true" && (await pg.inputValue("#aguaMetaMl")) === "3200", "recarregar: Ajustes mostra À mão com 3200");
+    // semear direto em S (o localStorage é regravado ao sair da página)
+    await pg.evaluate(() => { const S = window.__dieta.S(); S.cfg.aguaMeta = 0; });
+    await pg.reload(); await espera(pg, 800); await ir(pg, "hoje"); await espera(pg, 300);
+    ok((await est(pg)).cfg.aguaMeta === 0 && (await txt(pg, "#aguaTotal")).endsWith(brl(MA.ml) + " ml"), "mudança feita em S é gravada ao sair da página (aguaMeta 0 depois de recarregar)");
+    ok(R.erros.length === 0 && errosConsole.length === 0, "água e Lactose sem erros de página nem de console " + JSON.stringify(R.erros.concat(errosConsole)));
+    const estadoAgua = await est(pg);
+    await ctx.close();
+
+    // 360 px com 8 recipientes (um de nome longo), meta automática e goles
+    const transborda = p => p.evaluate(() => { const W = innerWidth, o = [];
+      for (const el of document.querySelectorAll("body *")) {
+        if (!el.getClientRects().length || el.closest("[hidden],.sr-only,[aria-hidden=true],.mv-onda-caixa")) continue;   // decoração recortada de propósito (marca-d'água do hero, onda do toque) não conta
+        let a = el.parentElement, rola = false; while (a && a !== document.body) { const ox = getComputedStyle(a).overflowX; if (ox === "auto" || ox === "scroll") { rola = true; break; } a = a.parentElement; }
+        if (rola) continue;
+        const r = el.getBoundingClientRect(); if (r.width < 1) continue;
+        if (r.right > W + 0.5 || r.left < -0.5) o.push((el.id || el.getAttribute("data-a") || el.tagName.toLowerCase() + "." + el.getAttribute("class")) + " " + Math.round(r.left) + "→" + Math.round(r.right));
+      }
+      return o; });
+    const ALVOS_AGUA = "[data-a=agua-rec],#aguaMenos,#aguaOutro,[data-a=agua-escolhe],[data-a=agua-frac],#aguaQMenos,#aguaQMais,#aguaQtd,#aguaAnotar,[data-a=agua-modo],#aguaMetaMl,#aguaMetaUsar,[data-rcn],[data-rcm],[data-a=recip-del],#recipAdd,[data-a=ev]";
+    const confere360 = async (p, nome) => {
+      const t = await transborda(p); ok(!t.length, "360 px: nada passa da largura em " + nome + (t.length ? " " + JSON.stringify(t.slice(0, 6)) : ""));
+      await R.semRolagem(p, "360 px: " + nome);
+      const [min, onde] = await menorLetra(p); ok(min >= 12, "360 px: letra mínima em " + nome + ": " + min + " px " + (min < 12 ? onde : ""));
+      const peq = (await alvosPequenos(p)).concat(await pequenosEm(p, ALVOS_AGUA)); ok(!peq.length, "360 px: alvos de toque ≥ 44 px em " + nome + (peq.length ? " " + JSON.stringify(peq.slice(0, 6)) : ""));
+    };
+    for (const rm of [null, "reduce"]) {
+      const sufixo = rm ? " (reduzir movimento)" : "";
+      ({ ctx, pg } = await novo(Object.assign({ viewport: { width: 360, height: 780 } }, rm ? { reducedMotion: rm } : {}), estadoAgua)); comConsole(pg);
+      await pg.goto(URL); await espera(pg, 800);
+      ok((await txt(pg, "#aguaTotal")) === brl(1900) + " de " + brl(MA.ml) + " ml", "360 px" + sufixo + ": abre com '1.900 de " + brl(MA.ml) + " ml'");
+      await pg.evaluate(() => document.getElementById("aguaCard").scrollIntoView()); await espera(pg, 200);
+      await confere360(pg, "cartão da água" + sufixo);
+      if (rm) {
+        // reduzir movimento: o número e a garrafa já aparecem no lugar; bater a meta não anima
+        await pg.click("[data-a=agua-rec][data-k=copo]"); await espera(pg, 60);
+        ok((await txt(pg, "#aguaTotal")) === brl(2200) + " de " + brl(MA.ml) + " ml", "reduzir movimento: o total atualiza na hora: " + await txt(pg, "#aguaTotal"));
+        const g = await pg.evaluate(() => { const e = document.querySelector("#aguaCard .gf-agua"); return [new DOMMatrix(getComputedStyle(e).transform).f, +e.dataset.ty, getComputedStyle(e).transitionDuration]; });
+        ok(Math.abs(g[0] - g[1]) < 0.2, "reduzir movimento: a água da garrafa já está no nível certo, sem transição " + JSON.stringify(g));
+        await pg.evaluate(ml => { const S = window.__dieta.S(); S.cfg.aguaMeta = ml; }, 2500);   // meta logo acima, para bater com mais um copo
+        await ir(pg, "semana"); await ir(pg, "hoje");
+        await pg.click("[data-a=agua-rec][data-k=copo]"); await espera(pg, 60);
+        const c = await pg.evaluate(() => { const e = document.getElementById("aguaCard"); return [e.classList.contains("nova"), getComputedStyle(e).animationName, !!document.querySelector("#aguaCard .gf-brilho.novo")]; });
+        ok((await txt(pg, "#aguaFalta")).includes("Meta do dia batida") && !c[0] && c[1] === "none" && !c[2], "reduzir movimento: bater a meta mostra 'Meta do dia batida' sem brilho nem animação " + JSON.stringify(c));
+        ok(agS(await est(pg)).ml === 2500, "reduzir movimento: a água foi anotada (2.500 ml)");
+      }
+      await pg.click("#aguaOutro"); await espera(pg, 500);
+      ok(await visivel(pg, "#aguaFolha"), "360 px" + sufixo + ": a folha da água abre");
+      { const fw = await pg.evaluate(() => { const f = document.getElementById("fCorpo"); return [f.scrollWidth, f.clientWidth]; }); ok(fw[0] <= fw[1], "360 px" + sufixo + ": a folha da água não rola para o lado (" + fw.join("/") + ")"); }
+      await confere360(pg, "folha da água" + sufixo);
+      await pg.click("#fFechar"); await espera(pg, 600);
+      await ir(pg, "ajustes"); await espera(pg, 300);
+      await pg.evaluate(() => document.getElementById("cAgua").scrollIntoView()); await espera(pg, 200);
+      await confere360(pg, "Ajustes › Água (automática)" + sufixo);
+      await pg.click("[data-a=agua-modo][data-v=mao]"); await espera(pg, 300);
+      await confere360(pg, "Ajustes › Água (à mão)" + sufixo);
+      await ir(pg, "semana"); await pg.click("#naoComo"); await espera(pg, 300);
+      await pg.evaluate(() => document.getElementById("dicaLactose").scrollIntoView()); await espera(pg, 200);
+      await confere360(pg, "Semana › Não como" + sufixo);
+      ok(R.erros.length === 0 && errosConsole.length === 0, "360 px" + sufixo + ": sem erros de página nem de console " + JSON.stringify(R.erros.concat(errosConsole)));
+      await ctx.close();
+    }
+  }
 
   /* ================= 12. sincronização entre dois aparelhos ================= */
   const semPular = { viewport: { width: 390, height: 844 } };

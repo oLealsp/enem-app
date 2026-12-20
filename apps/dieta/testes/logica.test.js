@@ -1153,6 +1153,31 @@ test("tirarAgua: tira o último gole e devolve quanto; formato antigo sem goles 
   assert.equal(L.tirarAgua(G, d, 6), 300, "gole maior que o total: tira só o total"); assert.equal(L.aguaDia(G, d), 0);
 });
 
+test("tirarAgua com t (Desfazer de 'Anotei'): t inexistente devolve 0 e não muda nada; com t tira aquele gole, mesmo havendo um mais novo", () => {
+  const d = "2026-12-20";
+  const S = L.limpar({});
+  assert.equal(L.tirarAgua(S, d, 5, 10), 0, "dia sem nada, com t: 0"); assert.deepEqual(S.dias, {}, "e não cria o dia");
+  L.beberAgua(S, d, 250, 10, "Copo"); L.beberAgua(S, d, 500, 20, "Garrafinha"); L.beberAgua(S, d, 190, 30, "Copo americano");
+  const antes = copia(S);
+  for (const t of [11, 0, 999, "20", null]) {
+    assert.equal(L.tirarAgua(S, d, 40, t), 0, "t inexistente (" + JSON.stringify(t) + "): 0");
+    assert.deepEqual(S, antes, "t inexistente (" + JSON.stringify(t) + "): nada muda (nem ml, nem goles, nem u)");
+  }
+  // o gole de t=20 (garrafinha) sai, o mais novo (copo americano, t=30) fica
+  assert.equal(L.tirarAgua(S, d, 50, 20), 500, "tira os 500 ml da garrafinha");
+  assert.deepEqual(S.dias[d].agua, { ml: 440, n: 2, reg: [{ t: 10, ml: 250, n: "Copo" }, { t: 30, ml: 190, n: "Copo americano" }], u: 50 });
+  assert.equal(L.tirarAgua(S, d, 60, 20), 0, "o mesmo t de novo: já saiu, 0");
+  assert.equal(L.aguaDia(S, d), 440);
+  // dois goles com o mesmo t: tira só um (o último com aquele horário)
+  const D = L.limpar({}); L.beberAgua(D, d, 250, 7, "Copo"); L.beberAgua(D, d, 300, 7, "Outro valor"); L.beberAgua(D, d, 100, 8, "x");
+  assert.equal(L.tirarAgua(D, d, 9, 7), 300); assert.deepEqual(D.dias[d].agua.reg.map(g => g.ml), [250, 100]); assert.equal(L.aguaDia(D, d), 350);
+  // formato antigo sem goles: com t não há o que desfazer (devolve 0, não tira um copo às cegas)
+  const A3 = L.limpar({ dias: { [d]: { itens: [], agua: { n: 3, u: 5 } } } }), a3 = copia(A3);
+  assert.equal(L.tirarAgua(A3, d, 6, 5), 0); assert.deepEqual(A3, a3);
+  // sem t continua tirando o último
+  assert.equal(L.tirarAgua(S, d, 70), 190, "sem t: o último (copo americano)");
+});
+
 test("limparAgua: migra {n, u} para ml guardando n; filtra goles ruins; limites; idempotente", () => {
   assert.equal(L.limparAgua(null), null); assert.equal(L.limparAgua("x"), null); assert.equal(L.limparAgua(5), null);
   assert.deepEqual(L.limparAgua({ n: 5, u: 1796000000000 }), { ml: 1250, n: 5, u: 1796000000000 }, "{n:5,u} → 1250 ml, n guardado");
