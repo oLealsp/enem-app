@@ -789,3 +789,122 @@ test("revisões: empate total (mesma data, mesma decisão, mesmo u, números dif
   const y = { checkins: [{ d: "2026-12-22", de: 2150, para: 2050, gasto: 2550, obs: 2450, ok: "aplicado", u: 5 }] };
   assert.deepEqual(L.mesclar(x, y).checkins, L.mesclar(y, x).checkins);
 });
+
+/* ---------- 13. degraus até o peso alvo (20/12/2026) ---------- */
+const kgs = dg => dg.lista.map(x => x.kg);
+// estado só com o que degraus usa: pesagens e o peso alvo do perfil
+const comPesos = (pesos, alvo) => ({ pesos, perfil: alvo === undefined ? null : { alvo } });
+
+test("degraus: null sem pesagem, sem perfil, sem alvo ou com alvo a menos de 0,5 kg do começo", () => {
+  const H = "2026-12-20", um = { [H]: { kg: 94.5, u: 1 } };
+  assert.equal(L.degraus(comPesos({}, 80), H, 2), null, "sem pesagens");
+  assert.equal(L.degraus(comPesos(undefined, 80), H, 2), null, "pesos ausente");
+  assert.equal(L.degraus(comPesos(um), H, 2), null, "sem perfil");
+  assert.equal(L.degraus({ pesos: um, perfil: { sexo: "m" } }, H, 2), null, "perfil sem alvo (formato antigo)");
+  assert.equal(L.degraus(comPesos(um, 0), H, 2), null, "alvo 0 = sem alvo");
+  assert.equal(L.degraus(comPesos(um, 94.1), H, 2), null, "alvo a 0,4 kg");
+  assert.equal(L.degraus(comPesos(um, 94.9), H, 2), null, "alvo a 0,4 kg para cima");
+  assert.equal(L.degraus(comPesos({ [H]: { kg: 0, u: 3 } }, 80), H, 2), null, "só pesagem apagada (kg 0)");
+  const meio = L.degraus(comPesos(um, 94), H, 2);
+  assert.ok(meio && kgs(meio).join() === "94", "alvo a exatamente 0,5 kg já vale e o único degrau é o alvo: " + JSON.stringify(meio && kgs(meio)));
+});
+
+test("degraus: descendo de 94,5 a 80 → 92, 90 … 80 (redondos, o primeiro ≥ 1 kg abaixo, o último é o alvo)", () => {
+  const H = "2026-12-20", dg = L.degraus(comPesos({ [H]: { kg: 94.5, u: 1 } }, 80), H, 2);
+  assert.deepEqual(kgs(dg), [92, 90, 88, 86, 84, 82, 80]);
+  assert.deepEqual([dg.ini, dg.alvo, dg.atual, dg.pct, dg.feitos], [94.5, 80, 94.5, 0, 0]);
+  assert.ok(dg.lista.every(x => !x.feito && x.d === "" && x.prev === false), "uma pesagem só: sem ritmo, sem data prevista");
+  // passo padrão é 2
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 94.5 } }, 80), H)), [92, 90, 88, 86, 84, 82, 80], "sem passo = 2 kg");
+  // degrau a menos de 1 kg do alvo some
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 94.5 } }, 81.3), H, 2)), [92, 90, 88, 86, 84, 81.3], "82 fica a 0,7 kg de 81,3 e sai");
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 94.5 } }, 81), H, 2)), [92, 90, 88, 86, 84, 82, 81], "82 fica a 1 kg de 81 e continua");
+  // o primeiro degrau é redondo e fica pelo menos 1 kg abaixo do começo, para vários começos
+  for (const ini of [95, 94.9, 94, 93.5, 93.2, 93, 92.99, 90.1]) {
+    const l = kgs(L.degraus(comPesos({ [H]: { kg: ini } }, 70), H, 2));
+    assert.ok(l[0] <= ini - 1 && l[0] > ini - 3 && l[0] % 2 === 0, "começo " + ini + " → primeiro " + l[0]);
+    for (let i = 1; i < l.length; i++) assert.ok(l[i] < l[i - 1], "sempre descendo: " + l.join());
+    assert.equal(l[l.length - 1], 70);
+  }
+  // passo de 5
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 94.5 } }, 80), H, 5)), [90, 85, 80], "passo 5: 90, 85 e o alvo");
+});
+
+test("degraus: subindo (ganhar) de 94,5 a 100 → 96, 98, 100; ini é a primeira tendência arredondada", () => {
+  const H = "2026-12-20", dg = L.degraus(comPesos({ [H]: { kg: 94.5 } }, 100), H, 2);
+  assert.deepEqual(kgs(dg), [96, 98, 100]);
+  assert.equal(dg.pct, 0);
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 94.5 } }, 99.3), H, 2)), [96, 98, 99.3], "98 a 1,3 kg do alvo continua");
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 94.5 } }, 98.6), H, 2)), [96, 98.6], "98 a 0,6 kg do alvo sai");
+  assert.equal(L.degraus(comPesos({ "2026-12-01": { kg: 94.53 }, "2026-12-02": { kg: 90 } }, 100), "2026-12-02", 2).ini, 94.5, "ini = primeira tendência (94,53 → 94,5), não a última");
+});
+
+test("degraus: no máximo 12, e o último é sempre o alvo", () => {
+  const H = "2026-12-20";
+  const d1 = L.degraus(comPesos({ [H]: { kg: 150 } }, 80), H, 2);
+  assert.equal(d1.lista.length, 12, "150 → 80 de 2 em 2 daria 35 degraus: " + kgs(d1).join());
+  assert.equal(kgs(d1)[11], 80);
+  assert.deepEqual(kgs(d1).slice(0, 11), [148, 146, 144, 142, 140, 138, 136, 134, 132, 130, 128]);
+  const d2 = L.degraus(comPesos({ [H]: { kg: 60 } }, 120), H, 2);
+  assert.equal(d2.lista.length, 12); assert.equal(kgs(d2)[11], 120);
+  // exatamente 12 cabe inteiro: 104,5 → 80 = 102 … 82 (11) + 80
+  assert.deepEqual(kgs(L.degraus(comPesos({ [H]: { kg: 104.5 } }, 80), H, 2)), [102, 100, 98, 96, 94, 92, 90, 88, 86, 84, 82, 80]);
+});
+
+test("degraus: feito pela tendência, com a data em que a tendência cruzou; previsto pela previsão no ritmo atual", () => {
+  // tendência: 95 → 93,70 (dia 10) → 91,29 (dia 20) → 89,15 (dia 30)
+  const d0 = "2026-11-20", D = n => L.somaDias(d0, n), H = D(30);
+  const pesos = { [D(0)]: { kg: 95, u: 1 }, [D(10)]: { kg: 93, u: 1 }, [D(20)]: { kg: 90, u: 1 }, [D(30)]: { kg: 88, u: 1 } };
+  const t = ema(pesos);
+  assert.ok(t[D(10)] <= 94 && t[D(10)] > 92 && t[D(20)] <= 92 && t[D(20)] > 90 && t[D(30)] <= 90 && t[D(30)] > 88, "(conferência) " + JSON.stringify(t));
+  const S = L.limpar({ perfil: homem({ peso: 95, alvo: 80, u: 1 }), pesos });
+  const dg = L.degraus(S, H, 2);
+  assert.deepEqual(kgs(dg), [94, 92, 90, 88, 86, 84, 82, 80]);
+  assert.equal(dg.atual, t[D(30)]);
+  assert.equal(dg.feitos, 3);
+  assert.deepEqual(dg.lista.slice(0, 3).map(x => [x.kg, x.feito, x.d, x.prev]), [[94, true, D(10), false], [92, true, D(20), false], [90, true, D(30), false]], "cada degrau com o dia em que a tendência passou dele");
+  const kgSem = L.ritmo(L.tendencia(pesos), H);
+  assert.ok(kgSem < 0, "perdendo: " + kgSem);
+  for (const x of dg.lista.slice(3)) {
+    const pv = L.previsao(dg.atual, kgSem, x.kg, H);
+    assert.equal(x.feito, false);
+    assert.equal(x.d, pv ? pv.d : "", x.kg + " kg: data de previsao()");
+    assert.equal(x.prev, !!pv);
+  }
+  assert.ok(dg.lista[3].prev && dg.lista[3].d > H, "88 kg tem data prevista depois de hoje: " + dg.lista[3].d);
+  for (let i = 4; i < dg.lista.length; i++) if (dg.lista[i].d && dg.lista[i - 1].d) assert.ok(dg.lista[i].d >= dg.lista[i - 1].d, "datas previstas em ordem");
+  perto(dg.pct, (95 - dg.atual) / 15, 0.001, "pct = caminho andado / caminho total");
+  assert.ok(dg.pct > 0 && dg.pct < 1);
+});
+
+test("degraus: pct sempre entre 0 e 1; indo para o lado errado não tem previsão; passou do alvo = tudo feito", () => {
+  const d0 = "2026-11-20", D = n => L.somaDias(d0, n);
+  // engordando com alvo menor: pct 0 e nenhuma data prevista
+  const sobe = {}; for (let i = 0; i <= 21; i++) sobe[D(i)] = { kg: 90 + 0.1 * i };
+  const a = L.degraus(comPesos(sobe, 80), D(21), 2);
+  assert.ok(a.atual > a.ini, "(conferência) tendência subiu");
+  assert.equal(a.pct, 0, "pct não fica negativo");
+  assert.ok(a.lista.every(x => !x.feito && x.d === "" && !x.prev), "sem previsão indo para o lado errado");
+  // passou do alvo: pct 1, todos feitos (o alvo com o dia em que a tendência chegou nele)
+  const desce = { [D(0)]: { kg: 84 }, [D(40)]: { kg: 70 } };
+  const b = L.degraus(comPesos(desce, 80), D(40), 2);
+  assert.deepEqual(kgs(b), [82, 80]);
+  assert.equal(b.pct, 1, "pct não passa de 1");
+  assert.equal(b.feitos, 2);
+  assert.ok(b.lista.every(x => x.feito && x.d === D(40) && !x.prev));
+  // ganhar, já no caminho
+  const g = {}; for (let i = 0; i <= 21; i++) g[D(i)] = { kg: 70 + 0.15 * i };
+  const c = L.degraus(comPesos(g, 76), D(21), 2);
+  assert.ok(c.pct > 0 && c.pct < 1, "pct no meio: " + c.pct);
+  assert.ok(c.lista.filter(x => !x.feito).every(x => x.prev && x.d >= D(21)), "ganhando: os que faltam têm data prevista (a menos de 0,1 kg = hoje)");
+  assert.equal(c.lista[c.lista.length - 1].kg, 76);
+});
+
+test("degraus: formato antigo de pesagem (número) e pesagem apagada passam pelo limpar e contam certo", () => {
+  const S = L.limpar({ perfil: homem({ peso: 95, alvo: 80, u: 1 }), pesos: { "2026-12-01": 94.5, "2026-12-02": { kg: 0, u: 9 } } });
+  const dg = L.degraus(S, "2026-12-20", 2);
+  assert.deepEqual(kgs(dg), [92, 90, 88, 86, 84, 82, 80]);
+  assert.equal(dg.ini, 94.5);
+  // não mexe no estado
+  const antes = JSON.stringify(S); L.degraus(S, "2026-12-20", 2); assert.equal(JSON.stringify(S), antes);
+});

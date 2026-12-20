@@ -37,6 +37,25 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
     .filter(el => el.getClientRects().length && !el.closest("[hidden]"))
     .map(el => { const r = el.getBoundingClientRect(); return [el.getAttribute("data-a") || el.id || el.className, Math.round(r.width), Math.round(r.height)]; })
     .filter(x => x[1] < 43.5 || x[2] < 43.5));
+  // alvos de toque das peças novas (faixa da semana, passos, convites dos estados vazios)
+  const pequenosEm = (pg, sel) => pg.evaluate(sel => [...document.querySelectorAll(sel)]
+    .filter(el => el.getClientRects().length && !el.closest("[hidden]"))
+    .map(el => { const r = el.getBoundingClientRect(); return [el.getAttribute("data-a") || el.id || el.className, Math.round(r.width), Math.round(r.height)]; })
+    .filter(x => x[1] < 43.5 || x[2] < 43.5), sel);
+  // o passo atual da primeira vez (aria-current=step em #oProg)
+  const passoAtual = pg => pg.evaluate(() => { const b = document.querySelector("#oProg [aria-current=step]"); return b ? +b.dataset.p : -1; });
+  // o passo que está de fato na tela (a faixa de passos desliza para o lado)
+  const passoNaTela = pg => pg.evaluate(() => { const c = document.getElementById("oPassos").getBoundingClientRect();
+    const v = [...document.querySelectorAll("#oPassos .op")].find(s => { const r = s.getBoundingClientRect(); return Math.abs(r.left - c.left) < 8; }); return v ? +v.dataset.p : -1; });
+  const visivel = (pg, sel) => pg.isVisible(sel).catch(() => false);
+  const existe = async (pg, sel) => !!(await pg.$(sel));
+  // anota só calorias pelo Rápido, numa refeição
+  const rapidoEm = async (pg, r, nome, kcal) => {
+    await pg.click("[data-a=add][data-r=" + r + "]"); await espera(pg, 400); await pg.click("#folha details.rap summary"); await espera(pg, 100);
+    await pg.fill("#rapNome", nome); await pg.fill("#rapKcal", String(kcal)); await pg.click("#rapAdd"); await espera(pg, 600);
+  };
+  const festaSessao = pg => pg.evaluate(() => sessionStorage.getItem("atlas:dieta:festa"));
+  const temFesta = async pg => [await existe(pg, "#festa"), await existe(pg, ".hero.festa-on")];
 
   /* ================= 1. primeira vez ================= */
   let { ctx, pg } = await novo();
@@ -66,6 +85,12 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   /* ================= 2. Hoje ================= */
   await espera(pg, 1000);
   ok(await pg.isVisible("#anel"), "anel do dia aparece");
+  { const an = await pg.evaluate(() => ["kc", "m1", "m2", "m3"].map(c => document.querySelectorAll("#anel circle.prog." + c).length));
+    ok(an.every(n => n === 1), "anéis: #anel tem .prog.kc, .m1, .m2 e .m3 (calorias, proteína, carboidrato, gordura) " + JSON.stringify(an)); }
+  { const fx = await pg.evaluate(() => { const f = document.getElementById("faixaSem"); if (!f) return null; const d = [...f.querySelectorAll(".fd")]; return { n: d.length, hj: d.map((x, i) => x.classList.contains("hj") ? i : -1).filter(i => i >= 0), rot: d.map(x => x.querySelector(".fl").textContent.trim()) }; });
+    const iHoje = (new Date(HOJE + "T12:00:00").getDay() + 6) % 7;
+    ok(fx && fx.n === 7 && fx.hj.length === 1 && fx.hj[0] === iHoje, "faixa da semana: 7 dias, só hoje destacado (posição " + iHoje + ") " + JSON.stringify(fx)); }
+  ok(!(await existe(pg, "[data-a=outra]")), "o botão 'Comi outra coisa' foi tirado (o + Adicionar já faz isso)");
   ok((await txt(pg, "#restam")) === "restam 2.200 kcal", "começa com 'restam 2.200 kcal': " + await txt(pg, "#restam"));
   const planoCafe = await pg.evaluate(h => { const L = window.DietaLogica, S = window.__dieta.S(); return L.diaPlano(S.plano, h).cafe.itens.length; }, HOJE);
   await pg.click("[data-a=comi][data-r=cafe]"); await espera(pg, 500);
@@ -183,6 +208,12 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok((await pg.$$(".it[data-id]")).length === itensHoje(s).length, "recarregar: os itens aparecem na tela (" + itensHoje(s).length + ")");
 
   /* ================= 3. Semana ================= */
+  // a faixa da semana no Hoje leva a Semana › Registro
+  await pg.click("#faixaSem"); await espera(pg, 600);
+  ok((await pg.evaluate(() => location.hash)) === "#semana" && (await pg.getAttribute("#svReg", "aria-pressed")) === "true" && (await pg.getAttribute("#svCard", "aria-pressed")) === "false",
+    "tocar na faixa da semana abre Semana › Registro (#svReg pressionado)");
+  ok(await visivel(pg, "#grafSemana") && (await pg.$$(".tbl tbody tr")).length === 7, "pela faixa, o Registro mostra o gráfico e os 7 dias");
+  await pg.click("#svCard"); await espera(pg, 300);
   await ir(pg, "semana");
   ok((await pg.$$("#tabSemana thead th:not(.c0)")).length === 7, "Semana: tabela com 7 colunas");
   const linhas = await pg.$$eval("#tabSemana tbody th.c0", l => l.map(x => x.textContent.trim()));
@@ -216,6 +247,9 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok(s.pesos[ONTEM] && s.pesos[ONTEM].kg === 92.3, "pesagem de outro dia anotada (92,3 ontem)");
   ok(await pg.isVisible("#grafPeso") && (await pg.$$("#grafPeso circle")).length === 2, "gráfico do peso com as 2 pesagens");
   ok(await pg.isVisible("#grafKcal") && (await pg.$$("#grafKcal rect.barra")).length >= 2, "gráfico das calorias com hoje e ontem");
+  ok(await existe(pg, "#grafPeso path.area"), "gráfico do peso tem a área com gradiente sob a tendência (path.area)");
+  { const ini = await pg.evaluate(() => { const t = [...document.querySelectorAll("#grafPeso text.svgt")].find(x => x.getAttribute("x") === "38"); return t ? t.textContent : ""; });
+    ok(ini === L.diaMes(L.somaDias(HOJE, -13)), "eixo com 2 pesagens no período de 90 dias: começa em 14 dias atrás, não em 90 (" + ini + ")"); }
   await R.semRolagem(pg, "Evolução");
 
   /* ================= 5. Comida ================= */
@@ -355,6 +389,48 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok(R.erros.length === 0, "fluxo principal sem erros de página " + JSON.stringify(R.erros));
   await ctx.close();
 
+  /* ================= 8b. primeira vez em passos (Seguir, Voltar, barra de passos, erros) ================= */
+  ({ ctx, pg } = await novo());
+  await pg.goto(URL); await espera(pg, 600);
+  ok((await pg.$$eval("#oProg [data-a=o-ir]", l => l.map(b => b.dataset.p).join())) === "0,1,2,3,4", "passos: #oProg com 5 botões (data-p 0 a 4)");
+  ok((await passoAtual(pg)) === 0 && (await passoNaTela(pg)) === 0 && await pg.isHidden("#oVoltar") && await visivel(pg, "#oSeguir") && await pg.isHidden("#oCalcular") && await pg.isHidden("#oComecar"),
+    "passos: começa no passo 0, com Seguir e sem Voltar");
+  { const [min, onde] = await menorLetra(pg); ok(min >= 12, "passos: letra mínima " + min + " px " + (min < 12 ? onde : "")); }
+  { const peq = (await alvosPequenos(pg)).concat(await pequenosEm(pg, "#oProg button,#oSeguir,#oVoltar,#oPular"));
+    ok(!peq.length, "passos: alvos de toque ≥ 44 px (barra de passos, Seguir)" + (peq.length ? " " + JSON.stringify(peq.slice(0, 6)) : "")); }
+  await pg.click("#oSeguir"); await espera(pg, 500);
+  ok(/idade/i.test(await txt(pg, "#oErro")) && (await passoAtual(pg)) === 0 && (await passoNaTela(pg)) === 0, "Seguir com campos vazios: #oErro pede a idade e fica no passo 0: " + await txt(pg, "#oErro"));
+  await pg.fill("#oIdade", "30"); await pg.fill("#oAlt", "17"); await pg.fill("#oPeso", "92");
+  await pg.click("#oSeguir"); await espera(pg, 500);
+  ok(/altura/i.test(await txt(pg, "#oErro")) && (await passoAtual(pg)) === 0, "Seguir com altura inválida: mostra o erro e fica no passo 0");
+  await pg.fill("#oAlt", "175"); await espera(pg, 100);
+  ok(!(await txt(pg, "#oErro")), "corrigir um campo limpa o erro");
+  await pg.click("#oSeguir"); await espera(pg, 700);
+  ok((await passoAtual(pg)) === 1 && (await passoNaTela(pg)) === 1 && await visivel(pg, "#oVoltar"), "Seguir válido vai ao passo 1 (Objetivo) e mostra Voltar");
+  await pg.fill("#oAlvo", "10"); await pg.click("#oSeguir"); await espera(pg, 500);
+  ok(/alvo/i.test(await txt(pg, "#oErro")) && (await passoAtual(pg)) === 1, "Seguir com peso alvo inválido: erro e fica no passo do alvo");
+  await pg.click("#oVoltar"); await espera(pg, 700);
+  ok((await passoAtual(pg)) === 0 && (await passoNaTela(pg)) === 0 && await pg.isHidden("#oVoltar"), "Voltar leva ao passo 0");
+  await pg.click("#oProg [data-p='3']"); await espera(pg, 700);
+  ok((await passoAtual(pg)) === 3 && (await passoNaTela(pg)) === 3 && await visivel(pg, "#oCalcular") && await pg.isHidden("#oSeguir"), "tocar no passo 4 da barra (Ritmo) vai direto a ele, com Calcular no lugar de Seguir");
+  await pg.click("#oCalcular"); await espera(pg, 700);
+  ok(/alvo/i.test(await txt(pg, "#oErro")) && (await passoAtual(pg)) === 1 && (await passoNaTela(pg)) === 1, "Calcular com peso alvo inválido volta ao passo do alvo: " + await txt(pg, "#oErro"));
+  await pg.fill("#oAlvo", "80"); await pg.click("[data-obj=perder]");
+  await pg.click("#oSeguir"); await espera(pg, 700);
+  ok((await passoAtual(pg)) === 2, "passo 2 (Atividade)");
+  await pg.click('[data-ativ="1.45"]'); await pg.click("#oSeguir"); await espera(pg, 700);
+  ok((await passoAtual(pg)) === 3 && await visivel(pg, "#oCalcular"), "passo 3 (Ritmo) com Calcular");
+  await pg.click('[data-ritmo="0.5"]'); await pg.click("#oCalcular"); await espera(pg, 1200);
+  ok((await passoAtual(pg)) === 4 && (await passoNaTela(pg)) === 4 && (await txt(pg, "#oRes")).includes("2.200 kcal") && await visivel(pg, "#oComecar"),
+    "Calcular vai ao passo 5 (Meta) com 2.200 kcal e Começar: " + (await txt(pg, "#oRes")).slice(0, 40));
+  ok(!(await est(pg)) || !(await est(pg)).perfil, "nada é gravado antes de Começar");
+  await R.semRolagem(pg, "passos: Meta");
+  await pg.click("#oComecar"); await espera(pg, 700);
+  s = await est(pg);
+  ok(s && s.perfil && s.perfil.alvo === 80 && s.perfil.alt === 175 && s.meta && s.meta.kcal === 2200 && await pg.isHidden("#onb"), "passos: Começar grava o perfil (alvo 80) e a meta de 2.200 kcal");
+  ok(R.erros.length === 0, "passos sem erros de página " + JSON.stringify(R.erros));
+  await ctx.close();
+
   /* ================= 9. estado semeado: Evolução com 30 dias e revisão da semana ================= */
   const perfil = { sexo: "m", ano: +HOJE.slice(0, 4) - 30, alt: 175, peso: 95, alvo: 80, ativ: 1.45, obj: "perder", ritmo: 0.5, prot: 1.8, u: 1 };
   const meta = Object.assign(L.metaInicial(perfil, 95, HOJE), { desde: L.somaDias(HOJE, -8), u: 1 });
@@ -373,6 +449,22 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok(dPath && (dPath.match(/L/g) || []).length === 29 && (await pg.$$("#grafPeso circle")).length === 30, "gráfico do peso: 30 pesagens e a tendência como linha (path)");
   ok((await txt(pg, "#t-evolucao")).includes("Ritmo:") && (await txt(pg, "#t-evolucao")).includes("kg por semana"), "ritmo da tendência aparece");
   ok((await txt(pg, "#t-evolucao")).includes("A revisão desta semana está pronta no Hoje"), "Evolução aponta a revisão pronta no Hoje");
+  ok(await existe(pg, "#grafPeso path.area"), "semeado: a área sob a tendência (path.area) existe");
+  { const ini = await pg.evaluate(() => { const t = [...document.querySelectorAll("#grafPeso text.svgt")].find(x => x.getAttribute("x") === "38"); return t ? t.textContent : ""; });
+    ok(ini === L.diaMes(L.somaDias(HOJE, -29)), "eixo: 30 dias de pesagens no período de 90 dias começa na primeira pesagem (" + ini + ", esperado " + L.diaMes(L.somaDias(HOJE, -29)) + ")"); }
+  // degraus: começo 95, alvo 80 → 94, 92 … 82, 80 (o de cima é o alvo, com bandeira)
+  { const dg = L.degraus(L.limpar(semente), HOJE, 2), esp = dg.lista.map(x => x.kg);
+    ok(esp.join() === "94,92,90,88,86,84,82,80" && dg.ini === 95, "(conferência) degraus do estado semeado: " + esp.join() + " (começo " + dg.ini + ")");
+    const tela = await pg.evaluate(() => { const c = document.getElementById("degraus"); if (!c) return null;
+      const li = [...c.querySelectorAll("li.dg")];
+      return { kg: li.map(x => x.querySelector(".dk b").textContent.trim()), ok: li.filter(x => x.classList.contains("ok")).length,
+        band: li.map((x, i) => x.querySelector(".dk svg") ? i : -1).filter(i => i >= 0), at: li.findIndex(x => x.getAttribute("aria-current") === "step"),
+        tag: (c.querySelector(".g-tag") || {}).textContent, cam: (c.querySelector(".cam p") || {}).textContent }; });
+    ok(tela && tela.kg.join() === esp.slice().reverse().map(k => k.toLocaleString("pt-BR")).join(), "#degraus mostra os degraus redondos, o alvo em cima: " + JSON.stringify(tela && tela.kg));
+    ok(tela && tela.band.join() === "0", "só o degrau do alvo (o de cima) tem a bandeira " + JSON.stringify(tela && tela.band));
+    ok(tela && tela.ok === dg.feitos && dg.feitos >= 1 && tela.tag.trim() === dg.feitos + " de " + esp.length, "degraus feitos marcados (" + (tela && tela.ok) + " = " + dg.feitos + "), etiqueta '" + (tela && tela.tag) + "'");
+    ok(tela && tela.at === esp.length - 1 - dg.lista.findIndex(x => !x.feito), "o próximo degrau é o atual (aria-current=step)");
+    ok(tela && tela.cam.includes(Math.round(dg.pct * 100) + "%"), "barra do caminho: " + (tela && tela.cam) + " (pct " + dg.pct + ")"); }
   await pg.click("[data-a=pr][data-v='30']"); await espera(pg, 300);
   ok((await pg.$$("#grafPeso circle")).length === 30, "período de 30 dias");
   ok((await pg.$$("#grafKcal rect.barra")).length === 13, "calorias dos 14 dias: 13 dias anotados (hoje vazio)");
@@ -406,6 +498,20 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ({ ctx, pg } = await novo({ viewport: { width: 360, height: 780 } }, semente));
   await pg.goto(URL); await espera(pg, 700);
   for (const k of ["hoje", "semana", "evolucao", "comida", "ajustes"]) { await ir(pg, k); await espera(pg, 300); await R.semRolagem(pg, "360 px: " + k); }
+  // faixa da semana e degraus na tela estreita: cabem, letra mínima e alvos de toque
+  const cabe = (pg, sel) => pg.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), e.scrollWidth, e.clientWidth, innerWidth]; }, sel);
+  for (const [aba, sel] of [["hoje", "#faixaSem"], ["evolucao", "#degraus"]]) {
+    await ir(pg, aba); await espera(pg, 500);
+    const c = await cabe(pg, sel);
+    ok(c && c[0] >= 0 && c[1] <= c[4] && c[2] <= c[3], "360 px: " + sel + " cabe sem rolar para o lado " + JSON.stringify(c));
+    const [min, onde] = await menorLetra(pg);
+    ok(min >= 12, "360 px: letra mínima em " + aba + " com " + sel + ": " + min + " px " + (min < 12 ? onde : ""));
+    const peq = (await alvosPequenos(pg)).concat(await pequenosEm(pg, "#faixaSem,#degraus button,[data-a=por-alvo],[data-a=ir-peso]"));
+    ok(!peq.length, "360 px: alvos de toque em " + aba + (peq.length ? " " + JSON.stringify(peq.slice(0, 6)) : ""));
+  }
+  await ir(pg, "hoje"); await espera(pg, 300);
+  { const fd = await pg.evaluate(() => [...document.querySelectorAll("#faixaSem .fd .fl")].map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.width)]; }));
+    ok(fd.length === 7 && fd.every(x => x[1] > 0), "360 px: os 7 rótulos da faixa aparecem " + JSON.stringify(fd)); }
   await ir(pg, "semana"); await pg.click("#naoComo"); await espera(pg, 300); await R.semRolagem(pg, "360 px: Não como");
   await pg.click("#svReg"); await espera(pg, 300); await R.semRolagem(pg, "360 px: Registro");
   await ir(pg, "hoje"); await pg.click("[data-a=troquei][data-r=jantar]"); await espera(pg, 400); await R.semRolagem(pg, "360 px: folha Troquei");
@@ -428,6 +534,81 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   await pg.click("[data-a=add][data-r=jantar]"); await espera(pg, 100);
   ok(await pg.isVisible("#folha"), "reduzir movimento: a folha abre");
   await pg.click("#fFechar"); await espera(pg, 600);
+  // comemoração com reduzir movimento: entra na faixa de 10%, marca a sessão, mas sem animação
+  { s = await est(pg); const falta = s.meta.kcal - itensHoje(s).reduce((t, i) => t + i.kcal, 0);
+    await rapidoEm(pg, "jantar", "Completa o dia", falta);
+    const [fe, on] = await temFesta(pg);
+    ok((await festaSessao(pg)) === HOJE && !fe && !on, "reduzir movimento: entrar na meta marca a comemoração, mas sem #festa nem .hero.festa-on");
+    ok(await existe(pg, "#festaT"), "reduzir movimento: a frase da comemoração aparece (sem animar): " + await txt(pg, "#festaT")); }
+  await ctx.close();
+
+  /* ================= 11b. comemoração ao entrar na faixa de 10% da meta ================= */
+  ({ ctx, pg } = await novo({}, semente));
+  await pg.goto(URL); await espera(pg, 700);
+  { const mk = (await est(pg)).meta.kcal, meio = Math.round(mk / 2);
+    ok(!(await festaSessao(pg)) && !(await temFesta(pg)).some(Boolean), "comemoração: nada ao abrir");
+    await rapidoEm(pg, "almoco", "Metade fictícia", meio);
+    ok(!(await festaSessao(pg)) && !(await temFesta(pg)).some(Boolean), "comemoração: metade da meta ainda não comemora");
+    await rapidoEm(pg, "jantar", "Outra metade fictícia", mk - meio);
+    let [fe, on] = await temFesta(pg);
+    ok(fe && on && (await festaSessao(pg)) === HOJE, "comemoração: entrar nos 10% da meta mostra #festa e .hero.festa-on, e marca a sessão com hoje");
+    ok((await txt(pg, "#festaT")).length > 0, "comemoração: frase no lugar da sequência: " + await txt(pg, "#festaT"));
+    s = await est(pg);
+    const chaves = await pg.evaluate(() => Object.keys(localStorage));
+    ok(!JSON.stringify(s).includes("festa") && !chaves.some(k => /festa/.test(k)), "comemoração: nada vai para o estado nem para o localStorage (só sessionStorage) " + JSON.stringify(chaves));
+    await ir(pg, "semana"); await ir(pg, "hoje");
+    ok(!(await temFesta(pg)).some(Boolean) && !(await existe(pg, "#festaT")), "comemoração: aparece uma vez; ao voltar ao Hoje já sumiu");
+    await rapidoEm(pg, "ceia", "Petisco fictício", 10);
+    ok(!(await temFesta(pg)).some(Boolean), "comemoração: anotar de novo dentro da faixa não repete");
+    // sair da faixa (apagando) e entrar de novo no mesmo dia: não repete
+    s = await est(pg); const idOutra = itensHoje(s).find(i => i.n === "Outra metade fictícia").id;
+    await pg.click(`.it[data-id="${idOutra}"]`); await espera(pg, 400); await pg.click("#eApagar"); await espera(pg, 600);
+    await rapidoEm(pg, "jantar", "Volta para a faixa", mk - meio);
+    ok(!(await temFesta(pg)).some(Boolean), "comemoração: sair e voltar para a faixa no mesmo dia não repete");
+    // recarregar (mesma aba): a marca da sessão continua valendo
+    await pg.reload(); await espera(pg, 700);
+    s = await est(pg); const idVolta = itensHoje(s).find(i => i.n === "Volta para a faixa").id;
+    await pg.click(`.it[data-id="${idVolta}"]`); await espera(pg, 400); await pg.click("#eApagar"); await espera(pg, 600);
+    await rapidoEm(pg, "jantar", "Volta de novo", mk - meio);
+    ok(!(await temFesta(pg)).some(Boolean) && (await festaSessao(pg)) === HOJE, "comemoração: depois de recarregar, também não repete no mesmo dia");
+    ok(R.erros.length === 0, "comemoração sem erros de página " + JSON.stringify(R.erros)); }
+  await ctx.close();
+
+  /* ================= 11c. estados vazios e convite do peso alvo ================= */
+  const perfilSemAlvo = Object.assign({}, perfil, { peso: 90, alvo: 0 });
+  const metaV = Object.assign(L.metaInicial(perfilSemAlvo, 90, HOJE), { desde: HOJE, u: 1 });
+  const vazia = Object.assign(L.padrao(), { atualizado: 1, perfil: perfilSemAlvo, meta: metaV, plano: Object.assign(L.montarCardapio({ kcal: metaV.kcal, prot: metaV.p, refeicoes: L.padrao().cfg.refeicoes, evitar: [], semente: 1, meus: [], ini: L.segunda(HOJE) }), { u: 1 }) });
+  ({ ctx, pg } = await novo({}, vazia));
+  await pg.goto(URL); await espera(pg, 700);
+  ok(!(await existe(pg, "[data-a=outra]")), "vazio: 'Comi outra coisa' não existe no Hoje");
+  await ir(pg, "evolucao"); await espera(pg, 400);
+  ok(await visivel(pg, "#t-evolucao .vazio [data-a=ir-peso]"), "Evolução sem pesagens: estado vazio (.vazio) com 'Anotar o peso de hoje'");
+  ok(await visivel(pg, "#degraus .vazio [data-a=por-alvo]"), "Evolução sem alvo: #degraus convida a pôr o peso alvo");
+  { const [min, onde] = await menorLetra(pg); ok(min >= 12, "vazio: letra mínima na Evolução " + min + " px " + (min < 12 ? onde : ""));
+    const peq = (await alvosPequenos(pg)).concat(await pequenosEm(pg, "[data-a=por-alvo],[data-a=ir-peso]")); ok(!peq.length, "vazio: alvos de toque na Evolução" + (peq.length ? " " + JSON.stringify(peq) : "")); }
+  await pg.click("[data-a=ir-peso]"); await espera(pg, 800);
+  ok((await pg.evaluate(() => location.hash)) === "#hoje" && (await pg.evaluate(() => document.activeElement && document.activeElement.id)) === "pesoHoje", "ir-peso leva ao Hoje com o campo do peso em foco");
+  await ir(pg, "evolucao"); await espera(pg, 300);
+  await pg.click("[data-a=por-alvo]"); await espera(pg, 800);
+  ok(await visivel(pg, "#onb") && (await passoAtual(pg)) === 1 && (await passoNaTela(pg)) === 1, "o convite abre a meta no passo do alvo (passo 1)");
+  ok((await pg.evaluate(() => document.activeElement && document.activeElement.id)) === "oAlvo", "o campo do peso alvo fica em foco");
+  await pg.fill("#oAlvo", "80"); await espera(pg, 200);
+  await pg.click("#oComecar"); await espera(pg, 800);
+  s = await est(pg);
+  ok(s.perfil.alvo === 80 && await pg.isHidden("#onb"), "salvar a meta com o alvo grava perfil.alvo = 80");
+  await ir(pg, "hoje"); await ir(pg, "evolucao"); await espera(pg, 400);
+  { const kg = await pg.$$eval("#degraus li.dg .dk b", l => l.map(x => x.textContent.trim()));
+    const esp = L.degraus(L.limpar(s), HOJE, 2);
+    ok(esp && kg.join() === esp.lista.map(x => x.kg).reverse().join() && kg[0] === "80", "com o alvo, #degraus aparece (" + kg.join(" › ") + ")"); }
+  await ir(pg, "comida"); await espera(pg, 300);
+  ok(await visivel(pg, "#cMeus .vazio #novoAliBtn"), "Meus alimentos vazio: estado vazio com o botão Novo alimento dentro");
+  await pg.click("#novoAliBtn"); await espera(pg, 300);
+  ok(await visivel(pg, "#fAli") && !(await existe(pg, "#cMeus .vazio")), "o botão do estado vazio abre o formulário");
+  await pg.click("[data-a=na-cancelar]"); await espera(pg, 300);
+  await ir(pg, "semana"); await pg.click("#svReg"); await espera(pg, 400);
+  ok(await visivel(pg, "#t-semana .vazio") && await visivel(pg, '#t-semana .vazio a[href="#hoje"]') && !(await existe(pg, "#grafSemana")), "Registro sem dias anotados: estado vazio com 'Anotar no Hoje'");
+  await R.semRolagem(pg, "Registro vazio");
+  ok(R.erros.length === 0, "estados vazios sem erros de página " + JSON.stringify(R.erros));
   await ctx.close();
 
   /* ================= 12. sincronização entre dois aparelhos ================= */
