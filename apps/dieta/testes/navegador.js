@@ -45,6 +45,7 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok(!/claude/i.test(await pg.content()), "nada do Claude na página");
   ok((await pg.getAttribute("a.voltar", "href")) === "../hub/", "botão ← ATLAS volta ao hub");
   ok(!(await est(pg)) || !Object.keys((await est(pg)).dias).length, "abre sem dados (nada pessoal no código)");
+  { const t = await txt(pg, "#onb"); ok(/Já usa a Dieta em outro aparelho\?/.test(t) && t.includes("Sincronização") && t.includes("Pular"), "primeira tela avisa para sincronizar antes se já usa em outro aparelho"); }
   await pg.click("[data-sexo=m]");
   await pg.fill("#oIdade", "30"); await pg.fill("#oAlt", "175"); await pg.fill("#oPeso", "92"); await pg.fill("#oAlvo", "80");
   await pg.click("[data-obj=perder]"); await pg.click('[data-ativ="1.45"]'); await pg.click('[data-ritmo="0.5"]');
@@ -222,8 +223,26 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   await pg.fill("#cBusca", "feijao"); await espera(pg, 150);
   ok((await txt(pg, "#cLista")).includes("Feijão carioca"), "busca sem acento: 'feijao' acha Feijão carioca");
   await pg.fill("#cBusca", ""); await espera(pg, 100);
+  const KR = "atlas:dieta:rascunho", rasc = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), KR);
   await pg.click("#novoAliBtn"); await espera(pg, 200);
-  await pg.fill("#naNome", "Granola da casa (teste)"); await pg.fill("#naPorcao", "30"); await pg.fill("#naKcal", "120");
+  ok(!(await rasc(pg)), "rascunho: abrir o formulário vazio não grava nada");
+  await pg.fill("#naNome", "Granola da casa (teste)"); await pg.fill("#naKcal", "120"); await espera(pg, 100);
+  let r0 = await rasc(pg);
+  ok(r0 && r0.id === "" && r0.rasc && r0.rasc.n === "Granola da casa (teste)" && r0.rasc.kcal === "120", "rascunho: cada tecla grava em " + KR + " " + JSON.stringify(r0));
+  await pg.reload(); await espera(pg, 700); await ir(pg, "comida");
+  ok(await pg.isVisible("#fAli") && !(await pg.$("#novoAliBtn")), "rascunho: depois de recarregar, o formulário volta aberto");
+  ok((await pg.inputValue("#naNome")) === "Granola da casa (teste)" && (await pg.inputValue("#naKcal")) === "120", "rascunho: nome e kcal voltam preenchidos: " + await pg.inputValue("#naNome") + " / " + await pg.inputValue("#naKcal"));
+  s = await est(pg);
+  ok(!JSON.stringify(s).includes("rascunho") && !JSON.stringify(s).includes("Granola da casa"), "rascunho: fica fora do estado (atlas:dieta)");
+  ok(!(await pg.evaluate(() => JSON.stringify(window.__dieta.S()))).includes("Granola da casa"), "rascunho: fica fora de S na memória");
+  await ir(pg, "ajustes");
+  { const [dlr] = await Promise.all([pg.waitForEvent("download"), pg.click("#exportar")]);
+    const tx = fs.readFileSync(await dlr.path(), "utf8");
+    ok(!tx.includes("rascunho") && !tx.includes("Granola da casa"), "rascunho: não vai para o arquivo exportado"); }
+  ok((await rasc(pg)) && (await rasc(pg)).rasc.n === "Granola da casa (teste)", "rascunho: trocar de aba não apaga");
+  await ir(pg, "comida");
+  ok((await pg.inputValue("#naNome")) === "Granola da casa (teste)", "rascunho: voltar à Comida mostra o formulário preenchido");
+  await pg.fill("#naPorcao", "30");
   await pg.fill("#naP", "3"); await pg.fill("#naC", "20"); await pg.fill("#naG", "3"); await pg.fill("#naF", "2,4");
   await pg.fill("#naMedN", "porção"); await pg.fill("#naMedQ", "30");
   await R.semRolagem(pg, "Novo alimento");
@@ -232,6 +251,9 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   const meu = s.meus.find(a => a.n === "Granola da casa (teste)");
   ok(meu && meu.kcal === 400 && meu.p === 10 && meu.c === 66.7 && meu.g === 10 && meu.f === 8 && meu.med[0].n === "porção" && meu.med[0].q === 30 && meu.s === "P",
     "rótulo de 30 g com 120 kcal vira 400 kcal por 100 g " + JSON.stringify(meu && [meu.kcal, meu.p, meu.c, meu.g, meu.f]));
+  ok(!(await pg.evaluate(k => localStorage.getItem(k), KR)), "rascunho: Salvar apaga o rascunho");
+  await pg.reload(); await espera(pg, 700); await ir(pg, "comida");
+  ok(!(await pg.$("#fAli")) && await pg.isVisible("#novoAliBtn"), "rascunho: depois de salvar, recarregar não reabre o formulário");
   await ir(pg, "hoje");
   await pg.click("[data-a=add][data-r=almoco]"); await espera(pg, 400);
   await pg.fill("#busca", "granola da casa"); await espera(pg, 150);
@@ -244,6 +266,17 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   await pg.click("#aviso button"); await espera(pg, 300);
   s = await est(pg);
   ok(s.meus.length === 1 && s.meus[0].id !== meu.id && /^m-/.test(s.meus[0].id) && s.meus[0].kcal === 400, "Desfazer devolve o alimento com id novo");
+  // abrir de novo, digitar e Cancelar: o rascunho sai
+  await pg.click("#novoAliBtn"); await espera(pg, 200);
+  await pg.fill("#naNome", "Iogurte fictício"); await pg.fill("#naKcal", "90"); await espera(pg, 100);
+  r0 = await rasc(pg);
+  ok(r0 && r0.rasc.n === "Iogurte fictício", "rascunho: o segundo formulário também grava");
+  await pg.click("[data-a=na-cancelar]"); await espera(pg, 300);
+  ok(!(await rasc(pg)) && !(await pg.$("#fAli")), "rascunho: Cancelar apaga o rascunho e fecha o formulário");
+  s = await est(pg);
+  ok(s.meus.length === 1 && !JSON.stringify(s).includes("Iogurte fictício"), "rascunho: Cancelar não grava alimento");
+  await pg.reload(); await espera(pg, 700); await ir(pg, "comida");
+  ok(!(await pg.$("#fAli")), "rascunho: depois de cancelar, recarregar não reabre o formulário");
   await R.semRolagem(pg, "Comida");
 
   /* ================= 6. Ajustes ================= */

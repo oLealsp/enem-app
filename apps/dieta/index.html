@@ -364,6 +364,7 @@ select.txt{appearance:auto}
     <section class="res" id="oRes" hidden aria-live="polite"></section>
     <button class="btn pri big" type="button" id="oComecar" data-a="o-comecar" hidden>Começar</button>
     <button class="btn lev" type="button" id="oPular" data-a="o-pular">Pular por agora</button>
+    <p class="sm meio">Já usa a Dieta em outro aparelho? Toque em Pular, cole a chave do GitHub em Ajustes › Sincronização e espere os dados chegarem, para não começar do zero por cima da meta que já foi ajustada.</p>
     <p class="sm meio">Não substitui nutricionista ou médico.</p>
   </div>
 </section>
@@ -810,6 +811,13 @@ function desenharPeso(){
 
 /* ================= COMIDA ================= */
 let CQ="",CG="",NA=null,NAV=0;
+/* rascunho do "Novo alimento": copiar o rótulo leva tempo e o dono troca de app; o que foi digitado fica em
+   atlas:dieta:rascunho (fora do estado e da sincronização) e volta se a aba fechar. Sai ao salvar ou cancelar. */
+const KRASC="atlas:dieta:rascunho";
+const gravaRasc=()=>{try{if(NA&&NA.rasc)localStorage.setItem(KRASC,JSON.stringify({id:NA.id||"",rasc:NA.rasc}));else localStorage.removeItem(KRASC)}catch(e){}};
+try{const r=JSON.parse(localStorage.getItem(KRASC)||"null");if(r&&r.rasc&&typeof r.rasc==="object")NA={ver:++NAV,id:r.id||"",rasc:r.rasc}}catch(e){}
+document.addEventListener("input",e=>{if(e.target&&e.target.closest&&e.target.closest("#fAli")){lerFormNA();gravaRasc()}});
+document.addEventListener("change",e=>{if(e.target&&e.target.closest&&e.target.closest("#fAli")){lerFormNA();gravaRasc()}});
 /* formulário de alimento aberto (novo ou editando); ver = qual formulário está na tela, para não misturar rascunhos */
 const novoNA=o=>{NA=Object.assign({ver:++NAV},o)};
 function rComida(){
@@ -849,7 +857,7 @@ function salvarAlimento(){
   const novo=L.limparAlimento({id:ed?ed.id:"m-"+L.uid(),n,t:v.t,kcal:r1(kcal),p:r1(lerNum(v.p)),c:r1(lerNum(v.c)),g:r1(lerNum(v.g)),f:r1(lerNum(v.f)),med:med.concat(ed?ed.med.slice(1):[]),ml:v.ml?1:0,alc:ed?ed.alc:0,u:Date.now()});
   if(!novo)return er("Confira os campos.");
   if(ed)S.meus[S.meus.indexOf(ed)]=novo;else S.meus.push(novo);
-  guardar();NA=null;rComida();aviso(n+" salvo. Já aparece na busca.")}
+  guardar();NA=null;gravaRasc();rComida();aviso(n+" salvo. Já aparece na busca.")}
 
 /* ================= AJUSTES ================= */
 function rAjustes(){
@@ -1052,7 +1060,7 @@ document.addEventListener("click",ev=>{
   case "ficha":abrirFolha({modo:"ficha",aid:id});break;
   case "novo-ali-btn":novoNA({});rComida();setTimeout(()=>{const e=$("naNome");if(e)e.focus()},60);break;
   case "em":novoNA({id});rComida();setTimeout(()=>{const e=$("fAli");if(e)e.scrollIntoView({block:"start",behavior:MV.parado()?"auto":"smooth"})},60);break;
-  case "na-cancelar":NA=null;rComida();break;
+  case "na-cancelar":NA=null;gravaRasc();rComida();break;
   case "na-salvar":salvarAlimento();break;
   case "xm":{const i=S.meus.findIndex(x=>x.id===id);if(i<0)break;const a0=S.meus.splice(i,1)[0];S.apagados.push(a0.id);guardar();rComida();
     aviso(a0.n+" apagado",{t:"Desfazer",f:()=>{S.meus.splice(Math.min(i,S.meus.length),0,Object.assign({},a0,{id:"m-"+L.uid(),u:Date.now()}));guardar();rota()}});break}
