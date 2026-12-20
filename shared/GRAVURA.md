@@ -22,6 +22,7 @@ A estética do ATLAS (veja `apps/hub/CLAUDE.md`, "Visual (Gravura)"):
 | Financeiro | #5A4410 (moeda) | #D9B45A |
 | Treino | Gravura desde 03/12 (`gravura.css`, acento laranja da luva, abas embaixo) | nada |
 | Inglês | Gravura desde 03/12, tema escuro (`gravura.css`, acento verde-água do pergaminho, abas embaixo) | nada |
+| Dieta | #5A1A2E (beterraba, emblema romã `pom`) | #E89AAE |
 
 ## Onde cada app está hoje
 | App | Estado | O que falta para ficar Gravura |
@@ -32,6 +33,7 @@ A estética do ATLAS (veja `apps/hub/CLAUDE.md`, "Visual (Gravura)"):
 | Área da Fátima (`apps/enem/fonte/fatima.html`) | Tema claro do ATLAS desde 03/12 (ordem do dono), letra grande mantida | nada |
 | Treino | Gravura desde 03/12 (`gravura.css`, acento laranja da luva, abas embaixo) | nada |
 | Inglês | Gravura desde 03/12, tema escuro (`gravura.css`, acento verde-água do pergaminho, abas embaixo) | nada |
+| Dieta (`apps/dieta`) | Já nasceu Gravura em 20/12/2026 (`gravura.css` com `data-app="dieta"`, cores no próprio `index.html`, abas embaixo) | nada |
 
 ## Como propagar, app por app (quando houver a ordem)
 1. No `<head>`: `fontes.css` e `gravura.css`; no `<html>`: `data-app="<nome>"`.
