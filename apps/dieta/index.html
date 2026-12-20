@@ -192,13 +192,47 @@ select.txt{appearance:auto}
 .ckm{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ckm b{font:650 24px var(--fd);font-variation-settings:"SOFT" 100}
 .ckm svg{width:20px;height:20px;color:var(--acc)}
-/* água */
-.copos{display:flex;flex-wrap:wrap;gap:6px}
-.copo{width:22px;height:28px}
-.copo path{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
-.copo.cheio path{fill:var(--cag);stroke:var(--cag)}
-.copo.pulo{animation:pulo .45s var(--mv-mola)}
-#aguaN{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+/* água: garrafa gravada que enche até a meta, um botão por recipiente e a folha para parte de garrafa */
+.ag-tot{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;font-weight:600}
+.ag-corpo{display:flex;align-items:center;gap:16px}
+.garrafa{width:66px;height:126px;flex:none;display:block;overflow:visible}
+.gf-fundo{fill:var(--cag);fill-opacity:.07}
+.gf-agua{transition:transform .9s var(--mv-suave)}
+.gf-a{fill:var(--cag);fill-opacity:.88}
+.gf-onda{fill:none;stroke:#DCE7F5;stroke-width:1.4;stroke-opacity:.9}
+.gf-cont{fill:none;stroke:var(--iv);stroke-width:1.8;stroke-linejoin:round}
+.gf-tampa{fill:var(--iv);fill-opacity:.18;stroke:var(--iv);stroke-width:1.6}
+.gf-mk{stroke:var(--iv);stroke-opacity:.38;stroke-width:1.2;stroke-linecap:round}
+.gf-brilho{fill:var(--cag);opacity:.9}
+.gf-brilho.novo{animation:brilho 1.4s .85s ease-out both}
+.agua.nova{animation:ag-festa 1.8s ease-out}
+@keyframes ag-festa{30%{box-shadow:inset 0 0 0 1.5px rgba(143,176,217,.55),0 0 30px rgba(143,176,217,.22)}}
+.ag-info{flex:1;display:flex;flex-direction:column;gap:6px}
+.ag-falta{display:flex;flex-direction:column;line-height:1.1}
+.ag-falta .ag-l{font-size:13px;color:var(--muted);font-weight:600}
+.ag-falta .ag-n{font-size:14px;color:var(--muted)}
+.ag-falta .ag-n b{font-size:34px;color:var(--ink);line-height:1.05}
+.ag-falta.ok{flex-direction:row;align-items:center;gap:8px;font:650 19px/1.2 var(--fd);font-variation-settings:"SOFT" 100;color:var(--cag)}
+.ag-falta.ok svg{width:22px;height:22px;flex:none}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.rec{position:relative;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 14px 6px 12px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rec svg{width:22px;height:22px;flex:none;color:var(--cag)}
+.rec>span{display:flex;flex-direction:column;line-height:1.2}
+.rec b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.rec small{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rec:active{border-color:var(--cag)}
+.ag-bt{flex-wrap:nowrap}
+.ag-bt .btn{flex:1}
+.agf{display:flex;flex-direction:column;gap:12px}
+.agf .sub{margin:4px 0 -4px}
+.fracs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fracs .chip{padding:4px;min-width:0}
+.fracs .chip span{font-size:18px;line-height:1.1}
+.fracs .chip:disabled{opacity:.4;cursor:default}
+.agq{position:relative;display:block}
+.agq .txt{padding-left:44px;padding-right:44px}
+.agq span,.rcml span{position:absolute;right:12px;top:50%;translate:0 -50%;color:var(--muted);font-size:13.5px;pointer-events:none}
+.ag-prev{text-align:center;font:650 22px var(--fd);font-variation-settings:"SOFT" 100;font-variant-numeric:tabular-nums}
 .beb{background:linear-gradient(160deg,rgba(90,26,46,.35),var(--card) 70%)}
 .beb .bn{font-size:15px}
 .beb .bn b{font:650 26px var(--fd);font-variation-settings:"SOFT" 100;color:var(--acc)}
@@ -348,6 +382,16 @@ select.txt{appearance:auto}
 .dose small{color:var(--muted);font-size:12.5px}
 .passo{display:flex;align-items:center;gap:12px}
 .passo b{font:650 26px var(--fd);font-variation-settings:"SOFT" 100;min-width:36px;text-align:center}
+/* Ajustes › Água: meta em três opções e a lista dos recipientes */
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg3 .chip{padding:0 4px;font-size:13.5px;white-space:normal;line-height:1.15}
+.ag-meta{font-size:15px} .ag-meta b{font-size:26px}
+.rcl{display:flex;flex-direction:column;gap:8px}
+.rcr{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;align-items:center}
+.rcml{position:relative;display:block}
+.rcml .txt{padding-right:36px;text-align:right}
+.linha .rcml{flex:1}
+.rcr .ib{border-color:transparent}
 
 /* ---------- primeira vez ---------- */
 .onb{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
@@ -568,7 +612,20 @@ function ilus(k){const id="vz"+(++VZN),h='url(#'+id+')';
   else if(k==="escada")s+='<path d="M14 80h18V66h18V52h18V38h18V24h18V80z" fill="'+h+'" stroke="none"/><path d="M10 80h22V66h18V52h18V38h18V24h18"/><path class="ac" d="M23 72l18-14 18-14 18-14 18-14" stroke-dasharray="2 4"/><path class="ac" d="M104 24V7"/><path class="fl" d="M104 7l10 4-10 4z" stroke-width="1"/>';
   return s+'</svg>'}
 const vazioHTML=(k,frase,acao)=>'<div class="vazio">'+ilus(k)+'<p>'+frase+'</p>'+(acao||'')+'</div>';
-const copoSvg=(cheio,pulo)=>'<svg class="copo'+(cheio?" cheio":"")+(pulo?" pulo":"")+'" viewBox="0 0 20 26" aria-hidden="true"><path d="M3 3h14l-1.7 19.6a1.8 1.8 0 0 1-1.8 1.4H6.5a1.8 1.8 0 0 1-1.8-1.4z"/></svg>';
+/* água: garrafa gravada com marcas de ¼ ½ ¾; a água (com hachura fina) sobe do nível anterior até o novo e para na meta */
+const GF="M24 8h16v6c0 4 18 8 18 22v74a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V36c0-14 18-18 18-22z";
+const gfY=p=>(p<=0?122:118-96*Math.min(100,p)/100).toFixed(1);
+function garrafaSvg(p,de,batida,nova){
+  return '<svg class="garrafa" viewBox="0 0 64 122" aria-hidden="true"><defs><clipPath id="gfClip"><path d="'+GF+'"/></clipPath>'+
+    '<pattern id="gfHach" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1A1917" stroke-width="1" opacity=".2"/></pattern></defs>'+
+    '<path class="gf-fundo" d="'+GF+'"/>'+
+    '<g clip-path="url(#gfClip)"><g class="gf-agua" style="transform:translateY('+gfY(de)+'px)" data-ty="'+gfY(p)+'"><path class="gf-a" d="M-4 0q9-3.5 18 0t18 0t18 0t18 0V130H-4z"/><rect x="-4" y="3" width="72" height="127" fill="url(#gfHach)"/><path class="gf-onda" d="M-4 0q9-3.5 18 0t18 0t18 0t18 0"/></g></g>'+
+    '<path class="gf-mk" d="M47 94h7M49 70h5M47 46h7"/><path class="gf-cont" d="'+GF+'"/><rect class="gf-tampa" x="21" y="1.5" width="22" height="6.5" rx="2"/>'+
+    (batida?'<path class="gf-brilho'+(nova?" novo":"")+'" d="M57 9l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>':'')+'</svg>'}
+const IC_COPO=sv('<path d="M6 4h12l-1.5 15.2a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z"/><path d="M7 10h10"/>',1.8);
+const IC_GARRAFA=sv('<path d="M10 2.5h4V5c0 1 3 2 3 5v10a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 20V10c0-3 3-4 3-5z"/><path d="M7 13h10"/>',1.8);
+const icRecip=ml=>(ml>=400?IC_GARRAFA:IC_COPO);
+const NOME_FRAC={0.25:"um quarto",0.5:"metade",0.75:"três quartos",1:"inteira"};
 $("embTopo").innerHTML=embSvg(DEEP);$("embOnb").innerHTML=embSvg(DEEP);
 $("oFechar").innerHTML=IC.x;$("fFechar").innerHTML=IC.x;$("fVolta").innerHTML=IC.esq;
 
@@ -604,6 +661,12 @@ function sincronizar(manual){
 
 /* ---------- ajudas de tela ---------- */
 const dia=d=>S.dias[d]||(S.dias[d]={itens:[]});
+/* água: recipientes do dono (cai nos de fábrica se faltar), ml digitado com ou sem ponto de milhar, a meta automática mesmo com outra escolhida */
+const recips=()=>(S.cfg.recip&&S.cfg.recip.length?S.cfg.recip:L.RECIPIENTES);
+const lerMl=s=>lerNum(String(s==null?"":s).replace(/\./g,""));
+const metaAguaAuto=()=>L.metaAgua(Object.assign({},S,{cfg:Object.assign({},S.cfg,{aguaMeta:0})}));
+const goles=d=>{const e=S.dias[d];return e&&e.agua&&Array.isArray(e.agua.reg)?e.agua.reg:[]};
+const hm=t=>{const x=new Date(t);return String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")};
 const refCfg=id=>S.cfg.refeicoes.find(r=>r.id===id)||L.REFEICOES.find(r=>r.id===id)||{id,n:id,on:false};
 const nomeRef=id=>refCfg(id).n;
 const aoRef=id=>{const n=nomeRef(id);return (/a$/i.test(n.trim())?"à ":"ao ")+n};
@@ -629,6 +692,7 @@ function contar(el,de,ate){if(!el)return;
 function animar(raiz){
   raiz.querySelectorAll("[data-off]").forEach(c=>{getComputedStyle(c).strokeDashoffset;c.style.strokeDashoffset=c.dataset.off});
   raiz.querySelectorAll("[data-w]").forEach(i=>{getComputedStyle(i).width;i.style.width=i.dataset.w+"%"});
+  raiz.querySelectorAll("[data-ty]").forEach(g=>{getComputedStyle(g).transform;g.style.transform="translateY("+g.dataset.ty+"px)"});
   raiz.querySelectorAll("[data-conta]").forEach(el=>contar(el,+el.dataset.de,+el.dataset.conta))}
 const PREV={},NOVOS=new Set();
 
@@ -650,7 +714,9 @@ function prazoTxt(p){if(!p.alvo||!p.ritmo||p.obj==="manter")return "";const kgSe
   return "No ritmo escolhido, "+fmtKg(p.alvo)+" kg em cerca de "+sem+" "+pl(sem,"semana","semanas")+" (por volta de "+mesAno(L.somaDias(hoje(),sem*7))+"). A meta se ajusta pelo caminho."}
 
 /* ================= HOJE ================= */
-let DIA=hoje(),HOJE_ULT=hoje(),AGUA_POP=false;
+let DIA=hoje(),HOJE_ULT=hoje();
+/* brilho da água: só na vez em que o dia passa da meta (em memória, nada no estado) */
+let AGUA_NOVA=null;const AGUA_FESTA=new Set();
 /* anéis concêntricos do dia: cada um enche do valor anterior até o novo; completo, ganha um brilho no fim do traço */
 function aneisSvg(tot,m,acima){
   const an=[{k:"anel",r:91,w:13,v:tot.kcal,meta:m.kcal,cls:"kc",c:"--iv"},{k:"ap",r:77,w:6.5,v:tot.p,meta:m.p,cls:"m1",c:"--cp"},
@@ -737,16 +803,41 @@ function rHoje(){
   });
   NOVOS.clear();
   /* água */
-  if(S.cfg.copos>0){const n=S.dias[DIA]&&S.dias[DIA].agua?S.dias[DIA].agua.n:0,tot2=Math.max(S.cfg.copos,n);let cs="";
-    for(let i=0;i<tot2;i++)cs+=copoSvg(i<n,AGUA_POP&&i===n-1);AGUA_POP=false;
-    h+='<section class="card agua"><div class="rc"><h2>Água</h2><span id="aguaN">'+n+' de '+S.cfg.copos+' '+pl(S.cfg.copos,"copo","copos")+'</span></div><div class="copos">'+cs+'</div>'+
-      '<div class="btns"><button class="ib" type="button" id="aguaMenos" data-a="agua-menos" aria-label="Um copo a menos"'+(n?"":" disabled")+'>'+IC.menos+'</button><button class="btn pri" type="button" id="aguaMais" data-a="agua-mais">'+IC.mais+'1 copo</button></div></section>'}
+  h+=aguaHTML();
   /* o que o copo custava */
   const bp=eh?L.bebidaPoupada(S,H):null;
   if(bp)h+='<section class="card beb"><p class="g-kicker">O que o copo custava</p><p class="bn"><b>'+fmt(bp.poupado)+' kcal</b> que você não bebeu desde '+L.diaMes(S.bebida.desde)+'</p><p class="sm">≈ '+fmt(bp.latas)+' '+pl(bp.latas,"lata","latas")+' de cerveja · ≈ '+fmt(bp.gordura)+' g de gordura que não vieram</p></section>';
   $("t-hoje").innerHTML=h;animar($("t-hoje"));
   if(festa)MV.vibrar([16,60,26]);
 }
+/* cartão da água: "X de Y ml", a garrafa que enche, quanto falta, um botão por recipiente, "−" e "Parte ou outro valor".
+   Lê e grava só por L.aguaDia / L.beberAgua / L.tirarAgua (aceitam o formato antigo em copos). */
+function aguaHTML(){
+  const ma=L.metaAgua(S);if(!(ma.ml>0))return "";
+  const ml=L.aguaDia(S,DIA),pct=ml/ma.ml*100,p=Math.min(100,pct),de=PREV.agua==null?0:PREV.agua,bat=ml>=ma.ml,nova=bat&&AGUA_NOVA===DIA;
+  PREV.agua=p;AGUA_NOVA=null;
+  const reg=goles(DIA),ult=reg.length?reg[reg.length-1]:null;
+  const orig=ma.auto?(ma.kg?L.AGUA_ML_KG+" ml por kg":"meta padrão, sem peso"):"meta à mão";
+  return '<section class="card agua'+(nova&&!MV.parado()?" nova":"")+'" id="aguaCard"><div class="rc"><h2>Água</h2><span class="ag-tot" id="aguaTotal">'+fmt(ml)+' de '+fmt(ma.ml)+' ml</span></div>'+
+    '<div class="ag-corpo">'+garrafaSvg(p,de,bat,nova&&!MV.parado())+'<div class="ag-info">'+
+      (bat?'<p class="ag-falta ok" id="aguaFalta">'+IC.ok+'<span>Meta do dia batida</span></p>'
+          :'<p class="ag-falta" id="aguaFalta"><span class="ag-l">faltam</span> <span class="ag-n"><b class="num">'+fmt(ma.ml-ml)+'</b> ml</span></p>')+
+      '<p class="sm">'+Math.floor(pct)+'% da meta · '+orig+'</p>'+
+      (ult?'<p class="sm" id="aguaUltimo">Último: '+(ult.n?esc(ult.n)+' · ':'')+fmt(ult.ml)+' ml'+(ult.t?' às '+hm(ult.t):'')+'</p>':'')+
+    '</div></div>'+
+    '<div class="recs" role="group" aria-label="Somar água">'+recips().map(r=>'<button type="button" class="rec" data-a="agua-rec" data-k="'+esc(r.id)+'">'+icRecip(r.ml)+'<span><b>'+esc(r.n)+'</b><span class="sr-only"> · </span><small>'+fmt(r.ml)+' ml</small></span></button>').join("")+'</div>'+
+    '<div class="btns ag-bt"><button class="ib" type="button" id="aguaMenos" data-a="agua-menos" aria-label="Tirar o último gole"'+(ml>0?"":" disabled")+'>'+IC.menos+'</button>'+
+      '<button class="btn" type="button" id="aguaOutro" data-a="agua-outro">Parte ou outro valor</button></div></section>'}
+/* anota um gole (recipiente inteiro ou da folha), com Desfazer; passou da meta agora pela primeira vez no dia: brilho */
+function beber(d,ml,nome){
+  const meta=L.metaAgua(S).ml,antes=L.aguaDia(S,d);
+  const tg=Date.now();if(!L.beberAgua(S,d,ml,tg,nome)){aviso(ml>=1&&ml<=5000?"Passou de 20 litros no dia. Confira o que foi anotado.":"Confira os ml (de 1 a 5.000).");return false}
+  guardar();
+  const depois=L.aguaDia(S,d);
+  if(meta>0&&antes<meta&&depois>=meta&&!AGUA_FESTA.has(d)){AGUA_FESTA.add(d);AGUA_NOVA=d;MV.vibrar([16,60,26])}else MV.vibrar(12);
+  if(!$("folha").hidden)fecharFolha();else rota();
+  aviso("Anotei "+fmt(ml)+" ml",{t:"Desfazer",f:()=>{if(L.tirarAgua(S,d,Date.now(),tg)){guardar();rota()}}});
+  return true}
 
 /* ================= FOLHA DE BAIXO ================= */
 let F=null,FDEPOIS=null,FECHANDO=0;
@@ -785,10 +876,41 @@ function rFolha(){
         .map(r=>'<div class="tl"><span>'+(r[2]?'<i style="--c:var('+r[2]+')"></i>':'')+r[0]+'</span><b>'+r[1]+'</b></div>').join("")+'</div>'+
       (a.med.length?'<div class="lista"><p class="sub">Medidas caseiras</p>'+a.med.map(m=>'<div class="tl"><span>1 '+esc(m.n)+'</span><b>'+fmt(m.q)+' '+u+' · '+fmt(a.kcal*m.q/100)+' kcal</b></div>').join("")+'</div><p class="sm">Medidas aproximadas (IBGE, POF 2008-2009). Na hora de anotar dá para usar gramas.</p>':'')+
       '<button class="btn pri big" type="button" id="anotarHoje" data-a="anotar-hoje">Anotar hoje</button>'}
+  else if(F.modo==="agua"){t="Anotar água";h=htmlAguaF()}
   $("fTit").textContent=t;$("fVolta").hidden=!volta;$("fCorpo").innerHTML=h;$("fCorpo").scrollTop=0;
   if(F.modo==="add")rListaF();
   if(F.modo==="nome")setTimeout(()=>{const e=$("salvaNome");if(e)e.focus()},80);
+  if(F.modo==="agua")atualizarAguaF();
 }
+/* folha da água: recipiente + fração (¼ ½ ¾ inteira) preenchem os ml; dá para digitar ou ajustar de 50 em 50 */
+function abrirAguaF(){
+  const rcs=recips(),ult=goles(DIA).slice(-1)[0];
+  /* começa no recipiente do último gole (o nome mais longo que bate, para "Copo americano ½" não virar "Copo"); senão, a primeira garrafa */
+  let rc=ult&&ult.n?rcs.slice().sort((a,b)=>b.n.length-a.n.length).find(r=>ult.n===r.n||ult.n.indexOf(r.n+" ")===0):null;
+  if(!rc)rc=rcs.find(r=>r.ml>=500)||rcs[0];
+  abrirFolha({modo:"agua",d:DIA,rk:rc.id,fr:0.5,ml:Math.round(rc.ml*0.5),manual:false})}
+function htmlAguaF(){
+  return '<div id="aguaFolha" class="agf">'+
+    '<p class="sub">Recipiente</p><div class="chips" role="group" aria-label="Recipiente">'+recips().map(r=>'<button type="button" class="chip" data-a="agua-escolhe" data-k="'+esc(r.id)+'" aria-pressed="false">'+esc(r.n)+' <small>'+fmt(r.ml)+' ml</small></button>').join("")+'</div>'+
+    '<p class="sub">Quanto dele</p><div class="fracs" role="group" aria-label="Quanto do recipiente">'+L.FRACOES.map(f=>'<button type="button" class="chip dois" data-a="agua-frac" data-f="'+f[0]+'" aria-pressed="false"><span>'+f[1]+'</span><small></small></button>').join("")+'</div>'+
+    '<p class="sub">Ou digite</p><div class="qtd"><button class="ib" type="button" id="aguaQMenos" data-a="agua-q" data-d="-1" aria-label="Menos 50 ml">'+IC.menos+'</button>'+
+      '<label class="agq"><input class="txt qn" id="aguaQtd" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="0" value="'+(F.ml>0?Math.round(F.ml):"")+'" aria-label="Quantos ml" data-enter="agua-anotar"><span aria-hidden="true">ml</span></label>'+
+      '<button class="ib" type="button" id="aguaQMais" data-a="agua-q" data-d="1" aria-label="Mais 50 ml">'+IC.mais+'</button></div>'+
+    '<p class="ag-prev" id="aguaPrev" aria-live="polite"></p><p class="sm meio" id="aguaFica"></p>'+
+    '<button class="btn pri big" type="button" id="aguaAnotar" data-a="agua-anotar">Anotar</button></div>'}
+const aguaRecF=()=>recips().find(x=>x.id===F.rk)||null;
+function aguaNomeF(){const rc=aguaRecF();if(F.manual||!rc)return "Outro valor";const f=L.FRACOES.find(x=>x[0]===F.fr);return rc.n+(F.fr<1&&f?" "+f[1]:"")}
+/* atualiza escolhas, prévia e o botão sem redesenhar a folha (o campo de ml não perde o foco) */
+function atualizarAguaF(){if(!F||F.modo!=="agua"||!$("aguaFolha"))return;
+  const rc=aguaRecF(),ml=Math.round(F.ml),ok=ml>=1&&ml<=5000,meta=L.metaAgua(S).ml;
+  document.querySelectorAll('#aguaFolha [data-a="agua-escolhe"]').forEach(c=>c.setAttribute("aria-pressed",String(!F.manual&&c.dataset.k===F.rk)));
+  document.querySelectorAll('#aguaFolha [data-a="agua-frac"]').forEach(c=>{const f=+c.dataset.f,v=rc?Math.round(rc.ml*f):0;
+    c.setAttribute("aria-pressed",String(!F.manual&&!!rc&&f===F.fr));c.disabled=!rc;c.querySelector("small").textContent=rc?fmt(v)+" ml":"";
+    c.setAttribute("aria-label",NOME_FRAC[f]+(rc?" de "+rc.n+", "+fmt(v)+" ml":""))});
+  $("aguaPrev").textContent=ok?"= "+fmt(ml)+" ml":"Escolha ou digite os ml";
+  $("aguaFica").textContent=ok?aguaNomeF()+(meta>0?" · o dia fica em "+fmt(L.aguaDia(S,F.d)+ml)+" de "+fmt(meta)+" ml":""):"De 1 a 5.000 ml por vez.";
+  $("aguaAnotar").disabled=!ok}
+function aguaPorEscolha(){const rc=aguaRecF();if(!rc)return;F.manual=false;F.ml=Math.round(rc.ml*F.fr);const e=$("aguaQtd");if(e)e.value=F.ml;atualizarAguaF();MV.vibrar(6)}
 function htmlAdd(){
   return '<div class="rolo" role="group" aria-label="Refeição">'+chipsRef()+'</div>'+
     '<input class="txt" id="busca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: arroz, ovo, pão…" aria-label="Buscar alimento" value="'+esc(F.q)+'">'+
@@ -893,7 +1015,8 @@ function htmlCardapio(){
     '<div class="btns"><button class="btn" type="button" id="gerarOutro" data-a="gerar">'+IC.rep+'Gerar outro cardápio</button><button class="btn" type="button" id="naoComo" data-a="nao-como" aria-expanded="'+NAOCOMO+'">Não como…'+(S.cfg.evitar.length?' <span class="g-tag">'+S.cfg.evitar.length+'</span>':'')+'</button></div></section>';
   if(NAOCOMO){const ev=new Set(S.cfg.evitar),chip=(k,n)=>'<button type="button" class="chip" data-a="ev" data-k="'+esc(k)+'" aria-pressed="'+ev.has(k)+'">'+esc(n)+'</button>';
     h+='<section class="card" id="cNaoComo"><h3>Não como</h3><p class="sm">Toque para tirar do cardápio. Os grupos valem para todos os alimentos da família, também nas trocas.</p>'+
-      '<div class="chips">'+L.FAMILIAS.map(f=>chip(f[0],f[1])).join("")+'</div><p class="sub">Alimentos do cardápio</p>'+
+      '<div class="chips">'+L.FAMILIAS.map(f=>chip(f[0],f[1])).join("")+'</div>'+
+      '<p class="sm" id="dicaLactose">Intolerante a lactose? Marque <b style="color:var(--ink)">Lactose</b>: o cardápio troca leite, iogurte e queijo pelas versões zero lactose.</p><p class="sub">Alimentos do cardápio</p>'+
       '<div class="chips">'+L.alimentosDosModelos().map(alimento).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n,"pt-BR")).map(a=>chip(a.id,a.n)).join("")+'</div></section>'}
   return h}
 function intervalo(a,b){const da=+a.slice(8),db=+b.slice(8),ma=MESES[+a.slice(5,7)-1],mb=MESES[+b.slice(5,7)-1];return ma===mb?da+" a "+db+" de "+mb:da+" de "+ma+" a "+db+" de "+mb}
@@ -1072,7 +1195,7 @@ function rAjustes(){
     '<div class="sec"><h3>Meta à mão</h3><p class="sm">Se um nutricionista passou um número, use ele. Proteína, carboidrato e gordura são recalculados.</p><div class="linha"><input class="txt" id="metaMao" inputmode="numeric" autocomplete="off" placeholder="ex.: 2000" aria-label="Calorias por dia" data-enter="meta-mao"><button class="btn" type="button" id="metaMaoSalvar" data-a="meta-mao">Usar</button></div></div></section>';
   h+='<section class="card"><h2>Refeições do dia</h2><p class="sm">Ligue as que você faz e mude o nome se quiser. O cardápio se refaz com as ligadas.</p>'+
     L.REFEICOES.map(r0=>{const r=refCfg(r0.id);return '<div class="rf"><label class="sw"><input type="checkbox" data-ron="'+r.id+'"'+(r.on?" checked":"")+' aria-label="Usar '+esc(r.n)+'"><span></span></label><input class="txt" data-rn="'+r.id+'" value="'+esc(r.n)+'" maxlength="40" autocomplete="off" aria-label="Nome da refeição"></div>'}).join("")+'</section>';
-  h+='<section class="card"><h2>Água</h2><div class="passo"><button class="ib" type="button" data-a="copos-menos" aria-label="Menos copos">'+IC.menos+'</button><b id="coposN">'+S.cfg.copos+'</b><span>'+pl(S.cfg.copos,"copo","copos")+' por dia</span><button class="ib" type="button" data-a="copos-mais" aria-label="Mais copos">'+IC.mais+'</button></div><p class="sm">Um copo ≈ 250 ml. Zero esconde o cartão da água.</p></section>';
+  h+=aguaAjustesHTML();
   h+='<section class="card" id="cBebida"><h2>Bebida</h2><p class="sm">Quanto você bebia por semana antes de parar (ou de diminuir). O Hoje mostra as calorias que você deixou de beber.</p>'+
     L.DOSES.map(d=>'<label class="dose"><span>'+esc(d[1])+' <small>('+fmt(L.kcalDose(d[0]))+' kcal cada)</small></span><input class="txt" inputmode="numeric" autocomplete="off" data-dose="'+d[0]+'" value="'+(b&&b[d[0]]?b[d[0]]:"")+'" placeholder="0" aria-label="'+esc(d[1])+' por semana"></label>').join("")+
     '<label class="dose"><span>Desde quando</span><input type="date" class="txt" id="bDesde" max="'+hoje()+'" value="'+(b&&b.desde?b.desde:hoje())+'"></label>'+
@@ -1092,6 +1215,27 @@ function rAjustes(){
     '<p class="sm"><b style="color:var(--ink)">Método</b>: gasto em repouso pela fórmula de Mifflin-St Jeor; ritmo de 0,25% a 1% do peso por semana (Helms, 2014); proteína de 1,4 a 2,0 g por kg (ISSN, 2017); tendência do peso como no Hacker\'s Diet; cardápio com comida de verdade, no espírito do Guia Alimentar para a População Brasileira.</p>'+
     '<p class="alerta">Não substitui nutricionista ou médico. Procure ajuda se sentir culpa ou compulsão com comida, pular refeições, tontura, ou se tiver doença crônica ou usar remédio contínuo.</p></section>';
   $("t-ajustes").innerHTML=h}
+/* Ajustes › Água: meta automática (35 ml por kg), à mão ou sem cartão; recipientes com nome e ml (de 1 a 8) */
+function aguaAjustesHTML(){
+  const am=S.cfg.aguaMeta,modo=am<0?"sem":am>0?"mao":"auto",auto=metaAguaAuto(),rc=recips();
+  let h='<section class="card" id="cAgua"><h2>Água</h2><p class="sub" style="margin:0">Meta do dia</p>'+
+    '<div class="seg seg3" role="group" aria-label="Meta de água">'+[["auto","Automática"],["mao","À mão"],["sem","Sem cartão"]].map(x=>'<button type="button" class="chip" data-a="agua-modo" data-v="'+x[0]+'" aria-pressed="'+(modo===x[0])+'">'+x[1]+'</button>').join("")+'</div>';
+  if(modo==="auto")h+='<p class="ag-meta" id="aguaAuto"><b class="num">'+fmt(auto.ml)+'</b> ml por dia'+(auto.kg?' · '+L.AGUA_ML_KG+' ml por kg ('+fmtKg(auto.kg)+' kg'+(S.perfil&&L.pesoAtual(S)&&Math.abs(L.pesoAtual(S)-auto.kg)>0.5?', o peso de referência da proteína':'')+')':'')+'</p>'+
+    (auto.kg?'':'<p class="sm">Sem peso anotado, a meta fica em '+fmt(auto.ml)+' ml. Anote o peso para a conta de '+L.AGUA_ML_KG+' ml por kg.</p>');
+  else if(modo==="mao")h+='<div class="linha"><label class="rcml"><input class="txt" id="aguaMetaMl" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="'+am+'" aria-label="Meta de água em ml" data-enter="agua-meta-ml"><span aria-hidden="true">ml</span></label>'+
+    '<button class="btn" type="button" id="aguaMetaUsar" data-a="agua-meta-ml">Usar</button></div><p class="sm">De 500 a 8.000 ml. A conta automática daria '+fmt(auto.ml)+' ml.</p>';
+  else h+='<p class="sm">O cartão da água sai do Hoje. O que já foi anotado continua guardado.</p>';
+  h+='<p class="sub">Recipientes</p><p class="sm">Cada um vira um botão no cartão da água: um toque soma o recipiente inteiro.</p><div class="rcl" id="recipLista">'+
+    rc.map(r=>'<div class="rcr"><input class="txt" data-rcn="'+esc(r.id)+'" value="'+esc(r.n)+'" maxlength="30" autocomplete="off" aria-label="Nome do recipiente">'+
+      '<label class="rcml"><input class="txt" data-rcm="'+esc(r.id)+'" value="'+r.ml+'" inputmode="numeric" autocomplete="off" aria-label="ml de '+esc(r.n)+'"><span aria-hidden="true">ml</span></label>'+
+      '<button class="ib" type="button" data-a="recip-del" data-k="'+esc(r.id)+'" aria-label="Apagar '+esc(r.n)+'"'+(rc.length<=1?" disabled":"")+'>'+IC.lixo+'</button></div>').join("")+'</div>'+
+    '<div class="btns"><button class="btn" type="button" id="recipAdd" data-a="recip-add"'+(rc.length>=8?" disabled":"")+'>'+IC.mais+'Recipiente</button>'+(rc.length>=8?'<span class="sm">No máximo 8.</span>':'')+'</div>'+
+    '<p class="sm">A meta automática é '+L.AGUA_ML_KG+' ml por kg do peso. Em dia de treino ou calor, beba mais.</p></section>';
+  return h}
+/* meta de água à mão: salva ao sair do campo ou em "Usar" */
+function metaAguaMao(){const el=$("aguaMetaMl");if(!el)return;const v=Math.round(lerMl(el.value));
+  if(!(v>=500&&v<=8000)){aviso("Use de 500 a 8.000 ml.");el.value=S.cfg.aguaMeta>0?S.cfg.aguaMeta:"";return}
+  if(v!==S.cfg.aguaMeta){S.cfg.aguaMeta=v;S.cfg.u=Date.now();guardar()}el.value=v;aviso("Meta de água: "+fmt(v)+" ml por dia.")}
 function exportar(){persistir();
   const txt=JSON.stringify({tipo:"atlas-dieta",versao:1,exportado:new Date().toISOString(),dados:S},null,1);
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="atlas-dieta-"+hoje()+".json";
@@ -1236,7 +1380,16 @@ document.addEventListener("click",ev=>{
     aviso(a==="ck-aplicar"?"Meta: "+fmt(S.meta.kcal)+" kcal por dia.":"Meta mantida em "+fmt(ck.de)+" kcal.");break}
   case "peso-salvar":{const kg=lerNum(($("pesoHoje")||{}).value);if(!(kg>=30&&kg<=350)){aviso("Confira o peso (ex.: 82,4).");break}
     S.pesos[hoje()]={kg:Math.round(kg*100)/100,u:agora};guardar();rota();aviso("Peso anotado: "+fmtKg(kg)+" kg.");break}
-  case "agua-mais":case "agua-menos":{const e=dia(DIA),n=(e.agua?e.agua.n:0)+(a==="agua-mais"?1:-1);if(n<0||n>50)break;e.agua={n,u:agora};guardar();AGUA_POP=a==="agua-mais";rHoje();break}
+  /* --- água (só pelas funções da lógica: aceitam o formato antigo em copos) --- */
+  case "agua-rec":{const rc=recips().find(x=>x.id===b.dataset.k);if(rc)beber(DIA,rc.ml,rc.n);break}
+  case "agua-outro":abrirAguaF();break;
+  case "agua-escolhe":if(F&&F.modo==="agua"){F.rk=b.dataset.k;aguaPorEscolha()}break;
+  case "agua-frac":if(F&&F.modo==="agua"){F.fr=+b.dataset.f;aguaPorEscolha()}break;
+  case "agua-q":{if(!F||F.modo!=="agua")break;const v=Math.round((F.ml>0?F.ml:0)/50)*50+(+b.dataset.d)*50;F.ml=Math.min(5000,Math.max(50,v));F.manual=true;
+    const rc=aguaRecF();if(rc&&F.ml===Math.round(rc.ml*F.fr))F.manual=false;$("aguaQtd").value=F.ml;atualizarAguaF();MV.vibrar(6);break}
+  case "agua-anotar":{if(!F||F.modo!=="agua")break;const ml=Math.round(F.ml);if(!(ml>=1&&ml<=5000)){aviso("Confira os ml (de 1 a 5.000).");break}beber(F.d,ml,aguaNomeF());break}
+  case "agua-menos":{const d=DIA,ult=goles(d).slice(-1)[0],nome=ult?ult.n:"";const ml=L.tirarAgua(S,d,agora);if(!ml)break;guardar();rHoje();
+    aviso("Tirei "+fmt(ml)+" ml",{t:"Desfazer",f:()=>{if(L.beberAgua(S,d,ml,Date.now(),nome)){guardar();rota()}}});break}
   case "onb":abrirOnb(S.perfil?"editar":"inicio");break;
   case "faixa-sem":SV="registro";SEG=b.dataset.seg||null;if(location.hash!=="#semana")location.hash="semana";else rSemana();break;
   case "ir-peso":{const foca=()=>setTimeout(()=>{const e=$("pesoHoje");if(e){e.scrollIntoView({block:"center",behavior:MV.parado()?"auto":"smooth"});e.focus()}},150);
@@ -1310,7 +1463,16 @@ document.addEventListener("click",ev=>{
     const peso=L.pesoAtual(S)||(S.perfil&&S.perfil.peso)||70;
     S.meta=Object.assign(L.metaManual(k,S.perfil,peso,S.meta&&S.meta.gasto),{desde:S.meta?S.meta.desde||hoje():hoje(),u:agora});if(!S.plano)S.plano=montarPlano(1);
     guardar();rAjustes();aviso("Meta à mão: "+fmt(S.meta.kcal)+" kcal por dia.");break}
-  case "copos-menos":case "copos-mais":{const n=S.cfg.copos+(a==="copos-mais"?1:-1);if(n<0||n>30)break;S.cfg.copos=n;S.cfg.u=agora;guardar();rAjustes();break}
+  case "agua-modo":{const v=b.dataset.v,cur=S.cfg.aguaMeta;
+    const n=v==="auto"?0:v==="sem"?-1:cur>0?cur:Math.round(Math.min(8000,Math.max(500,metaAguaAuto().ml)));
+    if(n!==cur){S.cfg.aguaMeta=n;S.cfg.u=agora;guardar()}rAjustes();
+    aviso(v==="auto"?"Meta automática: "+fmt(L.metaAgua(S).ml)+" ml por dia.":v==="sem"?"Cartão da água fora do Hoje.":"Meta à mão: "+fmt(n)+" ml por dia. Mude o número se quiser.");break}
+  case "agua-meta-ml":metaAguaMao();break;
+  case "recip-add":{const l=recips().map(x=>Object.assign({},x));if(l.length>=8)break;const nid="r"+agora.toString(36);l.push({id:nid,n:"Novo recipiente",ml:300});
+    S.cfg.recip=l;S.cfg.u=agora;guardar();rAjustes();const e=document.querySelector('[data-rcn="'+nid+'"]');if(e){e.focus();try{e.select()}catch(x){}}break}
+  case "recip-del":{const l=recips().map(x=>Object.assign({},x)),i=l.findIndex(x=>x.id===b.dataset.k);if(i<0||l.length<=1)break;const r0=l.splice(i,1)[0];
+    S.cfg.recip=l;S.cfg.u=agora;guardar();rAjustes();
+    aviso("Apaguei "+r0.n,{t:"Desfazer",f:()=>{const ll=recips().map(x=>Object.assign({},x));if(ll.length>=8||ll.some(x=>x.id===r0.id))return;ll.splice(Math.min(i,ll.length),0,r0);S.cfg.recip=ll;S.cfg.u=Date.now();guardar();rota()}});break}
   case "beb-salvar":{const o={desde:$("bDesde").value||hoje(),u:agora};if(!L.okData(o.desde)||o.desde>hoje())o.desde=hoje();
     L.DOSES.forEach(d=>{const el=document.querySelector('[data-dose="'+d[0]+'"]'),v=el?lerNum(el.value):0;o[d[0]]=isFinite(v)?Math.min(500,Math.max(0,Math.round(v))):0});
     S.bebida=o;guardar();rAjustes();aviso(L.kcalSemanaBebida(o)?"Guardado. O Hoje mostra o que o copo custava.":"Guardado.");break}
@@ -1342,11 +1504,17 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="busca"&&F){F.q=t.value;rListaF()}
   else if(t.id==="cBusca"){CQ=t.value;rListaC()}
   else if(t.id==="qtd"&&F){F.qtd=lerNum(t.value);atualizarPrev()}
+  else if(t.id==="aguaQtd"&&F&&F.modo==="agua"){F.ml=lerMl(t.value);const rc=aguaRecF();F.manual=!(rc&&Math.round(F.ml)===Math.round(rc.ml*F.fr));atualizarAguaF()}
   else if(t.closest&&t.closest("#onb")){$("oErro").textContent="";if(t.id==="oPeso")rOnbEscolhas();if(ONB.calc)calcular(true)}});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.ron){const id=t.dataset.ron,on=t.checked;if(!on&&refsAtivas().length<=1){t.checked=true;aviso("Deixe pelo menos uma refeição ligada.");return}
     S.cfg.refeicoes=S.cfg.refeicoes.map(x=>x.id===id?Object.assign({},x,{on}):x);S.cfg.u=Date.now();if(S.plano&&S.meta)S.plano=montarPlano(S.plano.semente);guardar();aviso(nomeRef(id)+(on?" ligado":" desligado"))}
   else if(t.dataset.rn){const id=t.dataset.rn,n=t.value.trim().slice(0,40)||L.REFEICOES.find(x=>x.id===id).n;S.cfg.refeicoes=S.cfg.refeicoes.map(x=>x.id===id?Object.assign({},x,{n}):x);S.cfg.u=Date.now();guardar();t.value=n}
+  else if(t.id==="aguaMetaMl")metaAguaMao();
+  else if(t.dataset.rcn||t.dataset.rcm){const id=t.dataset.rcn||t.dataset.rcm,l=recips().map(x=>Object.assign({},x)),r=l.find(x=>x.id===id);if(!r)return;
+    if(t.dataset.rcn){const n=t.value.trim().slice(0,30);if(!n){t.value=r.n;aviso("Dê um nome ao recipiente.");return}if(n===r.n)return;r.n=n;t.value=n}
+    else{const ml=Math.round(lerMl(t.value));if(!(ml>=10&&ml<=5000)){t.value=r.ml;aviso("Use de 10 a 5.000 ml.");return}if(ml===r.ml){t.value=ml;return}r.ml=ml;t.value=ml}
+    S.cfg.recip=l;S.cfg.u=Date.now();guardar()}
   else if(t.id==="vibOn"){MV.ligarVibracao(t.checked);if(t.checked)MV.vibrar(20)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("folha").hidden)fecharFolha();else if(!$("onb").hidden&&(ONB.modo==="editar"||ONB_HIST))fecharOnb();return}
   if(e.key!=="Enter")return;const t=e.target;if(!t||!t.dataset)return;

@@ -463,10 +463,13 @@
     const reg = (e.agua && Array.isArray(e.agua.reg) ? e.agua.reg : []).concat([{ t: agora, ml, n: str(nome, 30) }]).slice(-80);
     e.agua = Object.assign({}, e.agua, { ml: tot, n: Math.round(tot / COPO_ANTIGO), reg, u: agora }); return true;
   }
-  /* tira o último gole anotado (no formato antigo, sem goles, tira um copo de 250 ml); devolve quantos ml tirou */
-  function tirarAgua(S, d, agora) {
+  /* tira o último gole anotado (no formato antigo, sem goles, tira um copo de 250 ml); devolve quantos ml tirou.
+     Com "t" (o horário do gole), tira exatamente aquele gole, para o Desfazer não levar um gole que chegou de outro aparelho. */
+  function tirarAgua(S, d, agora, t) {
     const e = S.dias[d]; if (!e || !e.agua) return 0;
-    const reg = Array.isArray(e.agua.reg) ? e.agua.reg.slice() : [], ult = reg.pop(), tem = aguaMl(e.agua);
+    const reg = Array.isArray(e.agua.reg) ? e.agua.reg.slice() : [], tem = aguaMl(e.agua);
+    let ult;
+    if (t !== undefined) { const i = reg.map(g => g.t).lastIndexOf(t); if (i < 0) return 0; ult = reg.splice(i, 1)[0]; } else ult = reg.pop();
     const tira = Math.min(tem, ult ? ult.ml : COPO_ANTIGO); if (!tira) return 0;
     e.agua = Object.assign({}, e.agua, { ml: tem - tira, n: Math.round((tem - tira) / COPO_ANTIGO), reg, u: agora }); return tira;
   }
