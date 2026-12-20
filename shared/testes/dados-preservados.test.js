@@ -169,13 +169,15 @@ test("Dieta (20/12/2026): perfil, meta, refeições renomeadas, não como, dias 
   const x = { v: 1, atualizado: 1796960000000,
     perfil: { sexo: "f", ano: 1999, alt: 163, peso: 74.5, alvo: 65, ativ: 1.375, obj: "perder", ritmo: 0.5, prot: 1.6, u: 1796900000000 },
     meta: { kcal: 1750, p: 119, c: 190, g: 49, f: 25, gasto: 2120, tmb: 1450, avisos: [], manual: true, desde: "2026-12-01", u: 1796900000001 },
-    cfg: { refeicoes: refs, evitar: ["f:lactose", "jilo"], copos: 9, u: 1796900000002 },
+    cfg: { refeicoes: refs, evitar: ["f:lactose", "jilo"], copos: 9, aguaMeta: 2750,
+      recip: [{ id: "copo", n: "Copo", ml: 250 }, { id: "garrafa", n: "Garrafa", ml: 1000 }, { id: "r-caneca", n: "Caneca do trabalho", ml: 400 }], u: 1796900000002 },
     dias: { "2026-12-19": { itens: [
         { id: "a1", r: "cafe", a: "tapioca", n: "Tapioca (goma hidratada)", t: "cereal", q: 1, m: "tapioca média", gr: 60, kcal: 144, p: 0, c: 35.4, g: 0, f: 0.3, alc: 0, pl: "pl:2026-12-19:cafe", u: 1796880000000 },
         { id: "a2", r: "lanche-m", a: "", n: "Salgado da cantina", t: "", q: 1, m: "porção", gr: 0, kcal: 310, p: 9, c: 0, g: 0, f: 0, alc: 0, pl: "", u: 1796885000000 },
         { id: "a3", r: "jantar", a: "vinho", n: "Vinho tinto seco", t: "alcool", q: 1, m: "taça (150 ml)", gr: 150, kcal: 128, p: 0.2, c: 3.9, g: 0, f: 0, alc: 14.3, pl: "", u: 1796890000000 }],
-      agua: { n: 7, u: 1796890000001 } },
-      "2026-12-18": { itens: [], agua: { n: 4, u: 1796800000000 } } },
+      agua: { n: 7, ml: 2150, reg: [{ t: 1796889000000, ml: 400, n: "Caneca do trabalho" }], u: 1796890000001 } },   // 7 copos antigos (1750 ml) + 400 ml
+      "2026-12-18": { itens: [], agua: { n: 4, ml: 1000, u: 1796800000000 } },
+      "2026-12-17": { itens: [], agua: { ml: 0, reg: [], u: 1796700000005 } } },
     pesos: { "2026-12-01": { kg: 75.2, u: 1796100000000 }, "2026-12-08": { kg: 0, u: 1796700000000 }, "2026-12-19": { kg: 74.4, u: 1796880000000 } },
     meus: [{ id: "m-1", n: "Bolo de caneca", t: "doce", kcal: 280, p: 8, c: 35, g: 11, f: 3, med: [{ n: "caneca", q: 120 }], s: "P", ml: 0, alc: 0, u: 1796000000000 }],
     salvas: [{ id: "s1", n: "Café de sempre", r: "cafe", itens: [{ a: "cuscuz", n: "Cuscuz de milho cozido", t: "cereal", q: 1, m: "fatia média", gr: 120, kcal: 136, p: 2.6, c: 30.4, g: 0.8, f: 2.5, alc: 0 }], u: 1796500000000 }],
@@ -190,4 +192,15 @@ test("Dieta (20/12/2026): perfil, meta, refeições renomeadas, não como, dias 
   const m = D.mesclar(x, D.padrao());
   for (const k of Object.keys(x)) if (k !== "dias") assert.deepEqual(m[k], x[k], "junção com aparelho vazio: " + k);
   assert.deepEqual(m.dias, x.dias, "junção com aparelho vazio: dias");
+});
+
+test("Dieta: formato antigo da água (copos) migra para ml sem perder o número de copos", () => {
+  const D = require("../../apps/dieta/logica.js");
+  const o = D.limpar({ cfg: { copos: 10, u: 5 }, dias: { "2026-12-10": { itens: [], agua: { n: 5, u: 1796000000000 } }, "2026-12-11": { agua: { n: 3 } } } });
+  assert.deepEqual(o.dias["2026-12-10"].agua, { ml: 1250, n: 5, u: 1796000000000 }, "5 copos = 1250 ml, n guardado");
+  assert.deepEqual(o.dias["2026-12-11"].agua, { ml: 750, n: 3, u: 0 }, "sem u também fica");
+  assert.equal(o.cfg.copos, 10, "copos antigo guardado"); assert.equal(o.cfg.aguaMeta, 2500, "meta de 10 copos = 2500 ml à mão");
+  assert.equal(D.limpar({ cfg: { copos: 0 } }).cfg.aguaMeta, -1, "0 copos: continua sem cartão");
+  assert.equal(D.limpar({ cfg: { copos: 8 } }).cfg.aguaMeta, 0, "8 copos (padrão antigo): automática");
+  assert.deepEqual(ida(D, "limpar", o), o, "validar de novo não muda nada");
 });

@@ -17,7 +17,7 @@ const it = (r, kcal, mais) => Object.assign({ id: "t" + (++seq), r, a: "", n: "C
 test("alimentos: ids únicos, grupo válido, medidas com gramas > 0, números coerentes", () => {
   const ids = A.ALIMENTOS.map(a => a.id);
   assert.equal(new Set(ids).size, ids.length, "ids repetidos: " + ids.filter((x, i) => ids.indexOf(x) !== i).join(", "));
-  assert.ok(A.ALIMENTOS.length >= 170, "a base tem os ~175 itens");
+  assert.ok(A.ALIMENTOS.length >= 300, "a base tem os ~317 itens (eram 175): " + A.ALIMENTOS.length);
   const grupos = new Set(A.GRUPOS.map(g => g[0]));
   for (const a of A.ALIMENTOS) {
     assert.ok(grupos.has(a.t), a.id + ": grupo " + a.t);
@@ -250,7 +250,10 @@ test("buscar: sem acento, começa-com primeiro, várias palavras, grupo; aliment
   assert.deepEqual(L.buscar(T, "FEIJÃO").map(a => a.id), f.map(a => a.id), "maiúscula e acento no termo também");
   const b = L.buscar(T, "banana").map(a => a.id);
   assert.ok(b.indexOf("vitamina") > b.indexOf("banana-prata") && b.indexOf("vitamina") > b.indexOf("banana-nanica"), "começa com o termo vem antes");
-  assert.deepEqual(L.buscar(T, "arroz int").map(a => a.id), ["arroz-int"]);
+  const ai = L.buscar(T, "arroz int");
+  assert.equal(ai[0].id, "arroz-int", "o que começa com o termo vem primeiro");
+  assert.ok(ai.every(a => L.tiraAcento(a.n.toLowerCase()).includes("arroz") && L.tiraAcento(a.n.toLowerCase()).includes("int")), "todas as palavras: " + ai.map(a => a.id));
+  assert.ok(!ai.some(a => a.id === "arroz"), "arroz branco não tem 'int'");
   const fc = L.buscar(T, "cozido feijao").map(a => a.id);
   assert.ok(fc.includes("feijao") && fc.includes("feijao-preto") && !fc.includes("arroz"), "palavras em qualquer ordem");
   assert.deepEqual(L.buscar(T, "", "alcool").map(a => a.id).sort(), A.ALIMENTOS.filter(a => a.t === "alcool").map(a => a.id).sort());
@@ -328,14 +331,24 @@ test("trocas: mesmo grupo, calorias a 25%, nunca o próprio, respeita 'não como
   for (let i = 1; i < tr.length; i++) assert.ok(tr[i - 1].dif <= tr[i].dif + 1e-9, "fora de carne/leite/feijão: ordena pela diferença de calorias");
   const fr = L.itemDe(ali("frango-peito"), 1, 0, "almoco", 1);
   const tc = L.trocas([], fr, []);
-  assert.equal(tc[0].a.id, "camarao", "frango (32 g de proteína): o camarão é o mais parecido");
+  assert.equal(tc[0].a.id, "frango-cozido", "frango (32 g de proteína): o frango desfiado (31,5 g) é o mais parecido");
+  assert.ok(tc.slice(0, 4).some(x => x.a.id === "camarao"), "o camarão continua entre os mais parecidos");
   for (let i = 1; i < tc.length; i++) assert.ok(Math.abs(tc[i - 1].p - fr.p) <= Math.abs(tc[i].p - fr.p) + 1e-9, "carne: proteína mais próxima primeiro");
   assert.ok(tc.some(x => x.a.id === "patinho"));
   const ovo = L.itemDe(ali("ovo"), 2, 0, "cafe", 1), to = L.trocas([], ovo, []).map(x => x.a.id);
-  assert.ok(to.includes("ovo-mexido") && to.includes("omelete"), "sem restrição os outros ovos aparecem");
+  // alimentos da mesma família de "não como" vêm primeiro: para 2 ovos, os outros ovos abrem a lista (a base de 317 itens não os empurra para fora)
+  const fOvo = new Set(L.expandeEvitar(["f:ovo"]));
+  for (const id of ["ovo-mexido", "omelete", "omelete-simples", "ovo-codorna"]) assert.ok(to.includes(id), id + " aparece: " + to.join());
+  const nOvos = to.filter(id => fOvo.has(id)).length;
+  assert.ok(nOvos >= 4 && to.slice(0, nOvos).every(id => fOvo.has(id)), "os ovos vêm antes das carnes: " + to.join());
+  // dentro dos ovos, e depois deles, a proteína mais próxima continua mandando
+  const tov = L.trocas([], ovo, []);
+  for (let i = 1; i < tov.length; i++) if (fOvo.has(tov[i].a.id) === fOvo.has(tov[i - 1].a.id)) assert.ok(Math.abs(tov[i - 1].p - ovo.p) <= Math.abs(tov[i].p - ovo.p) + 1e-9, "proteína mais próxima primeiro dentro de cada bloco");
+  // quem evita ovo: nenhum ovo, e a lista continua cheia de carnes
+  assert.ok(L.trocas([], ovo, ["f:ovo"]).length >= 10);
   const sem = L.trocas([], ovo, ["f:ovo", "patinho"]).map(x => x.a.id).concat(L.trocas([], fr, ["f:ovo", "patinho"]).map(x => x.a.id));
   assert.ok(sem.length > 5);
-  for (const id of ["ovo", "ovo-frito", "ovo-mexido", "omelete", "patinho"]) assert.ok(!sem.includes(id), id + " não devia aparecer");
+  for (const id of L.expandeEvitar(["f:ovo"]).concat(["patinho"])) assert.ok(!sem.includes(id), id + " não devia aparecer");
   const sp = L.trocas([], fr, ["f:peixe", "f:porco"]).map(x => x.a.id);
   assert.ok(!sp.some(id => L.expandeEvitar(["f:peixe", "f:porco"]).includes(id)));
   assert.deepEqual(L.trocas([], L.itemRapido("Rua", 500, 20, "almoco", 1), []), [], "item rápido não tem troca");
@@ -372,7 +385,7 @@ test("cardápio: 'não como' (famílias e alimentos soltos) nunca aparece", () =
     const p = cardapio(kcal, 140, s, { evitar: ev, refeicoes: todas });
     p.dias.forEach((d, i) => Object.entries(d).forEach(([r, x]) => x.itens.forEach(item => assert.ok(!proibido.has(item.a), `${ev} semente ${s}: ${item.a} no dia ${i} (${r})`))));
   }
-  assert.deepEqual(L.expandeEvitar(["f:ovo", "arroz"]).sort(), ["arroz", "omelete", "ovo", "ovo-frito", "ovo-mexido"]);
+  assert.deepEqual(L.expandeEvitar(["f:ovo", "arroz"]).sort(), ["arroz", "clara", "crepioca", "maionese", "omelete", "omelete-simples", "ovo", "ovo-codorna", "ovo-frito", "ovo-mexido", "salada-maionese", "salpicao"]);
   // toda família só tem ids que existem
   L.FAMILIAS.forEach(f => f[2].forEach(id => assert.ok(L.alimentoPor(id), f[0] + ": " + id)));
   L.alimentosDosModelos().forEach(id => assert.ok(L.alimentoPor(id), "modelo usa " + id));
@@ -587,15 +600,17 @@ function estadoCompleto() {
     v: 1, atualizado: 1796960000000,
     perfil: { sexo: "m", ano: 1996, alt: 175, peso: 92, alvo: 80, ativ: 1.55, obj: "perder", ritmo: 0.75, prot: 2, u: 1796900000000 },
     meta: { kcal: 2200, p: 149, c: 264, g: 61, f: 31, gasto: 2710, tmb: 1869, avisos: ["piso"], manual: false, desde: "2026-12-01", u: 1796900000001 },
-    cfg: { refeicoes: refs, evitar: ["f:peixe", "beterraba"], copos: 10, u: 1796900000002 },
+    cfg: { refeicoes: refs, evitar: ["f:peixe", "beterraba"], copos: 10, aguaMeta: 2800,
+      recip: [{ id: "copo", n: "Copo", ml: 250 }, { id: "garrafinha", n: "Garrafinha", ml: 500 }, { id: "r-termica", n: "Garrafa térmica", ml: 750 }], u: 1796900000002 },
     dias: {
       "2026-12-19": { itens: [
         { id: "a1", r: "cafe", a: "pao-frances", n: "Pão francês", t: "cereal", q: 1.5, m: "unidade", gr: 75, kcal: 225, p: 6, c: 44, g: 2.3, f: 1.7, alc: 0, pl: "pl:2026-12-19:cafe", u: 1796880000000 },
         { id: "a3", r: "lanche-m", a: "", n: "Coxinha da cantina", t: "", q: 1, m: "porção", gr: 0, kcal: 320, p: 11, c: 0, g: 0, f: 0, alc: 0, pl: "", u: 1796885000000 },
         { id: "a2", r: "jantar", a: "cerveja", n: "Cerveja comum (pilsen)", t: "alcool", q: 2, m: "lata", gr: 700, kcal: 287, p: 2.1, c: 23.1, g: 0, f: 0, alc: 27.3, pl: "", u: 1796890000000 }],
-        agua: { n: 6, u: 1796890000001 } },
+        // começou no formato antigo (6 copos = 1500 ml) e depois ganhou goles em ml: n antigo fica guardado
+        agua: { n: 6, ml: 2250, reg: [{ t: 1796889000000, ml: 500, n: "Garrafinha" }, { t: 1796890000001, ml: 250, n: "Copo" }], u: 1796890000001 } },
       "2026-12-20": { itens: [{ id: "a4", r: "almoco", a: "m-1", n: "Feijão da vó", t: "feijao", q: 1, m: "concha", gr: 100, kcal: 90, p: 5, c: 14, g: 1, f: 8, alc: 0, pl: "", u: 1796950000000 }] },
-      "2026-12-18": { itens: [], agua: { n: 3, u: 1796800000000 } } },
+      "2026-12-18": { itens: [], agua: { n: 3, ml: 750, u: 1796800000000 } } },
     pesos: { "2026-12-01": { kg: 92.4, u: 1796100000000 }, "2026-12-08": { kg: 91.85, u: 1796700000000 }, "2026-12-15": { kg: 0, u: 1796800000000 }, "2026-12-19": { kg: 91.2, u: 1796880000000 } },
     meus: [{ id: "m-1", n: "Feijão da vó", t: "feijao", kcal: 90, p: 5, c: 14, g: 1, f: 8, med: [{ n: "concha", q: 100 }, { n: "colher", q: 20 }], s: "P", ml: 0, alc: 0, u: 1796000000000 },
       { id: "m-2", n: "Cerveja artesanal IPA", t: "alcool", kcal: 60, p: 0.5, c: 4, g: 0, f: 0, med: [{ n: "garrafa", q: 500 }], s: "P", ml: 1, alc: 5.5, u: 1796000000001 }],
@@ -675,18 +690,23 @@ test("dados: perfil fora da faixa vira 'não informado' (peso/alvo 0) e altura f
   assert.deepEqual(L.limparPerfil(P({})), P({}), "perfil válido passa igual de novo");
 });
 
-test("dados: dia só com água fica se tiver n ou u; sem u (formato antigo) também; água zerada e sem horário sai", () => {
+test("dados: dia só com água fica se tiver n, ml ou u; sem u (formato antigo) também; água zerada e sem horário sai", () => {
   const o = L.limpar({ dias: {
     "2026-12-10": { itens: [], agua: { n: 5 } },
     "2026-12-11": { agua: { n: 3, u: 0 } },
     "2026-12-12": { itens: [], agua: { n: 0, u: 1796000000000 } },
     "2026-12-13": { itens: [], agua: { n: 0, u: 0 } },
     "2026-12-14": { itens: [], agua: {} },
-    "2026-12-15": { itens: [] } } });
-  assert.deepEqual(o.dias["2026-12-10"], { itens: [], agua: { n: 5, u: 0 } }, "água sem u: guardada com u 0");
-  assert.deepEqual(o.dias["2026-12-11"], { itens: [], agua: { n: 3, u: 0 } });
-  assert.deepEqual(o.dias["2026-12-12"], { itens: [], agua: { n: 0, u: 1796000000000 } }, "zerou a água de propósito: fica (vence na sincronização)");
-  assert.deepEqual(Object.keys(o.dias).sort(), ["2026-12-10", "2026-12-11", "2026-12-12"]);
+    "2026-12-15": { itens: [] },
+    "2026-12-16": { itens: [], agua: { ml: 600 } },
+    "2026-12-17": { itens: [], agua: { ml: 0, reg: [], u: 1796100000000 } },
+    "2026-12-18": { itens: [], agua: { ml: 0, u: 0 } } } });
+  assert.deepEqual(o.dias["2026-12-10"], { itens: [], agua: { n: 5, ml: 1250, u: 0 } }, "água sem u: guardada com u 0, 5 copos = 1250 ml");
+  assert.deepEqual(o.dias["2026-12-11"], { itens: [], agua: { n: 3, ml: 750, u: 0 } });
+  assert.deepEqual(o.dias["2026-12-12"], { itens: [], agua: { n: 0, ml: 0, u: 1796000000000 } }, "zerou a água de propósito: fica (vence na sincronização)");
+  assert.deepEqual(o.dias["2026-12-16"], { itens: [], agua: { ml: 600, u: 0 } }, "formato novo sem u: fica pelo ml");
+  assert.deepEqual(o.dias["2026-12-17"], { itens: [], agua: { ml: 0, reg: [], u: 1796100000000 } }, "formato novo zerado de propósito: fica pelo u");
+  assert.deepEqual(Object.keys(o.dias).sort(), ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-16", "2026-12-17"]);
   assert.deepEqual(L.limpar(copia(o)), o, "validar de novo não muda nada");
   const m = L.mesclar(o, L.padrao());
   assert.deepEqual(m.dias, o.dias, "a junção com aparelho vazio mantém os dias só com água");
@@ -706,10 +726,10 @@ function doisAparelhos() {
   a.perfil = Object.assign({}, a.perfil, { ritmo: 0.5, u: 1796990000000 });
   a.plano = Object.assign({}, a.plano, { semente: 9, u: 1796990000000 });
   b.meta = Object.assign({}, b.meta, { kcal: 2100, u: 1796990000000 });
-  b.cfg = Object.assign({}, b.cfg, { copos: 12, u: 1796990000000 });
+  b.cfg = Object.assign({}, b.cfg, { copos: 12, aguaMeta: 3000, u: 1796990000000 });
   b.bebida = Object.assign({}, b.bebida, { cerveja: 6, u: 1796990000000 });
   // água: a bebeu mais depois
-  a.dias["2026-12-19"].agua = { n: 8, u: 1796995000000 };
+  a.dias["2026-12-19"].agua = { n: 6, ml: 2750, reg: a.dias["2026-12-19"].agua.reg.concat([{ t: 1796995000000, ml: 500, n: "Garrafinha" }]), u: 1796995000000 };
   // checkins: cada um tem uma revisão que o outro não tem
   a.checkins.push({ d: "2026-12-22", de: 2150, para: 2100, gasto: 2600, obs: 2500, ok: "aplicado", u: 1796990000000 });
   b.checkins = b.checkins.filter(c => c.d !== "2026-12-08");
@@ -727,8 +747,9 @@ test("mesclar: itens se juntam pelo id, o mais novo vence, apagados não voltam"
   assert.deepEqual(d19.map(i => i.id), ["a3", "a1"], "ordenado pela hora; a cerveja apagada não volta");
   assert.equal(d19.find(i => i.id === "a1").kcal, 300, "a edição mais nova vence");
   assert.deepEqual(d20.map(i => i.id), ["a4", "a5"], "item novo de um aparelho entra");
-  assert.deepEqual(m.dias["2026-12-19"].agua, { n: 8, u: 1796995000000 }, "água mais nova vence");
-  assert.deepEqual(m.dias["2026-12-18"], { itens: [], agua: { n: 3, u: 1796800000000 } }, "dia só com água continua");
+  assert.deepEqual(m.dias["2026-12-19"].agua, a.dias["2026-12-19"].agua, "água mais nova vence (ml, goles e o n antigo juntos)");
+  assert.equal(L.aguaDia(m, "2026-12-19"), 2750);
+  assert.deepEqual(m.dias["2026-12-18"], { itens: [], agua: { n: 3, ml: 750, u: 1796800000000 } }, "dia só com água continua");
   assert.ok(m.apagados.includes("a2") && m.apagados.includes("s2") && m.apagados.includes("a0"));
   // o aparelho antigo que ainda tem a cerveja não a traz de volta numa segunda junção
   const m2 = L.mesclar(m, estadoCompleto());
@@ -743,7 +764,8 @@ test("mesclar: pesagem, perfil, meta, cfg, plano, bebida, alimentos próprios e 
   assert.deepEqual(m.pesos["2026-12-20"], { kg: 90.9, u: 1796990000002 });
   assert.deepEqual(m.pesos["2026-12-01"], a.pesos["2026-12-01"]);
   assert.equal(m.perfil.ritmo, 0.5); assert.equal(m.plano.semente, 9);
-  assert.equal(m.meta.kcal, 2100); assert.equal(m.cfg.copos, 12); assert.equal(m.bebida.cerveja, 6);
+  assert.equal(m.meta.kcal, 2100); assert.equal(m.cfg.copos, 12); assert.equal(m.cfg.aguaMeta, 3000); assert.equal(m.bebida.cerveja, 6);
+  assert.deepEqual(m.cfg.recip, a.cfg.recip, "os recipientes vêm junto com a cfg");
   assert.deepEqual(m.cfg.refeicoes, L.limpar(b).cfg.refeicoes, "a cfg vence inteira, com nomes e refeições desligadas");
   assert.equal(m.meus.find(x => x.id === "m-1").kcal, 95); assert.ok(m.meus.some(x => x.id === "m-9")); assert.ok(m.meus.some(x => x.id === "m-2"));
   assert.deepEqual(m.salvas.map(s => s.id), ["s1"]);
@@ -907,4 +929,368 @@ test("degraus: formato antigo de pesagem (número) e pesagem apagada passam pelo
   assert.equal(dg.ini, 94.5);
   // não mexe no estado
   const antes = JSON.stringify(S); L.degraus(S, "2026-12-20", 2); assert.equal(JSON.stringify(S), antes);
+});
+
+/* ---------- 14. zero lactose, substitutos e modelos novos (20/12/2026) ---------- */
+const ZL = ["leite-zl-desn", "leite-zl", "leite-zl-int", "iogurte-zl", "iogurte-grego-zl", "iogurte-prot-zl", "bebida-prot-zl", "minas-zl", "mussarela-zl", "requeijao-zl", "creme-leite-zl", "whey-iso", "cafe-leite-zl", "vitamina-zl"];
+
+test("alimentos novos: versões zero lactose e bebidas vegetais existem, fora da família 'leite e derivados'; ids antigos continuam", () => {
+  const lac = new Set(L.expandeEvitar(["f:lactose"]));
+  for (const id of ZL.concat(["omelete-simples", "bebida-soja", "bebida-amendoa"])) { ali(id); assert.ok(!lac.has(id), id + " não pode estar em f:lactose"); }
+  for (const id of ["leite-zl-desn", "leite-zl", "leite-zl-int", "cafe-leite-zl", "bebida-soja", "bebida-amendoa"]) assert.equal(L.unidade(ali(id)), "ml", id + " é medido em ml");
+  // os ids da base antiga (usados no histórico e nos testes) não somem
+  for (const id of ["leite", "leite-desn", "iogurte-nat", "minas", "ovo", "omelete", "arroz", "feijao", "frango-peito", "patinho", "pao-frances", "cerveja", "vinho", "castanha-para", "camarao"]) ali(id);
+});
+
+test("SUBSTITUTOS: original e substituto existem, mesmo grupo; os de leite caem fora de f:lactose; omelete vira omelete simples (que é ovo)", () => {
+  const lac = new Set(L.expandeEvitar(["f:lactose"])), ovo = new Set(L.expandeEvitar(["f:ovo"]));
+  for (const [de, para] of Object.entries(L.SUBSTITUTOS)) {
+    assert.equal(ali(de).t, ali(para).t, de + " → " + para + ": mesmo grupo de troca");
+    assert.ok(lac.has(de), de + " está em f:lactose (por isso tem substituto)");
+    assert.ok(!lac.has(para), para + " (substituto de " + de + ") não tem lactose");
+  }
+  assert.equal(L.SUBSTITUTOS.omelete, "omelete-simples");
+  assert.ok(ovo.has("omelete-simples"), "omelete simples continua sendo ovo");
+  assert.equal(L.SUBSTITUTOS.leite, "leite-zl-desn", "leite vira o desnatado zero lactose (preferência: desnatado ou zero lactose)");
+  assert.equal(L.SUBSTITUTOS["leite-desn"], "leite-zl-desn");
+});
+
+test("podeComer: ele mesmo, o substituto, ou null quando o substituto também é evitado", () => {
+  const lac = new Set(L.expandeEvitar(["f:lactose"])), ovo = new Set(L.expandeEvitar(["f:ovo"])), os2 = new Set(L.expandeEvitar(["f:lactose", "f:ovo"]));
+  assert.equal(L.podeComer("arroz", new Set()), "arroz");
+  assert.equal(L.podeComer("leite", new Set()), "leite", "sem restrição: o próprio");
+  assert.equal(L.podeComer("arroz", lac), "arroz");
+  assert.equal(L.podeComer("leite", lac), "leite-zl-desn");
+  assert.equal(L.podeComer("iogurte-nat", lac), "iogurte-zl");
+  assert.equal(L.podeComer("minas", lac), "minas-zl");
+  assert.equal(L.podeComer("cafe-leite", lac), "cafe-leite-zl");
+  assert.equal(L.podeComer("parmesao", lac), null, "sem substituto: null");
+  assert.equal(L.podeComer("omelete", lac), "omelete-simples", "omelete tem queijo; a simples não");
+  assert.equal(L.podeComer("omelete", ovo), null, "quem não come ovo não ganha omelete simples");
+  assert.equal(L.podeComer("omelete", os2), null);
+  assert.equal(L.podeComer("leite", new Set(["leite", "leite-zl-desn"])), null, "substituto evitado à mão: null");
+  assert.equal(L.podeComer("leite-zl-desn", new Set(["leite-zl-desn"])), null, "o próprio zero lactose evitado (sem substituto)");
+});
+
+test("montarRefeicao: com 'não como' troca pelo substituto e mantém as calorias; sem substituto o item some", () => {
+  const mod = L.MODELOS.cafe.find(m => m[0] === "Pão com ovo mexido")[1];
+  const sem = L.montarRefeicao(mod, 450, 25, [], []), lac = L.montarRefeicao(mod, 450, 25, [], L.expandeEvitar(["f:lactose"]));
+  assert.ok(sem.some(i => i.a === "cafe-leite"));
+  assert.ok(lac.some(i => i.a === "cafe-leite-zl") && !lac.some(i => i.a === "cafe-leite"), lac.map(i => i.a).join());
+  assert.equal(lac.length, sem.length, "nenhum item perdido");
+  // uma refeição sozinha anda em meias medidas (o dia é que fica a ±15%): aqui, a 20% do alvo
+  for (const k of [450, 500, 600]) { const t = L.totais(L.montarRefeicao(mod, k, 25, [], L.expandeEvitar(["f:lactose"]))).kcal; assert.ok(Math.abs(t - k) <= k * 0.2, `alvo ${k}: ${t}`); }
+  const jan = L.MODELOS.jantar.find(m => m[0] === "Omelete com salada e pão")[1];
+  assert.deepEqual(L.montarRefeicao(jan, 500, 30, [], L.expandeEvitar(["f:lactose"])).map(i => i.a).sort(), ["omelete-simples", "pao-frances", "salada"]);
+  assert.ok(!L.montarRefeicao(jan, 500, 30, [], L.expandeEvitar(["f:lactose", "f:ovo"])).some(i => /omelete|ovo/.test(i.a)), "sem ovo: o omelete some, não vira omelete simples");
+});
+
+test("cardápio sem lactose: usa as versões zero lactose e nenhum item da família, em várias metas e sementes", () => {
+  const todas = L.REFEICOES.map(r => Object.assign({}, r, { on: true })), lac = new Set(L.expandeEvitar(["f:lactose"])), vistos = new Set();
+  for (const kcal of [1400, 2000, 2800]) for (let s = 1; s <= 8; s++) {
+    cardapio(kcal, kcal * 0.075, s, { evitar: ["f:lactose"], refeicoes: todas }).dias.forEach((d, i) => Object.entries(d).forEach(([r, x]) => x.itens.forEach(it => {
+      assert.ok(!lac.has(it.a), `${kcal} kcal semente ${s} dia ${i} ${r}: ${it.a} tem lactose`);
+      vistos.add(it.a); })));
+  }
+  for (const id of ["leite-zl-desn", "iogurte-zl", "minas-zl", "cafe-leite-zl", "iogurte-prot-zl"]) assert.ok(vistos.has(id), id + " aparece no cardápio sem lactose");
+  // o padrão (sem restrição) continua com os originais
+  const v0 = new Set(); for (let s = 1; s <= 8; s++) cardapio(2000, 150, s, { refeicoes: todas }).dias.forEach(d => Object.values(d).forEach(x => x.itens.forEach(it => v0.add(it.a))));
+  assert.ok(v0.has("iogurte-nat") || v0.has("leite-desn"), "sem restrição os laticínios comuns continuam");
+});
+
+test("cardápio sem lactose e sem ovo: nada das duas famílias; o omelete nunca vira omelete simples; refeições continuam cheias", () => {
+  const todas = L.REFEICOES.map(r => Object.assign({}, r, { on: true })), proib = new Set(L.expandeEvitar(["f:lactose", "f:ovo"]));
+  for (const kcal of [1600, 2400]) for (let s = 1; s <= 10; s++) {
+    const p = cardapio(kcal, 140, s, { evitar: ["f:lactose", "f:ovo"], refeicoes: todas });
+    p.dias.forEach((d, i) => {
+      assert.deepEqual(Object.keys(d).sort(), todas.map(r => r.id).sort(), `semente ${s} dia ${i}: todas as refeições têm sugestão`);
+      Object.entries(d).forEach(([r, x]) => {
+        assert.notEqual(x.n, "Omelete com salada e pão", "o modelo do omelete é pulado");
+        x.itens.forEach(it => assert.ok(!proib.has(it.a), `semente ${s} dia ${i} ${r}: ${it.a}`)); });
+    });
+  }
+});
+
+test("modelos novos: crepioca com frango, alcatra, iogurte proteico, wrap de frango; ceia 'Fruta' virou 'Iogurte com mamão'", () => {
+  const nomes = r => L.MODELOS[r].map(m => m[0]);
+  assert.ok(nomes("cafe").includes("Crepioca com frango"));
+  assert.ok(nomes("almoco").includes("Arroz, feijão, alcatra e legumes"));
+  assert.ok(nomes("lanche").includes("Iogurte proteico com banana e aveia"));
+  assert.ok(nomes("jantar").includes("Wrap de frango com salada"));
+  assert.ok(nomes("ceia").includes("Iogurte com mamão") && nomes("ceia").includes("Iogurte proteico"));
+  assert.ok(!nomes("ceia").includes("Fruta"), "a ceia 'Fruta' saiu");
+  // todo modelo tem fonte de proteína (p) ou base (c) para se ajustar, e papéis válidos
+  Object.entries(L.MODELOS).forEach(([r, l]) => l.forEach(([n, its]) => {
+    assert.ok(its.length && its.every(x => ["p", "c", "x"].includes(x[3]) && x[1] > 0), r + " / " + n);
+    assert.ok(its.some(x => x[3] !== "x"), r + " / " + n + ": algo se ajusta");
+  }));
+  // os modelos novos chegam ao cardápio
+  const todas = L.REFEICOES.map(r => Object.assign({}, r, { on: true })), vistos = new Set();
+  for (let s = 1; s <= 20; s++) cardapio(2000, 150, s, { refeicoes: todas }).dias.forEach(d => Object.values(d).forEach(x => vistos.add(x.n)));
+  for (const n of ["Crepioca com frango", "Arroz, feijão, alcatra e legumes", "Iogurte proteico com banana e aveia", "Wrap de frango com salada", "Iogurte com mamão"]) assert.ok(vistos.has(n), n + " aparece em algum cardápio");
+});
+
+test("castanha-do-pará: sempre 1 unidade fixa (papel x) nos modelos e no cardápio, em qualquer meta (nunca mais de 2)", () => {
+  Object.values(L.MODELOS).forEach(l => l.forEach(([n, its]) => its.filter(x => x[0] === "castanha-para").forEach(x => {
+    assert.equal(x[3], "x", n + ": castanha-do-pará é fixa"); assert.equal(x[1], 1, n + ": 1 unidade"); })));
+  const todas = L.REFEICOES.map(r => Object.assign({}, r, { on: true })), poucas = L.REFEICOES.map(r => Object.assign({}, r, { on: ["lanche-m", "almoco", "ceia"].includes(r.id) }));
+  let achou = 0;
+  for (const refs of [todas, poucas]) for (const kcal of [1200, 2000, 3200, 4500]) for (let s = 1; s <= 12; s++)
+    cardapio(kcal, kcal * 0.075, s, { refeicoes: refs }).dias.forEach(d => Object.values(d).forEach(x => x.itens.filter(it => it.a === "castanha-para").forEach(it => {
+      achou++;
+      assert.ok(it.q <= 2, `${kcal} kcal: ${it.q} castanhas-do-pará`);
+      assert.equal(it.q, 1, `${kcal} kcal semente ${s}: 1 unidade`); assert.equal(it.m, "unidade"); assert.equal(it.gr, 4);
+    })));
+  assert.ok(achou > 0, "(conferência) a castanha-do-pará apareceu em algum cardápio");
+});
+
+/* ---------- 15. água em ml (20/12/2026) ---------- */
+const comAgua = (agua, mais) => L.limpar(Object.assign({ dias: { "2026-12-20": { itens: [], agua } } }, mais || {}));
+
+test("água: constantes, recipientes padrão e frações", () => {
+  assert.equal(L.COPO_ANTIGO, 250); assert.equal(L.AGUA_ML_KG, 35);
+  assert.deepEqual(L.RECIPIENTES.map(r => [r.id, r.ml]), [["copo", 250], ["americano", 190], ["garrafinha", 500], ["garrafa", 1000]]);
+  assert.ok(L.RECIPIENTES.every(r => r.n));
+  assert.deepEqual(L.FRACOES.map(f => f[0]), [0.25, 0.5, 0.75, 1]);
+  assert.deepEqual(L.padrao().cfg.recip, L.RECIPIENTES, "o padrão traz os 4 recipientes");
+  assert.equal(L.padrao().cfg.aguaMeta, 0, "padrão: meta automática");
+});
+
+test("metaAgua: 35 ml/kg (peso da proteína), arredonda a 50, entre 1500 e 4000; sem peso 2000; -1 sem cartão; >0 à mão", () => {
+  const S = (peso, alt, aguaMeta, pesos) => ({ cfg: { aguaMeta }, perfil: alt ? homem({ alt, peso, u: 1 }) : null, pesos: pesos || {} });
+  assert.deepEqual(L.metaAgua(S(70, 175, 0)), { ml: 2450, auto: true, kg: 70 }, "70 kg × 35 = 2450");
+  assert.equal(L.metaAgua(S(71.3, 175, 0)).ml, 2500, "2495,5 arredonda para 2500");
+  assert.equal(L.metaAgua(S(71.2, 175, 0)).ml, 2500, "2492 arredonda para 2500");
+  assert.equal(L.metaAgua(S(70.6, 175, 0)).ml, 2450, "2471 arredonda para 2450");
+  const ob = L.metaAgua(S(120, 175, 0));
+  assert.equal(ob.kg, 82.7, "IMC ≥ 30: usa o peso de IMC 27 (27 × 1,75²)"); assert.equal(ob.ml, 2900);
+  assert.equal(L.metaAgua(S(40, 160, 0)).ml, 1500, "mínimo 1500");
+  assert.equal(L.metaAgua({ cfg: { aguaMeta: 0 }, perfil: null, pesos: { "2026-12-20": { kg: 130, u: 1 } } }).ml, 4000, "máximo 4000 (sem altura usa o peso)");
+  assert.equal(L.metaAgua(S(90, 175, 0, { "2026-12-19": { kg: 80, u: 1 } })).ml, 2800, "a tendência das pesagens vale mais que o peso do perfil");
+  assert.deepEqual(L.metaAgua({ cfg: { aguaMeta: 0 }, perfil: null, pesos: {} }), { ml: 2000, auto: true, kg: 0 }, "sem peso: 2000");
+  assert.deepEqual(L.metaAgua(S(0, 175, 0)), { ml: 2000, auto: true, kg: 0 }, "peso 0 = não informado: 2000");
+  assert.deepEqual(L.metaAgua(S(70, 175, -1)), { ml: 0, auto: false, kg: 0 }, "-1: sem cartão");
+  assert.deepEqual(L.metaAgua(S(70, 175, 3100)), { ml: 3100, auto: false, kg: 0 }, "à mão");
+  assert.equal(L.metaAgua(L.padrao()).ml, 2000, "estado novo: automática sem peso");
+  assert.equal(L.metaAgua({ pesos: {} }).ml, 2000, "sem cfg: automática");
+});
+
+test("aguaMl e aguaDia: ml no formato novo; n × 250 no antigo; ml vence n (mesmo zerado)", () => {
+  assert.equal(L.aguaMl(null), 0); assert.equal(L.aguaMl(undefined), 0); assert.equal(L.aguaMl({}), 0); assert.equal(L.aguaMl("5"), 0);
+  assert.equal(L.aguaMl({ n: 5, u: 1 }), 1250, "formato antigo: 5 copos");
+  assert.equal(L.aguaMl({ ml: 600 }), 600);
+  assert.equal(L.aguaMl({ n: 5, ml: 1700 }), 1700, "com os dois, vale o ml");
+  assert.equal(L.aguaMl({ n: 5, ml: 0 }), 0, "tirou tudo depois da migração: 0, não volta aos 5 copos");
+  assert.equal(L.aguaMl({ n: "5" }), 0);
+  const S = comAgua({ n: 4, u: 1 });
+  assert.equal(L.aguaDia(S, "2026-12-20"), 1000); assert.equal(L.aguaDia(S, "2026-12-21"), 0, "dia sem nada");
+});
+
+test("beberAgua: soma ml, guarda cada gole com nome e hora, espelho em copos (n = ml ÷ 250), cria o dia sem mexer nos itens; recusa ≤ 0, > 5000 e total > 20000", () => {
+  const S = L.limpar({}), d = "2026-12-20";
+  assert.equal(L.beberAgua(S, d, 250, 1000, "Copo"), true);
+  assert.deepEqual(S.dias[d], { itens: [], agua: { ml: 250, n: 1, reg: [{ t: 1000, ml: 250, n: "Copo" }], u: 1000 } });
+  assert.equal(L.beberAgua(S, d, 375, 2000, "Garrafinha ¾"), true);
+  assert.equal(L.beberAgua(S, d, 189.6, 3000, "Copo americano"), true, "arredonda o ml");
+  assert.equal(L.aguaDia(S, d), 815); assert.equal(S.dias[d].agua.u, 3000);
+  assert.equal(S.dias[d].agua.n, 3, "espelho para a versão antiga: 815 ml ≈ 3 copos");
+  assert.deepEqual(S.dias[d].agua.reg.map(g => [g.ml, g.n]), [[250, "Copo"], [375, "Garrafinha ¾"], [190, "Copo americano"]]);
+  const antes = copia(S);
+  for (const ml of [0, -100, 0.4, NaN, Infinity, 5001, 5000.6, null, undefined, "abc"]) assert.equal(L.beberAgua(S, d, ml, 9000, "x"), false, "recusa " + ml);
+  assert.deepEqual(S, antes, "recusado não muda nada");
+  assert.equal(L.beberAgua(S, d, 5000, 4000, "Galão"), true, "5000 aceita"); assert.equal(S.dias[d].agua.n, 23, "5815 ml ≈ 23 copos");
+  const T = L.limpar({}); for (let i = 0; i < 4; i++) L.beberAgua(T, d, 5000, i + 1, "g");
+  assert.equal(L.aguaDia(T, d), 20000, "exatamente 20000 aceita"); assert.equal(T.dias[d].agua.n, 80, "espelho no máximo: 80 copos");
+  assert.deepEqual(L.limparAgua(copia(T.dias[d].agua)), T.dias[d].agua, "o espelho cabe no limite do limparAgua (0 a 80)");
+  assert.equal(L.beberAgua(T, d, 1, 99, "g"), false, "passaria de 20000"); assert.equal(L.aguaDia(T, d), 20000);
+  // nome cortado em 30, nome ausente vira ""
+  const N = L.limpar({}); L.beberAgua(N, d, 100, 1, "x".repeat(50)); L.beberAgua(N, d, 100, 2);
+  assert.deepEqual(N.dias[d].agua.reg.map(g => g.n.length), [30, 0]);
+  // no máximo 80 goles guardados (o total continua certo)
+  const M = L.limpar({}); for (let i = 1; i <= 90; i++) L.beberAgua(M, d, 50, i, "gole");
+  assert.equal(M.dias[d].agua.reg.length, 80); assert.equal(M.dias[d].agua.reg[0].t, 11, "ficam os 80 mais novos"); assert.equal(L.aguaDia(M, d), 4500); assert.equal(M.dias[d].agua.n, 18);
+  // arredondamento do espelho: 125 ml → 1 (meio copo arredonda para cima), 120 → 0
+  const R = L.limpar({}); L.beberAgua(R, d, 120, 1, "g"); assert.equal(R.dias[d].agua.n, 0); L.beberAgua(R, d, 5, 2, "g"); assert.equal(R.dias[d].agua.n, 1);
+  // dia com itens: os itens ficam
+  const I = estado({ dias: { [d]: { itens: [it("almoco", 500)] } } }); L.beberAgua(I, d, 500, 5, "Garrafinha");
+  assert.equal(I.dias[d].itens.length, 1); assert.equal(L.aguaDia(I, d), 500);
+});
+
+test("beberAgua no formato antigo ({n, u}): soma em cima de n × 250 e o n vira o espelho do total", () => {
+  const S = comAgua({ n: 4, u: 100 }), d = "2026-12-20";
+  assert.equal(L.beberAgua(S, d, 500, 200, "Garrafinha"), true);
+  assert.equal(L.aguaDia(S, d), 1500, "4 copos (1000) + 500");
+  assert.equal(S.dias[d].agua.n, 6, "a versão antiga lê 6 copos (1500 ml), não os 4 de antes");
+  assert.deepEqual(S.dias[d].agua.reg, [{ t: 200, ml: 500, n: "Garrafinha" }]);
+  // sem passar pelo limpar (dado cru do formato antigo)
+  const C = { dias: { [d]: { itens: [], agua: { n: 2, u: 1 } } } };
+  L.beberAgua(C, d, 250, 2, "Copo"); assert.equal(L.aguaDia(C, d), 750); assert.equal(C.dias[d].agua.n, 3);
+});
+
+test("tirarAgua: tira o último gole e devolve quanto; formato antigo sem goles tira 250; nunca fica negativo", () => {
+  const S = L.limpar({}), d = "2026-12-20";
+  assert.equal(L.tirarAgua(S, d, 1), 0, "dia sem nada: 0");
+  assert.deepEqual(S.dias, {}, "e não cria o dia");
+  L.beberAgua(S, d, 250, 10, "Copo"); L.beberAgua(S, d, 500, 20, "Garrafinha");
+  assert.equal(L.tirarAgua(S, d, 30), 500, "tira a garrafinha (o último)");
+  assert.deepEqual(S.dias[d].agua, { ml: 250, n: 1, reg: [{ t: 10, ml: 250, n: "Copo" }], u: 30 });
+  assert.equal(L.tirarAgua(S, d, 40), 250); assert.equal(L.aguaDia(S, d), 0); assert.equal(S.dias[d].agua.u, 40); assert.equal(S.dias[d].agua.n, 0, "espelho zerado também");
+  const antes = copia(S);
+  assert.equal(L.tirarAgua(S, d, 50), 0, "zerado: 0"); assert.deepEqual(S, antes, "zerado: não muda nada (nem o u)");
+  assert.ok(L.limpar(copia(S)).dias[d], "zerou de propósito: o dia fica pelo u (vence na sincronização)");
+  // formato antigo: 3 copos, sem goles
+  const A2 = comAgua({ n: 3, u: 5 });
+  assert.equal(L.tirarAgua(A2, d, 6), 250); assert.equal(L.aguaDia(A2, d), 500); assert.equal(A2.dias[d].agua.n, 2, "espelho: a versão antiga lê 2 copos");
+  // misto: 1 copo antigo + 1 gole novo de 190
+  const B = comAgua({ n: 1, u: 5 }); L.beberAgua(B, d, 190, 6, "Copo americano");
+  assert.equal(B.dias[d].agua.n, 2, "440 ml ≈ 2 copos");
+  assert.equal(L.tirarAgua(B, d, 7), 190); assert.equal(B.dias[d].agua.n, 1);
+  assert.equal(L.tirarAgua(B, d, 8), 250); assert.equal(L.tirarAgua(B, d, 9), 0); assert.equal(L.aguaDia(B, d), 0); assert.equal(B.dias[d].agua.n, 0);
+  // nunca negativo: total menor que o gole a tirar
+  const C = comAgua({ ml: 100, u: 5 });
+  assert.equal(L.tirarAgua(C, d, 6), 100, "só 100 ml anotados: tira 100, não 250"); assert.equal(L.aguaDia(C, d), 0);
+  const G = comAgua({ ml: 300, reg: [{ t: 1, ml: 1000, n: "Garrafa" }], u: 5 });
+  assert.equal(L.tirarAgua(G, d, 6), 300, "gole maior que o total: tira só o total"); assert.equal(L.aguaDia(G, d), 0);
+});
+
+test("limparAgua: migra {n, u} para ml guardando n; filtra goles ruins; limites; idempotente", () => {
+  assert.equal(L.limparAgua(null), null); assert.equal(L.limparAgua("x"), null); assert.equal(L.limparAgua(5), null);
+  assert.deepEqual(L.limparAgua({ n: 5, u: 1796000000000 }), { ml: 1250, n: 5, u: 1796000000000 }, "{n:5,u} → 1250 ml, n guardado");
+  assert.deepEqual(L.limparAgua({ n: 5 }), { ml: 1250, n: 5, u: 0 });
+  assert.deepEqual(L.limparAgua({}), { ml: 0, u: 0 });
+  assert.deepEqual(L.limparAgua({ ml: 30000, u: -4 }), { ml: 20000, u: 0 }, "ml no máximo 20000; u negativo vira 0");
+  assert.deepEqual(L.limparAgua({ ml: 812.6 }), { ml: 813, u: 0 }, "ml inteiro");
+  assert.equal(L.limparAgua({ n: 80 }).n, 80, "n (copos ou espelho) até 80");
+  assert.equal(L.limparAgua({ n: 81 }).n, 80, "acima de 80 vira 80"); assert.equal(L.limparAgua({ n: -2 }).n, 0, "negativo vira 0");
+  assert.equal(L.limparAgua({ n: 81 }).ml, 20000, "ml de 81 copos (20250) fica no máximo 20000");
+  const g = L.limparAgua({ ml: 900, u: 9, reg: [{ t: 1, ml: 250, n: "Copo" }, null, "x", { t: 2, ml: 0 }, { t: 3, ml: -5 }, { ml: "250" }, { t: 4, ml: 9000, n: 7 }, { t: "x", ml: 400.4, n: "y".repeat(40) }] });
+  assert.deepEqual(g.reg, [{ t: 1, ml: 250, n: "Copo" }, { t: 4, ml: 5000, n: "" }, { t: 0, ml: 400, n: "y".repeat(30) }]);
+  const muitos = { ml: 9000, reg: Array.from({ length: 100 }, (_, i) => ({ t: i, ml: 90, n: "g" })), u: 1 };
+  const lm = L.limparAgua(muitos);
+  assert.equal(lm.reg.length, 80); assert.equal(lm.reg[0].t, 20, "ficam os 80 mais novos");
+  for (const a of [{ n: 5, u: 1 }, { ml: 600, reg: [{ t: 1, ml: 600, n: "Garrafinha" }], u: 2 }, { n: 3, ml: 0, reg: [], u: 3 }, muitos, { ml: 30000 }])
+    assert.deepEqual(L.limparAgua(copia(L.limparAgua(a))), L.limparAgua(a), "idempotente: " + JSON.stringify(a).slice(0, 60));
+  const entrada = { n: 5, u: 1 }, c = copia(entrada); L.limparAgua(entrada); assert.deepEqual(entrada, c, "não altera a entrada");
+});
+
+test("limpar: migração do dia antigo {n:5,u} → 1250 ml guardando n, e a meta de água continua batendo", () => {
+  const S = L.limpar({ cfg: { copos: 8, u: 1 }, dias: { "2026-12-01": { itens: [it("almoco", 400)], agua: { n: 5, u: 1796000000000 } } } });
+  assert.deepEqual(S.dias["2026-12-01"].agua, { ml: 1250, n: 5, u: 1796000000000 });
+  assert.equal(L.aguaDia(S, "2026-12-01"), 1250);
+  assert.equal(S.dias["2026-12-01"].itens.length, 1);
+  assert.deepEqual(L.limpar(copia(S)), S, "validar de novo não muda nada");
+  assert.deepEqual(L.mesclar(S, L.padrao()).dias, S.dias, "junção com aparelho vazio mantém");
+});
+
+test("limparRecipientes: vazio ou inválido → os 4 padrão (cópia); válidos ficam; no máximo 8; limites de ml e nome", () => {
+  for (const x of [undefined, null, "x", [], [null, "x", { n: "Sem ml" }, { n: "Pequeno", ml: 5 }, { n: "  ", ml: 300 }, { ml: 300 }]])
+    assert.deepEqual(L.limparRecipientes(x), L.RECIPIENTES, "padrão para " + JSON.stringify(x));
+  const p = L.limparRecipientes([]); p[0].ml = 1; assert.equal(L.RECIPIENTES[0].ml, 250, "devolve cópia: mexer nela não muda o padrão");
+  const meus = [{ id: "copo", n: "Copo", ml: 250 }, { id: "r-termica", n: "  Garrafa térmica  ", ml: 750 }, { id: "r-gal", n: "Galão", ml: 9000 }, { id: "r-x", n: "Xícara", ml: 120.6 }, { n: "Pequeno", ml: 9 }];
+  assert.deepEqual(L.limparRecipientes(meus), [{ id: "copo", n: "Copo", ml: 250 }, { id: "r-termica", n: "Garrafa térmica", ml: 750 }, { id: "r-gal", n: "Galão", ml: 5000 }, { id: "r-x", n: "Xícara", ml: 121 }]);
+  const sem = L.limparRecipientes([{ n: "Caneca", ml: 350 }]);
+  assert.ok(sem[0].id.startsWith("r-"), "sem id ganha um: " + sem[0].id);
+  assert.deepEqual(L.limparRecipientes(copia(sem)), sem, "e o id fica na segunda vez");
+  assert.equal(L.limparRecipientes(Array.from({ length: 12 }, (_, i) => ({ id: "r" + i, n: "R" + i, ml: 100 + i }))).length, 8);
+  assert.equal(L.limparRecipientes([{ id: "x".repeat(40), n: "y".repeat(40), ml: 300 }])[0].n.length, 30);
+});
+
+test("limparCfg: migra copos → aguaMeta (0 → -1, 8 → automática, outro → copos × 250); aguaMeta presente: <0 → -1, 0, 500 a 8000", () => {
+  const C = c => L.limparCfg(c);
+  assert.equal(C({ copos: 0 }).aguaMeta, -1, "0 copos (cartão escondido) = sem cartão");
+  assert.equal(C({ copos: 8 }).aguaMeta, 0, "8 (o padrão antigo) = automática");
+  assert.equal(C({ copos: 10 }).aguaMeta, 2500); assert.equal(C({ copos: 6 }).aguaMeta, 1500); 
+  assert.equal(C({ copos: 30 }).aguaMeta, 7500); assert.equal(C({ copos: 99 }).aguaMeta, 7500, "copos acima de 30 viram 30");
+  assert.equal(C({}).aguaMeta, 0, "cfg antiga sem copos: copos 8 → automática");
+  assert.equal(C(null).aguaMeta, 0); assert.equal(C({ copos: "x" }).aguaMeta, 0);
+  for (const [v, e] of [[-1, -1], [-50, -1], [0, 0], [300, 500], [500, 500], [2750.4, 2750], [8000, 8000], [9000, 8000]])
+    assert.equal(C({ copos: 10, aguaMeta: v }).aguaMeta, e, "aguaMeta " + v);
+  assert.equal(C({ copos: 0, aguaMeta: 2000 }).aguaMeta, 2000, "com aguaMeta, os copos não mandam mais");
+  assert.equal(C({ copos: 12, aguaMeta: 0 }).copos, 12, "o campo antigo copos continua guardado");
+  assert.deepEqual(C({ copos: 8 }).recip, L.RECIPIENTES, "sem recip: os 4 padrão");
+  const r = [{ id: "r-t", n: "Térmica", ml: 750 }]; assert.deepEqual(C({ recip: r }).recip, r);
+  // idempotente: o resultado (já migrado) não migra de novo
+  for (const c of [{ copos: 0 }, { copos: 8 }, { copos: 10 }, { copos: 2 }, { copos: 3, aguaMeta: 300 }, { aguaMeta: -7 }, { recip: [{ n: "Caneca", ml: 350 }] }]) {
+    const o = C(c); assert.deepEqual(C(copia(o)), o, "duas vezes igual: " + JSON.stringify(c));
+  }
+  // a meta migrada bate com a de antes: 10 copos = 2500 ml à mão
+  assert.deepEqual(L.metaAgua({ cfg: C({ copos: 10 }), pesos: {} }), { ml: 2500, auto: false, kg: 0 });
+  assert.equal(L.metaAgua({ cfg: C({ copos: 0 }), pesos: {} }).ml, 0, "quem escondia o cartão continua sem cartão");
+});
+
+test("limpar com o formato novo inteiro (aguaMeta, recip, agua.ml e agua.reg) é idempotente e não perde nada", () => {
+  const x = estadoCompleto();
+  x.cfg.aguaMeta = -1;
+  x.dias["2026-12-20"].agua = { ml: 1190, reg: [{ t: 1796950000001, ml: 1000, n: "Garrafa" }, { t: 1796950000002, ml: 190, n: "Copo americano" }], u: 1796950000002 };
+  const o = L.limpar(copia(x));
+  for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
+  assert.deepEqual(L.limpar(copia(o)), o);
+  assert.deepEqual(L.limpar({ tipo: "atlas-dieta", dados: copia(x) }), o, "arquivo exportado");
+  assert.deepEqual(L.mesclar(L.padrao(), copia(x)), o, "junção com aparelho vazio");
+});
+
+test("mesclar água: a mais nova (pelo u) vence com os goles; formato antigo de um aparelho desatualizado também entra", () => {
+  const d = "2026-12-20", A = L.limpar({}), B = L.limpar({});
+  L.beberAgua(A, d, 500, 100, "Garrafinha"); L.beberAgua(B, d, 250, 50, "Copo"); L.beberAgua(B, d, 250, 60, "Copo");
+  const ab = L.mesclar(A, B), ba = L.mesclar(B, A);
+  assert.deepEqual(ab.dias[d].agua, A.dias[d].agua, "A mexeu por último"); assert.deepEqual(ba.dias[d], ab.dias[d], "igual nos dois sentidos");
+  L.tirarAgua(B, d, 200);
+  assert.deepEqual(L.mesclar(A, B).dias[d].agua, { ml: 250, n: 1, reg: [{ t: 50, ml: 250, n: "Copo" }], u: 200 }, "tirar depois também vence (com o espelho)");
+  // aparelho ainda na versão antiga gravou {n, u} mais novo
+  const velho = { dias: { [d]: { itens: [], agua: { n: 7, u: 300 } } } };
+  const m = L.mesclar(A, velho);
+  assert.equal(L.aguaDia(m, d), 1750, "7 copos = 1750 ml"); assert.equal(m.dias[d].agua.n, 7);
+  // e o aparelho antigo, que só lê n, vê perto do certo o que o novo anotou
+  assert.equal(L.mesclar(velho, A).dias[d].agua.n, 7);
+  const C = L.limpar({}); L.beberAgua(C, d, 1000, 400, "Garrafa"); L.beberAgua(C, d, 500, 401, "Garrafinha ½");
+  assert.equal(L.mesclar(velho, C).dias[d].agua.n, 6, "1500 ml do aparelho novo = 6 copos para o antigo");
+});
+
+test("mesclar cfg: lado de versão antiga (sem recip no dado bruto) vence pelo u, mas aguaMeta e recip vêm do lado novo", () => {
+  const novo = estadoCompleto(), velho = estadoCompleto();
+  const r = novo.cfg.recip;
+  delete velho.cfg.recip; delete velho.cfg.aguaMeta;
+  velho.cfg = Object.assign({}, velho.cfg, { copos: 6, evitar: ["f:ovo"], u: novo.cfg.u + 1000 });   // antigo mexeu por último
+  for (const m of [L.mesclar(novo, velho), L.mesclar(velho, novo)]) {
+    assert.deepEqual(m.cfg.evitar, ["f:ovo"], "a cfg mais nova (do antigo) vence");
+    assert.equal(m.cfg.copos, 6); assert.equal(m.cfg.u, novo.cfg.u + 1000);
+    assert.equal(m.cfg.aguaMeta, 2800, "não vira 1500 (6 copos migrados)"); assert.deepEqual(m.cfg.recip, r, "recipientes próprios não somem");
+  }
+  assert.deepEqual(L.mesclar(novo, velho).cfg, L.mesclar(velho, novo).cfg, "igual nos dois sentidos");
+  // novo mais recente: vence inteiro, como sempre
+  const velho2 = estadoCompleto(); delete velho2.cfg.recip; delete velho2.cfg.aguaMeta; velho2.cfg.u = novo.cfg.u - 1000; velho2.cfg.copos = 6;
+  assert.deepEqual(L.mesclar(novo, velho2).cfg, L.limpar(novo).cfg);
+  // os dois antigos: migração normal pelos copos (nada a proteger)
+  const v1 = estadoCompleto(), v2 = estadoCompleto(); [v1, v2].forEach(x => { delete x.cfg.recip; delete x.cfg.aguaMeta; }); v2.cfg.u += 5; v2.cfg.copos = 6;
+  const m2 = L.mesclar(v1, v2); assert.equal(m2.cfg.aguaMeta, 1500); assert.deepEqual(m2.cfg.recip, L.RECIPIENTES);
+  // os dois novos: o mais novo vence inteiro, com a meta e os recipientes dele
+  const n2 = estadoCompleto(); n2.cfg = Object.assign({}, n2.cfg, { aguaMeta: -1, recip: [{ id: "copo", n: "Copo", ml: 250 }], u: novo.cfg.u + 1 });
+  const m3 = L.mesclar(novo, n2); assert.equal(m3.cfg.aguaMeta, -1); assert.deepEqual(m3.cfg.recip, [{ id: "copo", n: "Copo", ml: 250 }]);
+  // arquivo exportado do lado novo também conta como novo
+  assert.equal(L.mesclar(velho, { tipo: "atlas-dieta", dados: novo }).cfg.aguaMeta, 2800);
+});
+
+// Bug achado pelo testador e corrigido (20/12/2026): 1 copo migrava para 250 ml e virava 500 na segunda validação.
+test("limparCfg: 1 copo no formato antigo migra direto para o mínimo (500 ml) e não muda na segunda validação", () => {
+  const o = L.limparCfg({ copos: 1, u: 1 });
+  assert.equal(o.aguaMeta, 500, "copos × 250 também respeita o mínimo de 500");
+  assert.deepEqual(L.limparCfg(copia(o)), o, "validar de novo não muda nada");
+  const S = L.limpar({ cfg: { copos: 1, u: 1 } });
+  assert.deepEqual(L.limpar(copia(S)), S, "limpar do estado inteiro também é idempotente");
+});
+
+// Achados do testador (20/12/2026), corrigidos: alimentos com ovo, cevada, amêndoa e carne entram nas famílias de "não como".
+test("famílias: rótulos; ovo (maionese, salpicão), glúten de trigo e cevada (cervejas), amêndoa, prato feito; manteiga fora da lactose de propósito", () => {
+  const fam = id => new Set(L.expandeEvitar([id])), rot = id => L.FAMILIAS.find(f => f[0] === id)[1];
+  assert.equal(rot("f:gluten"), "Glúten (trigo, cevada)"); assert.equal(rot("f:lactose"), "Lactose (troca por zero lactose)");
+  for (const id of ["maionese", "salada-maionese", "salpicao"]) assert.ok(fam("f:ovo").has(id), id + " tem ovo");
+  for (const id of ["cerveja", "chope", "cerveja-zero", "puro-malte", "ipa"]) assert.ok(fam("f:gluten").has(id), id + " tem cevada");
+  for (const id of ["pao-queijo", "polvilho", "bisc-arroz", "farinha-mand", "tapioca"]) assert.ok(!fam("f:gluten").has(id), id + " não tem glúten");
+  assert.ok(fam("f:amendoim").has("bebida-amendoa") && fam("f:amendoim").has("amendoa"));
+  assert.ok(fam("f:vermelha").has("marmita-pf"), "prato feito com carne");
+  for (const id of ["manteiga", "pao-chapa"]) assert.ok(!fam("f:lactose").has(id), id + ": quase sem lactose, fica de fora de propósito");
+  L.FAMILIAS.forEach(f => f[2].forEach(id => assert.ok(L.alimentoPor(id), f[0] + ": " + id)));
+  // valem nas trocas: quem não come glúten não recebe cerveja como troca de vinho
+  const vinho = L.itemDe(ali("vinho"), 1, 0, "jantar", 1);
+  assert.ok(!L.trocas([], vinho, ["f:gluten"]).some(x => fam("f:gluten").has(x.a.id)));
 });
