@@ -136,7 +136,7 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
   assert.deepEqual(o.destino, x.destino, "Destino: contagem, recorde, recaídas, tipo, custo e tempo");
   assert.deepEqual(o.semanas, x.semanas, "revisões de domingo (Obra da semana)");
-  assert.deepEqual(o.apps, x.apps, "apps (o Diário já vem no padrão)"); assert.deepEqual(o.oferecidos, ["diario"]);
+  assert.deepEqual(o.apps, x.apps, "apps (o Diário e a Dieta já vêm no padrão)"); assert.deepEqual(o.oferecidos, ["diario", "dieta"]);
 });
 
 test("Diário: dias (humor, emoções, texto, coisa boa), páginas com etiquetas e margem, tranca e apagados sobrevivem", () => {

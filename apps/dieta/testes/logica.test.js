@@ -784,7 +784,7 @@ test("revisões: formato antigo sem u vira u 0; na mesma data vence a com decis�
   assert.equal(junta(ck("mantido", 1796000000000, 2150), ck("aplicado", undefined, 2100)).ok, "mantido", "a que tem horário vence a antiga sem horário");
 });
 
-test("revisões: empate total (mesma data, mesma decisão, mesmo u, números diferentes) dá o mesmo nos dois sentidos", { todo: "melhor() fica com a segunda no empate total: mesclar(a,b) guarda a de b e mesclar(b,a) a de a (ex.: para 2050 × 2100). Só acontece com u igual (na prática, dados sem u)" }, () => {
+test("revisões: empate total (mesma data, mesma decisão, mesmo u, números diferentes) dá o mesmo nos dois sentidos (desempate pelo JSON)", () => {
   const x = { checkins: [{ d: "2026-12-22", de: 2150, para: 2100, gasto: 2600, obs: 2500, ok: "aplicado", u: 5 }] };
   const y = { checkins: [{ d: "2026-12-22", de: 2150, para: 2050, gasto: 2550, obs: 2450, ok: "aplicado", u: 5 }] };
   assert.deepEqual(L.mesclar(x, y).checkins, L.mesclar(y, x).checkins);
