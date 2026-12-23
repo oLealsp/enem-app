@@ -1,0 +1,1168 @@
+{
+"glossario": [
+{
+"t": "raiz quadrada|raízes quadradas|raiz cúbica|radiciação|raiz exata|potências? de (?:10|dez|base)|notação científica|√\\d+",
+"c": "Potenciação, radiciação e propriedades",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "potências?|expoentes?|raiz|raízes",
+"c": "Potenciação, radiciação e propriedades",
+"em": [
+"Matemática",
+"Matemática básica"
+],
+"nao": [
+"Equação do 2º grau e inequações",
+"Equações do 1º grau e manipulação algébrica",
+"Funções (afim, quadrática, exponencial, logarítmica)"
+]
+},
+{
+"t": "frações|fração|numeradore?s?|denominadore?s?",
+"c": "Frações e operações fundamentais",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "MMC|MDC|números primos|fatoração|fatorar",
+"c": "Números primos, MMC e MDC",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "regra de três composta",
+"c": "Regra de três composta",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "regra de três|proporcionais|proporcional|proporção",
+"c": "Razão, proporção e regra de três",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "porcentagem|porcentagens|juros simples",
+"c": "Porcentagem e juros simples",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química",
+"Geografia"
+]
+},
+{
+"t": "juros compostos",
+"c": "Juros compostos e financiamentos",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "equação do 1º grau|equações do 1º grau|isolar|isole",
+"c": "Equações do 1º grau e manipulação algébrica",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "equação do 2º grau|equações do 2º grau|Bhaskara|delta",
+"c": "Equação do 2º grau e inequações",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física"
+]
+},
+{
+"t": "função afim|função quadrática|função exponencial|logaritmos?|parábola",
+"c": "Funções (afim, quadrática, exponencial, logarítmica)",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "Pitágoras|semelhança de triângulos|triângulos semelhantes|triângulo retângulo|hipotenusa|catetos?",
+"c": "Triângulos",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "Tales",
+"c": "Teorema de Tales",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "seno|cosseno|tangente",
+"c": "Trigonometria básica",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "área do círculo|áreas?",
+"c": "Geometria plana: áreas e perímetros",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "volumes?",
+"c": "Geometria espacial: volumes e sólidos",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "média aritmética|mediana|desvio padrão",
+"c": "Estatística (média, mediana, moda, desvio padrão)",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "escala|escalas",
+"c": "Razão, escalas e gráficos",
+"em": [
+"Matemática",
+"Matemática básica",
+"Geografia"
+],
+"nao": [
+"Funções (afim, quadrática, exponencial, logarítmica)"
+]
+},
+{
+"t": "princípio multiplicativo|combinações|permutações",
+"c": "Análise combinatória",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "probabilidades?",
+"c": "Probabilidade",
+"em": [
+"Matemática",
+"Matemática básica",
+"Biologia"
+]
+},
+{
+"t": "ordem das operações",
+"c": "Expressões numéricas",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "conversão de unidades|converter as unidades|converta",
+"c": "Unidades de medida",
+"em": [
+"Matemática",
+"Matemática básica",
+"Física",
+"Química"
+]
+},
+{
+"t": "conjuntos numéricos|irracionais|irracional",
+"c": "Números inteiros, racionais, irracionais",
+"em": [
+"Matemática",
+"Matemática básica"
+]
+},
+{
+"t": "leis de Newton|segunda lei de Newton|força resultante",
+"c": "Dinâmica (leis de Newton)",
+"em": [
+"Física"
+]
+},
+{
+"t": "MRUV|MRU|aceleração",
+"c": "Cinemática (MRU, MRUV)",
+"em": [
+"Física"
+]
+},
+{
+"t": "energia cinética|energia mecânica|energia potencial|conservação da energia|potência elétrica",
+"c": "Energia, trabalho e potência",
+"em": [
+"Física",
+"Biologia",
+"Química"
+]
+},
+{
+"t": "calor específico|calor latente|equilíbrio térmico",
+"c": "Calorimetria",
+"em": [
+"Física",
+"Química",
+"Biologia",
+"Geografia"
+]
+},
+{
+"t": "escala Kelvin|kelvin",
+"c": "Termometria",
+"em": [
+"Física",
+"Química"
+]
+},
+{
+"t": "termodinâmica|máquinas térmicas",
+"c": "Termodinâmica",
+"em": [
+"Física",
+"Química",
+"Biologia"
+]
+},
+{
+"t": "corrente elétrica|indução eletromagnética|campo magnético",
+"c": "Eletricidade e eletromagnetismo",
+"em": [
+"Física",
+"Química",
+"Geografia"
+]
+},
+{
+"t": "ondas eletromagnéticas|efeito Doppler|frequência",
+"c": "Ondas e acústica",
+"em": [
+"Física"
+]
+},
+{
+"t": "refração|lentes",
+"c": "Óptica (espelhos, lentes)",
+"em": [
+"Física"
+]
+},
+{
+"t": "radioatividade|fissão nuclear|fusão nuclear|energia nuclear|efeito fotoelétrico",
+"c": "Física moderna (relatividade, radioatividade)",
+"em": [
+"Física",
+"Química",
+"Geografia"
+]
+},
+{
+"t": "ligações covalentes|ligação covalente|ligação iônica|ligações iônicas|eletronegatividade|ligações de hidrogênio|ligação de hidrogênio",
+"c": "Tabela periódica e ligações químicas",
+"em": [
+"Química",
+"Biologia"
+]
+},
+{
+"t": "elétrons de valência|modelo de Bohr|isótopos|prótons",
+"c": "Atomística",
+"em": [
+"Química",
+"Física"
+]
+},
+{
+"t": "oxirredução|pilhas?|eletrólise",
+"c": "Eletroquímica",
+"em": [
+"Química",
+"Física"
+]
+},
+{
+"t": "estequiometria|pH|concentração",
+"c": "Química físico-química (soluções, pH, concentração, estequiometria)",
+"em": [
+"Química",
+"Biologia"
+]
+},
+{
+"t": "hidrocarbonetos|funções orgânicas",
+"c": "Química orgânica (funções, reações, hidrocarbonetos)",
+"em": [
+"Química",
+"Geografia",
+"Biologia"
+]
+},
+{
+"t": "balanceamento|balancear",
+"c": "Reações químicas e balanceamento",
+"em": [
+"Química"
+]
+},
+{
+"t": "misturas? homogêneas?|destilação|separação de misturas",
+"c": "Química geral (matéria, substâncias, misturas)",
+"em": [
+"Química"
+]
+},
+{
+"t": "chuva ácida|efeito estufa",
+"c": "Química ambiental (poluentes, água, solo)",
+"em": [
+"Química",
+"Biologia",
+"Geografia"
+]
+},
+{
+"t": "DNA|mitocôndrias?|membrana plasmática|mitose|meiose",
+"c": "Citologia (células, organelas, DNA/RNA)",
+"em": [
+"Biologia",
+"Química"
+]
+},
+{
+"t": "seleção natural|Mendel|mutações|mutação|genes?",
+"c": "Genética e evolução",
+"em": [
+"Biologia"
+]
+},
+{
+"t": "transgênicos?|clonagem|células-tronco",
+"c": "Biotecnologia e bioética",
+"em": [
+"Biologia",
+"Geografia"
+]
+},
+{
+"t": "anticorpos|vacinas?",
+"c": "Imunologia",
+"em": [
+"Biologia"
+]
+},
+{
+"t": "cadeias? alimentar(?:es)?|eutrofização|biomas?",
+"c": "Ecologia (cadeias, ciclos, impactos)",
+"em": [
+"Biologia",
+"Química",
+"Geografia"
+]
+},
+{
+"t": "malária|esquistossomose|doença de Chagas",
+"c": "Parasitologia",
+"em": [
+"Biologia",
+"Geografia"
+]
+},
+{
+"t": "osmose",
+"c": "Água e sais minerais",
+"em": [
+"Biologia",
+"Química"
+]
+},
+{
+"t": "fungos|protozoários|bactérias",
+"c": "Reinos dos seres vivos",
+"em": [
+"Biologia"
+]
+},
+{
+"t": "sangue|hormônios?|sistema nervoso",
+"c": "Fisiologia humana",
+"em": [
+"Biologia"
+]
+},
+{
+"t": "Revolução Industrial|Revolução Francesa",
+"c": "Revolução Francesa e Industrial",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "absolutismo|absolutistas?|mercantilismo|Estados? Modernos?",
+"c": "Formação dos Estados Modernos",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "Iluminismo|iluministas?|Reforma Protestante|Renascimento",
+"c": "Cultura e Sociedade na Idade Moderna",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "feudalismo|feudal|feudais|Cruzadas",
+"c": "Baixa Idade Média",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "Grécia Antiga|Império Romano|Roma Antiga|democracia ateniense|pólis",
+"c": "História Clássica",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "escravidão|escravizad[oa]s|abolição|Proclamação da República|Primeira República",
+"c": "Brasil Colônia, Império e República",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+],
+"nao": [
+"História Antiga e Medieval",
+"História Clássica"
+]
+},
+{
+"t": "Era Vargas|Getúlio Vargas|Estado Novo|CLT",
+"c": "Era Vargas",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "ditadura militar|AI-5|regime militar",
+"c": "Ditadura Militar",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "Segunda Guerra(?: Mundial)?|Primeira Guerra(?: Mundial)?|nazismo|fascismo",
+"c": "Primeira e Segunda Guerra Mundial",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "Guerra Fria|globalização|Nova Ordem Mundial",
+"c": "Geopolítica e globalização",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "independência dos Estados Unidos|astecas|incas",
+"c": "História da América",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "direitos humanos|Declaração Universal",
+"c": "Cidadania e direitos humanos",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "quilombos?|povos indígenas|cultura afro-brasileira",
+"c": "Cultura afro-brasileira e indígena",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "positivismo|positivistas?|Comte",
+"c": "Surgimento da Sociologia",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "fatos? socia(?:l|is)|Durkheim|Weber|luta de classes|mais-valia",
+"c": "Teorias sociológicas (Durkheim, Weber, Marx)",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "taylorismo|fordismo|toyotismo|uberização",
+"c": "Trabalho e produção",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "etnocentrismo|relativismo cultural|identidade cultural|indústria cultural",
+"c": "Cultura e identidade",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "estratificação social|desigualdade social|mobilidade social",
+"c": "Estratificação social e desigualdade",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "socialização",
+"c": "Processo de Socialização",
+"em": [
+"Sociologia",
+"Filosofia"
+]
+},
+{
+"t": "movimentos? socia(?:l|is)|feminismo",
+"c": "Movimentos sociais",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "três poderes|Estado Democrático de Direito|democracia representativa|democracia participativa",
+"c": "Cidadania e democracia",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "Sócrates|sofistas?",
+"c": "Pré-socráticos e Sócrates",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "Platão|Aristóteles",
+"c": "Platão e Aristóteles",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "Santo Agostinho|Tomás de Aquino|escolástica",
+"c": "Filosofia medieval (Santo Agostinho e Tomás de Aquino)",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "Descartes|Rousseau|Kant|racionalismo|empirismo|contrato social",
+"c": "Filosofia moderna (Descartes, Kant, Rousseau)",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+],
+"nao": [
+"Platão e Aristóteles",
+"Cultura e Sociedade na Idade Moderna"
+]
+},
+{
+"t": "imperativo categórico|utilitarismo",
+"c": "Ética e moral",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "Sartre|Nietzsche|existencialismo",
+"c": "Existencialismo, marxismo, niilismo",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura"
+]
+},
+{
+"t": "êxodo rural|metropolização|favelização",
+"c": "Urbanização e problemas urbanos",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "transição demográfica|pirâmide etária|envelhecimento da população",
+"c": "Demografia",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia"
+]
+},
+{
+"t": "agronegócio|reforma agrária|concentração de terras",
+"c": "Agropecuária e indústria no Brasil",
+"em": [
+"Geografia",
+"Sociologia"
+]
+},
+{
+"t": "desmatamento|aquecimento global",
+"c": "Recursos naturais e impactos ambientais",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Biologia",
+"Química"
+]
+},
+{
+"t": "massas de ar|Cerrado|Caatinga|Mata Atlântica",
+"c": "Clima, vegetação e relevo do Brasil",
+"em": [
+"Geografia",
+"Biologia"
+]
+},
+{
+"t": "matriz energética|combustíveis fósseis",
+"c": "Energia, transportes e economia global",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Física",
+"Química"
+]
+},
+{
+"t": "latitude|longitude|fusos? horários?",
+"c": "Cartografia e leitura de mapas",
+"em": [
+"Geografia",
+"Matemática",
+"Física"
+]
+},
+{
+"t": "metáforas?|metonímia|ironia|hipérbole",
+"c": "Figuras de linguagem",
+"em": [
+"Português",
+"Literatura",
+"Geral",
+"Inglês"
+]
+},
+{
+"t": "conectivos?|conjunções|conjunção|coesão",
+"c": "Coesão e coerência (Português)",
+"em": [
+"Português",
+"Geral"
+]
+},
+{
+"t": "função (?:poética|apelativa|conativa|referencial|metalinguística|emotiva)",
+"c": "Funções da linguagem",
+"em": [
+"Português",
+"Literatura",
+"Geral"
+]
+},
+{
+"t": "variação linguística|variedades linguísticas|preconceito linguístico",
+"c": "Variação linguística",
+"em": [
+"Português",
+"Literatura",
+"Geral",
+"Sociologia"
+]
+},
+{
+"t": "norma culta|norma-padrão|coloquial",
+"c": "Norma culta x linguagem coloquial",
+"em": [
+"Português",
+"Literatura",
+"Geral"
+]
+},
+{
+"t": "ambiguidade|polissemia",
+"c": "Semântica e ambiguidade",
+"em": [
+"Português",
+"Literatura",
+"Geral"
+]
+},
+{
+"t": "orações|oração|sujeito|predicado",
+"c": "Sintaxe básica (período simples e composto)",
+"em": [
+"Português"
+]
+},
+{
+"t": "intertextualidade|paródia",
+"c": "Intertextualidade entre literatura e outras artes",
+"em": [
+"Português",
+"Literatura",
+"Geral"
+]
+},
+{
+"t": "Barroco|Romantismo|Realismo|Modernismo",
+"c": "Escolas literárias (Trovadorismo ao Modernismo)",
+"em": [
+"História",
+"Geografia",
+"Filosofia",
+"Sociologia",
+"Literatura",
+"Português",
+"Geral",
+"Redação"
+]
+},
+{
+"t": "eu lírico|versos?",
+"c": "Gêneros literários: lírico",
+"em": [
+"Literatura",
+"Português"
+]
+},
+{
+"t": "falsos cognatos",
+"c": "Falsos cognatos",
+"em": [
+"Inglês"
+]
+},
+{
+"t": "inferência",
+"c": "Inferência textual (língua estrangeira)",
+"em": [
+"Inglês"
+]
+},
+{
+"t": "ângulos? internos?|ângulos?",
+"c": "Introdução à Geometria Plana",
+"em": [
+"Matemática",
+"Física"
+]
+}
+],
+"antes": {
+"Multiplicação e tabuada": [
+"Adição e subtração"
+],
+"Divisão": [
+"Multiplicação e tabuada"
+],
+"Expressões numéricas": [
+"Multiplicação e tabuada",
+"Divisão"
+],
+"Números primos, MMC e MDC": [
+"Multiplicação e tabuada",
+"Divisão"
+],
+"Números decimais": [
+"Adição e subtração",
+"Divisão"
+],
+"Unidades de medida": [
+"Números decimais"
+],
+"Números inteiros, racionais, irracionais": [
+"Números decimais",
+"Divisão"
+],
+"Frações e operações fundamentais": [
+"Números primos, MMC e MDC"
+],
+"Potenciação, radiciação e propriedades": [
+"Multiplicação e tabuada",
+"Frações e operações fundamentais"
+],
+"Razão, proporção e regra de três": [
+"Frações e operações fundamentais",
+"Equações do 1º grau e manipulação algébrica"
+],
+"Regra de três composta": [
+"Razão, proporção e regra de três"
+],
+"Porcentagem e juros simples": [
+"Frações e operações fundamentais",
+"Números decimais",
+"Razão, proporção e regra de três"
+],
+"Razão, escalas e gráficos": [
+"Razão, proporção e regra de três",
+"Unidades de medida"
+],
+"Equações do 1º grau e manipulação algébrica": [
+"Expressões numéricas",
+"Frações e operações fundamentais"
+],
+"Conjuntos e operações": [
+"Números inteiros, racionais, irracionais"
+],
+"Equação do 2º grau e inequações": [
+"Equações do 1º grau e manipulação algébrica",
+"Potenciação, radiciação e propriedades"
+],
+"Funções (afim, quadrática, exponencial, logarítmica)": [
+"Equações do 1º grau e manipulação algébrica",
+"Equação do 2º grau e inequações",
+"Potenciação, radiciação e propriedades"
+],
+"Juros compostos e financiamentos": [
+"Porcentagem e juros simples",
+"Potenciação, radiciação e propriedades"
+],
+"Estatística (média, mediana, moda, desvio padrão)": [
+"Divisão",
+"Potenciação, radiciação e propriedades"
+],
+"Introdução à Geometria Plana": [
+"Equações do 1º grau e manipulação algébrica"
+],
+"Triângulos": [
+"Introdução à Geometria Plana",
+"Potenciação, radiciação e propriedades",
+"Razão, proporção e regra de três"
+],
+"Teorema de Tales": [
+"Razão, proporção e regra de três",
+"Triângulos"
+],
+"Geometria plana: áreas e perímetros": [
+"Triângulos",
+"Potenciação, radiciação e propriedades",
+"Unidades de medida"
+],
+"Geometria espacial: volumes e sólidos": [
+"Geometria plana: áreas e perímetros",
+"Unidades de medida"
+],
+"Trigonometria básica": [
+"Triângulos",
+"Frações e operações fundamentais",
+"Potenciação, radiciação e propriedades"
+],
+"Análise combinatória": [
+"Multiplicação e tabuada",
+"Frações e operações fundamentais"
+],
+"Probabilidade": [
+"Frações e operações fundamentais",
+"Análise combinatória"
+],
+"Análise Dimensional": [
+"Potenciação, radiciação e propriedades",
+"Unidades de medida"
+],
+"Cinemática (MRU, MRUV)": [
+"Equações do 1º grau e manipulação algébrica",
+"Unidades de medida"
+],
+"Dinâmica (leis de Newton)": [
+"Cinemática (MRU, MRUV)",
+"Equações do 1º grau e manipulação algébrica"
+],
+"Energia, trabalho e potência": [
+"Dinâmica (leis de Newton)",
+"Potenciação, radiciação e propriedades"
+],
+"Termometria": [
+"Equações do 1º grau e manipulação algébrica"
+],
+"Calorimetria": [
+"Termometria",
+"Equações do 1º grau e manipulação algébrica"
+],
+"Dilatometria": [
+"Termometria",
+"Potenciação, radiciação e propriedades"
+],
+"Termodinâmica": [
+"Calorimetria",
+"Porcentagem e juros simples"
+],
+"Óptica (espelhos, lentes)": [
+"Triângulos",
+"Frações e operações fundamentais"
+],
+"Ondas e acústica": [
+"Razão, proporção e regra de três",
+"Potenciação, radiciação e propriedades"
+],
+"Eletricidade e eletromagnetismo": [
+"Equações do 1º grau e manipulação algébrica",
+"Potenciação, radiciação e propriedades"
+],
+"Física moderna (relatividade, radioatividade)": [
+"Ondas e acústica",
+"Funções (afim, quadrática, exponencial, logarítmica)"
+],
+"Química físico-química (soluções, pH, concentração, estequiometria)": [
+"Razão, proporção e regra de três",
+"Potenciação, radiciação e propriedades",
+"Reações químicas e balanceamento"
+],
+"Reações químicas e balanceamento": [
+"Química geral (matéria, substâncias, misturas)",
+"Equações do 1º grau e manipulação algébrica"
+],
+"Eletroquímica": [
+"Reações químicas e balanceamento"
+],
+"Tabela periódica e ligações químicas": [
+"Atomística"
+],
+"Química orgânica (funções, reações, hidrocarbonetos)": [
+"Tabela periódica e ligações químicas"
+],
+"Genética e evolução": [
+"Probabilidade",
+"Citologia (células, organelas, DNA/RNA)"
+],
+"Surgimento da Sociologia": [
+"Revolução Francesa e Industrial",
+"Cultura e Sociedade na Idade Moderna"
+],
+"Teorias sociológicas (Durkheim, Weber, Marx)": [
+"Surgimento da Sociologia",
+"Revolução Francesa e Industrial"
+],
+"Trabalho e produção": [
+"Teorias sociológicas (Durkheim, Weber, Marx)",
+"Industrialização e revoluções industriais"
+],
+"Revolução Francesa e Industrial": [
+"Formação dos Estados Modernos",
+"Cultura e Sociedade na Idade Moderna"
+],
+"Formação dos Estados Modernos": [
+"Baixa Idade Média"
+],
+"Cultura e Sociedade na Idade Moderna": [
+"Formação dos Estados Modernos"
+],
+"Primeira e Segunda Guerra Mundial": [
+"Revolução Francesa e Industrial"
+],
+"Era Vargas": [
+"Brasil Colônia, Império e República"
+],
+"Ditadura Militar": [
+"Era Vargas"
+],
+"Platão e Aristóteles": [
+"Pré-socráticos e Sócrates"
+],
+"Ética e moral": [
+"Platão e Aristóteles",
+"Filosofia moderna (Descartes, Kant, Rousseau)"
+],
+"Existencialismo, marxismo, niilismo": [
+"Filosofia moderna (Descartes, Kant, Rousseau)"
+]
+}
+}
