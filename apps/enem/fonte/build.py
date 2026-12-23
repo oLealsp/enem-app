@@ -22,6 +22,19 @@ for f in sorted((d / "dados").glob("conteudos-*.json")):
     for k, v in json.loads(f.read_text(encoding="utf-8")).items():
         assert k in termo, "conteúdo sem par na trilha: " + k
         cont[k] = v
+# aulas em vídeo por conteúdo (sequência principal, rápidas e para aprofundar): videos.json vale sobre o vídeo antigo
+vid = json.loads((d / "dados" / "videos.json").read_text(encoding="utf-8"))
+for k, v in vid.items():
+    # ids antigos: quem já tinha escolhido a 2ª aula (m.vid) continua nela quando ela ainda está na lista nova
+    v = dict(v, vidAntes=[x[0] for x in cont[k].get("videos", [])])
+    cont[k].update(v)
+lig = json.loads((d / "dados" / "ligacoes.json").read_text(encoding="utf-8"))
+assert all(g["c"] in termo for g in lig["glossario"]) and all(c in termo for l in lig["antes"].values() for c in l)
+aulas = json.loads((d / "dados" / "aulas.json").read_text(encoding="utf-8"))
+assert all(k in cont for k in aulas)
+for marca, dado in (("/*LIGA*/{}", lig), ("/*AULAS*/{}", aulas)):
+    assert marca in src
+    src = src.replace(marca, json.dumps(dado, ensure_ascii=False).replace("</", "<\\/"))
 assert "/*CONT*/{}" in src
 src = src.replace("/*CONT*/{}", json.dumps(cont, ensure_ascii=False).replace("</", "<\\/"))
 print("conteúdos com texto e vídeo:", len(cont))
