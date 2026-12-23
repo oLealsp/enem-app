@@ -3,6 +3,7 @@
 import os,subprocess,time
 SEED_JS='window.__SEED_TESTE='+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca  # telas em etapas
 srv=subprocess.Popen(['python3','-m','http.server','8784'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8784/index.html';f=[];err=[]
 def ok(c,m):
@@ -29,7 +30,7 @@ try:
     pg.evaluate(f"(()=>{{__t.S().trSel={C!r};location.hash='#conteudo';render()}})()");pg.wait_for_timeout(200)
     ok('3 níveis' in pg.text_content('#app'),'cartão do treino explica os níveis')
     # item 3 (localizar na reta): explorador com controle deslizante
-    pg.click('[data-act=ex-item][data-v="3"]');pg.wait_for_timeout(150)
+    toca(pg,'[data-act=ex-item][data-v="3"]');pg.wait_for_timeout(150)
     ok(pg.locator('.vis.vis-int input[type=range]').count()==2,'Aprender mostra o explorador com 2 controles')
     antes=pg.text_content('.vis .vis-leg')
     pg.locator('.vis input[type=range]').first.fill('5');pg.wait_for_timeout(60)
@@ -39,7 +40,7 @@ try:
     pg.click('[data-act=ex-sair]');pg.wait_for_timeout(100)
     # item 0: diagnóstico começa no nível 2, dica, sobe para o 3
     pg.evaluate(f"(()=>{{__t.S().trSel={C!r};location.hash='#conteudo';render()}})()");pg.wait_for_timeout(100)
-    pg.click('[data-act=ex-item][data-v="0"]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=ex-item][data-v="0"]');pg.wait_for_timeout(100)
     ok(pg.locator('.vis svg').count()>=1,'Aprender de "classificar" mostra os conjuntos')
     pg.click('[data-act=ex-diag]');pg.wait_for_timeout(100)
     ok(pg.evaluate(NV)==2 and 'Nível 2' in pg.text_content('.ex-nv'),'diagnóstico começa no nível 2')
@@ -62,7 +63,7 @@ try:
     pg.click('[data-act=ex-sair]');pg.wait_for_timeout(100)
     # bloco: começa no 1; frações empilhadas aparecem desenhadas
     pg.evaluate(f"(()=>{{__t.S().trSel={C!r};location.hash='#conteudo';render()}})()");pg.wait_for_timeout(100)
-    pg.click('[data-act=ex-item][data-v="2"]');pg.wait_for_timeout(100);pg.click('[data-act=ex-bloco]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=ex-item][data-v="2"]');pg.wait_for_timeout(100);pg.click('[data-act=ex-bloco]');pg.wait_for_timeout(100)
     ok(pg.evaluate(NV)==1,'bloco começa no nível 1')
     achou=False
     for k in range(12):

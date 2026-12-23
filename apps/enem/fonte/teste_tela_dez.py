@@ -2,6 +2,7 @@
 # Rodar a partir de apps/enem/: python3 fonte/teste_tela_dez.py
 import os, threading, http.server
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca  # telas em etapas
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 SEED = 'window.__SEED_TESTE=' + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teste_seed.json'), encoding='utf-8').read() + ';'
 class H(http.server.SimpleHTTPRequestHandler):
@@ -26,7 +27,7 @@ with sync_playwright() as p:
     pg.click('[data-act=prog-aba][data-v=eu]'); pg.wait_for_timeout(200)
     # sessão de questões: o cabeçalho sai, a barra da sessão fica no topo sem cobrir nada
     pg.goto(URL + '#inicio'); pg.wait_for_timeout(500)
-    pg.click('[data-act=treino]'); pg.wait_for_timeout(400)
+    toca(pg,'[data-act=treino]'); pg.wait_for_timeout(400)
     ok(pg.evaluate("location.hash") == '#questao', 'sessão de questões abriu')
     ok(pg.evaluate("getComputedStyle(document.querySelector('header')).display") == 'none', 'na resolução o cabeçalho some')
     top = pg.evaluate("document.querySelector('.qbar').getBoundingClientRect().top")

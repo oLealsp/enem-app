@@ -1,6 +1,7 @@
 import json, os, time, sys, base64
 SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import abre, toca, conta  # telas em etapas
 URL='file://'+os.path.abspath('index.html')
 falhas=[];erros=[]
 def ok(c,m):
@@ -39,22 +40,22 @@ with sync_playwright() as p:
         pg.goto(URL+'#'+h);pg.wait_for_timeout(200);sem_overflow(pg,h)
     pg.goto(URL+'#inicio');pg.wait_for_timeout(200)
     # ---------- 2. filtros em cascata ----------
-    pg.click('[data-act=area][data-v=MT]')
+    toca(pg,'[data-act=area][data-v=MT]')
     opts=pg.eval_on_selector_all('#f-di option','e=>e.map(o=>o.textContent)')
     ok(len(opts)==2 and 'Matemática (6)' in opts[1],f'disciplina após Área=MT: {opts}')
     assu=pg.eval_on_selector_all('#f-as option','e=>e.map(o=>o.textContent)')
     ok(len(assu)==7,f'assuntos de MT: {len(assu)-1} (esperado 6)')
-    pg.select_option('#f-as','Probabilidade')
-    ok('<b>1</b> questão' in pg.inner_html('#app'),'filtro por assunto dá 1 questão')
-    pg.fill('#f-q','urna');pg.press('#f-q','Enter');pg.wait_for_timeout(100)
-    ok('<b>1</b> questão' in pg.inner_html('#app'),'busca por texto "urna"')
-    pg.fill('#f-q','ZZZ inexistente');pg.press('#f-q','Enter');pg.wait_for_timeout(100)
+    abre(pg,'#f-as').select_option('#f-as','Probabilidade')
+    ok(conta(pg)==1,'filtro por assunto dá 1 questão')
+    abre(pg,'#f-q').fill('#f-q','urna');pg.press('#f-q','Enter');pg.wait_for_timeout(100)
+    ok(conta(pg)==1,'busca por texto "urna"')
+    abre(pg,'#f-q').fill('#f-q','ZZZ inexistente');pg.press('#f-q','Enter');pg.wait_for_timeout(100)
     ok(pg.is_disabled('[data-act=treino]'),'botão treinar desabilitado com 0 questões')
-    pg.click('[data-act=limpar]');pg.wait_for_timeout(100)
-    ok('<b>20</b> questão' in pg.inner_html('#app'),'limpar filtros volta a 20')
+    toca(pg,'[data-act=limpar]');pg.wait_for_timeout(100)
+    ok(conta(pg)==20,'limpar filtros volta a 20')
     # ---------- 3. treino + escada de revisão ----------
-    pg.click('[data-act=area][data-v=MT]');pg.select_option('#f-di','Matemática')
-    pg.click('[data-act=treino]');pg.wait_for_timeout(150)
+    toca(pg,'[data-act=area][data-v=MT]');abre(pg,'#f-di').select_option('#f-di','Matemática')
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(150)
     seq=[('X','confiante'),('Y','x')]  # placeholder
     ids=pg.evaluate('__t.ses().ids');
     gab={i:None for i in ids}
@@ -90,7 +91,7 @@ with sync_playwright() as p:
     ok(len(S(pg)['tent'])==6,'progresso sobrevive a recarregar')
     ok('revisões para hoje' in pg.text_content('#app'),'KPIs visíveis após recarregar')
     # ---------- 5. sessão em andamento sobrevive a recarregar ----------
-    pg.click('[data-act=treino]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(100)
     pg.click('[data-act=pick][data-v=A]');pg.wait_for_timeout(400);pg.evaluate('__t.flush()')
     idx0=pg.evaluate('__t.ses().ids.join(",")')
     pg.reload();pg.wait_for_timeout(500)
@@ -102,9 +103,9 @@ with sync_playwright() as p:
     ok(pg.evaluate('__t.ses().resp[__t.ses().ids[0]].alt')=='A','resposta marcada sobrevive')
     pg.click('[data-act=sair]');pg.wait_for_timeout(100)
     # ---------- 6. simulado ----------
-    pg.click('[data-act=limpar]');pg.click('[data-act=preset][data-v="15"]');pg.fill('#c-m','1');pg.press('#c-m','Enter');pg.wait_for_timeout(100)
-    pg.select_option('#c-o','prova')
-    pg.click('[data-act=simulado]');pg.wait_for_timeout(200)
+    toca(pg,'[data-act=limpar]');toca(pg,'[data-act=preset][data-v="15"]');abre(pg,'#c-m').fill('#c-m','1');pg.press('#c-m','Enter');pg.wait_for_timeout(100)
+    abre(pg,'#c-o').select_option('#c-o','prova')
+    toca(pg,'[data-act=simulado]');pg.wait_for_timeout(200)
     ok(pg.evaluate('__t.ses().ids.length')==15,'simulado de 15 questões')
     ok(pg.evaluate('__t.ses().limite')==15*60000,'tempo = 15 min (1 min/questão)')
     ok(pg.is_disabled('[data-act=sconf][data-v=confiante]'),'certeza desabilitada sem resposta no simulado')
@@ -143,7 +144,7 @@ with sync_playwright() as p:
     pg.click('[data-act=sair]')
     # ---------- 7. tempo esgotado ----------
     pg.goto(URL+'#inicio');pg.wait_for_timeout(150)
-    pg.click('[data-act=simulado]');pg.wait_for_timeout(150)
+    toca(pg,'[data-act=simulado]');pg.wait_for_timeout(150)
     pg.evaluate('__t.ses().limite=1500');pg.wait_for_timeout(3000)
     ok(len(S(pg)['sims'])==2,'simulado entrega sozinho quando o tempo acaba')
     ok('Simulado concluído' in pg.text_content('#app'),'tela de resultado após tempo esgotado')
@@ -151,7 +152,7 @@ with sync_playwright() as p:
     ctx.close()
     # ---------- 8. teclado ----------
     ctx,pg=novo(b,1000,800);pg.goto(URL+'#inicio');pg.wait_for_timeout(300)
-    pg.click('[data-act=treino]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(100)
     pg.keyboard.press('c');pg.keyboard.press('2');pg.wait_for_timeout(100)
     ok(len(S(pg)['tent'])==1,'teclado: C seguida de 2 registra resposta com dúvida')
     pg.keyboard.press('ArrowRight');pg.wait_for_timeout(100)
@@ -167,7 +168,7 @@ with sync_playwright() as p:
     ex=pack(2,'p3');ex['questoes'][0]['assunto']='Assunto inventado';ex['questoes'][1]['assunto']=''
     open('p_avisos.json','w').write(json.dumps(ex))
     pg.set_input_files('#pk',['p_ok.json','p_bad.json','p_lixo.json','p_avisos.json']);pg.wait_for_timeout(500)
-    t=pg.inner_text('#pkmsg')
+    t=abre(pg,'#pkmsg').inner_text('#pkmsg')
     ok('p_ok.json: 5 questões' in t,'pacote válido importado')
     ok('p_bad.json recusado' in t and 'gabarito inválido' in t and '5 alternativas' in t,'pacote inválido recusado com motivos')
     ok('não é um JSON válido' in t,'arquivo lixo recusado')
@@ -176,8 +177,8 @@ with sync_playwright() as p:
     pg.reload();pg.wait_for_timeout(500);ok(pg.evaluate('__t.idx()')==27,'pacotes persistem após recarregar')
     # lightbox
     pg.goto(URL+'#inicio');pg.wait_for_timeout(150)
-    pg.select_option('#f-pr','p1');pg.select_option('#c-o','prova')
-    pg.click('[data-act=treino]');pg.wait_for_timeout(150)
+    abre(pg,'#f-pr').select_option('#f-pr','p1');abre(pg,'#c-o').select_option('#c-o','prova')
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(150)
     hasimg=pg.query_selector('img[data-act=zoom]')
     if not hasimg:
         # ordem aleatória: navegar até achar a imagem
@@ -190,11 +191,11 @@ with sync_playwright() as p:
     pg.click('[data-act=sair]')
     # remover pacote enquanto filtro aponta para ele
     pg.goto(URL+'#dados');pg.wait_for_timeout(150)
-    pg.click('[data-act=rmpack][data-v="0"]');pg.wait_for_timeout(200)
+    toca(pg,'[data-act=rmpack][data-v="0"]');pg.wait_for_timeout(200)
     pg.goto(URL+'#inicio');pg.wait_for_timeout(150)
     ok('<b>' in pg.inner_html('#app') and pg.evaluate('__t.S().filtro.prova')=='','filtro de prova removida é limpo sozinho')
     # reportar erro
-    pg.click('[data-act=treino]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(100)
     qid=pg.evaluate('__t.ses().ids[0]');pg.click('[data-act=pick][data-v=A]');pg.click('[data-act=conf][data-v=duvida]')
     pg.click('[data-act=rpt]');pg.select_option('#rt','Imagem faltando ou ruim');pg.fill('#rx','faltou a figura');pg.click('[data-act=rptsave]')
     ok(len(S(pg)['rep'])==1,'problema reportado entra na fila')
@@ -205,9 +206,9 @@ with sync_playwright() as p:
     mal['questoes'][1]['anulada']=True;del mal['questoes'][1]['gabarito']
     open('p_mal.json','w').write(json.dumps(mal));pg.set_input_files('#pk','p_mal.json');pg.wait_for_timeout(400)
     ok(pg.evaluate('__t.idx()')==22,'pacote com anulada entra no índice (22)')
-    pg.goto(URL+'#inicio');pg.wait_for_timeout(150);pg.select_option('#f-pr','mal')
-    ok('<b>1</b> questão' in pg.inner_html('#app'),'anulada não aparece para treinar (1 de 2)')
-    pg.click('[data-act=treino]');pg.wait_for_timeout(150)
+    pg.goto(URL+'#inicio');pg.wait_for_timeout(150);abre(pg,'#f-pr').select_option('#f-pr','mal')
+    ok(conta(pg)==1,'anulada não aparece para treinar (1 de 2)')
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(150)
     ok(pg.evaluate('window.__xss')is None,'HTML/JS malicioso do pacote não executa')
     ok(pg.query_selector('.enun b')is None,'tags HTML do pacote aparecem como texto')
     sem_overflow(pg,'questão com conteúdo estranho')
@@ -222,36 +223,36 @@ with sync_playwright() as p:
     ruim=pack(3,'ruim');ruim['questoes'][0]['exigeImagem']=True;ruim['questoes'][1]['tri']={'a':1,'b':'x','c':0.2};ruim['questoes'][2]['ano']='2024'
     open('p_ruim.json','w').write(json.dumps(ruim))
     pg.set_input_files('#pk',['p_ano.json','p_ruim.json']);pg.wait_for_timeout(400)
-    t=pg.inner_text('#pkmsg')
+    t=abre(pg,'#pkmsg').inner_text('#pkmsg')
     ok('p_ruim.json recusado' in t and 'exigeImagem' in t and '"tri"' in t and '"ano"' in t,'pacote com exigeImagem sem imagem, tri inválido e ano texto é recusado')
     ok('3 sem conferência' in t,'aviso de questões sem conferência')
     pg.goto(URL+'#inicio');pg.wait_for_timeout(150)
     ok(pg.query_selector('#f-an')is not None and pg.query_selector('#f-ap')is not None,'filtros Ano e Aplicação aparecem quando há dados')
-    pg.select_option('#f-an','2024');ok('<b>3</b> questão' in pg.inner_html('#app'),'filtro por ano 2024 = 3')
-    pg.select_option('#f-ap','reaplicacao');ok('<b>1</b> questão' in pg.inner_html('#app'),'ano 2024 + reaplicação = 1')
-    pg.click('[data-act=limpar]');pg.wait_for_timeout(100);ok(pg.evaluate('__t.S().filtro.ano')=='' ,'limpar zera ano')
-    pg.select_option('#f-pr','ano');pg.click('[data-act=treino]');pg.wait_for_timeout(150)
+    abre(pg,'#f-an').select_option('#f-an','2024');ok(conta(pg)==3,'filtro por ano 2024 = 3')
+    abre(pg,'#f-ap').select_option('#f-ap','reaplicacao');ok(conta(pg)==1,'ano 2024 + reaplicação = 1')
+    toca(pg,'[data-act=limpar]');pg.wait_for_timeout(100);ok(pg.evaluate('__t.S().filtro.ano')=='' ,'limpar zera ano')
+    abre(pg,'#f-pr').select_option('#f-pr','ano');toca(pg,'[data-act=treino]');pg.wait_for_timeout(150)
     ok('não conferida' in pg.text_content('#app') or pg.evaluate('__t.ses().ids.length')==4,'tag "não conferida" nas questões sem conferência (ou sessão aberta)')
     pg.click('[data-act=sair]')
     pg.click('[data-act=pick][data-v=A]') if False else None
     # desempenho com "Por área"
-    pg.click('[data-act=treino]');pg.click('[data-act=pick][data-v=A]');pg.click('[data-act=conf][data-v=duvida]');pg.click('[data-act=sair]')
+    toca(pg,'[data-act=treino]');pg.click('[data-act=pick][data-v=A]');pg.click('[data-act=conf][data-v=duvida]');pg.click('[data-act=sair]')
     pg.goto(URL+'#desempenho');pg.wait_for_timeout(200)
     ok('Por área' in pg.text_content('#app'),'Desempenho mostra "Por área" (não regride em relação à v1)')
     ctx.close()
     # ---------- 10. backup e restauração ----------
     ctx,pg=novo(b);pg.goto(URL+'#inicio');pg.wait_for_timeout(300)
-    pg.click('[data-act=treino]')
+    toca(pg,'[data-act=treino]')
     for i in range(3):
         pg.click('[data-act=pick][data-v=A]');pg.click('[data-act=conf][data-v=confiante]');pg.click('[data-act=next]')
     pg.click('[data-act=sair]')
-    pg.goto(URL+'#dados');pg.wait_for_timeout(150);pg.click('[data-act=backup]')
+    pg.goto(URL+'#dados');pg.wait_for_timeout(150);toca(pg,'[data-act=backup]')
     bk=pg.input_value('#bk');ok(json.loads(bk)['tipo']=='progresso-enem' and len(json.loads(bk)['tent'])==3,'backup com 3 respostas')
-    pg.click('[data-act=zerar]');pg.click('[data-act=zerar]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=zerar]');toca(pg,'[data-act=zerar]');pg.wait_for_timeout(100)
     ok(len(S(pg)['tent'])==0,'zerar apaga o progresso')
-    pg.fill('#rs','{lixo');pg.click('[data-act=restaurar]');ok(len(S(pg)['tent'])==0,'backup inválido não altera nada')
-    pg.fill('#rs',bk);pg.click('[data-act=restaurar]');ok(len(S(pg)['tent'])==0,'restaurar pede confirmação (1º toque não restaura)')
-    pg.click('[data-act=restaurar]');pg.wait_for_timeout(100)
+    abre(pg,'#rs').fill('#rs','{lixo');toca(pg,'[data-act=restaurar]');ok(len(S(pg)['tent'])==0,'backup inválido não altera nada')
+    abre(pg,'#rs').fill('#rs',bk);toca(pg,'[data-act=restaurar]');ok(len(S(pg)['tent'])==0,'restaurar pede confirmação (1º toque não restaura)')
+    toca(pg,'[data-act=restaurar]');pg.wait_for_timeout(100)
     ok(len(S(pg)['tent'])==3 and len(S(pg)['rev'])>=1,'restauração devolve respostas e revisões')
     ctx.close()
     # ---------- 11. migração da versão 1 ----------
@@ -269,9 +270,9 @@ with sync_playwright() as p:
     t0=time.time();pg.set_input_files('#pk','p_big.json');pg.wait_for_function("__t.idx()>=3020",timeout=60000);dt=time.time()-t0
     ok(dt<8,f'importar 3000 questões em {dt:.1f}s')
     pg.goto(URL+'#inicio');pg.wait_for_timeout(300)
-    t0=time.time();pg.select_option('#f-di','História');pg.wait_for_timeout(100);dt=time.time()-t0
+    t0=time.time();abre(pg,'#f-di').select_option('#f-di','História');pg.wait_for_timeout(100);dt=time.time()-t0
     ok(dt<2,f'filtrar em 3000 questões em {dt:.2f}s')
-    pg.click('[data-act=preset][data-v="90"]');pg.click('[data-act=simulado]');pg.wait_for_timeout(300)
+    toca(pg,'[data-act=preset][data-v="90"]');toca(pg,'[data-act=simulado]');pg.wait_for_timeout(300)
     ok(pg.evaluate('__t.ses().ids.length')==90,'simulado de 90 a partir de 3000')
     t0=time.time()
     for i in range(30):
@@ -281,7 +282,7 @@ with sync_playwright() as p:
     ctx.close()
     # ---------- 13. tema escuro e 320px ----------
     ctx,pg=novo(b,320,700,color_scheme='dark');pg.goto(URL+'#inicio');pg.wait_for_timeout(300);pg.screenshot(path='escuro.png',full_page=True);sem_overflow(pg,'início 320px escuro')
-    pg.click('[data-act=treino]');pg.wait_for_timeout(100);sem_overflow(pg,'questão 320px')
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(100);sem_overflow(pg,'questão 320px')
     ctx.close()
     b.close()
 print('\nERROS DE CONSOLE:',erros);print('FALHAS:',len(falhas));[print(' -',f) for f in falhas]

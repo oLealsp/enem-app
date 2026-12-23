@@ -2,6 +2,7 @@
 import os,subprocess,time
 SEED_JS='window.__SEED_TESTE='+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import abre, toca  # telas em etapas
 RAIZ=os.path.abspath(os.path.join(os.getcwd(),'..','..'))  # servidor na raiz do repositório, para achar ../../shared/
 srv=subprocess.Popen(['python3','-m','http.server','8771'],cwd=RAIZ,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8771/apps/enem/index.html';f=[];err=[]
@@ -14,12 +15,12 @@ def contexto(b,**kw):
     pg=ctx.new_page();pg.on('pageerror',lambda e:err.append(str(e)));pg.on('console',lambda m:m.type=='error' and err.append(m.text));pg.route('**/fonts.g*/**',lambda r:r.abort())
     return ctx,pg
 def sessao(pg):
-    pg.goto(URL+'#inicio');pg.wait_for_timeout(900);pg.click('[data-act=ofi-baixa][data-v="2023"]');pg.wait_for_timeout(3000)
+    pg.goto(URL+'#inicio');pg.wait_for_timeout(900);toca(pg,'[data-act=ofi-baixa][data-v="2023"]');pg.wait_for_timeout(3000)
     pg.goto(URL+'#hoje');pg.wait_for_timeout(500)
-    pg.click('[data-act=ea-area][data-v=MT]');pg.wait_for_timeout(100);pg.select_option('#ea-c','Números inteiros, racionais, irracionais');pg.wait_for_timeout(100);pg.click('[data-act=ea-ir]');pg.wait_for_timeout(300)
-    pg.evaluate("document.querySelector('details.apoio').open=true");pg.wait_for_timeout(50)  # Matemática: texto e vídeo no Material de apoio
-    pg.click('[data-act=et][data-v=texto]');pg.click('[data-act=et][data-v=video]');pg.wait_for_timeout(100)
-    pg.click('[data-act=cont-q]');pg.wait_for_timeout(300)
+    pg.click('[data-act=ea-area][data-v=MT]');pg.wait_for_timeout(100);abre(pg,'#ea-c').select_option('#ea-c','Números inteiros, racionais, irracionais');pg.wait_for_timeout(100);pg.click('[data-act=ea-ir]');pg.wait_for_timeout(300)
+    abre(pg,'details.sec[data-k=apoio]');pg.wait_for_timeout(50)  # Matemática: texto e vídeo ficam em Extras
+    toca(pg,'[data-act=et][data-v=texto]');toca(pg,'[data-act=et][data-v=video]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=cont-q]');pg.wait_for_timeout(300)
 try:
   with sync_playwright() as p:
     b=p.chromium.launch()
@@ -35,8 +36,8 @@ try:
     pg.evaluate("location.hash='#trilha'");pg.wait_for_timeout(50)
     ok(pg.evaluate("document.querySelector('#app').classList.contains('mv-seq')"),'trocar de tela: cartões entram em sequência')
     pg.evaluate("location.hash='#dados'");pg.wait_for_timeout(300)
-    ok(pg.is_checked('#vibOn'),'Dados › Toque: vibração começa ligada')
-    pg.uncheck('#vibOn');ok(pg.evaluate("localStorage.getItem('atlas:vibrar')")=='0','desligar a vibração fica guardado')
+    ok(pg.is_checked('#vibOn'),'Dados › Perfil e toque: vibração começa ligada')
+    abre(pg,'#vibOn').uncheck('#vibOn');ok(pg.evaluate("localStorage.getItem('atlas:vibrar')")=='0','desligar a vibração fica guardado')
     w=pg.evaluate('[document.documentElement.scrollWidth,innerWidth]');ok(w[0]<=w[1],'Dados sem rolagem horizontal')
     ctx.close()
     ctx,pg=contexto(b,reduced_motion='reduce');sessao(pg)

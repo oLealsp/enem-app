@@ -2,6 +2,7 @@
 # Rodar de apps/enem/: python3 fonte/teste_gabarito_inep.py
 import os, subprocess, time
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca  # telas em etapas
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8771'], cwd=os.getcwd(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 URL = 'http://localhost:8771/index.html'; f = []; err = []
 def ok(c, m):
@@ -14,7 +15,7 @@ try:
         ctx.add_init_script("try{localStorage.setItem('quem','adm')}catch(e){}")
         pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append(str(e))); pg.route('**/youtube*/**', lambda r: r.abort())
         pg.goto(URL + '#inicio'); pg.wait_for_timeout(600)
-        pg.click('[data-act=ofi-baixa][data-v="2010"]')
+        toca(pg,'[data-act=ofi-baixa][data-v="2010"]')
         for i in range(60):
             pg.wait_for_timeout(500)
             if pg.evaluate("!!__t.q('enem2010-139')"): break

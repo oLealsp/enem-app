@@ -19,13 +19,18 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), SOC = "Surgimento da Sociolo
   };
   const S = (p, f) => p.evaluate(`(()=>{const S=__t.S();return ${f}})()`), larg = (p, n) => R.semRolagem(p, n), w = (p, ms) => p.waitForTimeout(ms || 80);
   const vai = async (p, h, antes) => { await p.evaluate(([h, a]) => { if (a) Object.assign(__t.S(), a); location.hash = "#hoje"; }, [h, antes]); await w(p, 60); await p.evaluate(h => { location.hash = h; }, h); await w(p, 120); };
+  // telas em etapas: abre, tocando no título, tudo o que esconde o elemento (e ele próprio, se for de abrir)
+  const abre = async (p, alvo) => { const l = typeof alvo === "string" ? p.locator(alvo).first() : alvo; await l.evaluate(el => { const f = []; for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) if (!d.open && !(el.tagName === "SUMMARY" && d === el.parentElement)) f.unshift(d); for (const d of f) d.querySelector(":scope > summary").click(); }); await w(p, 30); return l; };
+  const toca = async (p, alvo) => (await abre(p, alvo)).click();
   const conteudo = (p, c) => vai(p, "#conteudo", { trSel: c, volta: [] });
   const certa = p => p.evaluate(() => { const a = __t.S().lsAt; return Exercicios.resposta(Listas.cabeca(a.id, a.v)[a.fila[a.i]]); });
   const digita = async (p, errado) => { for (const c of errado ? "999" : await certa(p)) await p.click(`.tecl [data-v="${c}"]`); await p.click("[data-act=ls-conf]"); };
 
   /* ---------- 1. listas no celular ---------- */
   let p = await abreApp("#trilha");
-  await p.click("[data-act=tr-area][data-v=MT]"); await larg(p, "Trilha"); ok("cartão conta 17 de cabeça e 28 no papel", /17 para fazer de cabeça[\s\S]*28 no papel/.test(await p.textContent("#app"))); await p.click("[data-act=ls-ir]"); await w(p); await larg(p, "Listas");
+  await p.click("[data-act=tr-area][data-v=MT]"); await larg(p, "Trilha"); ok("em Matemática o atalho abre as listas de cabeça", await p.getAttribute("[data-act=ls-ir]", "data-v") === "cabeca"); await p.click("[data-act=ls-ir]"); await w(p); await larg(p, "Listas");
+  const nCab = await p.locator("[data-act=ls-sel]").count(); await p.click("[data-act=ls-aba][data-v=papel]"); await w(p); const nPap = await p.locator(".etapa", { hasText: /Matemática/ }).evaluateAll(l => l.filter(d => /Matemática/.test(d.querySelector(".et-t").textContent)).reduce((n, d) => n + d.querySelectorAll("[data-act=ls-sel]").length, 0));
+  ok("17 de cabeça e 28 no papel em Matemática: " + [nCab, nPap], nCab === 17 && nPap === 28); await p.click("[data-act=ls-aba][data-v=cabeca]"); await w(p);
   const nav = await p.evaluate(([K]) => { const r = x => x.map(e => e.p + "|" + Exercicios.resposta(e)).join("\n"), o = {}; for (const l of Listas.CABECA) o[l.id] = r(Listas.cabeca(l.id)); for (const c in K) o["papel:" + c] = r(Listas.papel(c, K[c])); return o; }, [Object.fromEntries(["Triângulos", "Divisão", "Probabilidade"].map(c => [c, itens(c)]))]);
   const igual = Object.entries(nav).filter(([id, t]) => { const c = id.slice(6), l = id.startsWith("papel:") ? L.papel(c, itens(c)) : L.cabeca(id); return l.map(e => e.p + "|" + E.resposta(e)).join("\n") !== t; }).map(x => x[0]);
   ok("listas no navegador iguais às do node " + igual, !igual.length); 
@@ -42,23 +47,23 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), SOC = "Surgimento da Sociolo
   ok("duas rodadas guardadas e o tempo no diário", await S(p, "S.listas.soma.s.length===2&&S.estudo.length===2")); await p.click("[data-act=ls-sair]");
 
   /* ---------- 2. no papel, ligações e volta ---------- */
-  await p.click('[data-act=ls-sel][data-v=""]'); await p.click("[data-act=ls-aba][data-v=papel]"); await p.click('[data-act=ls-sel][data-v="papel:Triângulos"]'); await w(p);
-  await p.evaluate(() => { document.querySelectorAll("details.txt")[1].open = true; }); await larg(p, "papel aberto");
+  await p.click('[data-act=ls-sel][data-v=""]'); await p.click("[data-act=ls-aba][data-v=papel]"); await toca(p, '[data-act=ls-sel][data-v="papel:Triângulos"]'); await w(p);
+  await abre(p, p.locator("details.txt").nth(1)); await larg(p, "papel aberto");
   await p.click("[data-act=lg]"); ok("lembrete abre com texto, sem sair da página", p.url().endsWith("#listas") && (await p.textContent("dialog[open] .txt-c")).trim().length > 30);
   await p.click("dialog [data-k=fica]"); await w(p); ok("Continuar aqui fica", p.url().endsWith("#listas") && await p.locator("dialog").count() === 0);
   await p.click("[data-act=lg]"); await p.click("dialog [data-k=ir]"); await w(p, 150); ok("Abrir a página leva ao tema", p.url().endsWith("#conteudo") && /Triângulos/.test(await p.textContent("h2"))); await larg(p, "conteúdo");
   await p.click("[data-act=volta]"); await w(p, 150); ok("Voltar devolve à lista, com o que estava aberto", p.url().endsWith("#listas") && /Triângulos/.test(await p.textContent("h2")) && await p.evaluate(() => document.querySelectorAll("details.txt")[1].open));
-  await conteudo(p, "Funções (afim, quadrática, exponencial, logarítmica)"); await p.click('.antes [data-act=lg][data-v="Equação do 2º grau e inequações"]');
+  await conteudo(p, "Funções (afim, quadrática, exponencial, logarítmica)"); await toca(p, '.antes [data-act=lg][data-v="Equação do 2º grau e inequações"]');
   ok("lembrete de Equação do 2º grau não abre em branco", (await p.textContent("dialog[open] .txt-c")).trim().length > 30); await p.click("dialog [data-k=fica]");
 
   /* ---------- 3. rodada parada numa lista não atrapalha outra (botão voltar do celular) ---------- */
   await vai(p, "#listas", { lsSel: "sub", lsAt: null }); await p.click('[data-act=ls-faz][data-v="0"]'); await w(p); await digita(p); await p.goBack(); await w(p, 150);
-  await vai(p, "#listas", { lsSel: "" }); await p.click("[data-act=ls-aba][data-v=cabeca]"); await p.click("[data-act=ls-sel][data-v=div]"); await w(p); await p.click('[data-act=ls-faz][data-v="0"]'); await w(p);
+  await vai(p, "#listas", { lsSel: "" }); await p.click("[data-act=ls-aba][data-v=cabeca]"); await toca(p, "[data-act=ls-sel][data-v=div]"); await w(p); await p.click('[data-act=ls-faz][data-v="0"]'); await w(p);
   ok("voltou no meio da Subtração, abriu Divisão e tocou Começar: abre " + await S(p, "S.lsAt.id"), await S(p, "S.lsAt.id==='div'"));
   ok("a resposta dada na Subtração ficou", await S(p, "Listas.resumo(S.listas,'sub',100).ok===1"));
 
   /* ---------- 4. aula completa e vídeos em sequência ---------- */
-  await conteudo(p, SOC); await larg(p, "Sociologia"); await p.click("[data-act=aula]"); await w(p);
+  await conteudo(p, SOC); await larg(p, "Sociologia"); await toca(p, "[data-act=aula]"); await w(p);
   const N = await p.locator("[data-act=au-ir][aria-label^=Parte]").count();
   for (let i = 0; i < N; i++) {
     await larg(p, "aula, parte " + (i + 1)); if (await p.locator("[data-act=au-abre]").count()) await p.locator("[data-act=au-abre]").first().click();
@@ -67,16 +72,16 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), SOC = "Surgimento da Sociolo
     if (i < N - 1) { await p.click(".au-pe .pri"); await w(p, 40); }
   }
   ok("questão da aula corrige", /letra C/.test(await p.textContent(".fb"))); await p.click("[data-act=au-fim]"); await w(p); ok("aula concluída marca a etapa", await S(p, `S.mapa['${SOC}'].etapas.texto===true`));
-  await p.click("[data-act=vid-ok]"); await w(p); ok("primeira aula vista: a próxima é escolhida, etapa aberta", (await p.getAttribute(".vl.on", "data-v")) === VID[SOC].videos[1][0] && !(await S(p, `S.mapa['${SOC}'].etapas.video`)));
-  await p.click("[data-act=vid-ok]"); await w(p); ok("viu todas: etapa de vídeo fecha", await S(p, `S.mapa['${SOC}'].etapas.video===true`));
-  await p.click("[data-act=vid-ok]"); await w(p); ok("desmarcar guarda o momento com sinal negativo", await S(p, `Object.values(S.mapa['${SOC}'].vs).filter(x=>x<0).length===1`));
+  await toca(p, "[data-act=vid-ok]"); await w(p); ok("primeira aula vista: a próxima é escolhida, etapa aberta", (await p.getAttribute(".vl.on", "data-v")) === VID[SOC].videos[1][0] && !(await S(p, `S.mapa['${SOC}'].etapas.video`)));
+  await toca(p, "[data-act=vid-ok]"); await w(p); ok("viu todas: etapa de vídeo fecha", await S(p, `S.mapa['${SOC}'].etapas.video===true`));
+  await toca(p, "[data-act=vid-ok]"); await w(p); ok("desmarcar guarda o momento com sinal negativo", await S(p, `Object.values(S.mapa['${SOC}'].vs).filter(x=>x<0).length===1`));
 
   /* ---------- 5. marca antiga de "assistido" ---------- */
   const ANT = "Revolução Francesa e Industrial";
   await p.evaluate(c => { __t.S().mapa[c] = { area: "Ciências Humanas", disciplina: "História", status: "Em estudo", etapas: { video: true }, vid: 1 }; }, ANT); await conteudo(p, ANT);
-  const et = p.locator(".card.etapa", { hasText: "Assistir à videoaula" }); ok("assistido no formato antigo continua concluído", /feita/.test(await et.getAttribute("class")) && /Etapa concluída/.test(await et.textContent()) && await S(p, `S.mapa['${ANT}'].etapas.video===true`));
-  await p.click(`.vl[data-v="${VID[ANT].videos[1][0]}"]`); await w(p); ok("tocar na lista troca o vídeo, sem desfazer a marca", (await p.getAttribute(".vid iframe", "src")).includes(VID[ANT].videos[1][0]) && await S(p, `S.mapa['${ANT}'].etapas.video===true`));
-  await p.evaluate(() => { document.querySelectorAll(".troca").forEach(d => { d.open = true; }); }); await p.fill("#lk-video", "https://youtu.be/dQw4w9WgXcQ"); await p.click("[data-act=lk][data-v=video]"); await w(p);
+  const et = p.locator(".etapa[data-k=video]", { hasText: "Assistir à videoaula" }); ok("assistido no formato antigo continua concluído", /feita/.test(await et.getAttribute("class")) && /Etapa concluída/.test(await et.textContent()) && await S(p, `S.mapa['${ANT}'].etapas.video===true`));
+  await toca(p, `.vl[data-v="${VID[ANT].videos[1][0]}"]`); await w(p); ok("tocar na lista troca o vídeo, sem desfazer a marca", (await p.getAttribute(".vid iframe", "src")).includes(VID[ANT].videos[1][0]) && await S(p, `S.mapa['${ANT}'].etapas.video===true`));
+  await abre(p, "#lk-video"); await p.fill("#lk-video", "https://youtu.be/dQw4w9WgXcQ"); await p.click("[data-act=lk][data-v=video]"); await w(p);
   ok("link próprio salvo depois de escolher uma aula vira a aula embutida", (await p.getAttribute(".vid iframe", "src")).includes("dQw4w9WgXcQ"));
 
   // escolha feita na versão antiga (número da aula): vale enquanto a aula ainda estiver na lista
@@ -84,8 +89,8 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), SOC = "Surgimento da Sociolo
   await p.evaluate(([c, i]) => { __t.S().mapa[c] = { status: "Em estudo", etapas: {}, vid: i }; }, an); await conteudo(p, an[0]); ok("2ª aula escolhida na versão antiga continua aberta", (await p.getAttribute(".vid iframe", "src")).includes(an[2]));
 
   /* ---------- 6. cópia em texto → aparelho vazio ---------- */
-  await vai(p, "#dados"); await p.click("[data-act=backup]"); await w(p); const txt = await p.inputValue("#bk"), ls = await S(p, "S.listas"), mp = await S(p, "S.mapa");
-  const restaura = async (q, t) => { await vai(q, "#dados"); await q.fill("#rs", t); await q.click("[data-act=restaurar]"); await q.click("[data-act=restaurar]"); await w(q, 250); };
+  await vai(p, "#dados"); await toca(p, "[data-act=backup]"); await w(p); const txt = await p.inputValue("#bk"), ls = await S(p, "S.listas"), mp = await S(p, "S.mapa");
+  const restaura = async (q, t) => { await vai(q, "#dados"); await (await abre(q, "#rs")).fill(t); await q.click("[data-act=restaurar]"); await q.click("[data-act=restaurar]"); await w(q, 250); };
   const q = await abreApp("#dados"); ok("aparelho novo começa sem listas", await S(q, "Object.keys(S.listas).length===0")); await restaura(q, txt);
   ok("restaurar traz as listas de volta", JSON.stringify(await S(q, "S.listas")) === JSON.stringify(ls) && Object.keys(ls).length >= 2); ok("e as aulas assistidas", JSON.stringify(await S(q, "S.mapa")) === JSON.stringify(mp));
   await q.evaluate(() => __t.flush()); await w(q, 200); await q.reload(); await q.waitForFunction(() => window.__t && Object.keys(__t.S().listas).length > 0); ok("continua depois de reabrir", JSON.stringify(await S(q, "S.listas")) === JSON.stringify(ls));
@@ -103,7 +108,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), SOC = "Surgimento da Sociolo
   await tec("999"); await c.keyboard.press("Enter"); await w(c); ok("errou: Enter vai para a próxima", await S(c, "S.lsAt.res[1].ok===false&&S.lsAt.i===1")); await c.keyboard.press("Enter"); ok("avançou", await S(c, "S.lsAt.i===2"));
   await c.evaluate(() => { const k = Listas.cabeca("fracsoma").findIndex(x => x.t === "frac" && x.r[1] > 1); lsFaz("fracsoma", 0, "novos"); const a = __t.S().lsAt; a.fila = [k]; }); await vai(c, "#lista"); await tec(await certa(c)); await c.keyboard.press("Enter"); await c.waitForFunction(() => __t.S().lsAt.fim); ok("barra de fração pelo teclado", await S(c, "S.lsAt.res[0].ok"));
   // no treino, com o lembrete aberto, o Enter é da janela
-  await c.evaluate(() => { const S = __t.S(); S.lsAt = null; S.trSel = "Triângulos"; location.hash = "#conteudo"; }); await w(c, 120); await c.locator("[data-act=ex-item]").first().click(); await w(c); await c.locator("[data-act=ex-bloco]").first().click(); await w(c);
+  await c.evaluate(() => { const S = __t.S(); S.lsAt = null; S.trSel = "Triângulos"; location.hash = "#conteudo"; }); await w(c, 120); await toca(c, "[data-act=ex-item]"); await w(c); await c.locator("[data-act=ex-bloco]").first().click(); await w(c);
   await c.evaluate(() => { const x = __t.S().exAt, ex = x.l[x.k]; exConfere(ex.t === "alt" ? String((ex.c + 1) % ex.alts.length) : "987654"); }); await w(c); const k0 = await S(c, "S.exAt.k");
   await c.locator("#app .fb [data-act=lg]").first().click(); await w(c); await c.keyboard.press("Enter"); await w(c);
   ok("treino: Enter com o lembrete aberto fecha a janela e não pula o exercício", await S(c, "S.exAt.k") === k0 && await c.locator("dialog[open]").count() === 0);
@@ -140,15 +145,16 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), SOC = "Surgimento da Sociolo
   ok("rodada salva sem o número da lista abre", igualTxt(await conta(), L.cabeca("div")[0].p)); await digita(e); ok("e grava na lista atual", await S(e, "S.listas.div.r[1][0][0]===1"));
 
   /* ---------- 10. Natureza no papel ---------- */
-  const n = await abreApp("#trilha"), ORG = "papel:Química orgânica (funções, reações, hidrocarbonetos)", CIN = "Cinemática (MRU, MRUV)", titulos = q => q.locator("#app .card > h3").allTextContents();
-  await n.click("[data-act=tr-area][data-v=CN]"); await w(n); ok("cartão da Natureza conta 21 no papel", /21 no papel/.test(await n.textContent("#app"))); await larg(n, "Trilha, Natureza");
+  const n = await abreApp("#trilha"), ORG = "papel:Química orgânica (funções, reações, hidrocarbonetos)", CIN = "Cinemática (MRU, MRUV)", titulos = q => q.locator("#app .etapa .et-t").allTextContents();
+  await n.click("[data-act=tr-area][data-v=CN]"); await w(n); ok("na Natureza o atalho abre as listas no papel", await n.getAttribute("[data-act=ls-ir]", "data-v") === "papel"); await larg(n, "Trilha, Natureza");
   await n.click("[data-act=ls-ir]"); await w(n); const tn = await titulos(n);
   ok("abre em No papel, com Natureza primeiro e as 49 listas: " + tn.slice(0, 4), await n.getAttribute("[data-act=ls-aba][data-v=papel]", "aria-selected") === "true" && ["Física", "Química", "Biologia"].every(d => tn.slice(0, 3).some(x => x.includes(d))) && await n.locator("[data-act=ls-sel]").count() === 49); await larg(n, "Listas, Natureza");
-  await n.click(`[data-act=ls-sel][data-v="${ORG}"]`); await w(n); await n.click('[data-act=ls-faz][data-v="0"]'); await w(n); await larg(n, "Química orgânica");
+  const nNat = await n.evaluate(() => [...document.querySelectorAll("#app .etapa")].filter(d => /Física|Química|Biologia/.test(d.querySelector(".et-t").textContent)).reduce((t, d) => t + d.querySelectorAll("[data-act=ls-sel]").length, 0)); ok("21 no papel em Natureza: " + nNat, nNat === 21);
+  await toca(n, `[data-act=ls-sel][data-v="${ORG}"]`); await w(n); await n.click('[data-act=ls-faz][data-v="0"]'); await w(n); await larg(n, "Química orgânica");
   const org = L.papel(ORG.slice(6), itens(ORG.slice(6))); await n.click(`[data-act=ls-alt][data-v="${(org[0].c + 1) % org[0].alts.length}"]`); await w(n);
   ok("alternativa errada mostra a certa e a resolução", await n.locator(".fb.bad").count() === 1 && await n.locator(".ex-alt.ok").count() === 1); await larg(n, "Química orgânica corrigida"); await n.click("[data-act=ls-prox]"); await n.click(`[data-act=ls-alt][data-v="${org[1].c}"]`); await w(n);
   ok("alternativa certa conta", await S(n, `S.lsAt.res[1].ok&&Listas.resumo(S.listas,'${ORG}',50).ok===1`)); await n.click("[data-act=ls-sair]"); await w(n);
-  await conteudo(n, CIN); await n.click(`[data-act=ls-sel][data-v="papel:${CIN}"]`); await w(n); ok("dentro do conteúdo também abre a lista", n.url().endsWith("#listas") && /Cinemática/.test(await n.textContent("h2")));
+  await conteudo(n, CIN); await toca(n, `[data-act=ls-sel][data-v="papel:${CIN}"]`); await w(n); ok("dentro do conteúdo também abre a lista", n.url().endsWith("#listas") && /Cinemática/.test(await n.textContent("h2")));
   await n.click('[data-act=ls-faz][data-v="0"]'); await w(n); const kv = L.papel(CIN, itens(CIN)).findIndex(x => x.vis && x.vis.length && x.t !== "alt"); await n.evaluate(k => { __t.S().lsAt.fila = [k]; render(); lsConfere("987654"); }, kv); await w(n);
   ok("resolução com desenho aparece", await n.locator(".fb .vis svg").count() >= 1); await larg(n, "Cinemática com desenho"); await n.click("[data-act=ls-prox]"); await n.click("[data-act=ls-sair]");
   const largas = await n.evaluate(cs => { const S = __t.S(), o = []; for (const c of cs) { S.lsSel = "papel:" + c; render(); document.querySelectorAll("details").forEach(d => { d.open = true; }); if (document.documentElement.scrollWidth > innerWidth || document.querySelectorAll(".ls-en li").length !== 50) o.push(c); } return o; }, Object.keys(HAB).filter(c => HAB[c].some(h => h.g)));

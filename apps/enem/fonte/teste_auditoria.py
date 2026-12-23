@@ -1,6 +1,7 @@
 import os,subprocess,time,json
 SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca, conta  # telas em etapas
 srv=subprocess.Popen(['python3','-m','http.server','8771'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8771/index.html';err=[];achados=[]
 AUD="""(()=>{const W=innerWidth,o=[];
@@ -23,7 +24,7 @@ try:
     pg=ctx.new_page();pg.on('pageerror',lambda e:err.append('pageerror '+str(e)));pg.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and err.append(m.text));pg.route('**/fonts.g*/**',lambda r:r.abort());pg.route('**/youtube*/**',lambda r:r.abort())
     pg.goto(URL+'#inicio');pg.wait_for_timeout(900)
     for a in ('2023','2022','2019'):
-        pg.click(f'[data-act=ofi-baixa][data-v="{a}"]');pg.wait_for_timeout(2500)
+        toca(pg,f'[data-act=ofi-baixa][data-v="{a}"]');pg.wait_for_timeout(2500)
     for r in ('hoje','trilha','inicio','desempenho','dados'):
         pg.evaluate(f'location.hash="#{r}"');aud(pg,r)
     # trilha: todas as áreas e disciplinas abrem
@@ -42,7 +43,7 @@ try:
     pg.locator('.tr-lista .tr-row').first.click();pg.wait_for_timeout(300);aud(pg,'conteudo_outra_area')
     # treino completo com cada situação
     pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(200)
-    pg.click('[data-act=treino]');pg.wait_for_timeout(300);aud(pg,'questao_treino')
+    toca(pg,'[data-act=treino]');pg.wait_for_timeout(300);aud(pg,'questao_treino')
     for k in range(6):
         pg.click('[data-act=pick][data-v=B]');pg.click('[data-act=conf][data-v=duvida]' if k%2 else '[data-act=conf][data-v=confiante]');pg.wait_for_timeout(60)
         if k==0: aud(pg,'questao_corrigida')
@@ -50,9 +51,9 @@ try:
     pg.click('[data-act=encerrar]');pg.wait_for_timeout(200);aud(pg,'resultado_treino')
     pg.click('[data-act=fimrev]');pg.wait_for_timeout(200)
     for st in ('erradas','frageis','chutes','favoritas','revisao','ineditas','todas'):
-        pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(80);pg.click(f'[data-act=status][data-v={st}]');pg.wait_for_timeout(80)
+        pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(80);toca(pg,f'[data-act=status][data-v={st}]');pg.wait_for_timeout(80)
     # simulado mini: reload no meio mantém sessão
-    pg.click('[data-act=preset][data-v="15"]');pg.wait_for_timeout(80);pg.click('[data-act=simulado]');pg.wait_for_timeout(300);aud(pg,'simulado')
+    toca(pg,'[data-act=preset][data-v="15"]');pg.wait_for_timeout(80);toca(pg,'[data-act=simulado]');pg.wait_for_timeout(300);aud(pg,'simulado')
     for k in range(5):
         pg.click('[data-act=pick][data-v=C]');pg.click('[data-act=next]');pg.wait_for_timeout(50)
     pg.reload();pg.wait_for_timeout(1200)
@@ -69,16 +70,16 @@ try:
     pg.click('[data-act=prog-aba][data-v=fatima]');pg.wait_for_timeout(200);aud(pg,'prog_fatima')
     # ---- TRI ----
     pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(200)
-    pg.click('[data-act=limpar]') if pg.locator('[data-act=limpar]').count() else None
-    pg.click('[data-act=area][data-v=MT]');pg.click('[data-act=dif][data-v=f]');pg.wait_for_timeout(150)
-    nf=pg.evaluate("__t.S().filtro.dif");ok_f=pg.evaluate("[...document.querySelectorAll('#app p.mut b')].map(b=>b.textContent)[0]")
+    toca(pg,'[data-act=limpar]') if pg.locator('[data-act=limpar]').count() else None
+    toca(pg,'[data-act=area][data-v=MT]');toca(pg,'[data-act=dif][data-v=f]');pg.wait_for_timeout(150)
+    nf=pg.evaluate("__t.S().filtro.dif");ok_f=conta(pg)
     print('fáceis de MT no banco:',ok_f)
-    pg.click('[data-act=ord][data-v=facil]');pg.click('[data-act=treino]');pg.wait_for_timeout(300)
+    toca(pg,'[data-act=ord][data-v=facil]');toca(pg,'[data-act=treino]');pg.wait_for_timeout(300)
     tg=pg.text_content('.q');print('tag questão:',[t for t in pg.evaluate("[...document.querySelectorAll('.q .tag')].map(t=>t.textContent)")])
     if 'nível' not in tg: achados.append('treino: sem tag de dificuldade')
     pg.click('[data-act=sair]');pg.wait_for_timeout(150)
-    pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(150);pg.click('[data-act=dif][data-v=f]');pg.wait_for_timeout(100)
-    pg.click('[data-act=preset][data-v="45"]');pg.click('[data-act=simulado]');pg.wait_for_timeout(300)
+    pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(150);toca(pg,'[data-act=dif][data-v=f]');pg.wait_for_timeout(100)
+    toca(pg,'[data-act=preset][data-v="45"]');toca(pg,'[data-act=simulado]');pg.wait_for_timeout(300)
     if pg.locator('.q .tag.dif').count(): achados.append('simulado mostra dificuldade (não devia)')
     import random
     for k in range(45):

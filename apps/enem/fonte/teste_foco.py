@@ -1,6 +1,7 @@
 import os,subprocess,time
 SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca  # telas em etapas
 srv=subprocess.Popen(['python3','-m','http.server','8774'],cwd=os.getcwd(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 URL='http://localhost:8774/index.html';f=[];err=[]
 def ok(c,m):
@@ -37,7 +38,7 @@ try:
     # navegação com sessão ativa
     pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(1200)
     ok(pg.locator('.foco-bn').count()==1 and pg.text_content('.foco-bn #ft').startswith('+'),'faixa do cronômetro aparece em outras telas')
-    pg.click('[data-act=cont]>>nth=0');pg.wait_for_timeout(150);pg.click('[data-act=foco]');pg.wait_for_timeout(150)
+    toca(pg,'[data-act=cont]>>nth=0');pg.wait_for_timeout(150);toca(pg,'[data-act=foco]');pg.wait_for_timeout(150)
     ok(pg.evaluate('__t.S().foco.min')==30 and pg.evaluate('location.hash')=='#hoje','não abre segunda sessão por cima')
     # pausa
     pg.click('[data-act=foco-pausa]');pg.wait_for_timeout(100);a=pg.evaluate('__t.S().foco.pausa>0');pg.wait_for_timeout(1500)

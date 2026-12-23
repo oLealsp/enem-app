@@ -2,6 +2,7 @@
 import os
 SEED_JS='window.__SEED_TESTE='+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca  # telas em etapas
 URL='file://'+os.path.abspath('index.html');f=[];err=[]
 def ok(c,m):
     print(('OK   ' if c else 'FALHA ')+m)
@@ -18,13 +19,13 @@ with sync_playwright() as p:
     ok(len(pg.evaluate(COPIAS))==1,'só uma cópia por dia')
     # zerar guarda uma cópia antes; restaurar devolve tudo
     pg.evaluate("__t.S().tent.push({q:'x',d:'2026-12-01',ts:1,r:'A',ok:true,c:'confiante',t:5,m:'treino'})");antes=pg.evaluate('__t.S().tent.length');pg.evaluate("location.hash='#dados'");pg.wait_for_timeout(300)
-    pg.click('[data-act=zerar]');pg.wait_for_timeout(200);pg.click('[data-act=zerar]');pg.wait_for_timeout(400)
+    toca(pg,'[data-act=zerar]');pg.wait_for_timeout(200);toca(pg,'[data-act=zerar]');pg.wait_for_timeout(400)
     ok(pg.evaluate('__t.S().tent.length')==0,'zerar apaga as respostas')
     c=pg.evaluate(COPIAS)
     ok(any(x.get('rot')=='antes de zerar' for x in c),'antes de zerar, o estado vira cópia')
     pg.evaluate("location.hash='#hoje'");pg.wait_for_timeout(100);pg.evaluate("location.hash='#dados'");pg.wait_for_timeout(300)
     i=[k for k,x in enumerate(c) if x.get('rot')=='antes de zerar'][0]
-    pg.once('dialog',lambda d:d.accept());pg.click(f'[data-act=rest-copia][data-v="{i}"]');pg.wait_for_timeout(500)
+    pg.once('dialog',lambda d:d.accept());toca(pg,f'[data-act=rest-copia][data-v="{i}"]');pg.wait_for_timeout(500)
     ok(pg.evaluate('__t.S().tent.length')==antes and antes>=1,'restaurar a cópia devolve todas as respostas apagadas (%d)'%antes)
     # versão nova: aviso, sem recarregar sozinho
     pg.evaluate("window.__marca=1;avisoVersao()");pg.wait_for_timeout(300)

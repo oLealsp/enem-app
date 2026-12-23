@@ -10,6 +10,8 @@ const EXISTE = new Set(Object.values(TRILHA.areas).flatMap(a => Object.values(a)
 
 const blocos = Object.entries(AULAS).flatMap(([c, a]) => a.partes.flatMap((p, i) => p.b.map((b, j) => ({ c, b, o: `${c}, parte ${i + 1}, bloco ${j + 1} (${b[0]})` }))));
 const textos = x => (typeof x === "string" ? [x] : Array.isArray(x) ? x.flatMap(textos) : []);
+// texto da aula e da prova sem diferença de acento combinado, negrito e itálico, a barra de "\[", espaços e quebras de linha
+const igualProva = s => String(s).normalize("NFC").replace(/[*_\\]/g, "").replace(/\s+/g, " ").trim();
 const cor = /^#[0-9A-Fa-f]{6}$/;
 
 test("aulas: conteúdo existe e tem texto-base (o resumo), título, tempo e partes com nome", () => {
@@ -41,13 +43,41 @@ test("aulas: questão tem 5 letras e gabarito que existe, com explicação; esco
 });
 
 test("aulas: o gabarito da questão do ENEM é o mesmo do pacote oficial", () => {
-  const fs = require("node:fs"), path = require("node:path"), dir = path.join(__dirname, "../packs"), limpo = s => String(s).replace(/\s+/g, " ").trim();
-  for (const { b, o } of blocos.filter(x => x.b[0] === "questao")) {
-    const certa = limpo(b[1].find(x => x[0] === b[2])[1]), trecho = certa.slice(1, 60); let achou = 0;   // sem a 1ª letra: no pacote a frase começa com maiúscula
-    for (const f of fs.readdirSync(dir).filter(f => /^enem-\d{4}\.json$/.test(f))) { const s = fs.readFileSync(path.join(dir, f), "utf8"); if (!s.includes(trecho)) continue;
-      for (const q of JSON.parse(s).questoes) if (JSON.stringify(q.alternativas).includes(trecho)) { achou++; assert.equal(q.gabarito, b[2], `${o}: ${q.id}`); } }
-    assert.ok(achou, o + ": questão não encontrada nos pacotes");
+  // as cinco alternativas juntas: uma alternativa igual pode existir em provas diferentes, com outra letra
+  const fs = require("node:fs"), path = require("node:path"), dir = path.join(__dirname, "../packs"), limpo = s => { const t = igualProva(s); return t.charAt(0).toLowerCase() + t.slice(1); };
+  const chave = l => l.map(([a, t]) => a + ") " + limpo(t)).join("\n"), achadas = new Map(blocos.filter(x => x.b[0] === "questao").map(x => [chave(x.b[1]), { ...x, q: [] }]));
+  for (const f of fs.readdirSync(dir).filter(f => /^enem-\d{4}\.json$/.test(f))) for (const q of JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).questoes) { const x = achadas.get(chave(q.alternativas.map(a => [a.letra, a.texto]))); if (x) x.q.push(q); }
+  for (const { b, o, q } of achadas.values()) { assert.equal(q.length, 1, `${o}: questões com estas cinco alternativas nos pacotes: ${q.map(x => x.id)}`); assert.ok(!q[0].anulada, o); assert.equal(q[0].gabarito, b[2], `${o}: ${q[0].id}`); }
+});
+
+test("aulas: no máximo uma questão por aula e uma escolha por parte (o estado guardado é um só)", () => {
+  for (const [c, a] of Object.entries(AULAS)) {
+    assert.ok(a.partes.flatMap(p => p.b).filter(b => b[0] === "questao").length <= 1, c + ": mais de uma questão");
+    a.partes.forEach((p, i) => assert.ok(p.b.filter(b => b[0] === "escolha").length <= 1, `${c}, parte ${i + 1}: mais de uma escolha`));
   }
+});
+
+/* Fala citada como "Trecho usado no ENEM AAAA": palavra por palavra na prova daquele ano, com os pedaços na ordem e na mesma questão.
+   "[…]" e " / " (versos) são cortes. Não contam: acento combinado, negrito e itálico, a barra de "\[", espaços e quebras de linha. */
+const CORRIGIDA = { 2019: [["beneficias sem a burguesia", "beneficiassem a burguesia"]] };   // erro de transcrição da prova que a aula corrige
+const provas = {}, prova = ano => (provas[ano] ??= require(`../packs/enem-${ano}.json`).questoes.map(q => { let t = igualProva([q.textoBase, q.enunciado].join(" ")); for (const [de, para] of CORRIGIDA[ano] || []) t = t.replace(de, para); return { id: q.id, t }; }));
+const cortes = s => s.split(/\[…\]|\s\/\s/).map(igualProva).filter(Boolean);
+const naOrdem = (t, l) => { let i = 0; for (const x of l) { const j = t.indexOf(x, i); if (j < 0) return false; i = j + x.length; } return true; };
+
+test("aulas: fala com \"Trecho usado no ENEM\" está, palavra por palavra, na prova daquele ano", () => {
+  let n = 0; const ruins = [];
+  for (const { b, o } of blocos.filter(x => x.b[0] === "fala")) {
+    if (/ENEM/.test(b[3])) assert.match(b[3], /Trecho usado no ENEM \d{4}\.$/, o + ": citação do ENEM fora do formato");
+    const ano = (b[3].match(/Trecho usado no ENEM (\d{4})/) || [])[1]; if (!ano) continue; n++;
+    const l = cortes(b[2]); assert.ok(l.length, o); if (!prova(ano).some(q => naOrdem(q.t, l))) ruins.push(`${o}, ENEM ${ano}: ${l.find(x => !prova(ano).some(q => q.t.includes(x))) || "pedaços em questões diferentes ou fora de ordem"}`);
+  }
+  assert.deepEqual(ruins, []); assert.ok(n >= 25, "citações conferidas: " + n);
+  // o próprio teste percebe uma palavra trocada
+  assert.ok(prova("2012").some(q => naOrdem(q.t, cortes("Esclarecimento é a saída do homem de sua menoridade")))); assert.ok(!prova("2012").some(q => naOrdem(q.t, cortes("Esclarecimento é a saída do homem da sua menoridade"))));
+});
+
+test("aulas: enunciado copiado (\"ENEM AAAA. …\") é o da prova daquele ano", () => {
+  for (const { b, o } of blocos.filter(x => x.b[0] === "p")) { const m = b[1].match(/^ENEM (\d{4})\. ([\s\S]+)$/); if (m) assert.ok(prova(m[1]).some(q => q.t.includes(igualProva(m[2]))), o + ": enunciado diferente do da prova"); }
 });
 
 test("aulas: ligações levam a conteúdos que existem (nunca à própria aula) e sites só em https", () => {
@@ -65,6 +95,16 @@ test("inline: negrito, itálico, ligação e site; endereço que não é https n
   assert.equal(A.inline("[[l:https://a.exemplo/x|site]]"), '<a href="https://a.exemplo/x" target="_blank" rel="noopener">site</a>');
   for (const u of ["http://a.exemplo", "javascript:alert(1)", "data:text/html,x", "//a.exemplo"]) assert.ok(!/<a/.test(A.inline(`[[l:${u}|x]]`)), u);
   for (const v of [undefined, null, ""]) assert.equal(A.inline(v), "");
+});
+
+test("questão: o comentário aceita negrito e ligação, e continua escapando HTML", () => {
+  const q = ["questao", [["A", "x"], ["B", "y"]], "A", ["A letra **A** está certa: veja [[c:Era Vargas|Vargas]].", '<img src=x onerror=alert(1)> **<b onx=1>** [[l:javascript:alert(1)|x]]']];
+  for (const alt of ["A", "B"]) {
+    const h = A.parte({ partes: [{ b: [q] }] }, 0, { alt }), fb = h.slice(h.indexOf('<div class="fb'));
+    assert.ok(fb.includes('<p>A letra <b>A</b> está certa: veja <a class="lg" href="#conteudo" data-act="lg" data-v="Era Vargas">Vargas</a>.</p>'), fb);
+    assert.ok(fb.includes("&lt;img src=x onerror=alert(1)&gt; <b>&lt;b onx=1&gt;</b>") && !/<img|<b onx|href="javascript/.test(fb), fb);
+  }
+  assert.ok(!A.parte({ partes: [{ b: [q] }] }, 0, {}).includes("está certa"), "antes de responder, o comentário não aparece");
 });
 
 test("HTML escapado em todos os tipos de bloco", () => {

@@ -27,7 +27,7 @@ with sync_playwright() as p:
     # cards de Humanas: o conteúdo existe com 6 cards e aparece como opcional, sem mudar as etapas de Humanas
     pg.evaluate(f"()=>{{__t.S().trSel={C!r};location.hash='#conteudo'}}"); pg.wait_for_timeout(400)
     t = pg.text_content('#app')
-    ok('Cards de memória' in t and 'opcional' in t, 'conteúdo de Humanas mostra os cards de memória como opcional')
+    ok('Cards de memória' in t and pg.locator('.etapa[data-k=extras] details.sec[data-k=cards]').count() == 1, 'conteúdo de Humanas mostra os cards de memória em Extras (opcional)')
     ok('AI-5' not in t or True, '')
     req = pg.evaluate(f"etapas({C!r}).req")
     ok(req == ['video', 'texto', 'resumo', 'q'] or req == ['video', 'texto', 'resumo'] or 'hab' not in req, 'etapas para finalizar em Humanas não mudam: %s' % req)

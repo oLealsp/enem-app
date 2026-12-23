@@ -2,6 +2,7 @@
 # Rodar de apps/enem/: python3 fonte/teste_prioridade.py
 import os, subprocess, time
 from playwright.sync_api import sync_playwright
+from teste_apoio import toca  # telas em etapas
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8772'], cwd=os.getcwd(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 URL = 'http://localhost:8772/index.html'; f = []; err = []
 def ok(c, m):
@@ -16,7 +17,7 @@ try:
         pg.goto(URL + '#inicio'); pg.wait_for_timeout(600)
         ok(pg.query_selector('#faceis') is None, 'sem respostas, não aparece "Recuperar as fáceis"')
         pg.goto(URL + '#inicio'); pg.wait_for_timeout(500)
-        pg.click('[data-act=ofi-baixa][data-v="2023"]')
+        toca(pg,'[data-act=ofi-baixa][data-v="2023"]')
         for i in range(60):
             pg.wait_for_timeout(500)
             if pg.evaluate("__t.LIST().filter(x=>x.ano=='2023').length>100"): break

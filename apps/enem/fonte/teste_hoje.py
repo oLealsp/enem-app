@@ -1,6 +1,7 @@
 import os,json
 SEED_JS='window.__SEED_TESTE='+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'teste_seed.json'),encoding='utf-8').read()+';'  # dados fictícios
 from playwright.sync_api import sync_playwright
+from teste_apoio import abre  # telas em etapas
 URL='file://'+os.path.abspath('index.html');f=[];err=[]
 def ok(c,m):
     print(('OK   ' if c else 'FALHA ')+m)
@@ -26,7 +27,7 @@ with sync_playwright() as p:
     pg.click('[data-act=lac-ok]');pg.wait_for_timeout(200)
     ok(pg.evaluate('__t.S().lac.filter(l=>l.status!="Resolvida").length')==2,'marcar lacuna como resolvida')
     pg.click('[data-act=bloco][data-v=casa]');ok('25 min' in pg.text_content('#app'),'bloco Em casa = 25 min')
-    pg.goto(URL+'#dados');pg.wait_for_timeout(200);pg.fill('#perfil','Rafa');pg.goto(URL+'#hoje');pg.wait_for_timeout(200)
+    pg.goto(URL+'#dados');pg.wait_for_timeout(200);abre(pg,'#perfil').fill('#perfil','Rafa');pg.goto(URL+'#hoje');pg.wait_for_timeout(200)
     ok('Olá, Rafa' in pg.text_content('#app'),'nome do perfil aparece')
     w=pg.evaluate('[document.documentElement.scrollWidth,innerWidth]');ok(w[0]<=w[1],'sem rolagem horizontal')
     pg.screenshot(path='h_hoje2.png')
