@@ -76,7 +76,7 @@
       revisao: REVISAO_PADRAO.map(r => r.slice()),
       evitar: EVITAR_PADRAO.slice(),
       impulso: { nome: "", dicas: [], ajuda: "" },
-      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [],
+      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [], avisos: avisosPadrao(),
       apagados: {}, atualizado: 0
     };
   }
@@ -381,6 +381,56 @@
   const PIN_ESPERA = DIA_MS;
   const pinLiberado = (pedido, agora) => msOk(pedido) && agora - pedido >= PIN_ESPERA;
 
+  /* ---------- avisos no celular (23/12/2026) ----------
+     Os horários abaixo são genéricos (o repositório é público): os do dono ficam só nos dados dele.
+     O estado guarda só horário, dias, ligado e o hábito ligado ao aviso; nomes e textos ficam aqui. "mais" = minutos depois
+     da hora (refeição: pergunta meia hora depois). O id das refeições é o mesmo da Dieta. */
+  const SEG_SEX = [1, 2, 3, 4, 5], SEG_SAB = [1, 2, 3, 4, 5, 6];
+  const comida = (id, n, h, txts) => ({ id, n, h, dias: SEG_SAB, mais: 30, app: "dieta", some: "algo dessa refeição estiver anotado na Dieta", tit: n, txts });
+  const AVISOS_DEF = [
+    { id: "cama", n: "Arrumar a cama", h: "07:00", dias: SEG_SAB, app: "hub", hab: true, some: "o hábito estiver marcado", tit: "Bom dia. Arruma a cama", txts: ["Primeira vitória do dia, em dois minutos.", "O dia começa arrumado. Marca aqui depois.", "Mais um andar na Obra da semana."] },
+    comida("cafe", "Café da manhã", "07:00", ["Já tomou café? Anota aqui.", "O que teve no café? Leva meio minuto.", "Café tomado? Marca o Comi."]),
+    { id: "estudo", n: "Estudo", h: "08:00", dias: SEG_SEX, app: "enem", some: "você já estudou hoje na Trilha", tit: "Hora do estudo", txts: ["Senta e abre a Trilha. Começar é a parte difícil.", "O ENEM vem primeiro. Um conteúdo já conta.", "Meia hora focada já move a trilha.", "Veja o que vence hoje na Revisão."] },
+    comida("lanche-m", "Lanche da manhã", "10:00", ["Fez o lanche? Anota aqui.", "Lanche da manhã: comeu o quê?"]),
+    { id: "sabado", n: "Sábado livre: o que falta", h: "09:00", dias: [6], app: "hub", itens: [["estudo", "estudo"], ["treino", "treino"]], some: "estudo e treino já estiverem feitos", tit: "Sábado no seu ritmo", txts: ["Escolhe a hora e encaixa.", "O horário é seu."] },
+    comida("almoco", "Almoço", "12:30", ["Já almoçou? Anota o que comeu.", "Almoço feito? Comi ou Troquei, um toque só.", "O que teve no almoço hoje?"]),
+    comida("lanche", "Café da tarde", "15:00", ["Tomou o café da tarde? Anota aqui.", "Café da tarde: comeu o quê?"]),
+    comida("jantar", "Jantar", "19:00", ["Já jantou? Anota aqui.", "O que teve no jantar?", "Jantar anotado, dia quase fechado."]),
+    { id: "treino", n: "Treino", h: "18:00", dias: SEG_SEX, app: "treino", some: "o treino de hoje estiver concluído", tit: "Hora do treino", txts: ["Trinta minutos. Coloca a luva.", "O treino de hoje já está montado.", "Dia ruim também conta: faz o parcial."] },
+    { id: "complementar", n: "Estudo complementar", h: "19:30", dias: SEG_SEX, app: "enem", some: "você fez uma segunda sessão hoje, ou uma à noite", tit: "Estudo complementar", txts: ["Revisão e questões, sem conteúdo novo pesado.", "Fecha os cards que vencem hoje.", "Meia hora e o dia do ENEM está fechado."] },
+    { id: "ingles", n: "Inglês", h: "20:30", dias: SEG_SAB, app: "ingles", some: "a sessão de inglês ou 10 minutos estiverem feitos", tit: "Hora do inglês", txts: ["Meia hora e o dia está fechado.", "Continua de onde parou.", "Time for English. Vamos lá."] },
+    comida("ceia", "Ceia", "22:00", ["Fez a ceia? Anota e fecha o dia.", "Última refeição do dia: comeu o quê?"]),
+    { id: "leitura", n: "Leitura", h: "21:30", dias: [0, 1, 2, 3, 4, 5, 6], app: "hub", hab: true, some: "as folhas estiverem anotadas", tit: "Hora da leitura", txts: ["Dez folhas e cama.", "Larga a tela e pega o livro.", "Onde a história parou?"] }
+  ];
+  const avisosPadrao = () => ({ u: 0, l: AVISOS_DEF.map(a => ({ id: a.id, on: true, h: a.h, dias: a.dias.slice(), hab: "", u: 0 })) });
+  function cleanAvisos(x) {
+    const P = avisosPadrao(), U = x && num(x.u) && x.u > 0 ? x.u : 0; if (!x || typeof x !== "object" || !Array.isArray(x.l)) return P;
+    const l = P.l.map(p => {
+      const a = x.l.find(y => y && y.id === p.id); if (!a) return p;
+      return { id: p.id, on: a.on !== false, h: okHM(a.h) ? a.h : p.h, dias: Array.isArray(a.dias) ? [...new Set(a.dias.filter(d => Number.isInteger(d) && d >= 0 && d < 7))].sort() : p.dias, hab: str(a.hab, 20), u: num(a.u) ? Math.max(0, a.u) : U };
+    });
+    return { u: Math.max(U, ...l.map(a => a.u)), l };
+  }
+  /* junta aviso por aviso: em cada um vale a mudança mais recente. Versão antiga, sem avisos, chega com u = 0 e não apaga nada */
+  function juntaAvisos(a, b) {
+    const x = cleanAvisos(a), y = cleanAvisos(b);
+    return { u: Math.max(x.u, y.u), l: x.l.map((p, i) => (y.l[i].u > p.u ? y.l[i] : p)) };
+  }
+  /* importar ou restaurar: os horários do arquivo valem como mudança de agora, para o servidor e a sincronização aceitarem;
+     arquivo de antes dos avisos mantém os atuais */
+  function trocaAvisos(novo, atual, agora) {
+    const n = cleanAvisos(novo); if (!n.u) return cleanAvisos(atual);
+    return { u: agora, l: n.l.map(a => Object.assign({}, a, { u: agora })) };
+  }
+  const diasTxt = ds => { const k = ds.slice().sort().join(""); return { "": "nenhum dia", "0123456": "todo dia", "123456": "seg a sáb", "12345": "seg a sex", "06": "fim de semana" }[k] || ds.slice().sort().map(d => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d]).join(", "); };
+  /* o que vai para o servidor: só os ligados, com horário em minutos do dia e o endereço de cada app */
+  function pacoteAvisos(av, base) {
+    return cleanAvisos(av).l.filter(a => a.on && a.dias.length).map(a => {
+      const d = AVISOS_DEF.find(x => x.id === a.id);
+      return { id: a.id, m: Math.min(1439, hm2m(a.h) + (d.mais || 0)), dias: a.dias, tit: d.tit, txts: d.txts, itens: d.itens || [], url: new URL("../" + d.app + "/" + (d.hab ? "#rotina" : ""), base).href };
+    });
+  }
+
   function clean(src) {
     const D = padrao();
     if (src && typeof src === "object" && src.dados && typeof src.dados === "object") src = src.dados;
@@ -408,6 +458,7 @@
     const ct = arr(src.contagens, 200); o.contagens = ct ? ct.map(cleanContagem).filter(Boolean) : [];
     const dt = arr(src.destino, 50); o.destino = dt ? dt.map(cleanDestino).filter(Boolean) : [];
     const sm = arr(src.semanas, 500); o.semanas = sm ? juntaSemanas(sm.map(cleanSemana).filter(Boolean), []) : [];
+    o.avisos = cleanAvisos(src.avisos);
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
     /* app novo (Diário, 10/12/2026; Dieta, 20/12/2026) aparece uma vez para quem já tinha o ATLAS */
@@ -529,6 +580,7 @@
     ["restarts", "resets", "refocos"].forEach(k => { o[k] = juntarDatas(a[k], b[k]); });
     /* revisões de domingo: pela semana, vale a mais recente */
     o.semanas = juntaSemanas(a.semanas, b.semanas);
+    o.avisos = juntaAvisos(novo.avisos, velho.avisos);
     /* só uma principal: vale a do aparelho que mudou por último */
     const pNovo = (novo.contagens || []).find(c => c.p);
     if (pNovo) o.contagens.forEach(c => { if (c.id !== pNovo.id) c.p = false; });
@@ -556,6 +608,7 @@
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
+    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos,
     decidirSync, mesclar, juntarDatas,
     cleanContagem, faltaPara, ordemContagens, caminhoContagem,
     andarDia, alvoSemana, placarSemana, semanasAntes, semanaParaRevisar, cleanSemana, juntaSemanas, ajusteAtual
