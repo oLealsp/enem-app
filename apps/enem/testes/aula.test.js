@@ -6,6 +6,7 @@ const AULAS = require("../fonte/dados/aulas.json");
 const VID = require("../fonte/dados/videos.json");
 const TRILHA = require("../fonte/dados/trilha-ordem.json");
 const CONT = Object.assign({}, ...["CH", "CN", "LC", "MT"].map(a => require(`../fonte/dados/conteudos-${a}.json`)));
+const BASICA = new Set(TRILHA.areas["Matemática"]["Matemática básica"].map(x => x[0])); // só aqui o texto-base não existe
 const EXISTE = new Set(Object.values(TRILHA.areas).flatMap(a => Object.values(a).flat().map(x => x[0])));
 
 const blocos = Object.entries(AULAS).flatMap(([c, a]) => a.partes.flatMap((p, i) => p.b.map((b, j) => ({ c, b, o: `${c}, parte ${i + 1}, bloco ${j + 1} (${b[0]})` }))));
@@ -16,7 +17,7 @@ const cor = /^#[0-9A-Fa-f]{6}$/;
 
 test("aulas: conteúdo existe e tem texto-base (o resumo), título, tempo e partes com nome", () => {
   assert.ok(Object.keys(AULAS).length >= 1);
-  for (const [c, a] of Object.entries(AULAS)) { assert.ok(EXISTE.has(c) && CONT[c] && CONT[c].texto, c); assert.ok(a.t && a.min > 0 && a.partes.length > 1, c); for (const p of a.partes) assert.ok(p.n && p.b.length, c); }
+  for (const [c, a] of Object.entries(AULAS)) { assert.ok(EXISTE.has(c) && (BASICA.has(c) || CONT[c] && CONT[c].texto), c); assert.ok(a.t && a.min > 0 && a.partes.length > 1, c); for (const p of a.partes) assert.ok(p.n && p.b.length, c); }
 });
 
 test("aulas: só tipos de bloco conhecidos, e nenhum bloco sai vazio", () => {

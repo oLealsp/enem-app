@@ -5,11 +5,13 @@ const path = require("path");
 const { servidor, relatorio } = require(path.join(__dirname, "../../../shared/testes/apoio-navegador.js"));
 const HAB = require("./dados/habilidades.json"), VID = require("./dados/videos.json"), ORDEM = require("./dados/trilha-ordem.json").areas, AULAS = require("./dados/aulas.json");
 const TODOS = Object.values(ORDEM).flatMap(d => Object.values(d)).flat().map(x => x[0]);
+// matérias de treino: com aula completa, ela vem antes do treino (a mais, sem contar para finalizar); Matemática básica não tem texto-base
+const BASICA = ORDEM["Matemática"]["Matemática básica"].map(x => x[0]), TREINO = Object.values(ORDEM["Matemática"]).flat().map(x => x[0]), COM_AULA = TREINO.filter(c => AULAS[c]);
 const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de teste, escrito só para passar do mínimo de letras. ".repeat(4);
 
 (async () => {
   const { srv, base } = await servidor(), U = base + "apps/enem/", b = await chromium.launch();
-  const vigia = setTimeout(() => { console.log("FALHA passou de 1 minuto"); process.exit(1); }, 60000);
+  const vigia = setTimeout(() => { console.log("FALHA passou de 2 minutos"); process.exit(1); }, 120000);
   const abreApp = async hash => {   // cada contexto é um aparelho novo, sem nenhum dado
     const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: "block", acceptDownloads: true });
     await ctx.route(/youtube|github|google/, r => r.abort()); await ctx.addInitScript(() => { try { localStorage.setItem("quem", "adm"); } catch (e) {} });
@@ -29,19 +31,22 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
 
   /* ---------- 1. os 129 conteúdos desenham, com uma etapa só aberta, e cabem em 360 px ---------- */
   await vai(p, "#conteudo", { trSel: TODOS[0] });
-  const g = await p.evaluate(cs => { const S = __t.S(), o = { uma: [], larg: [], num: [], junk: [], perdeu: [], li: [] }, area = document.querySelector("#app"), cabe = () => document.documentElement.scrollWidth <= innerWidth;
-    for (const c of cs) { S.mapa = {}; S.trSel = c; ABRE = {}; render(); const e = etapas(c), es = [...area.querySelectorAll(".etapa[data-k]")], ab = es.filter(d => d.open);
-      if (ab.length !== 1 || ab[0].dataset.k !== e.prox || !ab[0].classList.contains("vez")) o.uma.push(c); if (!cabe()) o.larg.push(c + " (fechado)");
-      const ks = es.map(d => d.dataset.k).filter(k => k !== "antes" && k !== "extras"), ns = e.req.map(k => area.querySelector(`.etapa[data-k=${k}] .tr-num`).textContent); if (ks.join() !== e.req.concat("fim").join() || ns.join() !== e.req.map((_, i) => i + 1).join()) o.num.push(c);
+  const g = await p.evaluate(([cs, treino, comAula]) => { const S = __t.S(), o = { uma: [], larg: [], num: [], junk: [], perdeu: [], li: [], ext: [] }, area = document.querySelector("#app"), cabe = () => document.documentElement.scrollWidth <= innerWidth;
+    for (const c of cs) { S.mapa = {}; S.trSel = c; ABRE = {}; render(); const e = etapas(c), es = [...area.querySelectorAll(".etapa[data-k]")], ab = es.filter(d => d.open), antes = comAula.includes(c) ? ["texto"] : [];   // antes: a aula antes do treino
+      if (ab.length !== 1 || ab[0].dataset.k !== (antes[0] || e.prox) || !ab[0].classList.contains("vez")) o.uma.push(c); if (!cabe()) o.larg.push(c + " (fechado)");
+      const ks = es.map(d => d.dataset.k).filter(k => k !== "antes" && k !== "extras"), ns = e.req.map(k => area.querySelector(`.etapa[data-k=${k}] .tr-num`).textContent); if (ks.join() !== antes.concat(e.req, "fim").join() || ns.join() !== e.req.map((_, i) => i + 1).join()) o.num.push(c);
+      if (treino.includes(c)) { const x = area.querySelector(".etapa[data-k=extras] details[data-k=apoio]"), tx = area.querySelector(".etapa[data-k=texto]"), q = s => x.querySelectorAll(s).length, n = antes.length;   // cada material num lugar só
+        if (e.req.includes("texto") || !x || x.querySelector("summary").textContent !== (n ? "Vídeo e resumo" : "Texto, vídeo e resumo") || q(".etapa.op") !== 3 - n || q("[data-act=et][data-v=texto]") !== 1 - n || !q("#rs-t") || area.querySelectorAll("[data-act=et][data-v=texto]").length !== 1 || n && !(tx.querySelector(".tr-num").textContent === "•" && /^Antes do treino · \d+ partes · cerca de \d+ min$/.test(tx.querySelector(".tr-sub").textContent) && /^Fazer a aula$/.test(tx.querySelector(".et-t").textContent))) o.ext.push(c); }
       if (/undefined|NaN|\[object|\*\*|\[\[/.test(area.textContent)) o.junk.push(c);
       area.querySelectorAll("details").forEach(d => { d.open = true; }); if (!cabe()) o.larg.push(c + " (tudo aberto)");
       // o que a etapa da vez pede para tocar: "Já li" leva para a seguinte, visível
       if (e.req.includes("texto")) { for (const k of e.req) { if (k === "texto") break; (mexe(c).etapas ??= {})[k] = true; } ABRE = {}; render(); const bt = area.querySelector(".etapa.vez [data-act=et][data-v=texto]"); bt.scrollIntoView({ block: "center" }); bt.click();
         const v = area.querySelector(".etapa.vez"), s = v.querySelector("summary"), r = s.getBoundingClientRect(), x = document.elementFromPoint(180, r.top + r.height / 2), ab2 = [...area.querySelectorAll(".etapa[data-k][open]")]; if (ab2.length !== 1 || ab2[0] !== v || v.dataset.k === "texto" || r.top < 0 || !s.contains(x)) o.li.push(c); } }
-    S.mapa = {}; ABRE = {}; return o; }, TODOS);
+    S.mapa = {}; ABRE = {}; return o; }, [TODOS, TREINO, COM_AULA]);
   ok(TODOS.length + " conteúdos: ao entrar, só a etapa da vez aberta " + g.uma, TODOS.length === 129 && !g.uma.length); ok("etapas numeradas na ordem da matéria, com Finalizar no fim " + g.num, !g.num.length);
+  ok(`Matemática: nas ${COM_AULA.length} com aula ela vem antes do treino e sai dos Extras; nas outras ${TREINO.length - COM_AULA.length} o texto segue nos Extras ` + g.ext, COM_AULA.length > 0 && !g.ext.length);
   ok("nenhum texto quebrado na tela " + g.junk, !g.junk.length); ok("cabem em 360 px, fechados e com tudo aberto " + g.larg, !g.larg.length); ok("em todos, Já li fecha o texto e abre a próxima, visível " + g.li, !g.li.length);
-  const comTexto = TODOS.filter(c => !ORDEM["Matemática"]["Matemática básica"].some(x => x[0] === c));   // Matemática básica é só treino
+  const comTexto = TODOS.filter(c => !BASICA.includes(c));   // Matemática básica é só treino
   const txt = await p.evaluate(cs => { const o = []; for (const c of cs) { const d = document.createElement("div"); d.innerHTML = txtPartes(c); const t = [...d.querySelectorAll(".txt-c > details")]; if (d.querySelector(".txt-c").textContent.length < 800 || t.some(x => !x.querySelector("summary").textContent.trim() || x.textContent.trim() === x.querySelector("summary").textContent.trim())) o.push(c); } return o; }, comTexto);
   ok(comTexto.length + " com texto-base: toda parte tem título e conteúdo " + txt, !txt.length);
 
@@ -102,13 +107,13 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   for (let i = 2; i; i--) { await p.click("[data-act=foto-rm] >> nth=0"); await p.click("[data-act=foto-rm] >> nth=0"); await nf(i - 1); } await w(p); ok("sem fotos, o Resumo volta a ser a etapa da vez", await abertas(p) === "resumo" && /vez/.test(await p.getAttribute(et("resumo"), "class")));
 
   /* ---------- 3c. aula completa ---------- */
-  await vai(p, "#conteudo", { mapa: {} }); const au = await p.evaluate(async AULAS => { const S = __t.S(), o = [], A = document.querySelector("#app");   // todas as aulas, parte por parte, com tudo aberto
-    for (const c in AULAS) { S.mapa = {}; S.trSel = c; ABRE = {}; location.hash = "#conteudo"; render(); const bt = A.querySelector("[data-act=aula]"); if (!bt || bt.textContent !== "Começar a aula" || !A.querySelector("details[data-k=rsm] .txt-c")) { o.push(c + ": entrada"); continue; }
-      S.mapa[c] = { status: "Em estudo", etapas: {}, aula: { p: 0 } }; location.hash = "#aula"; await new Promise(r => setTimeout(r, 30));
+  await vai(p, "#conteudo", { mapa: {} }); const au = await p.evaluate(async ([AULAS, BASICA]) => { const S = __t.S(), o = [], A = document.querySelector("#app");   // todas as aulas, parte por parte, com tudo aberto
+    for (const c in AULAS) { S.mapa = {}; S.trSel = c; ABRE = {}; location.hash = "#conteudo"; render(); const bt = A.querySelector("[data-act=aula]"); if (!bt || bt.textContent !== "Começar a aula" || !!A.querySelector("details[data-k=rsm] .txt-c") === BASICA.includes(c) || BASICA.includes(c) && A.querySelector("details[data-k=rsm]")) { o.push(c + ": entrada"); continue; }
+      S.mapa[c] = { status: "Em estudo", etapas: {}, aula: { p: 0 } }; location.hash = "#aula"; for (let k = 0; k < 300 && !(location.hash === "#aula" && A.querySelector(".au")); k++) await new Promise(r => setTimeout(r, 10)); if (!A.querySelector(".au")) { o.push(c + ": não abriu"); continue; }
       for (let i = 0; i < AULAS[c].partes.length; i++) { S.mapa[c].aula.p = i; render(); A.querySelectorAll("[data-act=au-abre]").forEach((_, k) => { A.querySelectorAll("[data-act=au-abre]")[k].click(); }); const n = A.querySelectorAll("[data-act=au-esc]").length; if (A.querySelector("[data-act=au-alt]")) A.querySelector("[data-act=au-alt]").click();
         for (let k = 0; k < Math.max(n, 1); k++) { if (n) A.querySelectorAll("[data-act=au-esc]")[k].click(); if (document.documentElement.scrollWidth > innerWidth) o.push(`${c}, parte ${i + 1}: largura`); }
         if (!new RegExp(`Parte ${i + 1} de ${AULAS[c].partes.length}`).test(A.textContent) || /undefined|NaN|\[object|\*\*|\[\[/.test(A.textContent)) o.push(`${c}, parte ${i + 1}: texto`); } }
-    S.mapa = {}; return o; }, AULAS); ok(Object.keys(AULAS).length + " aulas: todas as partes abrem e cabem em 360 px " + au, !au.length);
+    S.mapa = {}; return o; }, [AULAS, BASICA]); ok(Object.keys(AULAS).length + " aulas: todas as partes abrem e cabem em 360 px " + au, !au.length);
   const esc = a => a.partes.map((x, i) => x.b.some(y => y[0] === "escolha") ? i : -1).filter(i => i >= 0), AU = Object.keys(AULAS).sort((x, y) => esc(AULAS[y]).length - esc(AULAS[x]).length)[0], JA = JSON.stringify(AU), NP = AULAS[AU].partes.length, [e1, e2] = esc(AULAS[AU]);   // a aula com mais blocos de escolha
   const px0 = await p.evaluate(c => etapas(c).req, AU), antesT = Object.fromEntries(px0.slice(0, px0.indexOf("texto")).map(k => [k, true]));
   await conteudo(p, AU, { status: "Em estudo", etapas: antesT }); ok("com aula: a etapa da vez é Fazer a aula, com o resumo fechado", await abertas(p) === "texto" && /Fazer a aula/.test(await p.textContent(et("texto"))) && !(await aberto(p, "details[data-k=rsm]")));
@@ -123,6 +128,43 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   await conteudo(p, AU, { status: "Em estudo", etapas: Object.assign({ texto: true }, antesT) }); ok("texto lido antes de existir aula: a etapa continua feita", await abertas(p) === prox && /feita/.test(await p.getAttribute(et("texto"), "class")));
   await titulo(p, "texto"); ok("e a aula fica à mão, para rever", /Rever a aula/.test(await p.textContent("[data-act=aula]")) && await p.locator("[data-act=aula]").isVisible()); await p.click("[data-act=aula]"); await w(p); await p.click(".au-pe .pri"); await w(p); await p.click("[data-act=au-sair]"); await w(p); ok("abrir a aula e sair no meio não desfaz a etapa", await S(p, `S.mapa[${JA}].etapas.texto===true&&S.mapa[${JA}].aula.p===1`) && /feita/.test(await p.getAttribute(et("texto"), "class")));
   await conteudo(p, AU, { status: "Estudado", fim: "2099-01-01", etapas: { texto: true, video: true }, resumo: LONGO }); ok("finalizado antes de existir aula continua finalizado", await abertas(p) === "" && /Finalizado em/.test(await p.textContent(et("fim"))) && await S(p, `S.mapa[${JA}].status==='Estudado'`));
+
+  /* ---------- 3d. Matemática com aula completa: a aula abre antes do treino, sem contar para finalizar ---------- */
+  const dominado = { reg: [{ ts: 1796000000000, d: "2026-12-01", t: "d", n: 10, ok: 10 }] }, todos = (c, n) => Object.fromEntries(HAB[c].slice(0, n).map((_, i) => [i, dominado])), copia = x => JSON.parse(JSON.stringify(x));
+  const TA = COM_AULA.find(c => !BASICA.includes(c)), TB = COM_AULA.find(c => BASICA.includes(c));
+  const guardaTudo = async () => { await p.evaluate(() => __t.flush()); await w(p, 200); };
+  if (!TA || !TB) ok("há aula de Matemática e de Matemática básica para testar", false);
+  else for (const c of [TA, TB]) { const m = `S.mapa[${JSON.stringify(c)}]`, n = AULAS[c].partes.length, req = await p.evaluate(c => etapas(c).req, c), o = c + ": ", falta = () => p.textContent(et("fim") + " > summary .tr-sub"), cab = () => p.textContent(".cab > p");
+    // questões do ENEM já feitas (fictício): só o treino fica faltando
+    const comQ = sim => p.evaluate(([c, sim]) => { const S = __t.S(); S.tent = sim ? questoesDe(c).map((x, i) => ({ q: x.id, a: "A", ok: true, c: "confiante", ts: 1796000000000 + i })) : []; UC = null; }, [c, sim]), base = q => Object.assign({ status: "Em estudo", etapas: {} }, q && { etapas: { qfora: true } });
+    ok(o + "o que conta para finalizar segue sem a aula (" + req + ")", req[0] === "hab" && !req.includes("texto") && req.length === (BASICA.includes(c) ? 1 : 2));
+    await conteudo(p, c); ok(o + "conteúdo novo abre na aula", await abertas(p) === "texto" && /vez/.test(await p.getAttribute(et("texto"), "class")) && await cab() === `Não iniciado · 0 de ${req.length} ${req.length === 1 ? "etapa" : "etapas"}`);
+    // parar no meio e voltar
+    await p.click(et("texto") + " [data-act=aula]"); await p.click(".au-pe .pri"); await w(p); await p.click(".au-pe .pri"); await w(p); await guardaTudo(); await p.reload(); await pronto(p); await p.waitForSelector("#app .au");
+    ok(o + "recarregou no meio da aula: volta na parte 3", p.url().endsWith("#aula") && (await p.textContent(".qbar")).includes(`Parte 3 de ${n}`) && await S(p, m + ".aula.p===2&&" + m + ".aula.mx===2"));
+    await p.click("[data-act=au-sair]"); await w(p); await guardaTudo(); await p.reload(); await pronto(p); ok(o + "saiu no meio e recarregou: a aula segue na vez, com Continuar na parte 3", await abertas(p) === "texto" && await p.textContent("[data-act=aula]") === `Continuar na parte 3 de ${n}` && !(await S(p, m + ".etapas&&" + m + ".etapas.texto")));
+    await p.click("[data-act=aula]"); await w(p); ok(o + "e o botão abre na parte 3", (await p.textContent(".qbar")).includes(`Parte 3 de ${n}`));
+    // terminar
+    await p.click(`.au-nav [data-act=au-ir][data-v="${n - 1}"]`); await p.click("[data-act=au-fim]"); await w(p, 120);
+    ok(o + "Terminei a aula leva ao treino, à vista, com a aula ✓", p.url().endsWith("#conteudo") && await abertas(p) === "hab" && await naTela(p, "hab") && await p.textContent(et("texto") + " .tr-num") === "✓" && await S(p, m + ".etapas.texto===true"));
+    ok(o + "a aula feita não conta para finalizar", (await cab()).startsWith("Em estudo · 0 de " + req.length) && await p.locator("[data-act=cont-fim]").isDisabled() && /^Falta: dominar os itens/.test(await falta()) && !/texto/.test(await falta()));
+    await titulo(p, "texto"); await p.click(et("texto") + " [data-act=et]"); await w(p); ok(o + "tocar em Feita desmarca, e a aula volta a ser a da vez", await abertas(p) === "texto" && await S(p, m + ".etapas.texto===false")); await p.click(et("texto") + " [data-act=et]"); await w(p); ok(o + "Já fiz leva ao treino", await abertas(p) === "hab" && await S(p, m + ".etapas.texto===true"));
+    // um item dominado, sem a aula: quem já estava no treino segue no treino
+    await conteudo(p, c, Object.assign(base(), { hab: todos(c, 1) })); ok(o + "com um item dominado e sem a aula, a vez é o treino", await p.evaluate(c => etapas(c).habDom, c) === 1 && await abertas(p) === "hab" && !/feita|vez/.test(await p.getAttribute(et("texto"), "class")));
+    await titulo(p, "texto"); ok(o + "e a aula continua à mão", await p.locator("[data-act=aula]").isVisible() && await p.textContent("[data-act=aula]") === "Começar a aula"); await p.click("[data-act=aula]"); await p.waitForSelector("#app .au"); await p.click("[data-act=au-sair]"); await w(p); ok(o + "abrir e sair dela não mexe no treino", await S(p, `JSON.stringify(${m}.hab)`) === JSON.stringify(todos(c, 1)));
+    // finalizar depende só das etapas que contam
+    await comQ(true); await conteudo(p, c, Object.assign(base(true), { hab: todos(c, HAB[c].length - 1) })); ok(o + "faltando um item, Finalizar segue desligada", await abertas(p) === "hab" && await p.locator("[data-act=cont-fim]").isDisabled() && await falta() === "Falta: dominar os itens");
+    if (req.includes("q")) { await comQ(false); await conteudo(p, c, Object.assign(base(), { etapas: { texto: true }, hab: todos(c) })); ok(o + "aula e treino feitos, sem as questões: Finalizar desligada", await abertas(p) === "q" && await p.locator("[data-act=cont-fim]").isDisabled() && await falta() === "Falta: questões"); await comQ(true); }
+    await conteudo(p, c, Object.assign(base(true), { hab: todos(c) })); ok(o + "tudo que conta feito, sem a aula: Finalizar liberada", await abertas(p) === "fim" && await p.locator("[data-act=cont-fim]").isEnabled() && await falta() === "Tudo pronto");
+    await p.click("[data-act=cont-fim]"); await w(p); ok(o + "e finaliza, sem marcar a aula como feita", await S(p, `${m}.status==='Estudado'&&!!${m}.fim&&!${m}.etapas.texto`) && await abertas(p) === "" && /Finalizado em/.test(await falta())); await comQ(false);
+    // finalizado antes de a aula existir (com e sem registro do treino)
+    for (const [nome, velho] of [["finalizado antigo", { status: "Estudado", fim: "2099-01-01", etapas: { video: true }, resumo: LONGO }], ["em revisão", { status: "Em revisão", fim: "2099-01-01", revs: 1, revEm: "2099-01-02", etapas: {}, hab: todos(c) }], ["consolidado", { status: "Consolidado", fim: "2099-01-01", revs: 3, etapas: {}, hab: todos(c) }]]) {
+      await conteudo(p, c, copia(velho)); ok(`${o}${nome}, sem a aula: continua como estava, com Finalizar feita`, await abertas(p) === "" && /feita/.test(await p.getAttribute(et("fim"), "class")) && /Finalizado em/.test(await falta()) && await S(p, `JSON.stringify(${m})`) === JSON.stringify(velho)); }
+    await titulo(p, "texto"); await p.click("[data-act=aula]"); await p.waitForSelector("#app .au"); await p.click(`.au-nav [data-act=au-ir][data-v="${n - 1}"]`); await p.click("[data-act=au-fim]"); await w(p); ok(o + "fazer a aula depois de consolidado não muda o status nem o treino", await S(p, `${m}.status==='Consolidado'&&${m}.revs===3&&${m}.etapas.texto===true&&JSON.stringify(${m}.hab)`) === JSON.stringify(todos(c)) && /Finalizado em/.test(await falta()) && await p.textContent("[data-act=aula]") === "Rever a aula"); }
+  // a aula não abriu: só promete o resumo onde ele existe
+  await p.context().route("**/aulas/*.js*", r => r.abort());
+  for (const c of [TA, TB]) { await p.evaluate(c => { delete window.AULA_DADOS[c]; }, c); await conteudo(p, c); await p.click("[data-act=aula]"); await p.waitForSelector("[data-act=au-tenta]"); const t = await p.textContent("#app .card[role=status]"); ok(`${c}: a aula não abriu, ${BASICA.includes(c) ? "sem falar em resumo" : "e o aviso lembra do resumo"}`, /A aula não abriu/.test(t) && /O seu ponto está guardado/.test(t) && /resumo/.test(t) === !BASICA.includes(c)); }
+  await p.context().unroute("**/aulas/*.js*"); await p.click("[data-act=au-tenta]"); ok("internet de volta: Tentar de novo abre a aula", await p.waitForSelector("#app .au").then(() => true, () => false));
 
   /* ---------- 4. finalizar, finalizado e revisão vencida ---------- */
   const pronta = { status: "Em estudo", etapas: { video: true, texto: true }, resumo: LONGO };

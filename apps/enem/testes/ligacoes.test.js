@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const G = require("../ligacoes.js");
+const { doIndex, indice } = require("./apoio-aulas.js");
 const D = require("../fonte/dados/ligacoes.json");
 const HAB = require("../fonte/dados/habilidades.json");
 const TRILHA = require("../fonte/dados/trilha-ordem.json");
@@ -96,10 +97,9 @@ test("lembrete com conteúdo para todos os 129 conteúdos (senão a janela abre 
 });
 
 test("o index.html publicado foi montado com o ligacoes.json, o aulas.json e o videos.json atuais", () => {
-  const h = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8"), linha = i => h.slice(i, h.indexOf("\n", i));
-  const m = linha(h.indexOf("const LIGA=")).match(/^const LIGA=(\{.*\}),AULAS=(\{.*\});$/);
+  const h = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8"), m = doIndex();
   assert.ok(m, "marcadores LIGA e AULAS");
-  assert.deepEqual(JSON.parse(m[1]), D); assert.deepEqual(JSON.parse(m[2]), require("../fonte/dados/aulas.json"));
+  assert.deepEqual(m.liga, D); assert.deepEqual(m.aulas, indice(require("../fonte/dados/aulas.json")));   // o texto de cada aula é conferido em aulas-arquivos.test.js
   const V = require("../fonte/dados/videos.json");
   for (const c of Object.keys(V)) for (const k of Object.keys(V[c])) assert.ok(h.includes(`"${V[c][k][0][0]}"`), `${c}: ${k}`);
 });
