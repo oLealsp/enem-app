@@ -1,5 +1,5 @@
 // Modo offline da Dieta: busca na rede primeiro e guarda uma cópia; sem internet, usa a cópia. Só mexe no cache dele.
-const V='atlas-dieta-v4',ARQ=['./','index.html','logica.js','alimentos.js','../../shared/seguranca.js','../../shared/sync.js','../../shared/movimento.js','../../shared/movimento.css','../../shared/gravura.css','../../shared/fontes.css','../../shared/fontes/fraunces.woff2','../../shared/fontes/fraunces-italico.woff2','../../shared/fontes/figtree.woff2','../../shared/fontes/figtree-italico.woff2'];
+const V='atlas-dieta-v5',ARQ=['./','index.html','logica.js','alimentos.js','../../shared/seguranca.js','../../shared/sync.js','../../shared/avisos.js','../../shared/movimento.js','../../shared/movimento.css','../../shared/gravura.css','../../shared/fontes.css','../../shared/fontes/fraunces.woff2','../../shared/fontes/fraunces-italico.woff2','../../shared/fontes/figtree.woff2','../../shared/fontes/figtree-italico.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('atlas-dieta-')&&x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{

@@ -19,3 +19,23 @@ test("cartão do estudo: minutos, questões, acerto, conteúdos finalizados e se
   const v = R.resumoCartao({ tent: [{ q: "a", d: "2026-12-05", ok: false }] }, "2026-12-05", "dia");
   assert.deepEqual(v.destaque, { v: "1", u: "questão" }); assert.equal(v.barras.titulo, "Questões na semana"); assert.equal(v.stats[1].v, "0%");
 });
+
+test("blocosDia: junta sessões e questões com menos de 1 hora entre elas; 1 hora ou mais abre outro bloco", () => {
+  const D = "2026-12-23", t = (h, m) => new Date(2026, 11, 23, h, m || 0).getTime(), q = (h, m, d) => ({ q: "a", d: d || D, ts: t(h, m), ok: true });
+  const b = (estudo, tent) => R.blocosDia({ estudo, tent }, D);
+  assert.deepEqual(R.blocosDia({}, D), [], "estado vazio"); assert.deepEqual(b([], []), []);
+  assert.deepEqual(b([{ data: D, min: 40, ts: t(8, 20), ini: t(7, 30), fim: t(8, 15) }]), [[t(7, 30), t(8, 15)]], "usa início e fim quando existem");
+  assert.deepEqual(b([{ data: D, min: 40, ts: t(8, 20) }]), [[t(7, 40), t(8, 20)]], "sem início e fim, conta os minutos para trás");
+  assert.deepEqual(b([{ data: D, min: 30, ts: t(8) }], [q(8, 59), q(9, 30)]), [[t(7, 30), t(9, 30)]], "encadeia as questões");
+  assert.deepEqual(b([{ data: D, min: 30, ts: t(8) }], [q(9)]), [[t(7, 30), t(8)], [t(9), t(9)]], "1 hora exata separa");
+  assert.deepEqual(b([{ data: D, min: 30, ts: t(21, 30) }, { data: D, min: 30, ts: t(8) }]), [[t(7, 30), t(8)], [t(21), t(21, 30)]], "fora de ordem");
+  assert.deepEqual(b([{ data: D, min: 120, ts: t(10) }], [q(8, 30)]), [[t(8), t(10)]], "questão dentro da sessão não encurta o bloco");
+});
+
+test("blocosDia: ignora outro dia, sessão sem hora (formato antigo) e sem minutos, e não muda o estado", () => {
+  const D = "2026-12-23", ts = new Date(2026, 11, 23, 8).getTime();
+  const S = { estudo: [{ data: "2026-12-22", min: 30, ts }, { data: D, min: 30 }, { data: D, min: 0, ts }, { data: D, ts }], tent: [{ q: "a", d: "2026-12-22", ts, ok: true }, { q: "b", d: D, ok: true }] }, antes = JSON.stringify(S);
+  assert.deepEqual(R.blocosDia(S, D), []); assert.equal(JSON.stringify(S), antes);
+  const u = { estudo: [], tent: [{ d: D, ts }, { d: D, ts: ts + 60000 }] }, antesU = JSON.stringify(u);
+  assert.deepEqual(R.blocosDia(u, D), [[ts, ts + 60000]]); assert.equal(JSON.stringify(u), antesU);
+});

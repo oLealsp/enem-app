@@ -434,6 +434,7 @@ body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(sa
 <main id="app"></main>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="../../shared/movimento.js"></script>
+<script src="../../shared/avisos.js"></script>
 <script src="../../shared/cartao.js"></script>
 <script src="resumo-logica.js"></script>
 <script src="exercicios-logica.js"></script>
@@ -602,7 +603,7 @@ let tS=null,tQ=null;
    O hub só lê; nada do progresso muda aqui. */
 function resumoAtlas(){
   try{
-    const t=arvore(),r={v:1,em:Date.now(),sims:(S.sims||[]).length,areas:{},disc:{}};
+    const t=arvore(),r={v:1,em:Date.now(),sims:(S.sims||[]).length,areas:{},disc:{},hoje:{d:hoje(),b:ResumoTrilha.blocosDia(S,hoje())}};
     const conta=(cs,tt)=>({cf:cs.filter(c=>FIN.includes(stOf(c))).length,ct:cs.length,q:tt.length,ok:tt.filter(x=>x.ok).length,nota:(profic(tt)||{}).nota||null});
     const tents=S.tent.filter(x=>IDX.has(x.q));
     for(const a of Object.keys(AREAS)){
@@ -615,7 +616,7 @@ function resumoAtlas(){
 }
 const save=()=>{clearTimeout(tS);tS=setTimeout(()=>{idb.put('estado',S);resumoAtlas()},250);agendaSync()};
 const saveSes=()=>{clearTimeout(tQ);tQ=null;idb.put('ses',ses)};
-const flush=()=>{if(tS){clearTimeout(tS);tS=null;idb.put('estado',S)}if(tQ){clearTimeout(tQ);tQ=null;idb.put('ses',ses)}};
+const flush=()=>{const r=!!tS;if(tS){clearTimeout(tS);tS=null;idb.put('estado',S)}if(tQ){clearTimeout(tQ);tQ=null;idb.put('ses',ses)}if(r)resumoAtlas()};
 const endSes=()=>{ses=null;clearTimeout(tQ);tQ=null;idb.put('ses',null)};
 const pedirPersist=async()=>{if(pedido)return;pedido=true;try{if(navigator.storage&&navigator.storage.persist)persist=await navigator.storage.persist()}catch(e){}};
 

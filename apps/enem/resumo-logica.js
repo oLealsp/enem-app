@@ -47,6 +47,16 @@
       selos: [extra.minimoOk ? "Mínimo cumprido" : "", n.pct != null && n.q >= 5 && n.pct >= 70 ? "Acerto de " + n.pct + "%" : ""], barras };
   }
 
-  const R = { numeros, diasSeguidos, resumoCartao };
+  /* Blocos de estudo de um dia, [[início, fim]] em ms: sessões e questões com menos de 1 hora entre elas são o mesmo bloco.
+     O ATLAS usa para saber se o estudo e o complementar já foram feitos (avisos). */
+  function blocosDia(S, dia) {
+    const v = (S.estudo || []).filter(e => e.data === dia && e.ts > 0 && (e.min || 0) > 0).map(e => [e.ini > 0 ? e.ini : e.ts - e.min * 60000, e.fim > 0 ? e.fim : e.ts])
+      .concat((S.tent || []).filter(t => t.d === dia && t.ts > 0).map(t => [t.ts, t.ts])).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    v.forEach(x => { const u = out[out.length - 1]; if (u && x[0] - u[1] < 3600000) u[1] = Math.max(u[1], x[1]); else out.push([x[0], x[1]]); });
+    return out;
+  }
+
+  const R = { blocosDia, numeros, diasSeguidos, resumoCartao };
   if (typeof module !== "undefined" && module.exports) module.exports = R; else raiz.ResumoTrilha = R;
 })(typeof window !== "undefined" ? window : this);
