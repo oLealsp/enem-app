@@ -260,6 +260,14 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--
 .bar .btn.lime{min-height:36px}
 .bar .ibtn{width:44px;height:44px}
 .ajh{margin-top:6px}
+.avl{display:flex;flex-direction:column}
+.av{border-bottom:1px solid var(--line)} .av summary,.avd summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.av summary::-webkit-details-marker,.avd summary::-webkit-details-marker{display:none}
+.avd summary::after{content:"+";font-size:20px;color:var(--muted)} .avd[open] summary::after{content:"–"}
+.av.off b,.av.off .avr{opacity:.5} .avr{display:block}
+.avt{min-width:44px;min-height:44px;display:grid;place-items:center} .avt input{width:22px;height:22px;accent-color:var(--brand)}
+.avc{display:flex;flex-direction:column;gap:10px;padding:4px 0 14px}
+.avp{margin:4px 0 8px;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){.breath{transition:none!important}}
 /* ===== Atlas · Gravura: carvão quente, Fraunces nos títulos, Figtree no texto, gravura marfim sobre verde ===== */
 :root,:root:not([data-theme=light]){color-scheme:dark;
@@ -501,6 +509,7 @@ nav .gap{display:block}
 
 <script src="logica.js"></script>
 <script src="../../shared/sync.js"></script>
+<script src="../../shared/avisos.js"></script>
 <script src="../../shared/seguranca.js"></script>
 <script src="../../shared/movimento.js"></script>
 <script>
@@ -610,7 +619,7 @@ async function sincronizar(manual){
       const meta=lerMeta(), rem=await SY.ler(SYNC_ARQ);
       const acao=L.decidirSync({shaRemoto:rem?rem.sha:null,shaVisto:meta.sha,localAtualizado:S.atualizado,base:meta.base});
       if(acao==="nada"){sync("Sincronizado"); break}
-      if(acao==="baixar"){S=L.clean(rem.dados); guardar(); gravarMeta({sha:rem.sha,base:S.atualizado}); if($("sheet").hidden) render(); sync("Sincronizado"); break}
+      if(acao==="baixar"){const av=S.avisos; S=L.clean(rem.dados); S.avisos=L.juntaAvisos(S.avisos,av); guardar(); gravarMeta({sha:rem.sha,base:S.atualizado}); if($("sheet").hidden) render(); sync("Sincronizado"); break}
       const ini=S.atualizado, env=acao==="mesclar"?L.clean(L.mesclar(S,rem.dados)):L.clean(JSON.parse(JSON.stringify(S)));
       try{
         const sha=await SY.gravar(SYNC_ARQ,env,rem?rem.sha:null,"hub "+new Date().toISOString());
@@ -620,7 +629,7 @@ async function sincronizar(manual){
       }catch(e){if(!e.conflito||tent) throw e}
     }
   }catch(e){sync("Salvo neste aparelho"); if(manual) toast(e&&e.message?e.message:"Sem internet agora.",null)}
-  finally{syncBusy=false; if(syncDeNovo){syncDeNovo=false; clearTimeout(syncT); syncT=setTimeout(()=>sincronizar(),1500)}}
+  finally{syncBusy=false; avDepois(); if(syncDeNovo){syncDeNovo=false; clearTimeout(syncT); syncT=setTimeout(()=>sincronizar(),1500)}}
 }
 function commit(){save(); render()}
 function toast(msg,undo){
@@ -1032,7 +1041,7 @@ var AJUDA_ABAS={
 "<b>Contagem regressiva</b>: toque em <b>+ Data</b>, dê um nome, a data e, se quiser, a hora. A marcada como <b>principal</b> fica grande, com dias, horas e minutos, e a areia da ampulheta escorre conforme o tempo passa; as outras ficam menores embaixo. Toque numa para editar ou excluir.",
 "O <b>+</b> na barra de baixo anota rápido uma tarefa ou um compromisso."
 ],
-"d": "A engrenagem (Ajustes) tem seu nome, a sincronização com o notebook, exportar, importar e as cópias automáticas."
+"d": "A engrenagem (Ajustes) tem seu nome, os <b>Avisos</b> no celular (horário, dias e o que desligar), a sincronização com o notebook, exportar, importar e as cópias automáticas."
 },
 "agenda": {
 "t": "a Agenda",
@@ -1237,12 +1246,86 @@ function sheetAjustes(){
   h+='<h3 class="ajh">Sincronizar celular e notebook</h3>';
   if(tk) h+='<p class="sm muted">'+(orig==="trilha"?"Usando a chave do GitHub que você colou na Trilha. ":"Ligada. ")+'O hub fica guardado no repositório privado <b>'+esc(SY.repo())+'</b>.</p><div class="grid2"><button class="btn" type="button" data-a="sy-agora">Sincronizar agora</button>'+(orig==="atlas"?'<button class="btn" type="button" data-a="sy-sair">Desligar</button>':'')+'</div>';
   else h+='<p class="sm muted">Cole a chave do GitHub (a mesma da Trilha serve). Ela fica só neste aparelho.</p><form data-f="sy" class="quick"><input class="in" name="tk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><button class="btn pri" type="submit">Ligar</button></form>';
+  h+='<h3 class="ajh">Avisos no celular</h3><p class="sm muted">'+(window.AtlasAvisos&&AtlasAvisos.ligado()?"Ligados neste aparelho.":"Lembretes de estudo, treino, comida e hábitos, só do que faltar.")+'</p><button class="btn" type="button" data-a="avisos">Abrir Avisos</button>';
   h+='<h3 class="ajh">Seus dados</h3><p class="sm muted">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p><div class="grid2"><button class="btn" type="button" data-a="exportar">Exportar JSON</button><button class="btn" type="button" data-a="importar">Importar JSON</button></div><input type="file" id="impF" accept="application/json,.json" hidden>';
   const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
   h+='<h3 class="ajh">Toque</h3><label class="chkl"><input type="checkbox" id="vibOn"'+(window.AtlasMovimento&&AtlasMovimento.vibracaoAtiva()?' checked':'')+'> Vibração ao tocar (Android)</label>';
   h+='<h3 class="ajh">Cópias automáticas</h3><p class="sm muted">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.</p>'+(cps.length?'<div class="list">'+cps.map((c,i)=>'<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn sm" type="button" data-a="rest-copia" data-i="'+i+'">Restaurar</button></div>').join("")+'</div>':'<p class="sm muted">A primeira cópia aparece amanhã.</p>');
   h+='<button class="btn" type="button" data-a="close">Fechar</button>';
   openSheet(h,false);
+}
+/* ---------- avisos no celular (23/12/2026) ----------
+   O servidor (apps/hub/servidor/worker.js, na Cloudflare do dono) manda na hora; aqui ficam os horários e a ligação.
+   Endereço, senha e id são deste aparelho (atlas:avisos), fora do estado, da sincronização e do arquivo exportado. */
+const AV=window.AtlasAvisos;
+const novaSenha=()=>[...crypto.getRandomValues(new Uint8Array(18))].map(x=>(x%36).toString(36)).join("");
+function avLigacao(){const c=(()=>{try{return JSON.parse(localStorage.getItem("atlas:avisos"))||{}}catch(e){return {}}})();
+  if(!c.id||!c.senha){c.id=c.id||("ap-"+novaSenha().slice(0,10)); c.senha=c.senha||novaSenha(); AV.guardar(c)} return c}
+const avResumo=a=>a.h+' · '+L.diasTxt(a.dias);
+function sheetAvisos(){
+  const c=avLigacao(), pode="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window, dieta=AV.dados().dieta;
+  let h='<h2 id="avTela">Avisos</h2>';
+  if(!pode) h+='<p class="sm">Este navegador não recebe avisos. Abra o ATLAS pelo Chrome do Android.</p>';
+  else if(c.on) h+='<p class="sm">Ligados neste aparelho. Só chega o que ainda não foi feito.</p><div class="grid2"><button class="btn pri" type="button" data-a="av-teste">Mandar um teste</button><button class="btn" type="button" data-a="av-desligar">Desligar aqui</button></div>';
+  else h+='<p class="sm muted">Os avisos saem de um servidor seu, grátis, na Cloudflare. Ele só sabe os horários, os textos e o que já foi feito ("almoço: feito"), nunca calorias, peso ou dinheiro.</p>'+
+    '<details class="avd"><summary><b>Primeira vez: criar o servidor</b></summary><ol class="avp"><li>Melhor no notebook, com o ATLAS aberto nele. Crie uma conta grátis em cloudflare.com.</li><li>Em <b>Workers</b>, crie um Worker chamado <b>atlas-avisos</b>, abra o editor, apague tudo, cole o código e publique (Deploy).</li><li>Em <b>KV</b>, crie um espaço chamado <b>atlas-avisos</b>. No Worker, em <b>Bindings</b>, ligue esse KV com o nome <b>DADOS</b>.</li><li>No Worker, em <b>Variables and Secrets</b>, crie um <b>Secret</b> chamado <b>SENHA</b> e cole a senha.</li><li>Em <b>Triggers</b>, adicione um <b>Cron</b>: <b>* * * * *</b></li><li>Copie o endereço do Worker (termina em workers.dev) e cole abaixo.</li><li>No celular, abra esta mesma tela e use <b>o mesmo endereço e a mesma senha</b>.</li></ol><p class="xs muted">Os nomes dos menus podem mudar um pouco.</p><div class="grid2"><button class="btn" type="button" data-a="av-codigo">Copiar código</button><button class="btn" type="button" data-a="av-senha">Copiar senha</button></div></details>'+
+    '<form data-f="avisos" class="pick"><label class="f">Endereço do servidor<input class="in" name="url" inputmode="url" autocapitalize="off" autocomplete="off" value="'+esc(c.url||"")+'" placeholder="https://atlas-avisos.….workers.dev" required></label><label class="f">Senha (a mesma do servidor)<input class="in" name="senha" autocapitalize="off" autocomplete="off" value="'+esc(c.senha)+'" required></label><button class="btn pri" type="submit">Ligar avisos</button></form>';
+  h+='<h3 class="ajh">Horários</h3><p class="xs muted">Toque num aviso para mudar. Vale para todos os seus aparelhos.</p><div class="avl">';
+  S.avisos.l.forEach(a=>{const d=L.AVISOS_DEF.find(x=>x.id===a.id), off=d.app==="dieta"&&AV.refeicaoDesligada(dieta,a.id);
+    h+='<details class="av'+(a.on?'':' off')+'" data-av="'+a.id+'"><summary><span><b>'+d.n+'</b><span class="xs muted avr">'+avResumo(a)+'</span></span><label class="avt"><input type="checkbox" data-avc="on"'+(a.on?' checked':'')+' aria-label="Ligar '+d.n+'"></label></summary><div class="avc">'+
+      '<label class="f">'+(d.mais?'Hora da refeição (o aviso chega '+d.mais+' min depois)':'Hora')+'<input class="in" type="time" data-avc="h" value="'+a.h+'"></label>'+
+      '<div class="wdays">'+["D","S","T","Q","Q","S","S"].map((l,i)=>'<label><input type="checkbox" data-avc="dia" value="'+i+'"'+(a.dias.includes(i)?' checked':'')+' aria-label="'+DOW[i]+'"><span>'+l+'</span></label>').join("")+'</div>'+
+      (d.hab?(()=>{const at=AV.habitoDe(S,a.id), hs=S.habits.filter(x=>!x.arch); return '<label class="f">Hábito que conta<select class="in" data-avc="hab"><option value="">'+(at&&!a.hab?'Automático: '+esc(at.n):'Automático')+'</option>'+hs.map(x=>'<option value="'+esc(x.id)+'"'+(a.hab===x.id?' selected':'')+'>'+esc(x.n)+'</option>').join("")+'</select></label>'+(at?'':'<p class="xs">Nenhum hábito encontrado: o aviso chega sempre. Escolha um acima.</p>')})():'')+
+      '<p class="xs muted">Não chega se '+d.some+'.</p>'+(off?'<p class="xs">Esta refeição está desligada na Dieta, então o aviso não chega. Ligue em Dieta › Ajustes.</p>':'')+'</div></details>'});
+  h+='</div><button class="btn" type="button" data-a="close">Fechar</button>';
+  openSheet(h,false);
+}
+/* a resposta pode demorar: só redesenha se a tela Avisos ainda estiver aberta, para não fechar outro formulário */
+const avRedesenha=()=>{if($("avTela")&&!$("sheet").hidden) sheetAvisos()};
+const avDados=()=>({u:S.avisos.u,fuso:Intl.DateTimeFormat().resolvedOptions().timeZone,avisos:L.pacoteAvisos(S.avisos,location.href)});
+/* manda os horários quando mudaram e confere se a inscrição do Chrome continua a mesma */
+let avT=null;
+async function avEnviar(){
+  if(!AV||!AV.ligado()) return;
+  const c=AV.ligacao(), d=avDados(), sig=JSON.stringify(d);
+  if(c.sig!==sig){await AV.pedir("config",d); const n=AV.ligacao(); if(n){n.sig=sig; AV.guardar(n)}}
+  if(Notification.permission!=="granted") return;
+  const r=await navigator.serviceWorker.ready; let s=await r.pushManager.getSubscription();
+  if(!s) s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:c.chave});
+  if(s.endpoint!==c.end){await AV.pedir("ligar",{sub:s.toJSON()}); const n=AV.ligacao(); if(n){n.end=s.endpoint; AV.guardar(n)}}
+}
+const avDepois=()=>{clearTimeout(avT); avT=setTimeout(()=>avEnviar().catch(()=>{}),1200)};
+async function avLigar(url,senha){
+  let u; try{u=new URL(url)}catch(e){u=null}
+  if(!u||(u.protocol!=="https:"&&u.hostname!=="localhost")){toast("O endereço precisa começar com https://",null); return}
+  const c=Object.assign(avLigacao(),{url:u.href,senha:senha.trim(),on:false}); AV.guardar(c);
+  try{
+    /* a permissão vem primeiro: o Chrome só pergunta logo depois do toque */
+    if(await Notification.requestPermission()!=="granted"){toast("O celular bloqueou os avisos. Libere nas configurações do ATLAS no Android.",null); return}
+    const chave=(await AV.pedir("chave",{},c)).chave, r=await navigator.serviceWorker.ready;
+    const velha=await r.pushManager.getSubscription(); if(velha) await velha.unsubscribe();
+    const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave});
+    await AV.pedir("ligar",{sub:s.toJSON()},c);
+    const d=avDados(); await AV.pedir("config",d,c);
+    AV.guardar(Object.assign(c,{chave,end:s.endpoint,sig:JSON.stringify(d),on:true}));
+    try{localStorage.removeItem("atlas:avisos:ult")}catch(e){}
+    AV.contar(); avRedesenha(); toast("Avisos ligados. Mande um teste.",null);
+  }catch(e){toast(e&&e.message?e.message:"Não deu para ligar agora.",null)}
+}
+async function avDesligar(){
+  const c=avLigacao();
+  try{await AV.pedir("desligar",{},c)}catch(e){}
+  try{const r=await navigator.serviceWorker.ready, s=await r.pushManager.getSubscription(); if(s) await s.unsubscribe()}catch(e){}
+  AV.guardar(Object.assign(c,{on:false,end:"",sig:""})); avRedesenha(); toast("Avisos desligados neste aparelho",null);
+}
+const copiar=(t,ok)=>navigator.clipboard.writeText(t).then(()=>toast(ok,null)).catch(()=>toast("Não deu para copiar.",null));
+function avMudar(el){
+  const cx=el.closest("[data-av]"), a=S.avisos.l.find(x=>x.id===cx.dataset.av), k=el.dataset.avc; if(!a) return;
+  if(k==="on"){a.on=el.checked; cx.classList.toggle("off",!a.on)}
+  else if(k==="h"){if(!okHM(el.value)){el.value=a.h; return} a.h=el.value}
+  else if(k==="dia") a.dias=[...cx.querySelectorAll('[data-avc=dia]:checked')].map(x=>+x.value);
+  else if(k==="hab") a.hab=el.value;
+  a.u=S.avisos.u=Date.now(); cx.querySelector(".avr").textContent=avResumo(a); save(); avDepois();
 }
 function exportar(){
   const fotos={}; S.goals.forEach(g=>{if(g.foto&&FOTOS[g.id]) fotos[g.id]=FOTOS[g.id]});
@@ -1257,7 +1340,7 @@ function importar(txt){
   if(!src||(src.v!==2&&src.v!==3)){toast("Arquivo inválido. Use um JSON exportado pelo ATLAS.",null); return false}
   if(!confirm("Substituir os dados deste aparelho pelos do arquivo? O que está aqui fica guardado como cópia.")) return false;
   try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
-  S=L.clean(j);
+  {const av=S.avisos; S=L.clean(j); S.avisos=L.trocaAvisos(S.avisos,av,Date.now())} /* arquivo de antes dos avisos não apaga os horários */
   if(j.fotos&&typeof j.fotos==="object") Object.keys(j.fotos).slice(0,60).forEach(k=>{if(okFoto(j.fotos[k])){FOTOS[k]=j.fotos[k]; fotoDB.por(k,j.fotos[k])}});
   closeSheet(); toast("Dados importados",null); commit(); return true;
 }
@@ -1601,10 +1684,15 @@ function onClick(e){
     case "ajustes": sheetAjustes(); break;
     case "sy-agora": closeSheet(); sincronizar(true); break;
     case "sy-sair": SY.definirToken(""); closeSheet(); sync("Salvo neste aparelho"); toast("Sincronização desligada neste aparelho",null); break;
+    case "avisos": sheetAvisos(); break;
+    case "av-teste": AV.pedir("teste",{url:location.href.split("#")[0]}).then(()=>toast("Teste enviado. Chega em alguns segundos.",null)).catch(e=>toast(e.message,null)); break;
+    case "av-desligar": avDesligar(); break;
+    case "av-senha": copiar(avLigacao().senha,"Senha copiada"); break;
+    case "av-codigo": fetch("servidor/worker.js",{cache:"no-store"}).then(r=>{if(!r.ok) throw 0; return r.text()}).then(t=>copiar(t,"Código copiado")).catch(()=>toast("Sem internet agora.",null)); break;
     case "exportar": exportar(); break;
     case "importar": {const f=$("impF"); if(f){f.value=""; f.click()}} break;
     case "rest-copia": {const cp=AtlasSeguranca.copias(KEY)[+b.dataset.i]; if(!cp) break; if(!confirm("Voltar os dados para a cópia de "+AtlasSeguranca.nome(cp)+"? O estado atual fica guardado como cópia.")) break;
-      AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar"); S=L.clean(cp.dados); closeSheet(); toast("Dados restaurados",null); commit()} break;
+      AtlasSeguranca.copiaAntes(KEY,S,"antes de restaurar"); {const av=S.avisos; S=L.clean(cp.dados); S.avisos=L.trocaAvisos(S.avisos,av,Date.now())} closeSheet(); toast("Dados restaurados",null); commit()} break;
     case "go": if(b.dataset.tab) taskTab=b.dataset.tab; habDetail=null; go(b.dataset.v); break;
     case "t-done": if(T){const fazer=()=>{T.done=!T.done; T.doneAt=T.done?today():""; if(T.done){T.foco=false; toast("Feito. Boa!",null)} commit()};
       /* animação: o círculo dá um pulo, o texto é riscado e a linha sai deslizando; depois a tarefa muda de lista */
@@ -1753,12 +1841,14 @@ function onSubmit(e){
       S.impulso={nome:v("imp").slice(0,40),dicas:linhas("impd").slice(0,10).map(x=>x.slice(0,120)),ajuda:v("impa").slice(0,300)};
       closeSheet(); toast("Ajustes salvos",null); commit()} break;
     case "sy": {const t=v("tk"); if(!SY.tokenValido(t)){toast("Isso não parece uma chave do GitHub. Ela começa com github_pat_.",null); return} SY.definirToken(t); closeSheet(); sincronizar(true)} break;
+    case "avisos": avLigar(v("url"),v("senha")); break;
     case "ind-val": {const G=S.goals.find(x=>x.id===f.dataset.g), su=G&&G.subs.find(x=>x.id===f.dataset.s), i=su&&su.inds.find(x=>x.id===f.dataset.id), n=parseFloat(v("v").replace(",",".")); if(!i) return; if(!(n>=0&&n<=1e6)){toast("Digite um número.",null); return} i.atual=n; commit(); toast("Anotado: "+n,null)} break;
     case "step": {const G=S.goals.find(x=>x.id===f.dataset.g), t=v("t"); if(G&&t){G.steps.push({id:uid(),t:t.slice(0,120),done:false}); commit()}} break;
   }
 }
 function onChange(e){
   const el=e.target;
+  if(el.dataset&&el.dataset.avc){avMudar(el); return}
   if(el.id==="fotoF"&&el.files&&el.files[0]){reduzirFoto(el.files[0]).then(u=>{fotoPend=u; toast("Foto pronta. Toque em Salvar.",null)}).catch(()=>toast("Não deu para ler essa imagem.",null)); return}
   if(el.id==="impF"&&el.files&&el.files[0]){const fr=new FileReader(); fr.onload=()=>importar(String(fr.result)); fr.readAsText(el.files[0]); return}
   if(el.dataset.a==="rev"){ensureWeek(); if(el.checked) S.review.done[el.dataset.id]=true; else delete S.review.done[el.dataset.id]; commit()}
@@ -1788,7 +1878,7 @@ fotoDB.abrir().then(fotoDB.todas).then(o=>{Object.assign(FOTOS,o); if(Object.key
 /* ---------- sincronização e modo offline ---------- */
 try{AtlasSeguranca.copiaDoDia(KEY,S); AtlasSeguranca.persistir()}catch(e){}
 if(window.AtlasMovimento){AtlasMovimento.iniciar({onda:"button,.app,nav a,a.btn",avisos:["toast"]}); document.addEventListener("change",e=>{if(e.target.id==="vibOn") AtlasMovimento.ligarVibracao(e.target.checked)})}
-if(SY.token()) sincronizar();
+if(SY.token()) sincronizar(); else avDepois();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible") return; if(diaVisto!==today()&&$("sheet").hidden) render(); if(SY.token()) sincronizar()});
 /* Versão nova: nunca recarrega sozinho (poderia interromper o que está em andamento). Procura versão nova ao abrir e
    sempre que o app volta para a tela; quando chega, mostra um aviso, e só atualiza quando a pessoa toca (depois de salvar). */
