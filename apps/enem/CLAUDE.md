@@ -104,6 +104,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `node fonte/teste_listas.cjs` (de `apps/enem/`, Playwright do Node, cerca de 35 s): listas, ligações, aula completa, sequência de vídeos, cópia e restauração.
 - `node fonte/teste_aulas.cjs` (cerca de 6 s): aulas em arquivos, sem internet, falha e nova tentativa, versão nova baixando só o que mudou, gravação cancelada.
 - `node fonte/teste_redacao.cjs` (cerca de 15 s): Redação inteira, cronômetro, cópias e restauração, sincronização simulada, sem internet. `SO=parte` roda só um pedaço.
+- `node fonte/teste_gravacao.cjs` (cerca de 11 s): cada ação grava sem depender de fechar o app, aviso quando falta uma parte, campo de versão mais nova devolvido, duas abas. **Uma verificação falha de propósito** até a correção das duas abas: com a Trilha aberta em duas abas no mesmo aparelho, a aba velha ainda pode gravar por cima da outra ao sincronizar ou ao ser tocada.
 - `testes/redacao.test.js` (temas, sorteio, junção, cada trecho citado igual ao original) e `testes/aulas-arquivos.test.js`: `node --test`.
 - `testes/listas.test.js` (refaz as 1.700 contas de cabeça por outro caminho), `testes/ligacoes.test.js` e `testes/aula.test.js`: `node --test`.
 - `teste_auditoria.py` é um relatório (tamanho dos alvos de toque, rolagem horizontal), não um teste de passa/falha.

@@ -623,7 +623,7 @@ async function sincronizar(manual){
       if(r.status===200){const j=await r.json();sha=j.sha;if(j.content)rem=JSON.parse(b64d(j.content));else{const rr=await ghReq('progresso.json',{raw:true});rem=await rr.json()}}
       else if(r.status===401||r.status===403){throw new Error('A chave não tem acesso ao repositório '+SY.repo()+'. Confira a chave e a permissão Contents: Read and write.')}
       else if(r.status!==404)throw new Error('GitHub respondeu '+r.status);
-      if(rem){const m=mescla(S,rem);const antes=S.tent.length+S.estudo.length+Object.keys(S.mapa).length;Object.assign(S,m);UC=null;
+      if(rem){const m=mescla(S,rem);const antes=S.tent.length+S.estudo.length+Object.keys(S.mapa).length;Object.assign(S,m);UC=null;idb.put('estado',S);/* grava já: se o envio falhar, o que chegou do outro aparelho fica aqui */
         const faltam=S.packIds.filter(id=>!PACKS.some(p=>p.pacoteId===id)&&/^enem-\d{4}$/.test(id));if(faltam.length)baixaFaltantes(faltam);
         if(S.tent.length+S.estudo.length+Object.keys(S.mapa).length!==antes){reindex();}}
       const corpo={};for(const k of CAMPOS_SYNC)corpo[k]=S[k];if(rem)for(const k of Object.keys(rem))if(!(k in corpo))corpo[k]=rem[k];/* campo de uma versão mais nova: devolve como veio */corpo.atualizado=new Date().toISOString();corpo.aparelho=navigator.userAgent.slice(0,80);
