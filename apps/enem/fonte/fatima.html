@@ -161,7 +161,7 @@ let F=null,fdb=null,tF=null;
 const novoF=()=>({v:2,criado:hojeS(),itens:{},lic:{},sess:[],voz:true,letra:21,ultEnvio:null});
 const fidb={open:()=>new Promise(r=>{try{const q=indexedDB.open('enem-questoes',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}),
  get:k=>new Promise(r=>{if(!fdb)return r(null);try{const t=fdb.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result??null);t.onerror=()=>r(null)}catch(e){r(null)}}),
- put:(k,v)=>new Promise(r=>{if(!fdb)return r(false);try{const t=fdb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);if(t.commit)t.commit();t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})};
+ put:(k,v)=>new Promise(r=>{if(!fdb)return r(false);try{const t=fdb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);if(t.commit)t.commit();t.oncomplete=()=>r(true);t.onerror=()=>r(false);t.onabort=()=>r(false)}catch(e){r(false)}})};
 const salvaF=()=>{clearTimeout(tF);tF=setTimeout(()=>fidb.put('fatima',F),200)};
 const salvaJa=()=>{clearTimeout(tF);return fidb.put('fatima',F)};
 let iniP=null;

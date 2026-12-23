@@ -1,4 +1,4 @@
-import json, pathlib
+import hashlib, json, pathlib, re, unicodedata
 d = pathlib.Path(__file__).parent
 ordem = json.loads((d / "dados" / "trilha-ordem.json").read_text(encoding="utf-8"))["areas"]
 tax = {A: {D: [c for c, _ in l] for D, l in ds.items()} for A, ds in ordem.items()}
@@ -31,8 +31,38 @@ for k, v in vid.items():
 lig = json.loads((d / "dados" / "ligacoes.json").read_text(encoding="utf-8"))
 assert all(g["c"] in termo for g in lig["glossario"]) and all(c in termo for l in lig["antes"].values() for c in l)
 aulas = json.loads((d / "dados" / "aulas.json").read_text(encoding="utf-8"))
-assert all(k in cont for k in aulas)
-for marca, dado in (("/*LIGA*/{}", lig), ("/*AULAS*/{}", aulas)):
+assert all(k in termo for k in aulas), "aula de um conteúdo que não está na trilha"
+# cada aula completa vira um arquivo em ../aulas/, carregado só quando é aberta; no index.html fica o índice (título, minutos, partes, arquivo).
+# O número depois de ?v= muda só quando o texto daquela aula muda: assim o aparelho baixa de novo apenas o que mudou.
+pasta = d.parent / "aulas"
+pasta.mkdir(exist_ok=True)
+indice, feitos = {}, set()
+for c, a in aulas.items():
+    nome = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", c).encode("ascii", "ignore").decode().lower()).strip("-") + ".js"
+    assert nome not in feitos, "dois conteúdos com o mesmo arquivo de aula: " + nome
+    js = "// gerado por fonte/build.py a partir de fonte/dados/aulas.json\n(window.AULA_DADOS=window.AULA_DADOS||{})[" + json.dumps(c, ensure_ascii=False) + "]=" + json.dumps(a, ensure_ascii=False) + ";\n"
+    (pasta / nome).write_text(js, encoding="utf-8")
+    feitos.add(nome)
+    indice[c] = {"t": a["t"], "min": a["min"], "n": len(a["partes"]), "arq": "aulas/" + nome + "?v=" + hashlib.sha256(js.encode()).hexdigest()[:8]}
+for velho in pasta.glob("*.js"):
+    if velho.name not in feitos and velho.read_text(encoding="utf-8").startswith("// gerado por fonte/build.py"):
+        velho.unlink()
+sw = d.parent / "sw.js"
+novo_sw, n = re.subn(r"(?m)^const AULAS=\[.*\];$", lambda _: "const AULAS=" + json.dumps([x["arq"] for x in indice.values()]) + ";", sw.read_text(encoding="utf-8"))
+assert n == 1, "sw.js sem a linha const AULAS=[...];"
+# Redação: as 12 redações nota 1.000 e a matriz ficam em ../redacao/dossie.js (mesma ideia das aulas); no index.html, só a lista
+red = json.loads((d / "dados" / "redacao.json").read_text(encoding="utf-8"))
+assert all(c in termo for e in red["red"] for c in e["rep"]), "repertório de um conteúdo que não está na trilha"
+js = "// gerado por fonte/build.py a partir de fonte/dados/redacao.json\nwindow.RED_DADOS=" + json.dumps(red, ensure_ascii=False) + ";\n"
+(d.parent / "redacao").mkdir(exist_ok=True)
+(d.parent / "redacao" / "dossie.js").write_text(js, encoding="utf-8")
+red_arq = "redacao/dossie.js?v=" + hashlib.sha256(js.encode()).hexdigest()[:8]
+novo_sw, n = re.subn(r"(?m)^const REDACAO=\[.*\];$", lambda _: "const REDACAO=" + json.dumps([red_arq]) + ";", novo_sw)
+assert n == 1, "sw.js sem a linha const REDACAO=[...];"
+assert "/*RED*/{arq:'',l:[]}" in src
+src = src.replace("/*RED*/{arq:'',l:[]}", json.dumps({"arq": red_arq, "l": [{k: e[k] for k in ("id", "nome", "ano", "por")} for e in red["red"]]}, ensure_ascii=False).replace("</", "<\\/"))
+sw.write_text(novo_sw, encoding="utf-8")
+for marca, dado in (("/*LIGA*/{}", lig), ("/*AULAS*/{}", indice)):
     assert marca in src
     src = src.replace(marca, json.dumps(dado, ensure_ascii=False).replace("</", "<\\/"))
 assert "/*CONT*/{}" in src
