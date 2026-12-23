@@ -26,7 +26,7 @@ try:
     pg.goto(URL+'#trilha');pg.wait_for_timeout(800)
     # trilha de Matemática começa pela Matemática básica, no modo treino
     on=pg.text_content('.tabs.sub .tab.on');ok(on=='Matemática básica','Matemática abre em Matemática básica ('+str(on)+')')
-    nomes=pg.evaluate("[...document.querySelectorAll('.tr-row')].map(b=>b.textContent.trim())")
+    nomes=pg.evaluate("[...document.querySelectorAll('.tr-lista .tr-row')].map(b=>b.textContent.trim())")
     ok('Adição e subtração' in nomes[0] and len(nomes)==7,'7 conteúdos, começando por Adição e subtração')
     ok('Treino pesado' in pg.text_content('.modo-d'),'mostra o jeito de estudar a matéria')
     ok(pg.evaluate("__t.S().mapa['Adição e subtração']")==None,'nada gravado só de abrir a trilha')

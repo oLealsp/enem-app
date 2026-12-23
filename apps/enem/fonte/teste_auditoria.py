@@ -32,14 +32,14 @@ try:
         pg.click(f'[data-act=tr-area][data-v="{ar}"]');pg.wait_for_timeout(120)
         for d in pg.evaluate("[...document.querySelectorAll('[data-act=tr-disc]')].map(b=>b.dataset.v)"):
             pg.click(f'[data-act=tr-disc][data-v="{d}"]');pg.wait_for_timeout(80)
-            n=pg.locator('.tr-row').count()
+            n=pg.locator('.tr-lista .tr-row').count()
             if n==0: achados.append(f'trilha {ar}/{d}: sem conteúdos')
     print('apos loop',pg.url,err[-3:],pg.text_content('#app')[:200])
     # conteúdo sem texto próprio (fallback)
     pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(100)
     areas=pg.evaluate("[...document.querySelectorAll('[data-act=tr-area]')].map(b=>b.dataset.v)")
     pg.click(f'[data-act=tr-area][data-v="{areas[-1]}"]');pg.wait_for_timeout(100)
-    pg.locator('.tr-row').first.click();pg.wait_for_timeout(300);aud(pg,'conteudo_outra_area')
+    pg.locator('.tr-lista .tr-row').first.click();pg.wait_for_timeout(300);aud(pg,'conteudo_outra_area')
     # treino completo com cada situação
     pg.evaluate('location.hash="#inicio"');pg.wait_for_timeout(200)
     pg.click('[data-act=treino]');pg.wait_for_timeout(300);aud(pg,'questao_treino')

@@ -7,6 +7,8 @@ def ok(c,m):
     print(('OK   ' if c else 'FALHA ')+m)
     if not c:f.append(m)
 cont={**json.load(open('dados/conteudos-CN.json')),**json.load(open('dados/conteudos-LC.json')),**json.load(open('dados/conteudos-MT.json'))}
+for c,v in json.load(open('dados/videos.json')).items():  # a sequência de aulas vale sobre o vídeo antigo, como no build.py
+    if c in cont: cont[c].update(v)
 try:
   with sync_playwright() as p:
     b=p.chromium.launch();ctx=b.new_context(viewport={'width':360,'height':800},service_workers='block');ctx.add_init_script(SEED_JS+"try{localStorage.getItem('quem')||localStorage.setItem('quem','adm')}catch(e){}")

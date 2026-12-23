@@ -166,6 +166,80 @@ test("Trilha (enem): registro de treino com n3 (acertos no nível 3) e registros
   assert.ok(E.estadoTreino({ reg: [antigo] }, true).dom, "domínio antigo continua valendo");
 });
 
+/* Trilha: a junção e o backup moram no app.src.html, misturados com a tela. O teste recorta as funções do arquivo e roda as de verdade. */
+function trilhaDoFonte() {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../apps/enem/fonte/app.src.html"), "utf8");
+  const pega = (de, ate) => { const i = src.indexOf(de), f = src.indexOf(ate, i); assert.ok(i >= 0 && f > i, "trecho não encontrado no app.src.html: " + de); return src.slice(i, f); };
+  const corpo = pega("const unir=", "async function sincronizar(") + "\n" + pega("function novo(){", "const INC=") + "\n" + pega("function textoBackup(){", "/* =====");
+  const janela = { Listas: require("../../apps/enem/listas-mt.js"), Exercicios: require("../../apps/enem/exercicios-logica.js") };
+  return new Function("window", "Listas", "Exercicios", "INC", "hoje", "save", "let S={};" + corpo + ";return {novo,mescla,mesclaMapa,CAMPOS_SYNC,backup:x=>{S=x;return JSON.parse(textoBackup())}}")(janela, janela.Listas, janela.Exercicios, {}, () => "2026-12-23", () => {});
+}
+const LISTAS = () => ({
+  soma: { v: 2, r: { 1: { 0: [1, 1, 1797000000000], 99: [0, 3, 1797000000500] }, 2: { 0: [0, 1, 1797100000000] } }, s: [{ ts: 1797000000900, p: 0, n: 20, ok: 19, seg: 64, futuro: 1 }], extra: "campo desconhecido" },
+  "papel:Triângulos": { v: 1, r: { 1: { 49: [1, 2, 1797000001000] } }, s: [] } });
+
+test("Trilha (23/12/2026): listas de Matemática (voltas, respostas, tentativas, rodadas) sobrevivem à validação e à junção", () => {
+  const L = require("../../apps/enem/listas-mt.js"), x = LISTAS();
+  assert.deepEqual(L.limpar(x), x); assert.deepEqual(ida(L, "limpar", x), x, "validar de novo não muda nada");
+  for (const vazio of [undefined, null, {}]) { assert.deepEqual(L.mesclar(x, vazio), x, "junção com aparelho sem listas"); assert.deepEqual(L.mesclar(vazio, x), x); }
+  const outro = { soma: { v: 1, r: { 1: { 1: [1, 1, 1797000000100], 99: [1, 4, 1797000009000] } }, s: [{ ts: 1797000009100, p: 4, n: 1, ok: 1, seg: 5 }] } }, m = L.mesclar(x, outro);
+  assert.deepEqual(m.soma.r[1], { 0: x.soma.r[1][0], 1: outro.soma.r[1][1], 99: outro.soma.r[1][99] }, "une as respostas; a mais recente vale");
+  assert.deepEqual(m.soma.r[2], x.soma.r[2]); assert.equal(m.soma.v, 2); assert.equal(m.soma.s.length, 2); assert.equal(m.soma.extra, "campo desconhecido"); assert.deepEqual(m["papel:Triângulos"], x["papel:Triângulos"]);
+});
+
+test("Trilha (23/12/2026): aparelhos em listas diferentes (um na 2, outro na 3) juntam sem perder nenhuma resposta", () => {
+  const L = require("../../apps/enem/listas-mt.js"), T = trilhaDoFonte(), cheia = (t, n = 100) => Object.fromEntries(Array.from({ length: n }, (_, k) => [k, [k % 9 ? 1 : 0, 1, t + k]]));
+  const N = "papel:Química orgânica (funções, reações, hidrocarbonetos)", t1 = 1797000000000, t2 = 1797100000000, t3 = 1797200000000;
+  const a = { soma: { v: 2, r: { 1: cheia(t1), 2: Object.assign(cheia(t2, 40), { 0: [1, 2, t3 + 900] }) }, s: [{ ts: t1 + 200, v: 1, p: 4, n: 20, ok: 18, seg: 60 }, { ts: t3 + 950, v: 2, p: 0, n: 1, ok: 1, seg: 3 }] }, [N]: { v: 1, r: { 1: { 0: [1, 1, t1] } }, s: [] } };
+  const b = { soma: { v: 3, r: { 1: cheia(t1), 2: cheia(t2), 3: cheia(t3, 5) }, s: [{ ts: t1 + 200, v: 1, p: 4, n: 20, ok: 18, seg: 60 }, { ts: t3 + 10, v: 3, p: 0, n: 5, ok: 4, seg: 12 }] }, [N]: { v: 2, r: { 1: cheia(t1 + 1, 50), 2: { 49: [0, 1, t2] } }, s: [] } };
+  const ea = Object.assign(T.novo(), { listas: a }), eb = Object.assign(T.novo(), { listas: b }), antes = JSON.stringify([ea, eb]);
+  for (const m of [T.mescla(ea, eb).listas, T.mescla(eb, ea).listas]) {
+    assert.equal(m.soma.v, 3); assert.equal(m[N].v, 2);
+    assert.deepEqual(m.soma.r, { 1: b.soma.r[1], 2: Object.assign({}, b.soma.r[2], { 0: [1, 2, t3 + 900] }), 3: b.soma.r[3] }, "a errada refeita no aparelho atrasado vale, na lista dela");
+    assert.deepEqual(m[N].r, b[N].r); assert.deepEqual(m.soma.s, [a.soma.s[0], b.soma.s[1], a.soma.s[1]], "rodadas com o número da lista, sem duplicar");
+    assert.deepEqual(L.limpar(m), m); assert.deepEqual(ida(L, "limpar", m), m); assert.deepEqual(L.mesclar(m, a), m, "o aparelho atrasado juntar de novo não muda nada");
+  }
+  assert.equal(JSON.stringify([ea, eb]), antes, "não mexe nos originais");
+});
+
+test("Trilha (23/12/2026): junção de aparelhos do app (mescla) leva listas, aulas assistidas e o ponto da aula", () => {
+  const T = trilhaDoFonte(), base = T.novo(); assert.deepEqual(base.listas, {}, "estado novo já tem listas");
+  const a = Object.assign(T.novo(), { listas: LISTAS(), mapa: {
+    X: { status: "Em estudo", etapas: { video: true }, vid: 1, va: "aaaaaaaaaaa", vs: { v1: 100, v2: -300, v3: 50 }, aula: { p: 2, ab: { "0-1": 1 }, esc: 1, ts: 10 } },
+    Antigo: { status: "Em estudo", etapas: { video: true }, vid: 1 } } });
+  const b = Object.assign(T.novo(), { mapa: { X: { status: "Estudado", etapas: { texto: true }, vs: { v1: -200, v2: 200, v4: 70 }, aula: { p: 5, ab: {}, alt: "C", ts: 20 } }, Antigo: { status: "Em estudo", etapas: {} }, SoB: { status: "Em estudo", vs: { v9: 1 }, aula: { p: 1, ts: 3 } } } });
+  delete b.listas;   // aparelho com a versão antiga do app
+  for (const m of [T.mescla(a, b), T.mescla(b, a)]) {
+    assert.deepEqual(m.listas, LISTAS());
+    assert.deepEqual(m.mapa.X.vs, { v1: -200, v2: -300, v3: 50, v4: 70 }, "assistida ou desmarcada: vale o toque mais recente");
+    assert.deepEqual(m.mapa.X.aula, { p: 5, ab: { "0-1": 1 }, esc: 1, alt: "C", ts: 20, mx: 5 }, "ponto da aula mais recente, com as pausas e respostas dos dois");
+    assert.deepEqual(m.mapa.X.etapas, { video: true, texto: true }); assert.equal(m.mapa.X.va, "aaaaaaaaaaa"); assert.equal(m.mapa.X.vid, 1);
+    assert.deepEqual(m.mapa.Antigo, { status: "Em estudo", etapas: { video: true }, vid: 1, revs: 0, perg: [], fotos: [] }, "assistido no formato antigo (sem vs) continua valendo");
+    assert.deepEqual(m.mapa.SoB, b.mapa.SoB, "conteúdo que só existe num aparelho");
+  }
+});
+
+test("Trilha (23/12/2026): abrir a aula em outro aparelho não apaga o ponto, as pausas nem a resposta", () => {
+  const T = trilhaDoFonte(), jt = (x, y) => [[x, y], [y, x]].map(([p, q]) => T.mescla(Object.assign(T.novo(), { mapa: { X: { aula: p } } }), Object.assign(T.novo(), { mapa: { X: { aula: q } } })).mapa.X.aula);
+  const cheia = { p: 5, ab: { "5-0": 1 }, alt: "C", esc: 1, ts: 1000 };
+  for (const m of jt({ p: 0, ab: {}, ts: 0 }, cheia)) assert.deepEqual(m, Object.assign({ mx: 5 }, cheia), "só abriu: nada muda");
+  for (const m of jt({ p: 1, ab: { "1-0": 1 }, mx: 1, ts: 2000 }, cheia)) assert.deepEqual(m, { p: 1, ab: { "5-0": 1, "1-0": 1 }, alt: "C", esc: 1, mx: 5, ts: 2000 }, "continuou no outro: abre onde usou por último e guarda até onde chegou (mx)");
+});
+
+test("Trilha (23/12/2026): link próprio de vídeo continua valendo depois de sincronizar com a escolha antiga", () => {
+  const T = trilhaDoFonte(), a = Object.assign(T.novo(), { mapa: { X: { va: "", lkVideo: "https://youtu.be/dQw4w9WgXcQ" } } }), b = Object.assign(T.novo(), { mapa: { X: { va: "JBP0ryUtJmg" } } });
+  assert.equal(T.mescla(a, b).mapa.X.va, ""); assert.equal(T.mescla(a, b).mapa.X.lkVideo, "https://youtu.be/dQw4w9WgXcQ");
+});
+
+test("Trilha (23/12/2026): sincronização e cópia em texto levam todo o progresso, inclusive listas, motivo, incompletas e plano", () => {
+  const T = trilhaDoFonte();
+  for (const k of ["tent", "rev", "fav", "nota", "risc", "motivo", "sims", "rep", "estudo", "mapa", "lac", "plano", "incom", "listas"]) assert.ok(T.CAMPOS_SYNC.includes(k), "CAMPOS_SYNC sem " + k);
+  const x = Object.assign(T.novo(), { tent: [{ q: "q1", ts: 1 }], rev: { q1: 1 }, fav: { q1: 1 }, nota: { q1: "n" }, risc: { q1: 1 }, sims: [{ id: "s" }], rep: [1], estudo: [{ ts: 1, titulo: "t" }], perfil: "p", lac: [{ duvida: "d" }],
+    mapa: { X: { vs: { v1: -5 }, va: "v1", aula: { p: 1, ts: 2 } } }, motivo: { q1: "distração" }, incom: { q2: 1 }, plano: { 1: "MT" }, listas: LISTAS(), rasc: { X: "rascunho do resumo" } });
+  const bk = T.backup(JSON.parse(JSON.stringify(x))); assert.equal(bk.tipo, "progresso-enem"); assert.deepEqual(bk.rasc, x.rasc, "rascunho de resumo");
+  for (const k of T.CAMPOS_SYNC) if (!["packIds", "seedOk"].includes(k)) assert.deepEqual(bk[k], x[k], "cópia em texto sem " + k);   // provas baixadas se baixam de novo
+});
+
 test("Dieta (20/12/2026): perfil, meta, refeições renomeadas, não como, dias com itens e água, pesagens (apagada kg 0), alimentos próprios, refeições salvas, cardápio, bebida, revisões e apagados sobrevivem", () => {
   const D = require("../../apps/dieta/logica.js");
   const refs = D.REFEICOES.map(r => Object.assign({}, r, r.id === "jantar" ? { n: "Janta" } : r.id === "ceia" ? { on: false } : r.id === "lanche-m" ? { on: true } : {}));

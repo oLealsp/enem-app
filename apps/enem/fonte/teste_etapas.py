@@ -14,10 +14,10 @@ try:
     pg.goto(URL+'#inicio');pg.wait_for_timeout(900)
     pg.click('[data-act=ofi-baixa][data-v="2023"]');pg.wait_for_timeout(4000)
     pg.goto(URL+'#trilha');pg.wait_for_timeout(500);pg.click('[data-act=tr-disc][data-v="Matemática"]');pg.wait_for_timeout(150)
-    nomes=pg.evaluate("[...document.querySelectorAll('.tr-row')].map(b=>b.textContent.trim())")
+    nomes=pg.evaluate("[...document.querySelectorAll('.tr-lista .tr-row')].map(b=>b.textContent.trim())")
     ok(nomes[0].startswith('1') and 'Números inteiros' in nomes[0] and 'Probabilidade' in nomes[-1],'ordem pedagógica em Matemática: '+nomes[0][:30]+' … '+nomes[-1][:20])
     pg.screenshot(path='t_trilha_ordem.png')
-    pg.click(f'[data-act=cont][data-v="{C}"]');pg.wait_for_timeout(300)
+    pg.click(f'.tr-lista [data-act=cont][data-v="{C}"]');pg.wait_for_timeout(300)
     hs=pg.evaluate("[...document.querySelectorAll('.card.etapa h3')].map(h=>h.textContent)")
     ok(len(hs)==2 and 'Treinar até dominar' in hs[0] and 'Resolver questões' in hs[1],'Matemática: treino até dominar e questões')
     pg.evaluate("document.querySelector('details.apoio').open=true");pg.wait_for_timeout(50)
@@ -25,7 +25,7 @@ try:
     ok(pg.is_disabled('[data-act=cont-fim]'),'finalizar bloqueado no início')
     t=pg.text_content('#app');ok('Ideia central' in t and 'Regra de três simples' in t and pg.is_visible('.txt-c'),'texto-base aparece dentro do app, aberto')
     src=pg.evaluate("document.querySelector('.vid iframe').src");ok('youtube-nocookie.com/embed/evXrGaI6SVc' in src,'videoaula escolhida embutida no app')
-    pg.click('[data-act=vid-troca]');pg.wait_for_timeout(100);ok('xuQgQTiD3mw' in pg.evaluate("document.querySelector('.vid iframe').src"),'botão Outra aula troca o vídeo')
+    pg.click('[data-act=vid][data-v="xuQgQTiD3mw"]');pg.wait_for_timeout(100);ok('xuQgQTiD3mw' in pg.evaluate("document.querySelector('.vid iframe').src"),'tocar na segunda aula da lista troca o vídeo')
     ok(pg.locator('a.btn[href*="brasilescola"]').count()==0 and pg.locator('a[href*="youtube.com/results"]').count()==0,'sem buscas externas quando há conteúdo')
     pg.click('[data-act=et][data-v=texto]');pg.click('[data-act=et][data-v=video]');pg.wait_for_timeout(100)
     ok(pg.evaluate(f'__t.S().mapa["{C}"].status')=='Em estudo','abrir etapa marca Em estudo')
@@ -35,7 +35,7 @@ try:
     pg.click('[data-act=lnk]') if False else None
     pg.details=None
     pg.evaluate("document.querySelectorAll('.troca')[1].open=true");pg.wait_for_timeout(50);pg.fill('#lk-video','https://youtu.be/dQw4w9WgXcQ');pg.click('[data-act=lk][data-v=video]');pg.wait_for_timeout(100)
-    pg.evaluate("__t.S().mapa['Razão, proporção e regra de três'].vid=0");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(150)
+    pg.evaluate("__t.S().mapa['Razão, proporção e regra de três'].va=''");pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(150)
     ok('dQw4w9WgXcQ' in pg.evaluate("document.querySelector('.vid iframe').src"),'link próprio do YouTube vira a aula embutida')
     pg.evaluate(f"""(()=>{{const m=__t.S().mapa['{C}'];m.hab={{}};habDe('{C}').it.forEach((_,i)=>m.hab[i]={{reg:[Exercicios.registro('d',10,10,'2026-01-03',10+i)]}})}})()""")  # itens dominados
     pg.evaluate('location.hash="#trilha"');pg.wait_for_timeout(50);pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(150)
