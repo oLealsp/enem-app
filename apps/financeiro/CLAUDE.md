@@ -51,6 +51,11 @@ Seis abas numa barra embaixo, no padrão dos outros apps (refeito em 03/12/2026)
 - **Fila de compras** (`compras: [{id,n,preco,link,cat,feito}]`; `cat` = id da categoria; `feito` = data). Cada categoria junta por mês o que a verba dela recebe; o app mostra o mês em que cada item cabe. **Comprei** abre a folha de gasto preenchida (valor, nome, categoria): **Lançar** tira do saldo e leva o item para Comprados (Desfazer volta os dois); **Só marcar comprado** não mexe no saldo. Reordenar muda a prioridade. Link só http/https.
 
 ## Ideias guardadas (fazer junto com a próxima mudança na fila de compras)
+- **Investir** (ideia do dono, 23/12/2026; na fila, reavaliar em fevereiro de 2027). Uma aba só, em três partes:
+  1. **Estudar**: escolhe uma empresa e abre um roteiro na filosofia do Buffett e do Kobori (entendo o negócio? dá lucro com constância? dívida? vantagem? preço?), com atalhos para as fontes oficiais (relações com investidores, CVM, B3). Termina com a tese escrita por ele. Casa com os módulos 5 a 8 da Trilha do dinheiro.
+  2. **Simular**: carteira fictícia com dinheiro limitado, perto do aporte que ele faria de verdade. Só entra o que tem tese. Compara com o CDI e com o Ibovespa e revisa a tese em 6 e 12 meses, para medir raciocínio e não sorte de curto prazo.
+  3. **Real**: quanto foi colocado e em quê, separado da simulação na cor e no nome.
+  - A decidir: de onde vêm as cotações (à mão ou fonte gratuita). O app nunca recomenda compra; mostra perguntas e fontes.
 - **Princípios na hora de comprar** (ideia do dono, 14/12/2026): um lembrete curto na fila de compras, visto toda vez que for comprar, com os princípios de pesquisa e preço. O objetivo é mudar o comportamento e a mentalidade, não o cálculo. Ainda não está decidido como fica (quais princípios, onde aparece, quantos toques): pensar junto com o dono antes de fazer. Ponto de partida possível: as lições da trilha (quente e frio, custo de oportunidade, horas de vida, parcelado sem juros).
 
 ## Arquivos
