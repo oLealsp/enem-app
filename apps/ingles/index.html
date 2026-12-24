@@ -218,6 +218,26 @@ nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 .ajuda ol{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:7px;font:400 14.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-ink,#EDE6D6)}
 .ajuda ol b,.ajuda .aj-d b{font-weight:700}
 .ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--g-fb,"Figtree",system-ui,sans-serif);color:var(--g-muted,#A39D92)}
+/* Plano de 6 meses (curso-tela.js) */
+.curso .expl ul{padding-left:20px}.curso .expl li{margin:6px 0}
+.curso .expl h4{font-family:var(--g-fd);font-size:20px;margin:18px 0 4px}
+.curso textarea{margin:4px 0 12px;border-radius:12px}
+.curso audio,#gravs audio{width:100%;margin:8px 0}
+.curso .opt,.curso .fr,.curso .fala-ele,.curso .why{border-radius:12px}
+.curso .ctxq{padding:12px 14px;background:var(--soft);border-radius:12px;font-size:18px}
+.curso .fala-ele{background:var(--soft);padding:12px 16px;margin:8px 0 16px}
+.curso .fala-ele p{font-size:20px;margin:4px 0}
+.curso .fr{border:1px solid var(--line);padding:10px 14px;margin-bottom:8px}
+.curso .fr.on{border-color:var(--red)}
+.curso .fr p{margin:2px 0;font-size:17.5px}
+.curso .lnk,.session .lnk{min-height:44px}
+.curso .som{margin:8px 0 16px}
+.curso #crono{margin:20px 0 6px}
+.pl{cursor:pointer;border-radius:4px}.pl:active{background:var(--soft)}
+#palb{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--g-iv);color:#1A1917;padding:12px 16px;border-radius:12px;font-size:17px}
+#palb b{margin-right:8px}
+.sem{padding:6px 14px}.sem .list{margin:4px 0 12px}
+.consulta>summary{font-weight:600}
 .btn-cartao{width:100%;margin-top:14px;border:1.5px solid var(--g-acc,#4FC9C4);background:transparent;color:var(--g-ink,#EDE6D6)}
 </style>
 </head>
@@ -242,6 +262,8 @@ nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 <script src="../../shared/movimento.js"></script>
 <script src="../../shared/cartao.js"></script>
 <script src="logica.js"></script>
+<script src="curso.js"></script>
+<script src="curso-tela.js"></script>
 <script>
 {
 const IL=window.InglesLogica,SY=window.AtlasSync;
@@ -1306,7 +1328,7 @@ const TOTALQ=UNITS.reduce((a,u)=>a+u.q.length,0);
 const UEN=["the verb to be","pronouns and possessives","articles and plurals","the present simple","there is / there are","the present continuous","can and could","prepositions in, on, at","the past simple (regular verbs)","the past simple (irregular verbs)","was / were","comparatives and superlatives","going to and will","much, many, few, little","question word order","adverbs of frequency","the present perfect","present perfect vs past simple, for and since","must, have to, should, might","zero and first conditionals","the second conditional","the passive voice","relative clauses","gerunds and infinitives","the past continuous","reported speech","linking words (however, although, therefore)","false friends and phrasal verbs"].concat(UEN2);
 const TOPIC_EN={hist:"history and society",eco:"economy and work",tec:"technology and AI"};
 const DAYN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-const KIND={gram:"Gramática",read:"Leitura",eval:"Avaliação da semana",rest:"Revisão livre",placement:"Prova de nível",unit:"Unidade",text:"Leitura",bank:"Treino livre",pre:"Aquecimento",ctx:"Texto em contexto",gap:"Lacunas"};
+const KIND={gram:"Gramática",read:"Leitura",eval:"Avaliação da semana",rest:"Revisão livre",placement:"Prova de nível",unit:"Unidade",text:"Leitura",bank:"Treino livre",pre:"Aquecimento",ctx:"Texto em contexto",gap:"Lacunas",curso:"Aula"};
 const CONF={c:["Tenho certeza","sei explicar"],d:["Fiquei em dúvida","acho que é"],g:["Chutei","não sei"]};
 const PTS={c:1,d:.75,g:.5};
 const KEY="atlas:ingles";
@@ -1318,8 +1340,11 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const fmt=n=>(Math.round(n*100)/100).toLocaleString("pt-BR",{maximumFractionDigits:2});
 const def=IL.padrao;
 let S=def();
-try{const r=localStorage.getItem(KEY);if(r)S=IL.limpar(JSON.parse(r))}catch(e){}
-let tab="hoje",override=null,R=null;
+try{const r=localStorage.getItem(KEY);if(r){const j=JSON.parse(r);S=IL.limpar(j);
+  /* gravado pela versão antiga, que não conhecia as aulas: esquece a última sincronização para juntar de novo com o que está no GitHub */
+  if(j&&!j.curso)localStorage.removeItem("atlas:ingles:sync")}}catch(e){}
+let semCurso=false;
+let tab="hoje",override=null,R=null,CT=null;
 let bankF={src:"seen",n:10,u:"u1"};let openU=null,uStart=0;
 
 /* ---------- sync ---------- */
@@ -1338,8 +1363,9 @@ function agendarSync(){clearTimeout(syT);if(SY.token()){setSync("Salvando…");s
 async function sincronizar(manual){
   if(!SY.token()){if(manual)aviso("Cole a chave do GitHub em Progresso, no fim da página.");return}
   if(syB)return;syB=true;setSync("Sincronizando…");
-  try{const r=await SY.sincronizarArquivo({arquivo:"atlas/ingles.json",chaveMeta:"atlas:ingles:sync",msg:"ingles",estado:()=>S,limpar:IL.limpar,mesclar:IL.mesclar,
-      aplicar:n=>{S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!R)render()}});
+  try{const r=await SY.sincronizarArquivo({arquivo:"atlas/ingles.json",chaveMeta:"atlas:ingles:sync",msg:"ingles",estado:()=>S,limpar:x=>{semCurso=!!x&&typeof x==="object"&&!x.curso;return IL.limpar(x)},mesclar:IL.mesclar,
+      /* arquivo enviado por um aparelho com a versão antiga vem sem as aulas: mantém as daqui e manda de volta */
+      aplicar:(n,como)=>{if(como==="baixou"&&semCurso&&Object.keys(S.curso.aulas).length){n=Object.assign({},n,{curso:S.curso,atualizado:Date.now()});setTimeout(agendarSync,0)}S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!R&&!(CT&&CT.aberta()))render()}});
     setSync("Sincronizado");if(manual)aviso(r==="nada"?"Já estava tudo igual.":"Sincronizado.")}
   catch(e){setSync("Salvo neste aparelho");if(manual)aviso(e&&e.message?e.message:"Sem internet agora.")}
   finally{syB=false}
@@ -1354,7 +1380,7 @@ function exportarArquivo(){
 }
 function importarTexto(txt){
   let j;try{j=JSON.parse(txt)}catch(e){aviso("Esse arquivo não é um JSON válido.");return}
-  const n=IL.limpar(j);if(!Object.keys(n.qs).length&&!Object.keys(n.days).length&&!n.placement){aviso("Não achei progresso nesse arquivo.");return}
+  const n=IL.limpar(j);if(!Object.keys(n.qs).length&&!Object.keys(n.days).length&&!n.placement&&!Object.keys(n.curso.aulas).length){aviso("Não achei progresso nesse arquivo.");return}
   try{AtlasSeguranca.copiaAntes(KEY,S,"antes de importar")}catch(e){}
   S=n;save();render();aviso("Progresso importado.");
 }
@@ -1615,7 +1641,7 @@ function timeCard(){
   const d=day();const app=Math.round(d.app/60);const tot=app+d.duo+d.gem;const sc=Math.max(30,tot);
   const w=v=>(v/sc*100).toFixed(1)+"%";
   let msg=tot>30?`<p class="note warn">Passou de 30 min hoje. Pode parar por aqui.<\/p>`:tot===30?`<p class="note">Fechou os 30 min.<\/p>`:`<p class="note">Faltam ${30-tot} min para o limite de hoje.<\/p>`;
-  if(!d.done&&d.duo+d.gem>20)msg+=`<p class="note warn">Duolingo e Gemini já passaram de 20 min. Reserve 10 para a sessão daqui.<\/p>`;
+  if(!d.done&&d.duo+d.gem>10)msg+=`<p class="note warn">Duolingo e Gemini já passaram de 10 min. Reserve 20 para a aula daqui.<\/p>`;
   return`<section class="card"><h2 style="font-size:28px">Seus 30 minutos<\/h2><div class="big" style="margin-top:6px">${tot}<span style="font-size:.5em;color:var(--mute)"> de 30 min<\/span><\/div>
   <div class="meter" role="img" aria-label="${tot} de 30 minutos"><i style="width:${w(app)};background:var(--red)"><\/i><i style="width:${w(d.duo)};background:var(--duo)"><\/i><i style="width:${w(d.gem)};background:var(--gem)"><\/i><\/div>
   <div class="legend"><span><b style="background:var(--red)"><\/b>Trilha ${app} min<\/span><span><b style="background:var(--duo)"><\/b>Duolingo ${d.duo} min<\/span><span><b style="background:var(--gem)"><\/b>Gemini ${d.gem} min<\/span><\/div>
@@ -1633,7 +1659,7 @@ function weekCard(){
   let cells="";let n=0;
   for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=dk(d);const x=S.days[k];const on=x&&x.done;const half=x&&!on&&(x.duo||x.gem||x.app);if(on)n++;
     cells+=`<div class="${k===dk()?"today":""}"><i class="${on?"on":half?"half":""}"><\/i>${DAYN[d.getDay()]}<\/div>`}
-  return`<section class="card"><h2 style="font-size:28px">Esta semana<\/h2><p class="note">${n} ${n===1?"sessão feita":"sessões feitas"}. Seg, qua e sex: gramática. Ter e qui: leitura. Sábado: avaliação.<\/p><div class="week">${cells}<\/div><\/section>`;
+  return`<section class="card"><h2 style="font-size:28px">Esta semana<\/h2><p class="note">${n} ${n===1?"sessão feita":"sessões feitas"}. O plano pede 5 aulas de 20 min por semana.<\/p><div class="week">${cells}<\/div><\/section>`;
 }
 function hojeView(){
   const k=planKind();const d=day();
@@ -1655,7 +1681,7 @@ function hojeView(){
     <p class="swap">Trocar hoje por: ${["gram","read","eval"].filter(x=>x!==k).map(x=>`<button class="lnk" data-act="ov" data-k="${x}">${KIND[x]}<\/button>`).join(" · ")}${override?` · <button class="lnk" data-act="ov" data-k="">voltar ao plano<\/button>`:""}<\/p><\/section>`;
   }
   const gem=S.placement?`<section class="card"><h2 style="font-size:28px">Pedido para o Gemini<\/h2><p class="note">Use na conversa de hoje para praticar falando o que você está estudando aqui.<\/p><pre class="prompt">${esc(geminiPrompt())}<\/pre><button class="btn ghost" data-act="copyg">Copiar pedido<\/button> <span class="k" id="cpg"><\/span><\/section>`:"";
-  return s+`<div class="grid two"><div>${card}${gem}<\/div><div>${timeCard()}${weekCard()}<\/div><\/div>`;
+  return s+`<div class="grid two"><div>${CT.cardHoje()}<details class="consulta"><summary>Trilha de gramática (consulta e prova de nível)<\/summary>${card}${gem}<\/details><\/div><div>${timeCard()}${weekCard()}<\/div><\/div>`;
 }
 function bankCard(){
   const n=bankIds(bankF).length;
@@ -1667,7 +1693,7 @@ function bankCard(){
   <button class="btn" data-act="bank" ${n?"":"disabled"}>Treinar (${Math.min(n,bankF.n)})<\/button><\/div>${n?"":`<p class="note">Nada para treinar com esse filtro ainda.<\/p>`}<\/section>`;
 }
 function trilhaView(){
-  const nx=nextUnit();let h=`<h2 style="font-size:36px">Trilha do A1 ao C1<\/h2><p class="note">${UNITS.length} unidades. Cada uma tem 7 etapas: aquecimento, leitura de base, videoaula, texto em contexto, dúvidas, questões e lacunas.<\/p>`;
+  const nx=nextUnit();let h=CT.trilha()+`<h2 style="font-size:36px;margin-top:36px">Gramática do A1 ao C1<\/h2><p class="note">Para consultar quando quiser. Não faz parte da aula do dia.<\/p><p class="note">${UNITS.length} unidades. Cada uma tem 7 etapas: aquecimento, leitura de base, videoaula, texto em contexto, dúvidas, questões e lacunas.<\/p>`;
   const LVN={A1:"Iniciante",A2:"Básico",B1:"Intermediário",B2:"Intermediário superior",C1:"Avançado"};
   for(const lv of["A1","A2","B1","B2","C1"]){
     h+=`<h3 class="lv">${lv} <span class="k">${LVN[lv]}<\/span><\/h3><div class="list">`+UNITS.filter(u=>u.lv===lv).map(u=>{const i=uIdx(u.id);const s=S.units[u.id]||{};const st=s.st;
@@ -1704,7 +1730,7 @@ function convCard(){
 }
 function advice(){
   const out=[];const dn=due().length;const w=weakUnits().slice(0,2);
-  if(!S.placement)out.push("Comece pela prova de nível na aba Hoje.");
+  if(!(S.curso.aulas.t0||{}).fim)out.push("Faça o teste inicial na aba Hoje: é ele que mostra sua evolução.");
   if(w.length)out.push(`Seu ponto mais fraco agora: ${w.map(u=>u.t).join(" e ")}. Treine no banco, opção \"Uma unidade\".`);
   if(dn>5)out.push(`Há ${dn} questões acumuladas para revisão. Use o domingo para zerar.`);
   let act=0,tot=0;for(let i=0;i<7;i++){const x=S.days[addDays(dk(),-i)];if(x){if(x.done)act++;tot+=Math.round(x.app/60)+x.duo+x.gem}}
@@ -1715,7 +1741,7 @@ function advice(){
 }
 function progressoView(){
   const n=known();const lv=level();
-  let h=`<div class="grid two"><div><section class="card"><p class="k">Nível estimado em gramática<\/p><div class="big">${lv}<\/div><p class="note">${n} de ${UNITS.length} unidades concluídas ou dispensadas${S.placement?` · prova de nível: ${S.placement.ok} de ${S.placement.n}`:""}.<\/p>
+  let h=`<div class="grid two"><div>${CT.progresso()}<section class="card"><p class="k">Nível estimado em gramática<\/p><div class="big">${lv}<\/div><p class="note">${n} de ${UNITS.length} unidades concluídas ou dispensadas${S.placement?` · prova de nível: ${S.placement.ok} de ${S.placement.n}`:""}.<\/p>
   <div class="strip">${UNITS.map(u=>`<i class="${ust(u.id)}" title="${esc(u.t)}"><\/i>`).join("")}<\/div><div class="legend"><span><b style="background:var(--ink)"><\/b>Concluída<\/span><span><b style="background:var(--mute)"><\/b>Dispensada<\/span><span><b style="background:var(--soft);outline:1px solid var(--red)"><\/b>Em andamento<\/span><\/div><\/section>`;
   h+=hoursCard()+calCard();
   const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(dk(),-i));
@@ -1762,17 +1788,19 @@ var AJUDA_ABAS={
 "hoje": {
 "t": "o Hoje",
 "p": [
-"Primeira vez: faça a <b>Prova de nível</b>. Depois de cada resposta, diga se teve certeza, dúvida ou se chutou.",
-"A <b>Sessão de hoje</b> já vem escolhida: gramática, leitura, avaliação da semana ou revisão. Para mudar, use <b>Trocar hoje por</b>.",
+"Primeira vez: faça o <b>Teste inicial</b> (12 min). Ele guarda seu ponto de partida.",
+"Depois, uma <b>aula de 20 min</b> por dia, de segunda a sexta: ler, ouvir, gramática, conversar e prova real. Parou no meio? Ela continua de onde estava.",
+"Nos textos, toque numa palavra para ver a tradução.",
 "Some os minutos da trilha, do Duolingo e do Gemini com + e −. A meta é 30 min por dia.",
-"<b>Pedido para o Gemini</b>: copie e cole na conversa para praticar falando o que estudou.",
+"<b>Trilha de gramática</b>: a prova de nível e as sessões antigas continuam ali, para consulta.",
 "<b>Compartilhar no story</b> (em Seus 30 minutos) gera a imagem do dia ou da semana para o Instagram."
 ]
 },
 "trilha": {
 "t": "a Trilha",
 "p": [
-"50 unidades do A1 ao C1, na ordem. Toque numa unidade para abrir.",
+"<b>Plano de 6 meses</b>: as aulas por semana. Toque numa para abrir ou refazer.",
+"Abaixo ficam as unidades de gramática do A1 ao C1, para consulta.",
 "Cada unidade tem 7 etapas: aquecimento, base, videoaula, texto em contexto, dúvidas, questões e lacunas.",
 "<b>Banco de questões</b> (no fim): treino livre, por unidade ou só o que você errou."
 ]
@@ -1799,6 +1827,7 @@ var AJUDA_ABAS={
 "Nível, horas até o domínio, minutos por dia e acerto por unidade (as piores primeiro).",
 "<b>Sua certeza confere?</b> e <b>Erros com certeza</b> mostram o que você achava que sabia e errou. Toque em <b>Treinar estes</b>.",
 "<b>Orientação</b>: copie o pedido e cole no Gemini para receber um conselho.",
+"<b>Plano de 6 meses</b> (no topo): seus testes lado a lado e as gravações da sua fala, que ficam só neste aparelho.",
 "No fim ficam a sincronização, exportar e importar, e as cópias automáticas."
 ]
 },
@@ -1819,6 +1848,7 @@ function render(){
   const v=document.getElementById("view");
   if(openU){v.innerHTML=ajudaHTML("unidade")+unitPage(UNITS.find(u=>u.id===openU));return}
   v.innerHTML=ajudaHTML(tab)+(tab==="hoje"?hojeView():tab==="trilha"?trilhaView():tab==="leitura"?leituraView():tab==="metodo"?metodoView():progressoView());
+  if(tab==="progresso")CT.gravacoes();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")addUnitTime()});
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;addUnitTime();openU=null;uStart=0;render();window.scrollTo(0,0);MV.sequencia(document.getElementById("view"))});
@@ -1878,6 +1908,7 @@ Return only JSON: {"t": title, "p": [paragraph1, paragraph2, paragraph3], "g": [
 Escreva em português, sem markdown, até 160 palavras: 1) o que está indo bem, 2) o principal ponto a atacar nesta semana e por quê, 3) o que a calibração da certeza diz, 4) uma divisão concreta dos 30 minutos. Seja direto e honesto; se os dados forem poucos, diga isso.`,document.getElementById("coach"),null);
   }
 });
+CT=window.InglesCursoTela({S:()=>S,save,day,dk,esc,MV,aviso,render,addUnitTime,cores:CORES_INGLES});
 render();
 MV.iniciar({onda:"button,a.btn",avisos:["aviso"]});
 
