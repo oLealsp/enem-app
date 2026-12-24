@@ -8,7 +8,7 @@ Combinado com o dono em 23/12/2026: cerca de 11 aulas por dia, de 24 a 31/12 (`l
 3. Escrever `novas/<nome>.py`, com `from base import *`, `conteudo="Nome exato"` e `aula={...}`. Exemplos prontos: `modelo/humanas.py`, `modelo/exatas.py`, `modelo/linguagens.py`. O padrão está em `../../CLAUDE.md`, "Aula completa".
 4. `lote.py confere`, `lote.py junta`, `cd fonte && python3 build.py && cp index.html ../index.html`. Subir o número da versão no `sw.js`.
 5. Olhar as telas: `FOTOS=/pasta node fonte/aulas_ferramentas/foto.cjs "Conteúdo"`. Não pode aparecer ERRO nem LARGURA.
-6. Rodar todas as baterias da seção Testes. `teste_gravacao.cjs` tem uma falha conhecida (duas abas); qualquer outra falha segura o lote.
+6. Rodar todas as baterias da seção Testes. Qualquer falha segura o lote.
 7. Esvaziar `novas/`, atualizar o número de aulas prontas nos dois `CLAUDE.md`, commit, enviar o ramo e, com tudo passando, a `main` (só avanço direto, nunca forçado). Conferir se a publicação terminou.
 
 ## O que não se negocia

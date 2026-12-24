@@ -610,6 +610,33 @@ function mescla(L,Rm){ // nunca apaga: une o que veio dos dois aparelhos
   o.red=window.Redacao?window.Redacao.mesclar(L.red,Rm.red):L.red||Rm.red||{};
   o.perfil=L.perfil||Rm.perfil||'';o.seedOk=L.seedOk||Rm.seedOk;
   return o}
+/* ===== duas abas no mesmo aparelho (24/12/2026) =====
+   junta3: base = o que esta aba leu ou gravou por último; m = o que ela tem na memória; d = o que está no aparelho agora.
+   Quem mudou vale; se os dois mudaram, junta por dentro. Como há a base, o que foi apagado de propósito continua apagado. */
+const igualJ=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b),ehObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const chaveItem=x=>!ehObj(x)?JSON.stringify(x):x.id!=null?'i|'+x.id:x.ts!=null?'t|'+x.ts+'|'+(x.q??x.titulo??x.t??x.p??''):x.duvida!=null?'d|'+x.duvida:JSON.stringify(x);
+const porChave=l=>{const m=new Map(),n={};for(const x of l){const k=chaveItem(x);n[k]=(n[k]||0)+1;m.set(k+'#'+n[k],x)}return m};
+function junta3(b,m,d,c){
+  if(igualJ(m,d)||igualJ(d,b))return m;if(igualJ(m,b))return d;
+  if(c==='foco'&&b&&(!m||!d)&&((m||d)||{}).ini===b.ini)return null; // terminado ou descartado numa aba: não volta pela outra
+  if(b===undefined&&(m===''||d==='')&&typeof m==='string'&&typeof d==='string')return m||d; // sem base, o vazio não apaga o escrito
+  if(m==null)return d;if(d==null)return m;
+  if(['foco','exAt','lsAt'].includes(c))return m; // em andamento nas duas: cada aba segue com o seu
+  if(c==='aula')return juntaAula(m,d);
+  if(c==='atual')return (d.ts||0)>(m.ts||0)?d:m;
+  if(c==='rev:item')return (d.p||'')<(m.p||'')?d:m; // revisões diferentes da mesma questão: a mais próxima
+  if(c==='status')return m==='Resolvida'||d==='Resolvida'?'Resolvida':STI(d)>STI(m)?d:m;
+  if(ehObj(m)&&ehObj(d)){const o={},B=ehObj(b)?b:{};
+    for(const k of new Set([...Object.keys(m),...Object.keys(d)])){const r=junta3(B[k],m[k],d[k],c==='rev'?'rev:item':c==='nota'||c==='rasc'?'texto':c==='mapa'?'mapa:item':k);if(r!==undefined)o[k]=r}
+    return o}
+  if(Array.isArray(m)&&Array.isArray(d)){
+    if(![...m,...d].every(x=>ehObj(x)||typeof x==='string')){const u=a=>+a[a.length-1]||0;return u(d)>u(m)?d:m} // registro curto, como [acertou, vezes, quando]: o mais novo inteiro
+    const B=porChave(Array.isArray(b)?b:[]),M=porChave(m),D=porChave(d),o=[];
+    for(const k of new Set([...D.keys(),...M.keys()])){const r=junta3(B.get(k),M.get(k),D.get(k));if(r!=null)o.push(r)}
+    return o.length&&o.every(x=>ehObj(x)&&typeof x.ts==='number')?o.sort((x,y)=>x.ts-y.ts):o}
+  if(typeof m==='number'&&typeof d==='number')return Math.abs(d)>Math.abs(m)?d:m; // horário (negativo = desmarcado) ou contagem
+  if((c==='resumo'||c==='texto')&&typeof m==='string'&&typeof d==='string'&&d.length>m.length)return d;
+  return m}
 const CAMPOS_SYNC=['incom','tent','rev','fav','nota','risc','motivo','sims','rep','estudo','mapa','lac','packIds','plano','perfil','seedOk','listas','red'];
 /* sem as lógicas de junção, não envia nada por cima do outro aparelho; e avisa, para não parecer que está em dia */
 const SY_FALTA='Parte do app não carregou. Feche e abra com internet para sincronizar.';
@@ -617,13 +644,14 @@ const syFalta=()=>!window.Exercicios||!window.Listas||!window.Redacao;
 async function sincronizar(manual){
   if(!SY.tok()||SY.busy||!navigator.onLine)return;if(syFalta()){SY.st=SY_FALTA;pintaSync();if(manual)toast(SY.st);return}SY.busy=true;SY.st='Sincronizando…';pintaSync();
   try{
+    await puxaEstado();/* outra aba pode ter gravado: entra antes de juntar com o GitHub */
     let feito=false;
     for(let tent=0;tent<3;tent++){
       let r=await ghReq('progresso.json'),sha=null,rem=null;
       if(r.status===200){const j=await r.json();sha=j.sha;if(j.content)rem=JSON.parse(b64d(j.content));else{const rr=await ghReq('progresso.json',{raw:true});rem=await rr.json()}}
       else if(r.status===401||r.status===403){throw new Error('A chave não tem acesso ao repositório '+SY.repo()+'. Confira a chave e a permissão Contents: Read and write.')}
       else if(r.status!==404)throw new Error('GitHub respondeu '+r.status);
-      if(rem){const m=mescla(S,rem);const antes=S.tent.length+S.estudo.length+Object.keys(S.mapa).length;Object.assign(S,m);UC=null;idb.put('estado',S);/* grava já: se o envio falhar, o que chegou do outro aparelho fica aqui */
+      if(rem){const m=mescla(S,rem);const antes=S.tent.length+S.estudo.length+Object.keys(S.mapa).length;Object.assign(S,m);UC=null;gravaEstado();/* grava já: se o envio falhar, o que chegou do outro aparelho fica aqui */
         const faltam=S.packIds.filter(id=>!PACKS.some(p=>p.pacoteId===id)&&/^enem-\d{4}$/.test(id));if(faltam.length)baixaFaltantes(faltam);
         if(S.tent.length+S.estudo.length+Object.keys(S.mapa).length!==antes){reindex();}}
       const corpo={};for(const k of CAMPOS_SYNC)corpo[k]=S[k];if(rem)for(const k of Object.keys(rem))if(!(k in corpo))corpo[k]=rem[k];/* campo de uma versão mais nova: devolve como veio */corpo.atualizado=new Date().toISOString();corpo.aparelho=navigator.userAgent.slice(0,80);
@@ -631,7 +659,7 @@ async function sincronizar(manual){
       if(put.status===409||put.status===422){continue}
       if(!put.ok)throw new Error('Não consegui salvar no GitHub ('+put.status+').');
       await enviaFotos();
-      SY.ult=new Date().toISOString();LSX.set('sync-ult',SY.ult);SY.st='';idb.put('estado',S);feito=true;break;
+      SY.ult=new Date().toISOString();LSX.set('sync-ult',SY.ult);SY.st='';gravaEstado();feito=true;break;
     }
     // três conflitos seguidos: avisa em vez de ficar parado em "Sincronizando…" (bug de 07/12/2026); nada foi enviado por cima
     if(!feito)throw new Error('O arquivo mudou em outro aparelho enquanto eu enviava. Toque em Sincronizar de novo.');
@@ -646,7 +674,7 @@ async function enviaFotos(){const pend=[];for(const [c,m] of Object.entries(S.ma
   for(const f of pend){const d=await idb.get('foto:'+f.id);if(!d)continue;const ex=await ghReq('fotos/'+f.id+'.jpg');if(ex.status===200){f.up=1;continue}const r=await ghReq('fotos/'+f.id+'.jpg',{m:'PUT',body:{message:'foto '+f.id,content:d.split(',')[1]}});if(r.ok)f.up=1}}
 async function pegaFoto(id){let d=await idb.get('foto:'+id);if(d||!SY.tok())return d;try{const r=await ghReq('fotos/'+id+'.jpg');if(r.status===200){const j=await r.json();if(j.content){d='data:image/jpeg;base64,'+j.content.replace(/\s/g,'');await idb.put('foto:'+id,d)}}}catch(e){}return d}
 
-let tS=null,tQ=null;
+let tS=null;
 /* Resumo para as metas do ATLAS: só números agregados, numa chave própria (atlas:trilha:resumo).
    O hub só lê; nada do progresso muda aqui. */
 function resumoAtlas(){
@@ -662,11 +690,66 @@ function resumoAtlas(){
     localStorage.setItem('atlas:trilha:resumo',JSON.stringify(r));
   }catch(e){}
 }
-/* tS volta a ser nulo depois de gravar: uma aba parada não regrava o estado velho por cima do que outra aba fez */
-const save=()=>{clearTimeout(tS);tS=setTimeout(()=>{tS=null;idb.put('estado',S);resumoAtlas()},250);agendaSync()};
-const saveSes=()=>{clearTimeout(tQ);tQ=null;idb.put('ses',ses)};
-const flush=()=>{const r=!!tS;if(tS){clearTimeout(tS);tS=null;idb.put('estado',S)}if(tQ){clearTimeout(tQ);tQ=null;idb.put('ses',ses)}if(r)resumoAtlas()};
-const endSes=()=>{ses=null;clearTimeout(tQ);tQ=null;idb.put('ses',null)};
+/* ===== gravação do estado e da sessão =====
+   Antes de gravar, na mesma transação, confere se outra aba mexeu no aparelho desde a última vez que esta leu ou gravou (BASE);
+   se mexeu, junta primeiro (junta3). 'estado-n' conta as gravações: se o estado mudou e a conta não, quem gravou foi uma aba com
+   a versão antiga do app, que pode ter escrito um estado velho por cima; aí só soma, sem apagar nada. 'estado-h' guarda a marca do
+   que foi gravado (h), para perceber isso mesmo depois de outra gravação, e a conta em que se percebeu (a): quem leu antes dela só soma. */
+let BASE=null,CONTA=0,NG=0,NQ=0,SESJ='null';
+const ABA='pend:'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* o que é da tela desta aba não muda porque a outra foi para outro lugar */
+const DA_TELA=['trSel','volta','redSel','lsSel','lsAba','trArea','trDisc','trOpen','filtro','progAba','planoOpen','focoArm','fotoArm'];
+function recebe(m){const r=rota();for(const k of DA_TELA)if(S[k]!==undefined)m[k]=S[k];
+  if(S.exAt&&(r==='treino'||r==='cartoes'))m.exAt=S.exAt;if(S.lsAt&&r==='lista')m.lsAt=S.lsAt;
+  const saiu=(S.packIds||[]).filter(id=>!(m.packIds||[]).includes(id));if(saiu.length)PACKS=PACKS.filter(p=>!saiu.includes(p.pacoteId));
+  for(const k of Object.keys(S))if(!(k in m))delete S[k];for(const k of Object.keys(m))if(!igualJ(S[k],m[k]))S[k]=m[k]}
+let MHT='',MHV='';
+const marcaH=t=>{if(t===MHT)return MHV;let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;MHT=t;return MHV=t.length+'-'+h};
+function trocaEstado(grava){return new Promise(res=>{if(!db)return res(false);let mudou=false,ant=null,fim=ok=>{if(fim){fim=null;if(grava)NG--;if(!ok&&ant)[BASE,CONTA]=ant;res(ok);if(mudou)depoisDeJuntar()}};if(grava)NG++;
+  try{const t=db.transaction('kv','readwrite'),o=t.objectStore('kv'),F=IDBKeyRange.bound('pend:','pend:\uffff'),e=o.get('estado'),n=o.get('estado-n'),hh=o.get('estado-h'),pk=o.getAllKeys(F),pv=o.getAll(F);
+    t.oncomplete=()=>fim&&fim(true);t.onerror=t.onabort=()=>fim&&fim(false);
+    pv.onsuccess=()=>{ant=[BASE,CONTA];const d=e.result,dj=d?JSON.stringify(d):null,c=n.result||0,H=hh.result||{},velha=!!d&&!!H.h&&H.h!==marcaH(dj);let escreve=grava;
+      if(d&&dj!==BASE){try{recebe(junta3(BASE&&c!==CONTA&&!velha&&CONTA>=(H.a||0)?JSON.parse(BASE):{},S,d));mudou=true}catch(x){console.error(x);o.put(d,'conflito')}BASE=dj;if(velha)escreve=true}
+      CONTA=c;
+      /* o que uma aba fechada às pressas deixou guardado */
+      pk.result.forEach((k,i)=>{if(k===ABA)return;const p=pv.result[i];try{recebe(junta3(p.b&&!velha&&(p.c||0)>=(H.a||0)?JSON.parse(p.b):{},p.s,JSON.parse(JSON.stringify(S))));mudou=escreve=true;o.delete(k)}catch(x){console.error(x)}});
+      if(escreve){BASE=JSON.stringify(S);CONTA=c+1;o.put(S,'estado');o.put(CONTA,'estado-n');o.put({h:marcaH(BASE),a:velha?CONTA:H.a||0},'estado-h');o.delete(ABA)}
+      if(t.commit)t.commit()};
+  }catch(x){if(fim)fim(false)}})}
+/* ao abrir: lê o estado cru do aparelho, já com o que uma aba fechada às pressas deixou */
+function abreEstado(){return new Promise(res=>{let s=null;try{const t=db.transaction('kv','readwrite'),o=t.objectStore('kv'),F=IDBKeyRange.bound('pend:','pend:\uffff'),e=o.get('estado'),n=o.get('estado-n'),hh=o.get('estado-h'),pk=o.getAllKeys(F),pv=o.getAll(F);
+  e.onsuccess=()=>{s=e.result||null};t.oncomplete=t.onerror=t.onabort=()=>{BASE=s?JSON.stringify(s):null;res(s)};
+  pv.onsuccess=()=>{CONTA=n.result||0;const H=hh.result||{},velha=!!s&&!!H.h&&H.h!==marcaH(JSON.stringify(s));let j=false;pk.result.forEach((k,i)=>{const p=pv.result[i];try{s=s?junta3(p.b&&!velha&&(p.c||0)>=(H.a||0)?JSON.parse(p.b):{},p.s,s):p.s;j=true;o.delete(k)}catch(x){console.error(x)}});if(j){o.put(s,'estado');o.put(++CONTA,'estado-n');o.put({h:marcaH(JSON.stringify(s)),a:velha?CONTA:H.a||0},'estado-h')}}
+ }catch(x){res(s)}})}
+const gravaEstado=()=>trocaEstado(true),puxaEstado=()=>trocaEstado(false);
+/* chegou coisa de outra aba: pacotes, números e tela. Não redesenha no meio de uma questão, aula ou treino, nem com um campo em uso */
+const podePintar=()=>{const e=document.activeElement;return !['questao','aula','treino','cartoes','lista','red-ler'].includes(rota())&&!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&e.closest('#app'))};
+async function pegaPacotes(){for(const id of S.packIds||[])if(!PACKS.some(p=>p.pacoteId===id)){const p=await idb.get('pack:'+id);if(p&&Array.isArray(p.questoes)&&!PACKS.some(z=>z.pacoteId===id))PACKS.push(p)}reindex();sanFiltro()}
+async function depoisDeJuntar(){UC=null;await pegaPacotes();resumoAtlas();if(podePintar())render()}
+/* tS volta a ser nulo depois de gravar: uma aba parada não grava nada */
+const save=()=>{clearTimeout(tS);tS=setTimeout(()=>{tS=null;gravaEstado();resumoAtlas()},250);agendaSync()};
+/* sessão de questões: uma só por aparelho. Se for a mesma nas duas abas, as respostas das duas ficam.
+   'ses-fim' anota as últimas encerradas de propósito (entregues ou descartadas): sessão que sumiu sem estar ali foi apagada por uma aba antiga, e o simulado continua */
+function trocaSes(f){return new Promise(res=>{if(!db)return res(false);NQ++;let ant=null,fim=ok=>{if(fim){fim=null;NQ--;if(!ok&&ant)SESJ=ant;res(ok)}};
+  try{const t=db.transaction('kv','readwrite'),o=t.objectStore('kv'),g=o.get('ses'),e=o.get('ses-fim');t.oncomplete=()=>fim&&fim(true);t.onerror=t.onabort=()=>fim&&fim(false);
+    e.onsuccess=()=>{const v=f(g.result||null,e.result||[],l=>o.put(l,'ses-fim'));if(v!==undefined){ant=SESJ;SESJ=JSON.stringify(v);o.put(v,'ses')}if(t.commit)t.commit()}}catch(x){if(fim)fim(false)}})}
+const juntaSes=(x,d)=>{if(JSON.stringify(d)!==SESJ)try{const b=JSON.parse(SESJ)||{};for(const k of ['resp','flag'])x[k]=junta3(b[k],x[k],d[k])||{}}catch(e){console.error(e)}};
+const saveSes=()=>{const x=ses;return trocaSes(d=>{if(!x||x.fase!=='fazendo')return undefined; // rever um resultado não mexe na sessão do aparelho
+  if(d&&d.ini===x.ini)juntaSes(x,d);return x})};
+const apagaSes=x=>trocaSes((d,fim,anota)=>{if(x&&!fim.includes(x.ini))anota([...fim,x.ini].slice(-20));return !d||!x||d.ini===x.ini?null:undefined}); // a sessão que outra aba começou depois continua
+const endSes=()=>{const x=ses;ses=null;apagaSes(x)};
+async function puxaSes(){if(!db||NQ||ses&&ses.fase!=='fazendo')return;const d=await idb.get('ses')||null,fim=await idb.get('ses-fim')||[],j=JSON.stringify(d);if(NQ||j===SESJ||ses&&ses.fase!=='fazendo')return;SESJ=j;
+  if(ses&&ses.tipo==='simulado'&&(!d||d.ini!==ses.ini)&&!fim.includes(ses.ini)&&!jaEntregue(ses)&&Object.values(ses.resp).some(r=>r.alt)){if(!d||d.tipo!=='simulado')saveSes();return} // outra aba começou ou fechou outra coisa: o simulado respondido aqui continua (do treino, as respostas conferidas já estão no progresso)
+  ses=sesValida(d);if(rota()==='questao'||podePintar())render()}
+/* a mesma prova pode ter sido feita em outro aparelho: vale o início da sessão; nos simulados de antes de 24/12/2026, sem 'ini', ele é calculado pela duração */
+const jaEntregue=x=>x.tipo==='simulado'&&S.sims.some(s=>(s.ini?s.ini===x.ini:s.ts>=x.ini&&(s.seg>=s.lim||Math.abs(s.ts-s.seg*1000-x.ini)<3000))&&Array.isArray(s.det)&&s.det.length===x.ids.length&&s.det.every((q,i)=>q[0]===x.ids[i]));
+const sesValida=d=>{if(!d)return null;d.ids=(d.ids||[]).filter(id=>IDX.has(id));if(!d.ids.length||d.fase!=='fazendo'||jaEntregue(d))return null;d.i=Math.min(d.i||0,d.ids.length-1);d.qIni=Date.now();delete d.ent;return d};
+/* a aba voltou para a tela: traz o que a outra fez */
+let volta=null,ABRIU=false;
+const voltou=()=>!ABRIU?null:volta||(volta=(async()=>{if(db){await puxaEstado();await pegaPacotes();await puxaSes()}volta=null})());
+/* ao esconder ou fechar, juntar pode não dar tempo: primeiro guarda à parte o que mudou nesta aba ('pend:'), numa gravação só;
+   a junção logo em seguida apaga essa cópia. Se não der tempo, a próxima abertura do app junta. */
+const flush=()=>{const r=!!tS;if(tS||NG){clearTimeout(tS);tS=null;idb.put(ABA,{b:BASE,s:S,c:CONTA});gravaEstado()}if(NQ&&ses&&ses.fase==='fazendo')idb.put('ses',ses);if(r)resumoAtlas()};
 const pedirPersist=async()=>{if(pedido)return;pedido=true;try{if(navigator.storage&&navigator.storage.persist)persist=await navigator.storage.persist()}catch(e){}};
 
 /* ================= utilidades ================= */
@@ -786,17 +869,32 @@ function entregar(){
     det.push([id,r.alt||'',r.conf||'',t,ses.flag[id]?1:0]);
   }
   const seg=Math.round(Math.min(Date.now()-ses.ini,ses.limite||1e12)/1000);
-  const sim={id:'sm'+Date.now().toString(36),ts:Date.now(),d:hoje(),n:ses.ids.length,ok,bl,seg,lim:Math.round(ses.limite/1000),det};
+  const sim={id:'sm'+Date.now().toString(36),ini:ses.ini,ts:Date.now(),d:hoje(),n:ses.ids.length,ok,bl,seg,lim:Math.round(ses.limite/1000),det};
   S.sims.push(sim);save();
   ses.fase='revisao';ses.fim=Date.now();ses.seg=seg;ses.simId=sim.id;ses.i=0;ses.confEntrega=false;
-  idb.put('ses',null);clearTimeout(tQ);tQ=null;
+  const x=ses;gravaEstado().then(ok=>{if(ok)apagaSes(x)}); // a sessão só sai do aparelho depois que o resultado entrou
   location.hash='#resultado';render();if(ok)MV.celebrar(CORES_TRILHA,true);
+}
+/* o tempo acabou, talvez com o simulado aberto em duas abas: só uma entrega, com as respostas das duas */
+let ENTR=null;
+async function entregaTempo(){
+  const x=ses;if(!x||ENTR===x)return;ENTR=x;let caso='minha';
+  const ok=await trocaSes((d,fim)=>{
+    if(fim.includes(x.ini)){caso=d&&d.ini===x.ini?'conferir':'ja';return undefined} // retomada depois de encerrada: continua no aparelho e vale
+    if(d&&d.ini===x.ini){if(d.ent&&d.ent.a!==ABA&&Date.now()-d.ent.t<5000){caso='espera';return undefined} // a outra aba está entregando, ou fechou no meio: o relógio tenta de novo
+      juntaSes(x,d);return Object.assign({},x,{ent:{a:ABA,t:Date.now()}})} // avisa a outra aba; sai do aparelho depois de gravado o resultado
+    caso='conferir';return undefined});
+  if(ok&&caso==='conferir'){await puxaEstado(); // nunca foi gravada, a outra aba começou outra ou uma aba antiga a apagou: entrega, se ainda não consta
+    if(jaEntregue(x))caso='ja'}
+  ENTR=null;if(ses!==x||x.fase!=='fazendo'||ok&&caso==='espera')return;
+  if(ok&&caso==='ja'){ses=null;toast('Este simulado já foi encerrado em outra aba.');render();puxaEstado();return}
+  toast('Tempo esgotado. Simulado entregue.');entregar();
 }
 function encerrarTreino(){
   marcaTempo();
   ses.seg=ses.ids.reduce((a,id)=>a+Math.round(((ses.resp[id]||{}).t||0)/1000),0);
   ses.fase='revisao';ses.fim=Date.now();ses.i=0;
-  idb.put('ses',null);clearTimeout(tQ);tQ=null;
+  apagaSes(ses);
   location.hash='#resultado';render();if(ses.ids.some(id=>(ses.resp[id]||{}).alt))MV.celebrar(CORES_TRILHA,true);
 }
 function reabrir(id){
@@ -1632,7 +1730,7 @@ let COPIAS=[];
 const temDados=()=>['tent','mapa','estudo','listas','nota','fav','rev','sims','rasc'].some(k=>Object.keys(S[k]||{}).length>0)||['sort','feitas','lidas'].some(k=>Object.keys((S.red||{})[k]||{}).length>0);
 async function copiaDoDia(){try{const l=(await idb.get('copias'))||[];COPIAS=l;if(l.some(c=>c.dia===hoje()&&!c.rot)||!temDados())return;
   const d=l.filter(c=>!c.rot),x=l.filter(c=>c.rot);COPIAS=[{dia:hoje(),rot:'',dados:JSON.parse(JSON.stringify(S))}].concat(d).slice(0,3).concat(x.slice(0,2));await idb.put('copias',COPIAS)}catch(e){}}
-async function copiaAntes(rot){try{if(!temDados())return;const l=(await idb.get('copias'))||[],d=l.filter(c=>!c.rot),x=l.filter(c=>c.rot);
+async function copiaAntes(rot){await puxaEstado();try{if(!temDados())return;const l=(await idb.get('copias'))||[],d=l.filter(c=>!c.rot),x=l.filter(c=>c.rot);
   COPIAS=d.concat([{dia:hoje(),rot,dados:JSON.parse(JSON.stringify(S))}].concat(x).slice(0,2));await idb.put('copias',COPIAS)}catch(e){}}
 const nomeCopia=c=>c.dia.split('-').reverse().slice(0,2).join('/')+(c.rot?', '+c.rot:'');
 /* backup do progresso (texto JSON; o mesmo formato do arquivo baixado) */
@@ -1809,7 +1907,7 @@ function render(){clearTimeout(DEP);
   if(r==='resultado'&&ses.fase!=='revisao')r='questao';
   if(r==='treino'&&!(S.exAt&&HAB[S.exAt.c]))r=S.trSel?'conteudo':'trilha';
   if(r==='lista'&&!(LS&&S.lsAt&&lsVale(S.lsAt.id)))r='listas';if(r==='listas'&&!LS)r='trilha';if(r.startsWith('red')&&!RD)r='trilha';if(r==='red-ler'&&!redDe(S.redSel))r='redacao';if(r==='aula'&&!(AU&&AULAS[S.trSel]))r=S.trSel?'conteudo':'trilha';
-  if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0){toast('Tempo esgotado. Simulado entregue.');entregar();return}
+  if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0)entregaTempo();
   const faixa=S.foco&&r!=='hoje'?`<button class="foco-bn" data-act="foco-ir"><span>${S.foco.pausa?'Pausado':'Estudando'}</span><b id="ft">${focoTxt().t}</b><span>Ver ›</span></button>`:'';
   const vt=(S.volta||[]).slice(-1)[0],voltar=r==='conteudo'&&vt&&vt.para===S.trSel?`<button class="vt-bn" data-act="volta">← Voltar para ${esc(vt.nome)}</button>`:'';
   $('#app').innerHTML=faixa+voltar+ajudaHTML(r)+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():r==='revisao'?vRevisao():r==='treino'?vTreino():r==='listas'?vListas():r==='lista'?vLista():r==='aula'?vAula():r==='redacao'?vRedacao():r==='red-ler'?vRedLer():r==='red-comum'?vRedComum():r==='red-nota'?vRedNota():vHoje());
@@ -1829,7 +1927,7 @@ function render(){clearTimeout(DEP);
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo')tick=setInterval(()=>{
     const left=ses?ses.limite-(Date.now()-ses.ini):0,el=$('#tm');
     if(el){el.textContent=mmss(left);el.classList.toggle('low',left<5*60000);el.classList.toggle('mv-pulso',left>0&&left<=10000)}
-    if(left<=0){clearInterval(tick);toast('Tempo esgotado. Simulado entregue.');entregar()}
+    if(left<=0)entregaTempo()
   },1000);
 }
 async function estimar(){
@@ -2137,27 +2235,27 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,CS:()=>CS,disc:c=>discDe(c),idx:()
   db=await idb.open();
   if(db){
     modo='IndexedDB neste navegador';
-    const s=await idb.get('estado');
+    const s=await abreEstado();
     if(s){
       const d=novo();
       S=Object.assign(d,s);S.filtro=Object.assign(d.filtro,s.filtro||{});S.cfg=Object.assign(d.cfg,s.cfg||{});S.pref=Object.assign(d.pref,s.pref||{});if(LS)S.listas=LS.limpar(S.listas);if(RD)S.red=RD.limpar(S.red);
       if(s.v===1&&Array.isArray(s.packs)){            // migração da versão 1: pacotes saem do estado
         for(const p of s.packs){await idb.put('pack:'+p.pacoteId,p);if(!S.packIds.includes(p.pacoteId))S.packIds.push(p.pacoteId)}
-        delete S.packs;S.v=2;S.filtro=d.filtro;await idb.put('estado',S);
+        delete S.packs;S.v=2;S.filtro=d.filtro;await gravaEstado();
       }
     }
     for(const id of S.packIds){const p=await idb.get('pack:'+id);if(p&&Array.isArray(p.questoes))PACKS.push(p)}
-    ses=await idb.get('ses');
+    ses=await idb.get('ses');SESJ=JSON.stringify(ses);
   }
   aplicarSeed();migraMapa();reindex();sanFiltro();
   resumoAtlas();
   if(db)await copiaDoDia();
-  if(ses){ses.ids=(ses.ids||[]).filter(id=>IDX.has(id));if(!ses.ids.length||ses.fase!=='fazendo')ses=null;else{ses.i=Math.min(ses.i||0,ses.ids.length-1);ses.qIni=Date.now()}}
-  render();
+  ses=sesValida(ses);
+  ABRIU=true;render();
   MV.iniciar({onda:'button,#nav a',avisos:['toast']});
   if(SY.tok())setTimeout(()=>sincronizar(false),800);
 })();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&tS){clearTimeout(tS);tS=null;idb.put('estado',S)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)voltou()});addEventListener('focus',voltou);addEventListener('pageshow',e=>{if(e.persisted)voltou()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SY.tok()&&SY.t){clearTimeout(SY.t);SY.t=null;sincronizar(false)}else if(!document.hidden&&SY.tok()){const u=SY.ult?Date.now()-new Date(SY.ult).getTime():1e12;if(u>60000)sincronizar(false)}});
 addEventListener('online',()=>{if(SY.tok())sincronizar(false)});
 /* versão nova do app: nunca recarrega sozinha (poderia interromper uma lição ou sessão). Procura ao abrir e ao voltar para a tela; mostra um aviso; ao tocar, salva e atualiza. */

@@ -255,7 +255,7 @@ test("Trilha (23/12/2026): link próprio de vídeo continua valendo depois de si
 test("Trilha (23/12/2026): sincronização e cópia em texto levam todo o progresso, inclusive listas, motivo, incompletas, plano e Redação", () => {
   const T = trilhaDoFonte();
   for (const k of ["tent", "rev", "fav", "nota", "risc", "motivo", "sims", "rep", "estudo", "mapa", "lac", "plano", "incom", "listas", "red"]) assert.ok(T.CAMPOS_SYNC.includes(k), "CAMPOS_SYNC sem " + k);
-  const x = Object.assign(T.novo(), { tent: [{ q: "q1", ts: 1 }], rev: { q1: 1 }, fav: { q1: 1 }, nota: { q1: "n" }, risc: { q1: 1 }, sims: [{ id: "s" }], rep: [1], estudo: [{ ts: 1, titulo: "t" }], perfil: "p", lac: [{ duvida: "d" }],
+  const x = Object.assign(T.novo(), { tent: [{ q: "q1", ts: 1 }], rev: { q1: 1 }, fav: { q1: 1 }, nota: { q1: "n" }, risc: { q1: 1 }, sims: [{ id: "s", ini: 5, ts: 9 }], rep: [1], estudo: [{ ts: 1, titulo: "t" }], perfil: "p", lac: [{ duvida: "d" }],
     mapa: { X: { vs: { v1: -5 }, va: "v1", aula: { p: 1, ts: 2 } } }, motivo: { q1: "distração" }, incom: { q2: 1 }, plano: { 1: "MT" }, listas: LISTAS(), red: RED(), rasc: { X: "rascunho do resumo" } });
   const bk = T.backup(JSON.parse(JSON.stringify(x))); assert.equal(bk.tipo, "progresso-enem"); assert.deepEqual(bk.rasc, x.rasc, "rascunho de resumo");
   for (const k of T.CAMPOS_SYNC) if (!["packIds", "seedOk"].includes(k)) assert.deepEqual(bk[k], x[k], "cópia em texto sem " + k);   // provas baixadas se baixam de novo
