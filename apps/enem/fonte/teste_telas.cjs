@@ -12,9 +12,13 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
 (async () => {
   const { srv, base } = await servidor(), U = base + "apps/enem/", b = await chromium.launch();
   const vigia = setTimeout(() => { console.log("FALHA passou de 2 minutos"); process.exit(1); }, 120000);
-  const abreApp = async hash => {   // cada contexto é um aparelho novo, sem nenhum dado
+  const abreApp = async (hash, sem) => {   // cada contexto é um aparelho novo, sem nenhum dado
     const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: "block", acceptDownloads: true });
     await ctx.route(/youtube|github|google/, r => r.abort()); await ctx.addInitScript(() => { try { localStorage.setItem("quem", "adm"); } catch (e) {} });
+    if (sem) await ctx.route(U, async rota => {   // tira do índice de aulas os conteúdos pedidos
+      const resp = await rota.fetch(); let h = await resp.text();
+      for (const c of sem.filter(c => AULAS[c])) { const k = JSON.stringify(c) + ': {"t":'; if (h.split(k).length !== 2) throw new Error("índice de aulas mudou de formato: " + c); h = h.replace(k, () => '"sem aula: ' + k.slice(1)); }
+      await rota.fulfill({ response: resp, body: h }); });
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on("pageerror", e => R.erros.push(String(e.stack).slice(0, 300))); p.on("dialog", d => d.accept());
     await p.goto(U + hash); await pronto(p); return p;
   };
@@ -52,6 +56,9 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
 
   /* ---------- 2. Já li, abrir e fechar, reabrir ---------- */
   const BIO = "Ecologia (cadeias, ciclos, impactos)";
+  // daqui em diante se testam as etapas do texto-base: o app abre sem a aula completa destes conteúdos, mesmo depois de eles ganharem uma
+  const semAula = Object.values(ORDEM["Ciências Humanas"]).flat().map(x => x[0]).filter(c => VID[c] && VID[c].videos.length > 1);
+  await p.context().close(); p = await abreApp("#trilha", [BIO, ...semAula]);
   await conteudo(p, BIO); ok("Biologia começa no texto", await abertas(p) === "texto");
   await p.click(et("texto") + " [data-act=tx-tudo]"); ok("Abrir o texto todo abre todas as partes", await p.evaluate(() => [...document.querySelectorAll(".vez .txt-c > details")].every(d => d.open)) && /Fechar as partes/.test(await p.textContent(".vez [data-act=tx-tudo]")));
   await render(p); ok("as partes seguem abertas depois de a tela redesenhar", await p.evaluate(() => [...document.querySelectorAll(".vez .txt-c > details")].every(d => d.open)));
@@ -67,8 +74,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   ok("mudar o status não fecha Opções (fechou em: " + st0 + ") nem rola a tela", !st0.length && !rolou); ok("o status dá a volta completa", await S(p, `S.mapa[${JSON.stringify(BIO)}].status==='Não iniciado'`));
 
   /* ---------- 3. mexer dentro de uma etapa não fecha a etapa ---------- */
-  const semAula = Object.values(ORDEM["Ciências Humanas"]).flat().map(x => x[0]).filter(c => !AULAS[c] && VID[c] && VID[c].videos.length > 1);   // Humanas ainda sem aula completa; de preferência, com questão de exemplo
-  const HUM = await p.evaluate(l => l.find(c => questoesDe(c).length) || l[0], semAula); if (!HUM) throw new Error("todo conteúdo de Humanas já tem aula: troque o conteúdo das partes 3 e 4");
+  const HUM = await p.evaluate(l => l.find(c => questoesDe(c).length) || l[0], semAula); if (!HUM) throw new Error("nenhum conteúdo de Humanas com dois vídeos: troque o conteúdo das partes 3 e 4");
   const J = JSON.stringify(HUM);
   await conteudo(p, HUM); ok("Humanas começa no vídeo", await abertas(p) === "video");
   await titulo(p, "antes"); await p.click(et("antes") + " [data-act=sab] >> nth=1"); await w(p); ok("marcar um ponto do roteiro salva e deixa a etapa aberta", await aberto(p, et("antes")) && await S(p, `S.mapa[${J}].sab[1]>0`) && await p.locator(et("antes") + " [data-act=sab]").nth(1).isChecked());
@@ -107,6 +113,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   for (let i = 2; i; i--) { await p.click("[data-act=foto-rm] >> nth=0"); await p.click("[data-act=foto-rm] >> nth=0"); await nf(i - 1); } await w(p); ok("sem fotos, o Resumo volta a ser a etapa da vez", await abertas(p) === "resumo" && /vez/.test(await p.getAttribute(et("resumo"), "class")));
 
   /* ---------- 3c. aula completa ---------- */
+  await p.context().close(); p = await abreApp("#trilha");   // de novo com todas as aulas
   await vai(p, "#conteudo", { mapa: {} }); const au = await p.evaluate(async ([AULAS, BASICA]) => { const S = __t.S(), o = [], A = document.querySelector("#app");   // todas as aulas, parte por parte, com tudo aberto
     for (const c in AULAS) { S.mapa = {}; S.trSel = c; ABRE = {}; location.hash = "#conteudo"; render(); const bt = A.querySelector("[data-act=aula]"); if (!bt || bt.textContent !== "Começar a aula" || !!A.querySelector("details[data-k=rsm] .txt-c") === BASICA.includes(c) || BASICA.includes(c) && A.querySelector("details[data-k=rsm]")) { o.push(c + ": entrada"); continue; }
       S.mapa[c] = { status: "Em estudo", etapas: {}, aula: { p: 0 } }; location.hash = "#aula"; for (let k = 0; k < 300 && !(location.hash === "#aula" && A.querySelector(".au")); k++) await new Promise(r => setTimeout(r, 10)); if (!A.querySelector(".au")) { o.push(c + ": não abriu"); continue; }
@@ -167,6 +174,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   await p.context().unroute("**/aulas/*.js*"); await p.click("[data-act=au-tenta]"); ok("internet de volta: Tentar de novo abre a aula", await p.waitForSelector("#app .au").then(() => true, () => false));
 
   /* ---------- 4. finalizar, finalizado e revisão vencida ---------- */
+  await p.context().close(); p = await abreApp("#trilha", [BIO, ...semAula]);
   const pronta = { status: "Em estudo", etapas: { video: true, texto: true }, resumo: LONGO };
   await conteudo(p, HUM, pronta); ok("faltando questões, Finalizar está desligada e diz o que falta", await abertas(p) === "q" && await p.locator("[data-act=cont-fim]").isDisabled() && /Falta: questões/.test(await p.textContent(et("fim"))));
   if (await p.locator("[data-act=cont-q]").count()) { await p.click("[data-act=cont-q]"); await w(p); const nq = await p.evaluate(() => __t.ses().ids.length); for (let i = 0; i < nq; i++) { await p.click(`[data-act=pick][data-v=${await p.evaluate(() => __t.q(__t.ses().ids[__t.ses().i]).gabarito)}]`); await p.click("[data-act=conf][data-v=confiante]"); if (i < nq - 1) await p.click("[data-act=next]"); }
