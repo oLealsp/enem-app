@@ -17,8 +17,12 @@ if o=='falta':
     print('hoje',h,'| prontas',len(J),'de',len(N),'| faltam até hoje',len(l),'| no total',len(N)-len(J)); [print(d,c) for d,c in l]
 elif o=='junta':
     f=D+'aulas.json'; bruto=open(f,encoding='utf-8').read(); J=json.loads(bruto); n=0
+    def cola(x): # número grande e R$ não quebram de linha (menos em desenho e citação)
+        if isinstance(x,list): return x if x and x[0]=='fala' else [cola(y) for y in x]
+        return re.sub(r'(?<=\d) (?=\d{3}(?!\d))|(?<=R\$) (?=\d)','\u00a0',x) if isinstance(x,str) and '<svg' not in x else x
     for _,c,a in novas():
         for p in a['partes']:
+            p['b']=[cola(b) for b in p['b']]
             for b in p['b']:
                 if b[0]=='fluxo': b[1]=[x.replace('**','') for x in b[1]] # fluxo não aceita negrito
         J[c]=a; n+=1

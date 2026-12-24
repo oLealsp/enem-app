@@ -9,7 +9,9 @@ def cita(id,a,z,quem,fonte,tr=None):
     t=limpo((Q[id].get('textoBase')or'')+' '+(Q[id].get('enunciado')or''))
     if tr: assert tr[0] in t,(id,tr); t=t.replace(*tr)
     i=t.find(a); assert i>=0,(id,'início',a); j=t.find(z,i); assert j>=0,(id,'fim',z)
-    f=t[i:j+len(z)]; f=('[…] ' if f[0].islower() else '')+f+('' if f[-1] in '.?!' else ' […]')
+    f=t[i:j+len(z)]
+    if f[0]=='“' and f.count('“')==f.count('”')==1: f=f.replace('“','').replace('”','') # a tela já põe aspas
+    f=('[…] ' if f[0].islower() else '')+f+('' if f[-1] in '.?!' else ' […]')
     return ['fala',quem,f,fonte+f' Trecho usado no ENEM {Q[id]["ano"]}.']
 def quest(id,com):
     q=Q[id]; return [['p',f'ENEM {q["ano"]}. '+limpo(q['enunciado'])],['questao',[[a['letra'],limpo(a['texto'])] for a in q['alternativas']],q['gabarito'],com]]

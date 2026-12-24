@@ -16,3 +16,8 @@ Combinado com o dono em 23/12/2026: cerca de 11 aulas por dia, de 24 a 31/12 (`l
 - Toda conta é refeita por outro caminho antes de entrar. Gabarito só com `quest()`.
 - Conclusão nossa é dita como nossa.
 - Lote atrasado não se apressa: aula que não ficou boa passa para o dia seguinte, e o dono fica sabendo.
+
+## Aprendido nos lotes
+- Citação e alternativa saem iguais ao banco de questões, até nos erros de digitação (o teste compara palavra por palavra). Se o trecho tem erro, escolha outro trecho; se a alternativa perdeu o expoente, explique antes dela.
+- `junta` já impede que `1 000` e `R$ 5` quebrem de linha.
+- `cita`: a tela escreve "Palavras de" antes do nome; não comece o nome com artigo.
