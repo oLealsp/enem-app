@@ -24,7 +24,9 @@ test("Inglês: unidades, questões, revisões, textos, dias, calibração e prov
   const x = { v: 2, updated: 7, atualizado: 7, placement: { ok: 12, n: 20, d: "2026-12-01" }, units: { u1: { st: "done", best: 7 } }, ust: { u1: { log: { pre: "2026-12-01" }, pre: true, notes: "dúvida", qa: [["p", "r"]] } },
     qs: { "u1-0": { ok: 2, n: 3, last: "2026-12-02", lc: "c", fr: 1 } }, review: [{ q: "u1-0", box: 1, due: "2026-12-05" }], texts: { t1: { score: 3, n: 4 } },
     gen: [{ id: "g1", th: "eco", lv: "B1", t: "T", p: ["a"], g: [["a", "b"]], q: [["?", ["a", "b"], 0, "e", "d"]], ai: true }], evals: [{ d: "2026-11-29", ok: 7, n: 10, pts: 6.5 }],
-    days: { "2026-12-01": { app: 600, duo: 10, gem: 5, done: true, kind: "gram" } }, cal: { c: { ok: 5, n: 6 }, d: { ok: 1, n: 2 }, g: { ok: 0, n: 1 } } };
+    days: { "2026-12-01": { app: 600, duo: 10, gem: 5, done: true, kind: "gram" } }, cal: { c: { ok: 5, n: 6 }, d: { ok: 1, n: 2 }, g: { ok: 0, n: 1 } },
+    curso: { aulas: { b1s1d1: { i: 4, rv: ["t0.3"], r: { v0: { ok: true }, 3: { ok: false, t: "he train" }, 16: { seg: 40, trav: 2, txt: "I like" } }, seg: 300, em: 5, fim: "2026-12-24", aberta: true, res: [{ d: "2026-12-24", em: 4, ok: 9, n: 12, ar: { frases: [5, 6], ouvir: [0, 0], ler: [4, 6] }, seg: 900, fala: { seg: 50, trav: 1, txt: "hi", pal: 1 } }] } },
+      rev: { "b1s1d1.12": { box: 1, due: "2026-12-28", em: 5 } } } };  // Plano de 6 meses (24/12/2026)
   const o = I.limpar(x);
   assert.deepEqual(ida(I, "limpar", x), o);
   for (const k of Object.keys(x)) assert.deepEqual(o[k], x[k], k);
