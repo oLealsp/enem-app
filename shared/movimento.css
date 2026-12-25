@@ -1,5 +1,5 @@
 /* Movimento: animações e efeitos dos apps do ATLAS (aprovados pelo dono em 03/12/2026; demo da proposta).
-   Só visual: nada aqui mexe em dados. Nenhum efeito passa de 0,6 s. Com "reduzir movimento" no celular, tudo fica parado.
+   Só visual: nada aqui mexe em dados. Resposta ao toque em até 0,6 s; barras e anéis enchem em até 1 s. Com "reduzir movimento" no celular, tudo fica parado.
    Usa a propriedade `scale` (e não `transform`), para não brigar com transformações que os apps já usam. */
 :root{--mv-mola:cubic-bezier(.34,1.56,.64,1);--mv-suave:cubic-bezier(.2,.8,.2,1);--mv-cor:var(--g-acc,#7CC49A)}
 
@@ -46,16 +46,111 @@
 @keyframes mv-ganho{0%{opacity:0;translate:0 6px}30%{opacity:1}100%{opacity:0;translate:0 -18px}}
 
 /* 8. cartões entrando em sequência ao abrir uma tela */
-.mv-seq>*{animation:mv-entra .36s var(--mv-suave) both}
-.mv-seq>*:nth-child(2){animation-delay:.05s}.mv-seq>*:nth-child(3){animation-delay:.1s}.mv-seq>*:nth-child(4){animation-delay:.15s}.mv-seq>*:nth-child(n+5){animation-delay:.2s}
 
 /* avisos flutuantes sobem de baixo */
 .mv-aviso:not([hidden]){animation:mv-aviso .32s var(--mv-mola)}
 @keyframes mv-aviso{from{translate:0 120%;opacity:0}}
 
+/* =====================================================================================================
+   Gravura viva (25/12/2026): luz, relevo e movimento comuns aos apps. Só visual.
+   Cada app dá a cor dele em --mv-cor; o fundo do cartão vem das variáveis que o app já usa.
+   ===================================================================================================== */
+@property --mv-g{syntax:"<percentage>";inherits:true;initial-value:0%}
+:root{interpolate-size:allow-keywords;
+  --mv-sup:var(--g-card,var(--card,var(--paper,#23211F)));--mv-traco:var(--g-line,var(--line,#36332F));--mv-txt:var(--g-ink,var(--ink,#EDE6D6))}
+
+/* 9. luz da cor do app no alto da tela, atrás de tudo */
+body:not(.modo-fatima)::before{content:"";position:fixed;inset:0 0 auto;height:52vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(110% 78% at 18% -18%,color-mix(in srgb,var(--mv-cor) 20%,transparent),transparent 72%),radial-gradient(80% 60% at 100% -12%,color-mix(in srgb,var(--mv-cor) 11%,transparent),transparent 70%)}
+
+/* 10. relevo dos cartões: luz de cima, sombra embaixo */
+html body:not(.modo-fatima) :is(.card,.g-card):not(:is(.card,.g-card) :is(.card,.g-card)){background-image:linear-gradient(180deg,rgba(255,244,222,.045),rgba(255,244,222,0) 42%);
+  box-shadow:inset 0 1px 0 rgba(255,244,222,.06),0 14px 30px -22px rgba(0,0,0,.75)}
+:root[data-theme=light] body:not(.modo-fatima) :is(.card,.g-card):not(:is(.card,.g-card) :is(.card,.g-card)){background-image:none;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 14px 28px -22px rgba(60,45,20,.4)}
+
+/* 11. botão principal: marfim com luz */
+html body:not(.modo-fatima) :is(button.pri,.btn.pri,.btn.lime,.btn.primary,.g-btn.pri):not(:disabled){background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 58%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px -12px rgba(233,223,196,.6)}
+
+/* 12. barra de abas solta da borda, com a luz que escorrega até a aba tocada */
+@media (max-width:899px){
+  html body :is(nav#nav,nav#tabs){left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border:1px solid var(--mv-traco);border-radius:26px;margin:0;
+    background:color-mix(in srgb,var(--mv-sup) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+    box-shadow:inset 0 1px 0 rgba(255,244,222,.07),0 18px 36px -14px rgba(0,0,0,.7)}
+  html body{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+}
+html :is(nav#nav,nav#tabs) .mv-ind{position:absolute;left:0;top:0;z-index:0;border-radius:20px;pointer-events:none;background:color-mix(in srgb,var(--mv-cor) 20%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mv-cor) 34%,transparent);transition:translate .42s var(--mv-suave),width .42s var(--mv-suave),height .2s,opacity .2s}
+html .mv-ind.mv-ja{transition:none}
+html nav.mv-nav>:is(a,button){position:relative;z-index:1}
+html nav.mv-nav>:is(a.on,button.on,[aria-current=page],[aria-current=true]):not(.mais){background:none}
+
+/* 13. telas entram pelo lado da aba tocada (--mv-dir: 1 veio da direita, -1 da esquerda, 0 parada) */
+.mv-seq>*{animation:mv-chega .42s var(--mv-suave) both}
+.mv-seq>*:nth-child(2){animation-delay:.05s}.mv-seq>*:nth-child(3){animation-delay:.1s}.mv-seq>*:nth-child(4){animation-delay:.15s}.mv-seq>*:nth-child(n+5){animation-delay:.2s}
+@keyframes mv-chega{from{opacity:0;translate:calc(var(--mv-dir,0)*14px) 10px;scale:.985}}
+
+/* 14. cartões que surgem ao rolar (onde o navegador sabe ligar animação à rolagem) */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    main>:is(.card,.g-card,section.card),#app>:is(.card,.etps),.tela>:is(.card,.g-card){animation:mv-surge linear both;animation-timeline:view(block);animation-range:entry 0% entry 150px}
+    .mv-seq>*{animation:mv-chega .42s var(--mv-suave) both;animation-timeline:auto;animation-range:normal}
+  }
+}
+@keyframes mv-surge{from{opacity:.25;translate:0 34px;scale:.965}}
+
+/* 15. dobras abrem e fecham com movimento */
+@supports selector(::details-content){
+  @media (prefers-reduced-motion:no-preference){
+    details::details-content{block-size:0;opacity:0;overflow-y:clip;overflow-clip-margin:6px;transition:block-size .3s var(--mv-suave),opacity .24s,content-visibility .3s allow-discrete}
+    /* ao abrir, o conteúdo já vale na hora (foco e toque); só a altura e a luz andam */
+    details[open]::details-content{block-size:auto;opacity:1;transition:block-size .3s var(--mv-suave),opacity .24s}
+  }
+}
+
+/* 16. barras e anéis enchem ao entrar */
+.mv-seq :is(.bar,.meter,.mbar)>i{transform-origin:left;animation:mv-enche .8s .12s var(--mv-suave) both}
+@keyframes mv-enche{from{scale:0 1}}
+.mv-ring{--mv-g:var(--p,0%);display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,var(--mv-sup) 81%,transparent 82.5%),conic-gradient(var(--mv-cor) var(--mv-g),color-mix(in srgb,var(--mv-txt) 13%,transparent) 0);transition:--mv-g .9s var(--mv-suave)}
+.mv-seq .mv-ring{animation:mv-ring 1s .1s var(--mv-suave) both}
+@keyframes mv-ring{from{--mv-g:0%}}
+
+/* 17. luz que varre o cartão principal uma vez, quando a tela abre */
+.mv-luz{position:relative;overflow:hidden}
+.mv-luz::after{content:"";position:absolute;inset:-20% auto -20% 0;width:46%;pointer-events:none;translate:-140% 0;rotate:14deg;background:linear-gradient(90deg,transparent,rgba(255,244,222,.13),transparent)}
+.mv-seq .mv-luz::after,.mv-seq>.mv-luz::after{animation:mv-varre 1.15s .25s var(--mv-suave)}
+@keyframes mv-varre{to{translate:320% 0}}
+
+/* 18. card de memória: vira ao mostrar a resposta e segue o dedo (data-mv-carta) */
+.mv-vira{animation:mv-vira .46s var(--mv-suave)}
+@keyframes mv-vira{from{transform:perspective(1100px) rotateY(-78deg);opacity:.15}}
+.mv-carta{touch-action:pan-y;will-change:translate,rotate;user-select:none;-webkit-user-select:none}
+.mv-carta.mv-volta{transition:translate .34s var(--mv-mola),rotate .34s var(--mv-mola)}
+.mv-carta.mv-voa{transition:translate .22s ease-in,rotate .22s ease-in,opacity .22s}
+.mv-carta::before{content:attr(data-mv-lado);position:absolute;top:14px;z-index:2;font:700 14px var(--g-fb,"Figtree",sans-serif);padding:6px 12px;border-radius:99px;opacity:var(--mv-lado,0);pointer-events:none;background:var(--mv-txt);color:#1A1917}
+.mv-carta[data-mv-lado]{position:relative}
+.mv-carta[data-mv-para=dir]::before{left:14px;background:#7CC49A}.mv-carta[data-mv-para=esq]::before{right:14px;background:#E8806F}
+.mv-dica{display:flex;justify-content:space-between;font-size:13px;color:var(--g-muted,var(--mut,var(--muted,#A39D92)));margin:12px 2px 0}
+
+/* 19. folha que sobe de baixo: alça para puxar e fechar */
+[data-mv-folha]{--mv-puxa:0px}
+[data-mv-folha].mv-puxando{translate:0 var(--mv-puxa);transition:none}
+[data-mv-folha].mv-solta{translate:0 0;transition:translate .3s var(--mv-mola)}
+.mv-alca{display:block;width:100%;height:26px;margin:-8px 0 0;padding:0;touch-action:none;position:relative;flex:none;border:0;background:none;min-height:0;cursor:grab}
+.mv-alca::before{content:"";position:absolute;left:50%;top:9px;width:42px;height:5px;border-radius:9px;translate:-50% 0;background:color-mix(in srgb,var(--mv-txt) 28%,transparent)}
+
+/* 20. conquista: anel de luz que se abre de onde o dedo tocou */
+.mv-halo{position:fixed;z-index:9997;pointer-events:none;border-radius:50%;width:24px;height:24px;margin:-12px 0 0 -12px;box-shadow:0 0 0 2px var(--mv-cor),0 0 34px 10px color-mix(in srgb,var(--mv-cor) 55%,transparent);animation:mv-halo .75s ease-out forwards}
+@keyframes mv-halo{to{scale:15;opacity:0}}
+.mv-confete.f1{border-radius:50%;width:9px;height:9px}
+.mv-confete.f2{width:14px;height:14px;border-radius:0;clip-path:polygon(50% 0,61% 36%,98% 36%,68% 58%,79% 94%,50% 72%,21% 94%,32% 58%,2% 36%,39% 36%)}
+/* chama da sequência */
+.mv-chama{animation:mv-chama 1.8s ease-in-out infinite alternate;transform-origin:50% 100%;display:inline-block}
+@keyframes mv-chama{from{scale:1 .96;rotate:-2deg}to{scale:1.04 1.07;rotate:2deg}}
+
 /* reduzir movimento: tudo parado (só as cores mudam) */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .mv-onda,.mv-onda-caixa,.mv-confete,.mv-ganho{display:none!important}
+  .mv-onda,.mv-onda-caixa,.mv-confete,.mv-ganho,.mv-halo,.mv-luz::after{display:none!important}
   .mv-aperta{scale:1!important}
 }
