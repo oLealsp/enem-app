@@ -501,7 +501,7 @@ var AJUDA_ABERTA={};
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("ajuda"))AJUDA_ABERTA[d.getAttribute("data-k")]=d.open},true);
 function ajudaHTML(k){var a=AJUDA_ABAS[k];return '<details class="ajuda" data-k="'+k+'"><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 const TELAS=["hoje","dias","cadernos","padroes","dados"];
-TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("afterbegin",ajudaHTML(t)));
+TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("beforeend",ajudaHTML(t)));
 const RENDER={hoje:rHoje,dias:rDias,cadernos:rCadernos,padroes:rPadroes,dados:rDados};
 function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"hoje";
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});

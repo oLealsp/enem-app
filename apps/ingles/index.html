@@ -239,6 +239,7 @@ nav#tabs button[aria-current=true]{color:var(--g-ink);font-weight:700}
 .sem{padding:6px 14px}.sem .list{margin:4px 0 12px}
 .consulta>summary{font-weight:600}
 .btn-cartao{width:100%;margin-top:14px;border:1.5px solid var(--g-acc,#4FC9C4);background:transparent;color:var(--g-ink,#EDE6D6)}
+.consulta>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 18px;margin:12px 0;border:1px solid var(--line);border-radius:18px;font-weight:600;color:var(--ink)}.consulta>summary::-webkit-details-marker{display:none}.consulta>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .25s}.consulta[open]>summary::after{rotate:225deg}
 </style>
 </head>
 <body>
@@ -1741,7 +1742,7 @@ function advice(){
 }
 function progressoView(){
   const n=known();const lv=level();
-  let h=`<div class="grid two"><div>${CT.progresso()}<section class="card"><p class="k">Nível estimado em gramática<\/p><div class="big">${lv}<\/div><p class="note">${n} de ${UNITS.length} unidades concluídas ou dispensadas${S.placement?` · prova de nível: ${S.placement.ok} de ${S.placement.n}`:""}.<\/p>
+  let h=`<div class="grid two"><div>${CT.progresso()}<section class="card"><p class="k">Gramática do app<\/p><div class="big">${n}<small class="note"> de ${UNITS.length} unidades<\/small><\/div>${S.placement?`<p class="note">Estimativa pelas unidades: ${lv}. O teste do Plano de 6 meses é o que vale.<\/p>`:""}<p class="note">${n} de ${UNITS.length} unidades concluídas ou dispensadas${S.placement?` · prova de nível: ${S.placement.ok} de ${S.placement.n}`:""}.<\/p>
   <div class="strip">${UNITS.map(u=>`<i class="${ust(u.id)}" title="${esc(u.t)}"><\/i>`).join("")}<\/div><div class="legend"><span><b style="background:var(--ink)"><\/b>Concluída<\/span><span><b style="background:var(--mute)"><\/b>Dispensada<\/span><span><b style="background:var(--soft);outline:1px solid var(--red)"><\/b>Em andamento<\/span><\/div><\/section>`;
   h+=hoursCard()+calCard();
   const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(dk(),-i));
@@ -1846,8 +1847,8 @@ function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"true":"false"));
   const v=document.getElementById("view");
-  if(openU){v.innerHTML=ajudaHTML("unidade")+unitPage(UNITS.find(u=>u.id===openU));return}
-  v.innerHTML=ajudaHTML(tab)+(tab==="hoje"?hojeView():tab==="trilha"?trilhaView():tab==="leitura"?leituraView():tab==="metodo"?metodoView():progressoView());
+  if(openU){v.innerHTML=unitPage(UNITS.find(u=>u.id===openU))+ajudaHTML("unidade");return}
+  v.innerHTML=(tab==="hoje"?hojeView():tab==="trilha"?trilhaView():tab==="leitura"?leituraView():tab==="metodo"?metodoView():progressoView())+ajudaHTML(tab);
   if(tab==="progresso")CT.gravacoes();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")addUnitTime()});
