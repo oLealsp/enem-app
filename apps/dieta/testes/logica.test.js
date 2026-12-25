@@ -1354,3 +1354,38 @@ test("daNuvem: arquivo de versão antiga (cfg sem recip) junta e não apaga meta
   assert.deepEqual(L.daNuvem(null, copia(novo)), L.limpar(copia(novo)), "local nulo + novo");
   assert.deepEqual(L.daNuvem(undefined, null), L.padrao(), "nada dos dois lados: estado padrão");
 });
+
+/* ---------- ritmo conforme o treino, modo mínimo e fibra (25/12/2026) ---------- */
+const baseR = cfg => { const p = { sexo: "m", ano: 2000, alt: 180, peso: 70, ativ: 1.375, obj: "ganhar", ritmo: 0.5, prot: 1.8, u: 1 }; return L.limpar({ perfil: p, meta: Object.assign(L.metaInicial(p, 70, "2026-12-28"), { desde: "2026-12-01", u: 1 }), cfg: cfg || {} }); };
+test("ritmo: sem 3 treinos por semana sugere ganhar mais devagar; com treino firme, sugere voltar; nunca muda sozinho", () => {
+  const S = baseR(), H = "2026-12-28", tr = n => Array.from({ length: n }, (_, i) => L.somaDias(H, -2 * i));
+  const c = L.conselhoRitmo(S, [], H); assert.equal(c.para, 0.25); assert.ok(c.kcalPara < c.kcalDe); assert.equal(c.meta.gasto, S.meta.gasto, "o gasto aprendido fica");
+  assert.equal(S.perfil.ritmo, 0.5, "só sugere"); assert.equal(L.conselhoRitmo(S, tr(6), H), null, "3 por semana: está certo");
+  S.perfil.ritmo = 0.25; assert.equal(L.conselhoRitmo(S, tr(6), H).para, 0.5); assert.equal(L.conselhoRitmo(S, tr(2), H), null);
+  assert.equal(L.conselhoRitmo(S, null, H), null, "sem o app Treino, não opina");
+  S.perfil.ritmo = 0.5; S.cfg.rit = { d: "2026-12-20", u: 1 }; assert.equal(L.conselhoRitmo(S, [], H), null, "respondeu Manter: 14 dias sem perguntar"); assert.ok(L.conselhoRitmo(S, [], "2027-01-03"));
+  const P = baseR(); P.perfil.obj = "perder"; assert.equal(L.conselhoRitmo(P, [], H), null); const M = baseR(); M.meta.manual = true; assert.equal(L.conselhoRitmo(M, [], H), null, "meta do nutricionista não é mexida");
+});
+
+test("modo mínimo: conta 3 pesagens da semana e a proteína; as porções respeitam o que o dono não come", () => {
+  const S = baseR({ evitar: ["frango-peito"] }), H = "2026-12-30"; S.pesos = { "2026-12-28": { kg: 70, u: 1 }, "2026-12-30": { kg: 70.2, u: 1 }, "2026-12-27": { kg: 70, u: 1 }, "2026-12-29": { kg: 0, u: 2 } };
+  const fr = L.alimentoPor("frango-peito"); S.dias[H] = { itens: [L.itemDe(fr, 1, 0, "almoco", 1)] };
+  const m = L.minimo(S, H); assert.equal(m.pesagens, 2, "só a semana de hoje, sem as apagadas"); assert.ok(m.pesouHoje); assert.equal(m.falta, Math.round(m.alvo - S.dias[H].itens[0].p));
+  const l = L.porcoesRicas(S, "p", 8, 8); assert.equal(l.length, 8); assert.ok(!l.some(x => x.a.id === "frango-peito") && l.every(x => x.g >= 8 && x.kcal <= 450 && !x.a.alc));
+});
+
+test("fibra: média dos dias anotados por inteiro e do cardápio; avisa abaixo de 75% da meta", () => {
+  const S = baseR(), H = "2026-12-30", arroz = L.alimentoPor("arroz-branco") || L.buscar(L.todos([]), "arroz branco", "")[0];
+  assert.equal(L.fibra(S, H).comida, null, "sem dias anotados não inventa média");
+  for (let i = 1; i <= 3; i++) S.dias[L.somaDias(H, -i)] = { itens: [L.itemRapido("Prato", 2000, 60, "almoco", i)] };
+  const f = L.fibra(S, H); assert.equal(f.comida, 0); assert.ok(f.baixa); assert.equal(f.plano, null); assert.ok(arroz);
+  assert.equal(L.fibra(L.limpar({}), H), null);
+});
+
+test("cfg nova (modo mínimo e ritmo mantido) sobrevive à validação, à junção e a aparelho de versão antiga", () => {
+  const cp = x => JSON.parse(JSON.stringify(x)), S = L.limpar({ cfg: { min: true, minU: 50, rit: { d: "2026-12-25", u: 40 }, recip: [{ id: "copo", n: "Copo", ml: 250 }], u: 50 } });
+  assert.equal(S.cfg.min, true); assert.deepEqual(S.cfg.rit, { d: "2026-12-25", u: 40 }); assert.deepEqual(L.limpar(cp(S)), S);
+  const V = cp(S); delete V.cfg.min; delete V.cfg.minU; delete V.cfg.rit; V.cfg.u = 99;
+  for (const o of [L.mesclar(S, V), L.mesclar(V, S), L.daNuvem(S, V)]) { assert.equal(o.cfg.min, true); assert.equal(o.cfg.minU, 50); assert.equal(o.cfg.rit.d, "2026-12-25"); assert.equal(o.cfg.u, 99); }
+  const D = cp(S); delete D.cfg.min; D.cfg.minU = 60; assert.equal(L.mesclar(S, D).cfg.min, undefined, "desligar depois vale"); assert.equal(L.mesclar(D, S).cfg.min, undefined);
+});

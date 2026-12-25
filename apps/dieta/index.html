@@ -464,6 +464,13 @@ select.txt{appearance:auto}
 .ajuda .aj-d{margin:0 0 12px;font:400 13.5px/1.45 var(--fb);color:var(--muted)}
 @media (min-width:760px){.folha{left:50%;right:auto;width:600px;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* modo mínimo, porções de proteína e fibra (25/12/2026) */
+.minh .min-c{position:relative;width:min(230px,64vw);margin:14px auto 4px}.minh .min-c svg{display:block;width:100%;transform:rotate(-90deg)}.minh .min-c .centro{position:absolute;inset:0;margin:0;width:auto;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.minh .min-c .centro b{font:600 58px/1 var(--serif,Fraunces,serif)}.minh .min-c .ru{max-width:120px;line-height:1.2}
+.pr-l{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.pr-b{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;min-height:84px;padding:12px 12px 34px;border-radius:18px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.04));color:var(--ink);font:inherit;cursor:pointer}.pr-b b{font-size:14.5px;line-height:1.25}.pr-b small{font-size:12.5px;color:var(--muted)}.pr-b span{position:absolute;left:12px;bottom:10px;font-weight:700;font-size:15px;color:var(--cp)}
+.rf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 4px 2px}.rf-top h2{font-size:22px;margin:0}
+.rfe{display:flex;flex-direction:row!important;align-items:center;gap:8px;padding:6px 10px 6px 14px}.rfe-l{flex:1;min-width:0;min-height:56px;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.rfe-l>.rfe-t{flex:1;min-width:0}.rfe-l b{display:block;white-space:nowrap;font:600 17px/1.2 var(--serif,Fraunces,serif)}.rfe-l small{display:block;font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rfe-l i{font-style:normal;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rfe-ok{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}.rfe-ok svg{width:20px;height:20px}.rfe-ok.ja{border-color:transparent;background:rgba(124,196,154,.16);color:#8FD3AC}
+.min-b{width:100%;margin-top:4px}.min-n{text-align:center;margin:8px 12px 0}.fi-l{list-style:none;margin:12px 0 0;padding:0}.fi-l li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.fi-l small{color:var(--muted)}.fi-l b{white-space:nowrap}
 </style></head><body>
 
 <main class="wrap" id="app">
@@ -750,7 +757,8 @@ function rHoje(){
   const eh=DIA===H,pr=L.porRefeicao(S,DIA),tot=L.totais(L.itensDia(S,DIA)),m=S.meta;
   const lbl=eh?"Hoje":DIA===L.somaDias(H,-1)?"Ontem":"Outro dia";
   const festa=!!(eh&&m&&FESTA&&FESTA.d===H&&Date.now()-FESTA.t<5000);if(festa)FESTA=null;
-  let h=ajudaHTML("hoje");
+  let h="";
+  if(eh&&S.cfg.min)return rMinimo(pr);
   h+='<section class="hero'+(festa&&!MV.parado()?" festa-on":"")+'" id="hero"><svg class="emb" viewBox="0 0 100 100" aria-hidden="true">'+EMB(DEEP)+'</svg>'+
     '<div class="hnav"><button class="ib" type="button" id="diaAnt" data-a="dia-ant" aria-label="Dia anterior">'+IC.esq+'</button>'+
     '<div class="hd"><p class="lbl">'+lbl+'</p><h2 id="hData">'+esc(cap(L.porExtenso(DIA)))+'</h2></div>'+
@@ -783,6 +791,7 @@ function rHoje(){
       '<p class="ckm">Meta: <b>'+fmt(ck.de)+'</b>'+IC.seta+'<b>'+fmt(ck.para)+'</b> kcal</p>'+
       '<div class="btns"><button class="btn pri" type="button" data-a="ck-aplicar">'+(igual?"Certo":"Aplicar")+'</button><button class="btn" type="button" data-a="ck-manter">Manter '+fmt(ck.de)+'</button></div>'+
       '<p class="sm">O ajuste anda só metade do caminho por semana (no máximo 250 kcal), para um dia fora da curva não mexer demais.</p></section>'}}
+  if(eh)h+=ritmoHTML(H);
   /* peso rápido */
   if(eh&&!(S.pesos[H]&&S.pesos[H].kg>0)){const ul=L.ultimaPesagem(S);
     h+='<section class="card" id="pesoCard"><div class="rc"><h2>Pesou hoje?</h2>'+(ul?'<span class="sm">última: '+fmtKg(ul.kg)+' kg em '+L.diaMes(ul.d)+'</span>':'')+'</div>'+
@@ -790,8 +799,12 @@ function rHoje(){
       '<p class="sm">De manhã, depois do banheiro e antes de comer. O app olha a tendência: o sobe e desce de um dia não importa.</p></section>'}
   /* refeições */
   const ontem=L.somaDias(DIA,-1);
+  if(eh)h+='<div class="rf-top"><h2>Refeições</h2><button class="btn lev" type="button" data-a="ref-tudo" aria-pressed="'+refTudo()+'">'+(refTudo()?"Só a da hora":"Abrir todas")+'</button></div>';
   refsDoDia(DIA).forEach(r=>{
     const x=pr[r],pm=planoRef(DIA,r),comeu=!!pm&&L.comeuDoPlano(S,DIA,r),rep=L.repetirDe(S,DIA,r);
+    if(!refAberta(r,eh)){const l=x.tot.n?x.itens.map(k=>k.n.replace(/ \(.*/,"")).join(", "):pm?pm.n:"Nada anotado",tp=pm&&!comeu?L.totais(pm.itens):null;
+      h+='<section class="card ref rfe" data-r="'+r+'"><button type="button" class="rfe-l" data-a="ref-ab" data-r="'+r+'" aria-expanded="false">'+icRef(r)+'<span class="rfe-t"><b>'+esc(nomeRef(r))+'</b><small>'+esc(l)+'</small></span><i>'+(x.tot.n?fmt(x.tot.kcal):tp?fmt(tp.kcal):"")+'</i></button>'+
+        (tp&&!x.tot.n?'<button type="button" class="rfe-ok" data-a="comi" data-r="'+r+'" aria-label="Comi o '+esc(nomeRef(r))+' do cardápio">'+IC.ok+'</button>':x.tot.n?'<span class="rfe-ok ja">'+IC.ok+'</span>':'<button type="button" class="rfe-ok mais" data-a="add" data-r="'+r+'" aria-label="Adicionar em '+esc(nomeRef(r))+'">'+IC.mais+'</button>')+'</section>';return}
     h+='<section class="card ref" data-r="'+r+'"><div class="rc"><div class="rt">'+icRef(r)+'<h2>'+esc(nomeRef(r))+'</h2></div><span class="rk">'+(comeu?'<span class="feito">'+IC.ok+'do cardápio</span>':'')+(x.tot.n?'<span>'+fmt(x.tot.kcal)+' kcal</span>':'')+'</span></div>';
     if(x.itens.length)h+='<div class="its">'+x.itens.map(it=>'<button type="button" class="it'+(NOVOS.has(it.id)?" novo":"")+'" data-a="item" data-id="'+esc(it.id)+'"><span><b>'+ponto(it.t)+esc(it.n)+'</b><small>'+esc(itemLinha(it))+'</small></span><span class="ed">'+IC.lapis+'</span></button>').join("")+'</div>';
     if(pm&&!comeu){const tp=L.totais(pm.itens);
@@ -808,9 +821,40 @@ function rHoje(){
   /* o que o copo custava */
   const bp=eh?L.bebidaPoupada(S,H):null;
   if(bp)h+='<section class="card beb"><p class="g-kicker">O que o copo custava</p><p class="bn"><b>'+fmt(bp.poupado)+' kcal</b> que você não bebeu desde '+L.diaMes(S.bebida.desde)+'</p><p class="sm">≈ '+fmt(bp.latas)+' '+pl(bp.latas,"lata","latas")+' de cerveja · ≈ '+fmt(bp.gordura)+' g de gordura que não vieram</p></section>';
+  if(eh&&m)h+='<button class="btn lev min-b" type="button" data-a="min-liga">Dia puxado? Modo mínimo: só proteína e peso</button>';
   $("t-hoje").innerHTML=h;animar($("t-hoje"));
   if(festa)MV.vibrar([16,60,26]);
 }
+/* Hoje mostra aberta só a refeição da hora; as outras viram uma linha. "Abrir todas" vale enquanto o app está aberto. */
+const REF_AB={},KREFS="atlas:dieta:refs";
+const refTudo=()=>{try{return sessionStorage.getItem(KREFS)==="1"}catch(e){return false}};
+function refAberta(r,eh){if(!eh||refTudo())return true;const k=DIA+r;if(REF_AB[k]!==undefined)return REF_AB[k];const a=new Date();return r===L.refeicaoDaHora(refsAtivas(),a.getHours()*60+a.getMinutes())}
+/* dias com treino feito, lidos do app Treino (nada é gravado lá) */
+function treinosFeitos(){try{const t=JSON.parse(localStorage.getItem("atlas:treino")||"null");if(!t||!t.sessions)return null;
+  return Object.values(t.sessions).filter(x=>x&&x.d&&["completa","curta"].includes(x.status)).map(x=>x.d)}catch(e){return null}}
+function ritmoHTML(H){const c=L.conselhoRitmo(S,treinosFeitos(),H);if(!c)return "";
+  return '<section class="card ck" id="ritmoCard"><p class="g-kicker">Ritmo de ganho</p><h2>'+(c.sobe?"Treino firme: dá para ganhar mais rápido":"Ganhar mais devagar até o treino firmar")+'</h2>'+
+    '<p>'+(c.sobe?"Foram "+c.dias+" treinos em 14 dias. Com 3 por semana, o corpo usa melhor as calorias a mais.":(c.dias?"Foram "+c.dias+" "+pl(c.dias,"treino","treinos"):"Nenhum treino marcado")+" em 14 dias. Sem treino, a maior parte do que você come a mais vira gordura, não músculo.")+'</p>'+
+    '<p class="ckm">Meta: <b>'+fmt(c.kcalDe)+'</b>'+IC.seta+'<b>'+fmt(c.kcalPara)+'</b> kcal</p>'+
+    '<div class="btns"><button class="btn pri" type="button" data-a="ritmo-sim">Usar '+fmt1(c.para)+'% por semana</button><button class="btn" type="button" data-a="ritmo-nao">Manter '+fmt1(c.de)+'%</button></div></section>'}
+/* modo mínimo: proteína do dia e 3 pesagens na semana; o resto fica dobrado */
+let MIN_AB=false;
+function rMinimo(pr){const H=hoje(),x=L.minimo(S,H),pct=x.alvo?Math.min(100,x.prot/x.alvo*100):0,de=PREV.min==null?0:PREV.min,r=L.refeicaoDaHora(refsAtivas(),new Date().getHours()*60+new Date().getMinutes()),ul=L.ultimaPesagem(S);PREV.min=pct;
+  let h='<section class="hero minh" id="hero"><svg class="emb" viewBox="0 0 100 100" aria-hidden="true">'+EMB(DEEP)+'</svg><div class="hd"><p class="lbl">Modo mínimo</p><h2 id="hData">'+esc(cap(L.porExtenso(H)))+'</h2></div>'+
+    '<div class="min-c anel"><svg viewBox="0 0 200 200" role="img" aria-label="'+x.prot+' de '+x.alvo+' g de proteína"><circle class="trilho" cx="100" cy="100" r="86" fill="none" stroke-width="16" style="--c:var(--cp)"/><circle class="prog m1" cx="100" cy="100" r="86" fill="none" stroke-width="16" pathLength="100" stroke-dasharray="100" style="--c:var(--cp);stroke-dashoffset:'+(100-de).toFixed(1)+'" data-off="'+(100-pct).toFixed(1)+'"/></svg>'+
+    '<p class="centro">'+(x.falta?'<span class="rl">faltam</span> <b>'+fmt(x.falta)+'</b> <span class="ru">g de proteína</span>':'<b>'+fmt(x.prot)+'</b> <span class="ru">g: feito por hoje</span>')+'</p></div>'+
+    '<p class="sq">'+x.prot+' de '+x.alvo+' g · proteína batida em '+x.diasProt+' '+pl(x.diasProt,"dia","dias")+' desta semana</p></section>';
+  h+='<section class="card" id="protRap"><div class="rc"><h2>Comi agora</h2><span class="sm">'+esc(nomeRef(r))+'</span></div><div class="pr-l">'+L.porcoesRicas(S,"p",8,8).map(o=>'<button type="button" class="pr-b" data-a="prot-1" data-aid="'+esc(o.a.id)+'" data-r="'+esc(r)+'"><b>'+esc(o.a.n)+'</b><small>'+esc(qtdTxt(L.itemDe(o.a,1,0,r,0)))+'</small><span>+'+fmtG(o.g)+' g</span></button>').join("")+'</div>'+
+    '<button class="btn" type="button" data-a="add" data-r="'+esc(r)+'">'+IC.mais+'Outra comida</button></section>';
+  h+=x.pesouHoje?'<section class="card"><div class="rc"><h2>Peso</h2><span class="sm">'+x.pesagens+' de '+x.pesagensMeta+' nesta semana</span></div><p class="hint">Pesagem de hoje anotada: '+fmtKg(S.pesos[H].kg)+' kg.</p></section>':
+    '<section class="card" id="pesoCard"><div class="rc"><h2>'+(x.pesagens>=x.pesagensMeta?"Peso da semana feito":"Peso")+'</h2><span class="sm">'+x.pesagens+' de '+x.pesagensMeta+' nesta semana'+(ul?' · última '+fmtKg(ul.kg)+' kg':'')+'</span></div><div class="linha"><input class="txt" id="pesoHoje" inputmode="decimal" autocomplete="off" placeholder="kg (ex.: 82,4)" aria-label="Peso de hoje em kg" data-enter="peso-salvar"><button class="btn pri" type="button" id="pesoSalvar" data-a="peso-salvar">Anotar</button></div></section>';
+  h+=aguaHTML()+'<button class="btn min-b" type="button" data-a="min-desliga">Voltar ao diário completo</button><p class="sm min-n">Tudo que você já anotou continua guardado. No modo mínimo, a proteína segura o músculo e três pesagens por semana bastam para ver a tendência.</p>';
+  NOVOS.clear();$("t-hoje").innerHTML=h;animar($("t-hoje"))}
+/* fibra: só aparece quando está baixa, com o que já cabe no que você come */
+function fibraHTML(){const f=L.fibra(S,hoje());if(!f||!(f.baixa||f.planoBaixo))return "";
+  const l=L.porcoesRicas(S,"f",6,4);
+  return '<section class="card" id="fibraCard"><p class="g-kicker">Fibra</p><h2>'+(f.baixa?"Faltam "+(f.meta-f.comida)+" g por dia":"O cardápio traz "+f.plano+" de "+f.meta+" g")+'</h2><p class="hint">'+(f.baixa?"Sua média foi de "+f.comida+" g nos últimos "+f.dias+" dias anotados; a meta é "+f.meta+" g.":"Complete com uma ou duas porções por dia.")+' Aumente aos poucos e beba água junto.</p>'+
+    (l.length?'<ul class="fi-l">'+l.map(o=>'<li><span>'+esc(o.a.n)+' <small>· '+esc(qtdTxt(L.itemDe(o.a,1,0,"almoco",0)))+'</small></span><b>'+fmtG(o.g)+' g</b></li>').join("")+'</ul>':'')+'</section>'}
 /* cartão da água: "X de Y ml", a garrafa que enche, quanto falta, um botão por recipiente, "−" e "Parte ou outro valor".
    Lê e grava só por L.aguaDia / L.beberAgua / L.tirarAgua (aceitam o formato antigo em copos). */
 function aguaHTML(){
@@ -979,9 +1023,9 @@ function anotar(d,itens,msg){if(!itens.length)return;
 /* ================= SEMANA ================= */
 let SV="cardapio",SEG=null,NAOCOMO=false;
 function rSemana(){
-  let h=ajudaHTML("semana");
+  let h="";
   h+='<div class="seg" role="group" aria-label="Ver"><button type="button" class="chip" id="svCard" data-a="sv" data-v="cardapio" aria-pressed="'+(SV==="cardapio")+'">Cardápio</button><button type="button" class="chip" id="svReg" data-a="sv" data-v="registro" aria-pressed="'+(SV==="registro")+'">Registro</button></div>';
-  h+=SV==="cardapio"?htmlCardapio():htmlRegistro();
+  h+=(SV==="cardapio"?htmlCardapio():htmlRegistro())+fibraHTML();
   const remonta=!!document.querySelector("#t-semana .tabw");
   $("t-semana").innerHTML=h;
   if(SV==="registro")desenharSemana();else rolarParaHoje(remonta);
@@ -1051,7 +1095,7 @@ function desenharBarras(svg,ds,meta){
 let PR=90,PESA_OUTRA=false;
 function rEvolucao(){
   const H=hoje(),tend=L.tendencia(S.pesos),pa=L.pesoAtual(S),ul=L.ultimaPesagem(S),rit=L.ritmo(tend,H),alvo=S.perfil&&S.perfil.alvo?S.perfil.alvo:0,prev=alvo&&pa?L.previsao(pa,rit,alvo,H):null;
-  let h=ajudaHTML("evolucao");
+  let h="";
   /* peso */
   h+='<section class="card"><div class="rc"><h2>Peso</h2><div class="chips" role="group" aria-label="Período">'+[[30,"30 dias"],[90,"90 dias"],[0,"tudo"]].map(x=>'<button type="button" class="chip" data-a="pr" data-v="'+x[0]+'" aria-pressed="'+(PR===x[0])+'">'+x[1]+'</button>').join("")+'</div></div>';
   if(ul){
@@ -1147,7 +1191,7 @@ document.addEventListener("change",e=>{if(e.target&&e.target.closest&&e.target.c
 const novoNA=o=>{NA=Object.assign({ver:++NAV},o)};
 function rComida(){
   lerFormNA();
-  let h=ajudaHTML("comida");
+  let h="";
   h+='<section class="card"><h2>Alimentos</h2><input class="txt" id="cBusca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar em '+L.todos(S.meus).length+' alimentos" aria-label="Buscar alimento" value="'+esc(CQ)+'">'+
     '<div class="rolo" role="group" aria-label="Grupo"><button type="button" class="chip" data-a="cg" data-g="" aria-pressed="'+(!CG)+'">Todos</button>'+A.GRUPOS.map(g=>'<button type="button" class="chip" data-a="cg" data-g="'+g[0]+'" aria-pressed="'+(CG===g[0])+'">'+ponto(g[0])+esc(g[1])+'</button>').join("")+'</div>'+
     '<div class="lista" id="cLista"></div></section>';
@@ -1188,7 +1232,7 @@ function salvarAlimento(){
 /* ================= AJUSTES ================= */
 function rAjustes(){
   const m=S.meta,p=S.perfil,b=S.bebida,bp=L.bebidaPoupada(S,hoje()),ano=new Date().getFullYear();
-  let h=ajudaHTML("ajustes");
+  let h="";
   h+='<section class="card" id="cMeta"><h2>Perfil e meta</h2>'+(m?'<p class="mk"><b class="num">'+fmt(m.kcal)+'</b> kcal por dia'+(m.manual?' <span class="g-tag">à mão</span>':'')+'</p>'+macrosChips(m)+'<p class="conta">'+esc(contaTxt(m,p))+'</p>'+
       '<p class="sm">'+(p?(p.sexo==="f"?"Mulher":"Homem")+", "+(ano-p.ano)+" anos, "+p.alt+" cm · "+objTxt(p):"")+(m.desde?(p?" · ":"")+"meta desde "+L.diaMes(m.desde):"")+'</p>'
       :'<p class="hint">Sem meta ainda. Leva um minuto.</p>')+
@@ -1340,8 +1384,8 @@ function comecar(){
 
 /* ================= COMO USAR ================= */
 var AJUDA_ABAS={
-"hoje":{"t":"o Hoje","p":["O anel de fora mostra quanto ainda cabe na meta do dia; os de dentro, proteína, carboidrato e gordura. Passou? Fica âmbar, sem bronca: o que conta é a média da semana.","A faixa da semana tem um anel por dia (com um ponto quando ficou perto da meta). Toque nela para ver o registro da semana.","Em cada refeição, <b>Comi</b> anota o que o cardápio sugeriu; <b>Troquei</b> troca um item por outro com as mesmas calorias; <b>Adicionar</b> busca qualquer alimento (ou anota só as calorias, em Rápido).","Toque num item anotado para mudar a quantidade, mudar de refeição ou apagar. <b>Repetir</b> copia a mesma refeição do último dia; <b>Salvar refeição</b> guarda para usar de novo.","<b>Água</b>: toque no copo ou na garrafa para somar o recipiente inteiro. <b>Parte ou outro valor</b> anota meia garrafa ou os ml que quiser. <b>−</b> tira o último gole. O cartão mostra quantos ml faltam para a meta.","Pese-se de manhã, em jejum, quantas vezes quiser: o app usa a tendência. Toda semana ele propõe ajustar a meta pelo seu peso real. ‹ › trocam o dia."],"d":"Não substitui nutricionista ou médico."},
-"semana":{"t":"a Semana","p":["<b>Cardápio</b>: a sugestão de cada refeição nos 7 dias, já na sua meta. Arraste para o lado e toque numa refeição para ver as quantidades.","<b>Não como…</b> tira alimentos ou grupos inteiros (ovo, glúten…). Marcou <b>Lactose</b>? O cardápio troca leite, iogurte e queijo pela versão zero lactose. <b>Gerar outro cardápio</b> sorteia outras combinações.","<b>Registro</b>: o que você comeu em cada dia, a média e quantos dias ficaram perto da meta (10% para mais ou para menos). ‹ › mostram as semanas que passaram. A faixa da semana, no Hoje, também abre aqui."]},
+"hoje":{"t":"o Hoje","p":["O anel de fora mostra quanto ainda cabe na meta do dia; os de dentro, proteína, carboidrato e gordura. Passou? Fica âmbar, sem bronca: o que conta é a média da semana.","A faixa da semana tem um anel por dia (com um ponto quando ficou perto da meta). Toque nela para ver o registro da semana.","Só a refeição da hora fica aberta. As outras são uma linha: toque no <b>✓</b> para anotar o cardápio ou na linha para abrir. <b>Abrir todas</b> mostra tudo.","Em cada refeição, <b>Comi</b> anota o que o cardápio sugeriu; <b>Troquei</b> troca um item por outro com as mesmas calorias; <b>Adicionar</b> busca qualquer alimento (ou anota só as calorias, em Rápido).","Toque num item anotado para mudar a quantidade, mudar de refeição ou apagar. <b>Repetir</b> copia a mesma refeição do último dia; <b>Salvar refeição</b> guarda para usar de novo.","<b>Modo mínimo</b> (no fim da tela): para dia puxado. Fica só a proteína e o peso, três vezes por semana; o que você já anotou continua guardado.","<b>Água</b>: toque no copo ou na garrafa para somar o recipiente inteiro. <b>Parte ou outro valor</b> anota meia garrafa ou os ml que quiser. <b>−</b> tira o último gole. O cartão mostra quantos ml faltam para a meta.","Pese-se de manhã, em jejum, quantas vezes quiser: o app usa a tendência. Toda semana ele propõe ajustar a meta pelo seu peso real. ‹ › trocam o dia."],"d":"Não substitui nutricionista ou médico."},
+"semana":{"t":"a Semana","p":["<b>Cardápio</b>: a sugestão de cada refeição nos 7 dias, já na sua meta. Arraste para o lado e toque numa refeição para ver as quantidades.","<b>Não como…</b> tira alimentos ou grupos inteiros (ovo, glúten…). Marcou <b>Lactose</b>? O cardápio troca leite, iogurte e queijo pela versão zero lactose. <b>Gerar outro cardápio</b> sorteia outras combinações.","<b>Registro</b>: o que você comeu em cada dia, a média e quantos dias ficaram perto da meta (10% para mais ou para menos). ‹ › mostram as semanas que passaram. <b>Fibra</b> aparece quando está abaixo de 75% da meta, com o que comer. A faixa da semana, no Hoje, também abre aqui."]},
 "evolucao":{"t":"a Evolução","p":["A <b>tendência</b> do peso (linha forte) alisa o sobe e desce da água e do intestino. Os pontos são as pesagens; o tracejado é a previsão.","<b>Degraus</b>: com um peso alvo, o caminho vira uma escada de 2 em 2 kg, com a data em que você chegou em cada degrau ou a prevista.","Com 10 dias anotados e 4 pesagens em 3 semanas, o app calcula seu gasto real e propõe ajustar a meta toda semana, no Hoje.","Embaixo: pesagens (dá para anotar de outro dia ou apagar), calorias dos últimos 14 dias, revisões e o que a bebida deixou de custar."]},
 "comida":{"t":"a Comida","p":["Busque qualquer alimento para ver calorias e macros por 100 g, as medidas caseiras e a fonte (TACO, USDA). <b>Anotar hoje</b> já leva para a refeição da hora.","<b>Novo alimento</b>: copie do rótulo os valores da porção; o app converte para 100 g. Se sair no meio, o que digitou fica guardado.","<b>Refeições salvas</b> anotam várias coisas de uma vez. Salve uma pelo Hoje, em \"Salvar refeição\"."]},
 "ajustes":{"t":"os Ajustes","p":["<b>Perfil e meta</b>: mude peso, atividade, objetivo ou ritmo; ou ponha uma meta à mão.","Ligue ou desligue as refeições do dia e mude o nome delas.","<b>Água</b>: meta automática (pelo seu peso), à mão ou sem cartão. Edite os recipientes: nome e ml de cada copo ou garrafa.","<b>Bebida</b>: conte quanto bebia por semana para ver as calorias que deixou de beber.","Sincronize com a chave do ATLAS, exporte uma cópia ou restaure uma cópia automática."]}};
@@ -1351,7 +1395,11 @@ function ajudaHTML(k){var a=AJUDA_ABAS[k];return '<details class="ajuda" data-k=
 
 /* ================= ABAS ================= */
 const TELAS=["hoje","semana","evolucao","comida","ajustes"];
+/* "Como usar" fica no pé: quem abre todo dia vê primeiro o que tem para fazer */
+const comAjuda=(k,f)=>()=>{f();$("t-"+k).insertAdjacentHTML("beforeend",ajudaHTML(k))};
 const RENDER={hoje:rHoje,semana:rSemana,evolucao:rEvolucao,comida:rComida,ajustes:rAjustes};
+Object.keys(RENDER).forEach(k=>{RENDER[k]=comAjuda(k,RENDER[k])});
+rHoje=RENDER.hoje;rSemana=RENDER.semana;rEvolucao=RENDER.evolucao;rComida=RENDER.comida;rAjustes=RENDER.ajustes;
 function rota(){const t=TELAS.includes(location.hash.slice(1))?location.hash.slice(1):"hoje";
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -1379,6 +1427,14 @@ document.addEventListener("click",ev=>{
   case "item":abrirEditar(DIA,id);break;
   case "ck-aplicar":case "ck-manter":{const ck=L.checkin(S,hoje());if(!ck||!ck.ok)break;Object.assign(S,L.registrarCheckin(S,ck,a==="ck-aplicar",agora));guardar();rota();
     aviso(a==="ck-aplicar"?"Meta: "+fmt(S.meta.kcal)+" kcal por dia.":"Meta mantida em "+fmt(ck.de)+" kcal.");break}
+  case "ritmo-sim":{const c=L.conselhoRitmo(S,treinosFeitos(),hoje());if(!c)break;const ant={perfil:S.perfil,meta:S.meta};
+    S.perfil=Object.assign({},c.perfil,{u:agora});S.meta=Object.assign({},c.meta,{desde:S.meta.desde,u:agora,manual:false});guardar();rota();
+    aviso("Meta: "+fmt(S.meta.kcal)+" kcal por dia.",{t:"Desfazer",f:()=>{const u=Date.now();S.perfil=Object.assign({},ant.perfil,{u});S.meta=Object.assign({},ant.meta,{u});guardar();rota()}});break}
+  case "ritmo-nao":S.cfg.rit={d:hoje(),u:agora};S.cfg.u=agora;guardar();rota();aviso("Mantido. Pergunto de novo em duas semanas.");break;
+  case "ref-ab":REF_AB[DIA+r]=true;rota();break;
+  case "ref-tudo":{const v=refTudo();try{sessionStorage.setItem(KREFS,v?"0":"1")}catch(e){}Object.keys(REF_AB).forEach(k=>delete REF_AB[k]);rota();break}
+  case "min-liga":case "min-desliga":if(a==="min-liga")S.cfg.min=true;else delete S.cfg.min;S.cfg.minU=agora;S.cfg.u=agora;guardar();rota();scrollTo(0,0);break;
+  case "prot-1":{const al=alimento(b.dataset.aid);if(al)anotar(hoje(),[L.itemDe(al,1,0,b.dataset.r,agora)],al.n+" anotado");break}
   case "peso-salvar":{const kg=lerNum(($("pesoHoje")||{}).value);if(!(kg>=30&&kg<=350)){aviso("Confira o peso (ex.: 82,4).");break}
     S.pesos[hoje()]={kg:Math.round(kg*100)/100,u:agora};guardar();rota();aviso("Peso anotado: "+fmtKg(kg)+" kg.");break}
   /* --- água (só pelas funções da lógica: aceitam o formato antigo em copos) --- */
@@ -1525,7 +1581,7 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(PEND&&podeRedesenha
 
 /* ================= COMEÇO ================= */
 try{SG.copiaDoDia(KEY,S);SG.persistir()}catch(e){}
-MV.iniciar({onda:"button,.g-nav a",avisos:["aviso"]});
+MV.iniciar({onda:"button,.g-nav a",avisos:["aviso"]});if(MV.folha)MV.folha($("folha"),()=>fecharFolha());
 rota();
 let pulou=false;try{pulou=localStorage.getItem(KPULOU)==="1"}catch(e){}
 if(!S.perfil&&!pulou&&!Object.keys(S.dias).length)abrirOnb("inicio",true);

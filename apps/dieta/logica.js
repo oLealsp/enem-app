@@ -409,6 +409,47 @@
     return { meta, checkins };
   }
 
+  /* ---------- ritmo conforme o treino, modo mínimo e fibra (25/12/2026) ----------
+     Superávit sem treino vira gordura: quem quer ganhar peso e ainda não firmou 3 treinos por semana ganha mais devagar (0,25%).
+     treinos: dias com treino feito, vindos do app Treino (só leitura). O app sugere; quem muda é o dono. */
+  const TREINO_MIN = 3, RITMO_CALMO = 0.25, RITMO_CHEIO = 0.5;
+  function conselhoRitmo(S, treinos, hoje) {
+    const p = S.perfil; if (!p || !S.meta || S.meta.manual || p.obj !== "ganhar" || !Array.isArray(treinos)) return null;
+    const ini = somaDias(hoje, -13), dias = new Set(treinos.filter(d => okData(d) && d >= ini && d <= hoje)).size, porSem = dias / 2;
+    const ok = S.cfg.rit; if (ok && diasEntre(ok.d, hoje) < 14) return null;
+    let para = 0;
+    if (porSem < 2 && p.ritmo > RITMO_CALMO) para = RITMO_CALMO; else if (porSem >= TREINO_MIN && p.ritmo > 0 && p.ritmo <= RITMO_CALMO) para = RITMO_CHEIO;
+    if (!para) return null;
+    const novo = Object.assign({}, p, { ritmo: para }), m = metaDe(novo, pesoAtual(S) || p.peso, S.meta.gasto, hoje);
+    return { de: p.ritmo, para, dias, sobe: para > p.ritmo, perfil: novo, meta: m, kcalDe: S.meta.kcal, kcalPara: m.kcal };
+  }
+  /* modo mínimo: na semana, 3 pesagens e a proteína do dia. O resto continua lá, dobrado. */
+  const PESAGENS_SEM = 3;
+  function minimo(S, hoje) {
+    const seg = segunda(hoje); let pes = 0, prot = 0;
+    for (let i = 0; i < 7; i++) { const d = somaDias(seg, i); if (S.pesos[d] && S.pesos[d].kg > 0) pes++; if (S.meta && totais(itensDia(S, d)).p >= S.meta.p * 0.9) prot++; }
+    const p = totais(itensDia(S, hoje)).p, alvo = S.meta ? S.meta.p : 0;
+    return { pesagens: pes, pesagensMeta: PESAGENS_SEM, pesouHoje: !!(S.pesos[hoje] && S.pesos[hoje].kg > 0), prot: Math.round(p), alvo, falta: Math.max(0, Math.round(alvo - p)), diasProt: prot };
+  }
+  /* porções que mais rendem proteína (ou fibra) entre o que o dono come: primeiro o que ele já anotou, depois a tabela */
+  function porcoesRicas(S, campo, n, minimoG) {
+    const ev = new Set(expandeEvitar(S.cfg.evitar)), usados = {}, dias = Object.keys(S.dias).sort().slice(-30);
+    dias.forEach(d => itensDia(S, d).forEach(i => { if (i.a) usados[i.a] = (usados[i.a] || 0) + 1; }));
+    const vistos = new Set();
+    return todos(S.meus).filter(a => !ev.has(a.id) && a.med && a.med.length && !(a.alc > 0)).map(a => {
+      const gr = gramasDe(a, 1, 0), x = nutrir(a, gr); return { a, gr, g: x[campo], kcal: x.kcal, uso: usados[a.id] || 0 };
+    }).filter(x => x.g >= minimoG && x.kcal > 0 && x.kcal <= 450 && x.gr >= 25).sort((x, y) => y.uso - x.uso || y.g / y.kcal - x.g / x.kcal || y.g - x.g)
+      .filter(x => { const k = tiraAcento(x.a.n).split(/[ ,(]/)[0]; if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(0, n);
+  }
+  /* fibra: média dos últimos 7 dias anotados por inteiro (até ontem) e do cardápio; baixa = menos de 75% da meta */
+  function fibra(S, hoje) {
+    const meta = S.meta ? S.meta.f : 0; if (!meta) return null;
+    const v = []; for (let i = 1; i <= 14 && v.length < 7; i++) { const d = somaDias(hoje, -i); if (diaValido(S, d)) v.push(totais(itensDia(S, d)).f); }
+    const c = S.plano ? S.plano.dias.map(d => totaisPlanoDia(d)).filter(x => x.kcal > 0).map(x => x.f) : [];
+    const comida = v.length >= 3 ? Math.round(media(v)) : null, plano = c.length ? Math.round(media(c)) : null;
+    return { meta, comida, dias: v.length, plano, baixa: comida !== null && comida < meta * 0.75, planoBaixo: plano !== null && plano < meta * 0.75 };
+  }
+
   /* ---------- semana, sequência e gráficos ---------- */
   function semana(S, seg) {
     const meta = S.meta ? S.meta.kcal : 0, dias = [];
@@ -546,6 +587,10 @@
     if (num(c.aguaMeta)) o.aguaMeta = c.aguaMeta < 0 ? -1 : c.aguaMeta === 0 ? 0 : Math.round(lim(c.aguaMeta, 500, 8000));
     else o.aguaMeta = o.copos === 0 ? -1 : o.copos === 8 ? 0 : Math.round(lim(o.copos * COPO_ANTIGO, 500, 8000));
     o.recip = limparRecipientes(c.recip);
+    /* 25/12/2026: modo mínimo e "manter este ritmo" (não perguntar de novo por 14 dias) */
+    if (c.min === true) o.min = true;
+    if (num(c.minU) && c.minU > 0) o.minU = c.minU;
+    if (c.rit && typeof c.rit === "object" && okData(c.rit.d)) o.rit = { d: c.rit.d, u: nnum(c.rit.u, 0, 1e14, 0) };
     return o;
   }
   /* Valida um estado (do aparelho ou de arquivo). Aceita o arquivo exportado ({tipo:"atlas-dieta", dados}). */
@@ -573,6 +618,12 @@
     return o;
   }
   const maisNovo = (a, b) => (!a ? b : !b ? a : ((b.u || 0) > (a.u || 0) ? b : a));
+  function juntaCfg25(base, a, b) {
+    const o = Object.assign({}, base), m = (b.minU || 0) > (a.minU || 0) ? b : a, r = maisNovo(a.rit, b.rit);
+    delete o.min; delete o.minU; delete o.rit;
+    if (m.min) o.min = true; if (m.minU) o.minU = m.minU; if (r) o.rit = r;
+    return o;
+  }
   /* Junta dois estados (sincronização e importação) sem perder nada: cada item, pesagem, alimento e refeição salva vence pelo
      horário da última mudança; o que foi apagado de propósito (apagados) continua apagado. */
   function mesclar(a, b) {
@@ -584,6 +635,8 @@
     o.perfil = maisNovo(a.perfil, b.perfil); o.meta = maisNovo(a.meta, b.meta); o.cfg = maisNovo(a.cfg, b.cfg);
     /* cfg vinda de uma versão antiga (sem meta de água em ml nem recipientes) vence pelo horário, mas não apaga esses dois campos */
     if (ta !== tb) { const nova = ta ? a.cfg : b.cfg; if (o.cfg !== nova) o.cfg = Object.assign({}, o.cfg, { aguaMeta: nova.aguaMeta, recip: nova.recip }); }
+    /* modo mínimo e aviso do ritmo têm horário próprio: uma versão antiga do app não os apaga */
+    o.cfg = juntaCfg25(o.cfg, a.cfg, b.cfg);
     o.plano = maisNovo(a.plano, b.plano); o.bebida = maisNovo(a.bebida, b.bebida);
     new Set(Object.keys(a.dias).concat(Object.keys(b.dias))).forEach(d => {
       const x = a.dias[d] || { itens: [] }, y = b.dias[d] || { itens: [] }, m = new Map();
@@ -607,7 +660,9 @@
   function daNuvem(local, remoto) {
     const r = remoto && typeof remoto === "object" && remoto.tipo === "atlas-dieta" ? remoto.dados : remoto;
     const antigo = !!(r && typeof r === "object" && r.cfg && typeof r.cfg === "object" && !("recip" in r.cfg));
-    return antigo && local ? limpar(mesclar(local, remoto)) : limpar(remoto);
+    if (antigo && local) return limpar(mesclar(local, remoto));
+    const o = limpar(remoto); if (local) o.cfg = juntaCfg25(o.cfg, limpar(local).cfg, o.cfg);
+    return o;
   }
 
   const L = { pad, isoHoje, okData, somaDias, diasEntre, segunda, porExtenso, diaMes, SEMANA, SEM_CURTA, tiraAcento,
@@ -616,6 +671,7 @@
     todos, alimentoPor, unidade, nutrir, gramasDe, nomeMedida, itemDe, itemRapido, requantificar, totais, itensDia, porRefeicao, buscar, recentes, repetirDe, copiaItens,
     medidaPara, trocas, FAMILIAS, expandeEvitar, SUBSTITUTOS, podeComer, MODELOS, montarRefeicao, montarCardapio, totaisPlanoDia, diaPlano, marcaPlano, comeuDoPlano, alimentosDosModelos,
     serie, tendencia, pesoAtual, ultimaPesagem, ritmo, previsao, degraus, diaValido, gastoObservado, ultimoCheckin, checkin, registrarCheckin,
+    TREINO_MIN, conselhoRitmo, minimo, porcoesRicas, fibra,
     semana, sequencia, serieKcal, DOSES, kcalDose, kcalSemanaBebida, bebidaPoupada,
     COPO_ANTIGO, AGUA_ML_KG, RECIPIENTES, FRACOES, metaAgua, aguaMl, aguaDia, beberAgua, tirarAgua, limparAgua, limparRecipientes,
     uid, padrao, daNuvem, limparItem, limparAlimento, limparPerfil, limparMeta, limparPlano, limparBebida, limparCfg, limpar, mesclar };

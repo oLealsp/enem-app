@@ -12,6 +12,7 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   const novo = async (opt, semente) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, acceptDownloads: true }, opt || {}));
     await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); await gh.rota(ctx);
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem("atlas:dieta:refs")) sessionStorage.setItem("atlas:dieta:refs", "1"); }); // refeições abertas; a tela com só a da hora tem teste próprio
     if (semente) await ctx.addInitScript(s => { if (!localStorage.getItem("atlas:dieta")) localStorage.setItem("atlas:dieta", s); }, JSON.stringify(semente));
     const pg = await ctx.newPage(); pg.on("pageerror", e => R.erros.push(String(e))); pg.on("dialog", d => d.accept());
     return { ctx, pg };
@@ -971,5 +972,19 @@ const L = require("../logica.js");   // mesmo fuso do navegador (mesma máquina)
   ok(await p2.isVisible("#nav").catch(() => false), "abre sem internet");
   const f = await R.fontes(p2); ok(f.includes("Fraunces") && f.includes("Figtree"), "fontes carregam sem internet");
 
+  // refeições em linha, ritmo conforme o treino e modo mínimo (25/12/2026)
+  const N = await novo(semPular, { perfil: { sexo: "m", ano: 2000, alt: 180, peso: 70, alvo: 80, ativ: 1.375, obj: "ganhar", ritmo: 0.5, prot: 1.8, u: 1 }, meta: { kcal: 2800, p: 126, c: 390, g: 78, f: 39, gasto: 2400, desde: "2026-12-01", u: 1 } });
+  await N.ctx.addInitScript(() => { sessionStorage.setItem("atlas:dieta:refs", "0"); localStorage.setItem("atlas:dieta:pulou", "1"); localStorage.setItem("atlas:treino", JSON.stringify({ sessions: {} })); });
+  await N.pg.goto(URL); await espera(N.pg, 700);
+  ok(await N.pg.locator(".rfe").count() >= 3 && await N.pg.locator(".card.ref:not(.rfe)").count() <= 1, "Hoje abre só a refeição da hora; as outras são uma linha");
+  await N.pg.click(".rfe .rfe-l >> nth=0"); await espera(N.pg, 300); ok(await N.pg.locator(".card.ref:not(.rfe)").count() >= 1, "a linha abre a refeição");
+  await N.pg.click("[data-a=ritmo-sim]"); await espera(N.pg, 300); let en = await est(N.pg); ok(en.perfil.ritmo === 0.25 && en.meta.kcal < 2800 && en.meta.gasto === 2400, "sem treino marcado, aceitar o ritmo de 0,25% baixa a meta e mantém o gasto");
+  await N.pg.click("#aviso button"); await espera(N.pg, 300); en = await est(N.pg); ok(en.perfil.ritmo === 0.5 && en.meta.kcal === 2800, "Desfazer devolve a meta");
+  await N.pg.click("[data-a=ritmo-nao]"); await espera(N.pg, 300); ok(!(await N.pg.$("#ritmoCard")), "Manter não pergunta de novo");
+  const antesN = (await est(N.pg)).dias; await N.pg.click("[data-a=min-liga]"); await espera(N.pg, 900); ok(await N.pg.isVisible(".minh") && !(await N.pg.$(".card.ref")), "modo mínimo mostra só proteína, peso e água");
+  await N.pg.click(".pr-b >> nth=0"); await espera(N.pg, 400); en = await est(N.pg); ok(JSON.stringify(en.dias) !== JSON.stringify(antesN), "um toque anota a porção");
+  ok(await N.pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "modo mínimo sem rolagem lateral");
+  await N.pg.fill("#pesoHoje", "70,4"); await N.pg.click("#pesoSalvar"); await espera(N.pg, 300); await N.pg.click("[data-a=min-desliga]"); await espera(N.pg, 400); en = await est(N.pg);
+  ok(!en.cfg.min && Object.values(en.pesos)[0].kg === 70.4 && await N.pg.isVisible(".rf-top"), "volta ao diário completo com tudo guardado");
   await b.close(); srv.close(); fs.rmSync(pasta, { recursive: true, force: true }); process.exit(R.fim());
 })().catch(e => { console.error(e); process.exit(1); });

@@ -322,3 +322,8 @@ test("ATLAS: sono, marcas automáticas dos hábitos e avisos em lote (25/12/2026
   const o = L.clean(x);
   assert.deepEqual(ida(L, "clean", x), o); assert.deepEqual(o.sono, x.sono); assert.deepEqual(o.habits[0].au, x.habits[0].au); assert.equal(o.avisos.lote, false); assert.equal(o.avisos.lu, 7);
 });
+
+test("Dieta: modo mínimo e ritmo mantido (25/12/2026) sobrevivem à validação", () => {
+  const L = require("../../apps/dieta/logica.js"), c = L.limpar({ cfg: { min: true, minU: 5, rit: { d: "2026-12-25", u: 5 }, u: 5 } }).cfg;
+  assert.equal(c.min, true); assert.equal(c.minU, 5); assert.deepEqual(c.rit, { d: "2026-12-25", u: 5 });
+});
