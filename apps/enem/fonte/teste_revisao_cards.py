@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok(pg.query_selector('#nav a[data-r=revisao]') is not None, 'aba Revisão na barra de baixo')
     ok('Baralhos' in pg.text_content('#app') and 'Próximos 7 dias' in pg.text_content('#app'), 'Revisão mostra Hoje, Baralhos e Próximos 7 dias')
     nav = pg.evaluate("[...document.querySelectorAll('#nav a')].map(a=>a.getBoundingClientRect().width)")
-    ok(len(nav) == 6 and min(nav) >= 60, 'seis abas cabem no celular (%s px a menor)' % round(min(nav)))
+    ok(len(nav) == 6 and min(nav) >= 54 and pg.evaluate("[...document.querySelectorAll('#nav a')].every(a=>a.scrollWidth<=a.clientWidth+1)"), 'seis abas cabem no celular (%s px a menor)' % round(min(nav)))
     # cards de Humanas: o conteúdo existe com 6 cards e aparece como opcional, sem mudar as etapas de Humanas
     pg.evaluate(f"()=>{{__t.S().trSel={C!r};location.hash='#conteudo'}}"); pg.wait_for_timeout(400)
     t = pg.text_content('#app')

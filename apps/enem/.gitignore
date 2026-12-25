@@ -3,3 +3,4 @@
 !icon*.png
 p_*.json
 fonte/index.html
+__pycache__/

@@ -22,7 +22,12 @@
     fluxo: b => `<ol class="au-fluxo">${b[1].map(t => `<li>${esc(t)}</li>`).join("")}</ol>`,
     cartoes: b => b[1].map(([t, x, cor]) => `<div class="au-cx" style="background:${cor}"><h4>${esc(t)}</h4><p>${inline(x)}</p></div>`).join(""),
     lista: b => `<ol class="au-lista">${b[1].map(x => `<li>${inline(x)}</li>`).join("")}</ol>`,
-    pausa: (b, k, e) => { const on = !!(e.ab || {})[k]; return `<div class="au-pausa"><h4>Pare e escreva no caderno</h4><p>${inline(b[1])}</p><button data-act="au-abre" data-v="${k}" aria-expanded="${on}">${on ? "Esconder" : "Já escrevi, comparar"}</button>${on ? `<p>${inline(b[2])}</p>` : ""}</div>`; },
+    /* pausa: responde de cabeça, compara e diz se lembrou; o que faltou vira card na Revisão (Estudo.pausaVira) */
+    pausa: (b, k, e) => {
+      const on = !!(e.ab || {})[k], nt = +(e.nt || {})[k] || 0;
+      const n = [[3, "Lembrei"], [2, "Quase"], [1, "Não lembrei"]].map(([v, t]) => `<button data-act="au-nota" data-v="${k}|${v}" aria-pressed="${nt === v}">${t}</button>`).join("");
+      return `<div class="au-pausa"><h4>Pare e responda</h4><p>${inline(b[1])}</p>${on ? "" : `<p class="au-como">De cabeça, em voz baixa ou no caderno.</p>`}<button data-act="au-abre" data-v="${k}" aria-expanded="${on}">${on ? "Esconder" : "Comparar com a resposta"}</button>${on ? `<div class="au-resp"><p>${inline(b[2])}</p><p class="au-como">E aí, lembrou?</p><div class="au-notas" role="group" aria-label="Você lembrou?">${n}</div>${nt && nt < 3 ? `<p class="au-como" role="status">${!raiz.Estudo || raiz.Estudo.podeCard(b[1], b[2]) ? "Anotado. Volta amanhã na Revisão." : "Anotado. Refaça esta parte antes das questões."}</p>` : ""}</div>` : ""}</div>`;
+    },
     escolha: (b, k, e) => { const n = Math.min(+e.esc || 0, b[2].length - 1), o = b[2][n]; return `<div class="au-cx"><div class="au-abas">${b[2].map((x, i) => `<button data-act="au-esc" data-v="${i}" aria-pressed="${i === n}">${esc(x[0])}</button>`).join("")}</div><p class="mut">${esc(b[1])} ${esc(o[1])}</p><p class="au-chave">${esc(o[2])}</p><p>${esc(o[3])}</p></div>`; },
     questao: (b, k, e) => `<div class="ex-alts">${b[1].map(([l, t]) => `<button class="ex-alt ${e.alt ? (l === b[2] ? "ok" : l === e.alt ? "bad" : "") : ""}" data-act="au-alt" data-v="${l}" ${e.alt ? "disabled" : ""}><b>${l}</b><span>${esc(t)}</span></button>`).join("")}</div>${e.alt ? `<div class="fb ${e.alt === b[2] ? "ok" : "bad"}"><h3>${e.alt === b[2] ? "Isso, letra " + b[2] + "." : "A resposta é a letra " + b[2] + "."}</h3>${b[3].map(p => `<p>${inline(p)}</p>`).join("")}</div>` : ""}`
   };

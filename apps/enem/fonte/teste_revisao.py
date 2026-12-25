@@ -28,7 +28,7 @@ try:
     t=pg.text_content('#app');ok('Revisão 1 de 3' not in t,'bloco some depois da revisão')
     for k,dias in ((2,6),(3,23)):
         pg.evaluate(f"(()=>{{const d=new Date();d.setDate(d.getDate()-{dias});__t.S().mapa['{C}'].revEm=d.toISOString().slice(0,10)}})()")
-        pg.evaluate('location.hash="#hoje"');pg.wait_for_timeout(150);ok(f'Revisão {k} de 3' in pg.text_content('#app'),f'revisão {k} aparece no dia certo')
+        pg.evaluate('location.hash="#revisao"');pg.wait_for_timeout(150);ok(f'Revisão {k} de 3' in pg.text_content('#app'),f'revisão {k} aparece no dia certo')
         pg.evaluate('location.hash="#conteudo"');pg.wait_for_timeout(150);pg.click('[data-act=revc-ok]');pg.wait_for_timeout(150)
     m=pg.evaluate(f"__t.S().mapa['{C}']");ok(m['status']=='Consolidado' and m['revs']==3,'três revisões: Consolidado')
     pg.evaluate('location.hash="#hoje"');pg.wait_for_timeout(150);ok('Revisar: Probabilidade' not in pg.text_content('#app'),'sem revisão depois de consolidar')

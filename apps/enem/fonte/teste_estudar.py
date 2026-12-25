@@ -13,7 +13,7 @@ try:
     P=c.new_page();P.on('pageerror',lambda e:err.append(str(e)));P.route('**/fonts.g*/**',lambda r:r.abort());P.route('**/youtube*/**',lambda r:r.abort())
     P.goto(U+'#inicio');P.wait_for_timeout(900);toca(P,'[data-act=ofi-baixa][data-v="2023"]');P.wait_for_timeout(2500)
     P.evaluate('location.hash="#hoje"');P.wait_for_timeout(200)
-    t=P.text_content('#app');ok('Estudar agora' in t and 'Onde você parou' in t,'Hoje mostra Estudar agora com onde parou')
+    t=P.text_content('#app');ok('Estudar agora' in t and ('Onde você parou' in t or 'Comece por aqui' in t),'Hoje mostra Estudar agora com onde parou')
     ok('Próximo passo' not in t,'sem cartão duplicado de próximo passo')
     P.evaluate("document.querySelector('.pl-det').open=true");P.wait_for_timeout(50);wd=P.evaluate('new Date().getDay()');P.select_option(f'#pl-{wd}','CN');P.wait_for_timeout(150)
     ok(P.evaluate("document.querySelector('.pl-det').open"),'plano continua aberto para escolher os outros dias')

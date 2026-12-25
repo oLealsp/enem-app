@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const SRC = fs.readFileSync(path.join(__dirname, "../fonte/app.src.html"), "utf8");
 const pega = (de, ate) => { const i = SRC.indexOf(de), f = SRC.indexOf(ate, i); assert.ok(i >= 0 && f > i, "trecho não encontrado no app.src.html: " + de); return SRC.slice(i, f); };
-const janela = { Listas: require("../listas-mt.js"), Exercicios: require("../exercicios-logica.js"), Redacao: require("../redacao-logica.js") };
+const janela = { Listas: require("../listas-mt.js"), Exercicios: require("../exercicios-logica.js"), Estudo: require("../estudo-logica.js"), Redacao: require("../redacao-logica.js") };
 const { novo, junta3 } = new Function("window", "Listas", "Exercicios", "INC", pega("const unir=", "async function sincronizar(") + "\n" + pega("function novo(){", "const INC=") + ";return {novo,junta3}")(janela, janela.Listas, janela.Exercicios, {});
 
 const T0 = 1797000000000, copia = x => JSON.parse(JSON.stringify(x));
@@ -139,4 +139,12 @@ test("junta3: etapas.texto e etapas.resumo (sim ou não) não seguem a regra do 
   nosDois(b, s => { s.mapa.X.etapas.texto = false; s.mapa.X.etapas.resumo = false; }, s => { s.mapa.X.etapas.video = true; }, j => assert.deepEqual(j.mapa.X.etapas, { texto: false, resumo: false, video: true }, "desmarcada numa aba fica desmarcada"));
   const sim = { mapa: { X: { etapas: { texto: true, resumo: true } } } }, nao = { mapa: { X: { etapas: { texto: false, resumo: false } } } }; for (const [x, y] of [[sim, nao], [nao, sim]]) assert.deepEqual(junta({}, x, y), x, "sem base, vale a desta aba, e não a palavra mais comprida");
   assert.equal(junta({}, { mapa: { X: { resumo: "Curto" } } }, { mapa: { X: { resumo: "Bem mais comprido" } } }).mapa.X.resumo, "Bem mais comprido", "o resumo escrito segue a regra");
+});
+
+test("junta3: pausas da aula (nt), resposta de antes (pre), card da pausa e tempo de revisão, nas duas abas", () => {
+  const card = (k, n) => ({ id: "au-" + k, q: "?", a: "!", b: 0, due: "2026-12-26", ult: T0 + n });
+  const b = muda(BASE(), s => { s.mapa.X.aula = { p: 0, ab: {}, ts: T0 }; s.cfg = { revMin: 15 }; });
+  nosDois(b, s => { s.mapa.X.aula = { p: 1, ab: {}, nt: { "0-1": 3, "0-2": 1 }, pre: { q: "q1", r: "B" }, ts: T0 + 10 }; s.mapa.X.perg.push(card("0-2", 10)); s.cfg.revMin = 20; },
+    s => { s.mapa.X.aula = { p: 2, ab: {}, nt: { "2-0": 2 }, ts: T0 + 20 }; s.mapa.X.perg.push(card("2-0", 20)); },
+    (j, n) => { const m = j.mapa.X; assert.deepEqual(m.aula.nt, { "0-1": 3, "0-2": 1, "2-0": 2 }, n); assert.deepEqual(m.aula.pre, { q: "q1", r: "B" }, n); assert.deepEqual(m.perg.map(p => p.id).sort(), ["au-0-2", "au-2-0", "p1", "p2"], n); assert.equal(j.cfg.revMin, 20, n); });
 });

@@ -65,6 +65,12 @@ sw.write_text(novo_sw, encoding="utf-8")
 for marca, dado in (("/*LIGA*/{}", lig), ("/*AULAS*/{}", indice)):
     assert marca in src
     src = src.replace(marca, json.dumps(dado, ensure_ascii=False).replace("</", "<\\/"))
+# peso de cada conteúdo: quantas questões oficiais (2009 a 2025) são dele
+peso = {}
+for c in json.loads((d / "dados" / "questoes-conteudo.json").read_text(encoding="utf-8")).values():
+    peso[c] = peso.get(c, 0) + 1
+assert "/*PESOC*/{}" in src and all(c in termo for c in peso if c)
+src = src.replace("/*PESOC*/{}", json.dumps(peso, ensure_ascii=False))
 assert "/*CONT*/{}" in src
 src = src.replace("/*CONT*/{}", json.dumps(cont, ensure_ascii=False).replace("</", "<\\/"))
 print("conteúdos com texto e vídeo:", len(cont))
