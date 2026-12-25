@@ -49,7 +49,9 @@ const estado = () => ({ v: 3, nome: "Teste", atualizado: 1, habits: [
   ok(t2.includes("Semana passada: 6 andares"), "semana passada atualizou");
   ok(t2.includes("feita"), "na segunda, a revisão de domingo já feita não volta a pedir");
   if (process.env.FOTO) await pg.locator(card).screenshot({ path: "/tmp/obra-segunda.png" });
-  await pg.click(".ob-r >> nth=0"); await pg.waitForTimeout(300);
+  await pg.click(".ob-c[data-id=hb]"); await pg.waitForTimeout(200);
+  ok(await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")).habits.find(h => h.id === "hb").log["2026-12-21"]) === 1, "o círculo marca o hábito de hoje num toque");
+  await pg.click(".ob-r .ob-nm >> nth=0"); await pg.waitForTimeout(300);
   ok((await pg.evaluate(() => location.hash)) === "#rotina", "tocar num hábito abre o detalhe em Rotina");
   await b.close(); srv.close(); process.exit(R.fim());
 })();

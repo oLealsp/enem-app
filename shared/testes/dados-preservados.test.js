@@ -314,3 +314,11 @@ test("Dieta: formato antigo da água (copos) migra para ml sem perder o número 
   assert.equal(D.limpar({ cfg: { copos: 8 } }).cfg.aguaMeta, 0, "8 copos (padrão antigo): automática");
   assert.deepEqual(ida(D, "limpar", o), o, "validar de novo não muda nada");
 });
+
+test("ATLAS: sono, marcas automáticas dos hábitos e avisos em lote (25/12/2026) sobrevivem à validação", () => {
+  const L = require("../../apps/hub/logica.js");
+  const x = { v: 3, sono: [{ id: "s-2026-12-24", de: 1798160000000, ate: 1798185000000, u: 1798185000000 }, { id: "s-2026-12-25", de: 1798246000000, ate: 0, u: 5, no: true }],
+    habits: [{ id: "h1", n: "Estudo", type: "num", unit: "minutos", target: 60, log: { "2026-12-25": 45 }, au: { "2026-12-25": 45 }, created: "2026-12-01" }], avisos: Object.assign(L.avisosPadrao(), { u: 7, lote: false, lu: 7 }) };
+  const o = L.clean(x);
+  assert.deepEqual(ida(L, "clean", x), o); assert.deepEqual(o.sono, x.sono); assert.deepEqual(o.habits[0].au, x.habits[0].au); assert.equal(o.avisos.lote, false); assert.equal(o.avisos.lu, 7);
+});

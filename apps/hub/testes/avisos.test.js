@@ -103,3 +103,25 @@ test("trocaAvisos: restaurar ou importar vale como mudança de agora; arquivo se
   assert.equal(de(L.juntaAvisos(atual, t), "treino").h, "16:20", "a sincronização não desfaz a restauração");
   assert.deepEqual(L.trocaAvisos(L.avisosPadrao(), atual, 900), atual); assert.deepEqual(L.trocaAvisos(undefined, atual, 900), atual);
 });
+
+/* ---------- avisos em lote e dias do Treino (25/12/2026) ---------- */
+test("juntarLotes: vizinhos de até 45 min chegam num só, no horário do que não é comida, e cada dia tem os seus", () => {
+  const av = com(1, { jantar: { h: "19:00" }, treino: { h: "20:00" }, complementar: { h: "21:00" }, ingles: { h: "21:30" }, leitura: { h: "22:15" }, ceia: { h: "22:00" } });
+  const pac = L.pacoteAvisos(av, BASE, { treino: [1, 3, 5] }), lo = L.juntarLotes(pac), dia = w => lo.filter(a => a.dias.includes(w));
+  assert.ok(dia(1).filter(a => a.m >= 19 * 60).length === 3, "segunda: seis avisos da noite viram três");
+  const jt = dia(1).find(a => a.itens.some(i => i[0] === "treino")); assert.equal(jt.m, 20 * 60); assert.deepEqual(jt.itens.map(i => i[0]), ["jantar", "treino"]); assert.equal(jt.tit, "Jantar e treino"); assert.match(jt.url, /treino/);
+  assert.ok(!dia(2).some(a => a.id === "treino" || a.itens.some(i => i[0] === "treino")), "terça não tem treino");
+  for (let w = 0; w < 7; w++) { // nenhum aviso some nem repete
+    const antes = pac.filter(a => a.dias.includes(w)).map(a => a.id).sort(), dep = dia(w).flatMap(a => (a.id.startsWith("l-") ? a.itens.map(i => i[0]) : [a.id])).sort();
+    assert.deepEqual(dep, antes, "dia " + w);
+  }
+  assert.ok(lo.length <= 40 && lo.every(a => /^[a-z0-9-]{1,40}$/i.test(a.id) && a.itens.length <= 6 && a.txts.length), "cabe no que o servidor aceita");
+  assert.ok(lo.filter(a => a.id === "sabado").every(a => a.itens.length === 1), "sábado sem treino marcado cobra só o estudo");
+});
+
+test("avisos: juntar em lote é do dono, vale nos dois aparelhos e sobrevive à validação", () => {
+  assert.equal(L.cleanAvisos({ u: 1, l: [] }).lote, undefined, "ligado de fábrica");
+  const des = L.cleanAvisos(Object.assign(L.avisosPadrao(), { u: 5, lote: false, lu: 5 })); assert.equal(des.lote, false);
+  const lig = Object.assign(L.avisosPadrao(), { u: 5, lu: 9 });
+  assert.equal(L.juntaAvisos(des, lig).lote, undefined, "religar depois vale"); assert.equal(L.juntaAvisos(des, L.avisosPadrao()).lote, false, "versão antiga não religa");
+});

@@ -889,6 +889,8 @@ function resumoAtlas(){
       r.areas[a]=Object.assign({n:AREAS[a]},conta(Object.values(ds).flat(),ta));
       for(const d of Object.keys(ds)){if(d==='Geral')continue;r.disc[d]=Object.assign({a},conta(ds[d],ta.filter(x=>IDX.get(x.q).disciplina===d)))}
     }
+    /* o que está pronto para estudar agora: aparece no Início do ATLAS (só o nome do conteúdo e a etapa) */
+    try{const A=(S.eaDia===hoje()&&S.eaAreaSel)||areaHoje(),c=t[A]?(S.eaCont&&Object.values(t[A]).flat().includes(S.eaCont)?S.eaCont:ondeParou(A)):'';if(c)r.prox={c,e:String(proxTxt(etapas(c),c)||'').replace(/<[^>]*>/g,'')}}catch(e){}
     localStorage.setItem('atlas:trilha:resumo',JSON.stringify(r));
   }catch(e){}
 }

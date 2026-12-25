@@ -72,7 +72,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   ok(pg.url().endsWith("/atlas/apps/hub/"), "a raiz leva ao hub: " + pg.url());
   let txt = await pg.textContent("#view");
   ok(/^(Bom dia|Boa tarde|Boa noite)/.test((await pg.textContent(".hello")).trim()) && !(await pg.textContent(".hello")).includes(","), "saudação sem nome quando não há ajustes");
-  ok(txt.includes("Trilha") && !txt.includes("Projetos"), "Meus apps tem a Trilha; sem Projetos ainda");
+  ok(txt.includes("Trilha") && !(await pg.$("[data-dob=proj]")), "Meus apps tem a Trilha; sem Projetos ainda");
   ok((await pg.textContent(".brand")).includes("ATLAS"), "nome ATLAS no topo");
   for (const v of ["inicio", "agenda", "tarefas", "metas", "rotina"]) { await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(150); await semRolagem(pg, "#" + v); }
 
@@ -150,7 +150,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   const sobre = await pg.evaluate(() => { const b = document.querySelector(".nextL b"), t = document.querySelector(".nextL span:last-child"); if (!b || !t) return null; return b.getBoundingClientRect().right <= t.getBoundingClientRect().left + 1; });
   ok(sobre === true, "Próximo compromisso: data e título não se sobrepõem");
   await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
-  await pg.click("[data-a=refoco]"); await pg.waitForTimeout(150);
+  await pg.click("[data-a=respiro]"); await pg.waitForTimeout(150); await pg.click("#panel [data-a=refoco]"); await pg.waitForTimeout(150);
   for (const k of [1, 2, 3]) { await pg.click("#panel [data-a=q-step]"); await pg.waitForTimeout(100); }
   ok(await pg.isDisabled("#qNext"), "Refoco: Próximo travado sem missão");
   await pg.fill("#qAct", "Lavar a louça"); await pg.waitForTimeout(100);
@@ -159,20 +159,20 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   // Ressaca: lista do que fazer, salva até o fim do dia, fora do estado
   {
     const antes = await pg.evaluate(() => localStorage.getItem("atlas:hub"));
-    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ressaca");
+    await pg.click("[data-a=respiro]"); await pg.waitForTimeout(150); await pg.click("#panel [data-a=ressaca]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ressaca");
     const t = await pg.textContent("#panel");
     ok(t.includes("Um copo grande de água") && t.includes("SAMU 192") && t.includes("paracetamol"), "Ressaca: lista, sinais de alerta e cuidado com remédio");
     await pg.click("#panel [data-r=agua]"); await pg.click("#panel [data-r=comer]"); await pg.waitForTimeout(80);
     ok((await pg.textContent("#resN")).startsWith("2 de "), "Ressaca: marcar conta o progresso");
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
     await pg.reload(); await pg.waitForTimeout(900);
-    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150);
+    await pg.click("[data-a=respiro]"); await pg.waitForTimeout(150); await pg.click("#panel [data-a=ressaca]"); await pg.waitForTimeout(150);
     ok(await pg.isChecked("#panel [data-r=agua]") && await pg.isChecked("#panel [data-r=comer]"), "Ressaca: o que foi marcado volta depois de fechar o app");
     await pg.click("#panel [data-a=sos]"); await pg.waitForTimeout(150);
     ok((await pg.textContent("#panel")).includes("Suspiro duplo"), "Ressaca: atalho para o Reset");
     await pg.click("[data-a=q-end]"); await pg.waitForTimeout(100);
     await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem("atlas:ressaca")); o.d = "2000-01-01"; localStorage.setItem("atlas:ressaca", JSON.stringify(o)); });
-    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150);
+    await pg.click("[data-a=respiro]"); await pg.waitForTimeout(150); await pg.click("#panel [data-a=ressaca]"); await pg.waitForTimeout(150);
     ok(!(await pg.isChecked("#panel [data-r=agua]")), "Ressaca: lista de outro dia começa vazia");
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
     ok(antes !== null, "dados do ATLAS continuam guardados");
@@ -274,7 +274,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     await pg.fill("#panel form[data-f=ind-val] input", "880"); await pg.click("#panel form[data-f=ind-val] button"); await pg.waitForTimeout(200);
     ok((await pg.textContent("#panel")).includes("880 de 920"), "nota da redação se digita direto (sem apertar + 880 vezes)");
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(100);
-    ok((await pg.textContent(".mhero")).includes("com 2 de 5 notas") && (await pg.textContent(".mhero")).includes(String(Math.round((610 + 880) / 2))), "média prevista junta a nota da Trilha e a da redação");
+    ok((await pg.textContent(".mhero")).includes("com 2 de 5 notas") && (await pg.textContent(".mhero")).includes(String(Math.round((610 * 3 + 880 * 2) / 5))), "média prevista junta a nota da Trilha e a da redação");
     ok(gs.ref === "unifesp" && gs.subs.length === 5 && gs.subs[0].inds.find(i => i.k === "nota").alvo === 860, "referência e alvos ficam salvos na meta");
     await pg.click("[data-a=gtab][data-k=ir]"); await pg.waitForTimeout(100);
     await pg.click("[data-a=g-new]"); await pg.waitForTimeout(150);

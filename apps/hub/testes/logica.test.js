@@ -295,7 +295,7 @@ test("distância do corte: média com as notas que existem e quanto falta", () =
   const R = { em: 1, sims: 0, disc: {}, areas: { MT: { nota: 700 }, CH: { nota: 650 }, CN: { nota: null }, LC: {} } };
   g.subs.find(x => x.t === "Redação afiada").inds[0].atual = 880;
   const d = L.distanciaCorte(g, R);
-  assert.equal(d.n, 3); assert.equal(d.media, Math.round((700 + 650 + 880) / 3)); assert.equal(d.faltam, 839 - d.media);
+  assert.equal(d.n, 3); assert.equal(d.media, Math.round((700 * 3 + 650 * 2 + 880 * 2) / 7), "Matemática pesa 3; Redação e Humanas, 2"); assert.equal(d.faltam, 839 - d.media);
   assert.equal(d.provas.find(p => p.f === "CN").atual, null);
   R.areas = { MT: { nota: 950 }, CH: { nota: 900 }, CN: { nota: 900 }, LC: { nota: 900 } };
   assert.equal(L.distanciaCorte(g, R).faltam, 0); assert.equal(L.distanciaCorte(g, R).pct, 1);

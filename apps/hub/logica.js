@@ -76,7 +76,7 @@
       revisao: REVISAO_PADRAO.map(r => r.slice()),
       evitar: EVITAR_PADRAO.slice(),
       impulso: { nome: "", dicas: [], ajuda: "" },
-      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [], avisos: avisosPadrao(),
+      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [], sono: [], avisos: avisosPadrao(),
       apagados: {}, atualizado: 0
     };
   }
@@ -92,6 +92,7 @@
     if (h.log && typeof h.log === "object") Object.keys(h.log).filter(okDate).sort().slice(-20000).forEach(k => { const v = h.log[k]; if (v === true) o.log[k] = 1; else if (num(v)) o.log[k] = v; });
     if (h.notes && typeof h.notes === "object") Object.keys(h.notes).filter(okDate).sort().slice(-20000).forEach(k => { const v = str(h.notes[k], 300); if (v) o.notes[k] = v; });
     if (h.hist && typeof h.hist === "object") Object.keys(h.hist).filter(k => /^\d{4}-\d{2}$/.test(k)).forEach(k => { if (num(h.hist[k]) && h.hist[k] >= 0) o.hist[k] = h.hist[k]; });
+    if (h.au && typeof h.au === "object") { const au = {}; Object.keys(h.au).filter(okDate).sort().slice(-14).forEach(k => { if (num(h.au[k])) au[k] = h.au[k]; }); if (Object.keys(au).length) o.au = au; }
     return o;
   }
   function cleanEvent(e) {
@@ -174,7 +175,8 @@
 
   /* ---------- sugestão de metas para Economia ----------
      Notas de corte de Economia nas melhores públicas de SP, ampla concorrência (pesquisa de 05/12/2026; conferir no edital do ano).
-     O corte é comparado com a média simples das 5 provas (as universidades usam pesos parecidos, mas não iguais).
+     Desde 25/12/2026 o corte é comparado com a média ponderada (PESOS_ECONOMIA): Economia dá peso maior a Matemática, Redação e Humanas.
+     Os pesos são uma aproximação do que as três universidades costumam usar; cada edital tem os seus.
      Os alvos por prova somam o corte: Matemática puxa mais (é o curso), Linguagens e Humanas têm teto mais baixo no ENEM. */
   const CORTES_ECONOMIA = [
     { id: "fea-usp", nome: "USP · FEA São Paulo", via: "Enem-USP 2026, último chamado ~839 (integral) e ~833 (noturno)", corte: 839,
@@ -185,6 +187,9 @@
       alvos: { MT: 820, CN: 690, CH: 720, LC: 680, RED: 860 }, q: 300, ac: 70, sims: 4, red: 16 }
   ];
   const RED_NOTA = "Nota da redação", RED_FEITAS = "Redações escritas";
+  const PESOS_ECONOMIA = { MT: 3, RED: 2, CH: 2, CN: 1, LC: 1 };
+  /* notas: [{ f, atual }] → média com os pesos, contando só as provas que já têm nota */
+  function mediaPesos(notas) { let s = 0, p = 0; notas.forEach(x => { if (x.atual != null) { const w = PESOS_ECONOMIA[x.f] || 1; s += x.atual * w; p += w; } }); return p ? s / p : null; }
   const corteEconomia = id => CORTES_ECONOMIA.find(c => c.id === id) || null;
   /* as 5 submetas sugeridas (4 áreas com números da Trilha + Redação contada à mão) */
   function sugerirEconomia(id) {
@@ -219,7 +224,7 @@
     g.subs.forEach(s => s.inds.forEach(i => { if (i.k === "manual" && i.n.trim().toLowerCase() === RED_NOTA.toLowerCase() && i.atual > 0) red = i.atual; }));
     provas.push({ f: "RED", n: "Redação", atual: red, alvo: c.alvos.RED });
     const tem = provas.filter(p => p.atual != null);
-    const mediaP = tem.length ? Math.round(media(tem.map(p => p.atual))) : null;
+    const mp = mediaPesos(provas), mediaP = mp == null ? null : Math.round(mp);
     return { corte: c, provas, media: mediaP, n: tem.length, faltam: mediaP == null ? null : Math.max(0, c.corte - mediaP), pct: mediaP == null ? 0 : Math.min(1, mediaP / c.corte) };
   }
 
@@ -239,7 +244,9 @@
       return { id: h.id, n: h.n, c: h.c, alvo, feitos, conta: Math.min(feitos, alvo), dias: marc };
     });
     const andares = itens.reduce((a, i) => a + i.conta, 0), meta = itens.reduce((a, i) => a + i.alvo, 0);
-    return { ini, dias, itens, andares, meta, pct: meta ? andares / meta : 0 };
+    /* basta: 80% já fecha a semana. Falhar um dia não atrapalha o hábito (Lally, 2010); o que passar disso é cobertura */
+    const basta = Math.ceil(meta * .8 - 1e-9);
+    return { ini, dias, itens, andares, meta, basta, fechou: meta > 0 && andares >= basta, pct: meta ? andares / meta : 0 };
   }
   /* semanas completas antes da atual (a mais recente primeiro), só as que tinham hábito */
   function semanasAntes(habits, t, n) {
@@ -409,26 +416,135 @@
       const a = x.l.find(y => y && y.id === p.id); if (!a) return p;
       return { id: p.id, on: a.on !== false, h: okHM(a.h) ? a.h : p.h, dias: Array.isArray(a.dias) ? [...new Set(a.dias.filter(d => Number.isInteger(d) && d >= 0 && d < 7))].sort() : p.dias, hab: str(a.hab, 20), u: num(a.u) ? Math.max(0, a.u) : U };
     });
-    return { u: Math.max(U, ...l.map(a => a.u)), l };
+    const o = { u: Math.max(U, ...l.map(a => a.u)), l }; if (x.lote === false) o.lote = false; if (num(x.lu) && x.lu > 0) o.lu = x.lu; // lote: juntar os avisos próximos (ligado, a não ser que o dono desligue)
+    return o;
   }
   /* junta aviso por aviso: em cada um vale a mudança mais recente. Versão antiga, sem avisos, chega com u = 0 e não apaga nada */
   function juntaAvisos(a, b) {
     const x = cleanAvisos(a), y = cleanAvisos(b);
-    return { u: Math.max(x.u, y.u), l: x.l.map((p, i) => (y.l[i].u > p.u ? y.l[i] : p)) };
+    const o = { u: Math.max(x.u, y.u), l: x.l.map((p, i) => (y.l[i].u > p.u ? y.l[i] : p)) }, q = (y.lu || 0) > (x.lu || 0) ? y : x;
+    if (q.lote === false) o.lote = false; if (q.lu) o.lu = q.lu;
+    return o;
   }
   /* importar ou restaurar: os horários do arquivo valem como mudança de agora, para o servidor e a sincronização aceitarem;
      arquivo de antes dos avisos mantém os atuais */
   function trocaAvisos(novo, atual, agora) {
     const n = cleanAvisos(novo); if (!n.u) return cleanAvisos(atual);
-    return { u: agora, l: n.l.map(a => Object.assign({}, a, { u: agora })) };
+    const o = { u: agora, l: n.l.map(a => Object.assign({}, a, { u: agora })) }; if (n.lote === false) { o.lote = false; o.lu = agora; } else if (n.lu) o.lu = agora;
+    return o;
   }
   const diasTxt = ds => { const k = ds.slice().sort().join(""); return { "": "nenhum dia", "0123456": "todo dia", "123456": "seg a sáb", "12345": "seg a sex", "06": "fim de semana" }[k] || ds.slice().sort().map(d => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d]).join(", "); };
   /* o que vai para o servidor: só os ligados, com horário em minutos do dia e o endereço de cada app */
-  function pacoteAvisos(av, base) {
-    return cleanAvisos(av).l.filter(a => a.on && a.dias.length).map(a => {
-      const d = AVISOS_DEF.find(x => x.id === a.id);
-      return { id: a.id, m: Math.min(1439, hm2m(a.h) + (d.mais || 0)), dias: a.dias, tit: d.tit, txts: d.txts, itens: d.itens || [], url: new URL("../" + d.app + "/" + (d.hab ? "#rotina" : ""), base).href };
+  function pacoteAvisos(av, base, o) {
+    const tr = o && Array.isArray(o.treino) ? o.treino : null; // dias escolhidos no app Treino
+    return cleanAvisos(av).l.map(a => (a.id === "treino" && tr ? Object.assign({}, a, { dias: tr }) : a)).filter(a => a.on && a.dias.length).map(a => {
+      const d = AVISOS_DEF.find(x => x.id === a.id), itens = (d.itens || []).filter(i => i[0] !== "treino" || !tr || tr.includes(6));
+      return { id: a.id, m: Math.min(1439, hm2m(a.h) + (d.mais || 0)), dias: a.dias, tit: d.tit, txts: d.txts, itens, url: new URL("../" + d.app + "/" + (d.hab ? "#rotina" : ""), base).href };
     });
+  }
+  /* junta os avisos com até 45 min entre o primeiro e o último num só ("Ainda falta: treino e jantar"), no horário do que não é comida.
+     Os dias mudam de um aviso para outro, então monta dia por dia e depois reúne os lotes iguais. O servidor não precisa mudar: ele já
+     sabe tirar da lista o que foi feito ("itens"). */
+  function juntarLotes(pac, janela) {
+    const J = janela || 45, nome = {}, lotes = new Map(); AVISOS_DEF.forEach(d => { nome[d.id] = d.id === "cama" ? "a cama" : d.n.toLowerCase(); });
+    const comidaId = id => AVISOS_DEF.find(d => d.id === id && d.app === "dieta");
+    const poe = (k, a, dw) => { const x = lotes.get(k); if (x) x.dias.push(dw); else lotes.set(k, Object.assign(a, { dias: [dw] })); };
+    for (let dw = 0; dw < 7; dw++) {
+      const l = pac.filter(a => a.dias.includes(dw)).sort((a, b) => a.m - b.m); let i = 0;
+      while (i < l.length) {
+        if (l[i].itens.length) { poe(l[i].id, Object.assign({}, l[i]), dw); i++; continue; }
+        const g = [l[i]]; let j = i + 1; while (j < l.length && !l[j].itens.length && l[j].m - g[0].m <= J && g.length < 6) g.push(l[j++]);
+        i = j;
+        if (g.length === 1) { poe(g[0].id, Object.assign({}, g[0]), dw); continue; }
+        const pr = g.filter(a => !comidaId(a.id)), ch = pr[0] || g[g.length - 1], ns = g.map(a => nome[a.id]), ids = g.map(a => a.id).join("-");
+        const tit = ns.slice(0, -1).join(", ") + " e " + ns[ns.length - 1];
+        poe(ch.m + ids, { id: ("l-" + ids).slice(0, 40), m: ch.m, tit: tit.charAt(0).toUpperCase() + tit.slice(1), txts: ["Um de cada vez.", "Começa pelo mais fácil."], itens: g.map((a, k) => [a.id, ns[k]]), url: ch.url }, dw);
+      }
+    }
+    return [...lotes.values()].sort((a, b) => a.m - b.m);
+  }
+
+  /* ---------- hábitos preenchidos pelos apps (25/12/2026) ----------
+     Estudo, treino e inglês feitos nos apps marcam o hábito sozinhos, hoje e ontem. h.au = { dia: valor que entrou sozinho }.
+     O que o dono escreveu à mão nunca muda; se ele apagar uma marca automática, ela não volta. */
+  function feitoNosApps(D, d) {
+    const o = {}, obj = x => (x && typeof x === "object" ? x : {});
+    const ses = obj(obj(D.treino).sessions); if (Object.keys(ses).some(k => { const s = obj(ses[k]); return (s.status === "completa" || s.status === "parcial") && (okDate(s.d) ? s.d : num(s.u) && s.u > 0 ? iso(new Date(s.u)) : "") === d; })) o.treino = 1;
+    const ing = obj(obj(obj(D.ingles).days)[d]), im = Math.round((num(ing.app) ? ing.app : 0) / 60 + (num(ing.duo) ? ing.duo : 0) + (num(ing.gem) ? ing.gem : 0)); if (ing.done || im >= 10) o.ingles = Math.max(1, im);
+    const h = obj(obj(D.trilha).hoje); if (h.d === d && Array.isArray(h.b)) { const m = Math.round(h.b.reduce((a, x) => a + (Array.isArray(x) && num(x[0]) && num(x[1]) ? Math.max(0, x[1] - x[0]) : 0), 0) / 6e4); if (m >= 1) o.estudo = m; }
+    return o;
+  }
+  /* achar(id) devolve o hábito daquele aviso (AtlasAvisos.habitoDe); muda os hábitos e devolve quantas marcas entraram */
+  function preencherHabitos(D, t, achar) {
+    let n = 0;
+    [t, addD(t, -1)].forEach(d => { const f = feitoNosApps(D, d); Object.keys(f).forEach(id => {
+      const h = achar(id); if (!h || h.arch || (h.created && d < h.created) || (h.type === "num" && (h.tmode === "max" || !/^min/i.test(h.unit)))) return;
+      const v = h.type === "num" ? f[id] : 1, tem = h.log[d], ja = (h.au || {})[d];
+      if (tem === undefined ? ja !== undefined : !(ja !== undefined && tem === ja && v > tem)) return;
+      h.log[d] = v; h.au = Object.assign({}, h.au, { [d]: v }); Object.keys(h.au).sort().slice(0, -14).forEach(k => delete h.au[k]); n++;
+    }); });
+    return n;
+  }
+
+  /* ---------- sono (25/12/2026) ----------
+     Dois toques: "Vou dormir" e "Acordei". Cada noite: { id: "s-" + dia em que ela começou, de (ms), ate (ms; 0 = ainda dormindo), u (ms) }.
+     A noite vai de meio-dia a meio-dia, então dormir à 0h30 ainda é a noite do dia anterior. */
+  const H = 36e5, noiteDe = ms => iso(new Date(ms - 12 * H));
+  function cleanSono(x) {
+    if (!x || typeof x !== "object" || !/^s-\d{4}-\d{2}-\d{2}$/.test(x.id) || !msOk(x.de)) return null;
+    const o = { id: x.id, de: x.de, ate: msOk(x.ate) && x.ate > x.de && x.ate - x.de <= 24 * H ? x.ate : 0, u: num(x.u) ? x.u : 0 };
+    if (x.no === true) o.no = true; // desfeita: fica anotada, para não voltar do outro aparelho
+    return o;
+  }
+  function juntaSono(a, b) {
+    const m = new Map(); (a || []).concat(b || []).forEach(x => { const y = m.get(x.id); if (!y || (x.u || 0) > (y.u || 0)) m.set(x.id, x); });
+    return [...m.values()].sort((x, y) => (x.id < y.id ? -1 : 1)).slice(-4000).map(x => Object.assign({}, x));
+  }
+  const poeSono = (l, x) => juntaSono((l || []).filter(y => y.id !== x.id), [x]);
+  /* noite aberta há menos de 16 h */
+  const dormindo = (l, agora) => (l || []).filter(x => !x.no && !x.ate && x.de <= agora && agora - x.de < 16 * H).sort((a, b) => b.de - a.de)[0] || null;
+  const deitar = (l, agora) => poeSono(l, { id: "s-" + noiteDe(agora), de: agora, ate: 0, u: agora });
+  function acordar(l, agora) { const x = dormindo(l, agora); return x ? poeSono(l, Object.assign({}, x, { ate: agora, u: agora })) : l || []; }
+  function desfazSono(l, agora) { const x = dormindo(l, agora); return x ? poeSono(l, Object.assign({}, x, { no: true, u: agora })) : l || []; }
+  /* noite escrita à mão: dia em que ela terminou (d), hora que dormiu e hora que acordou */
+  function noiteManual(d, de, ate, agora) {
+    if (!okDate(d) || !okHM(de) || !okHM(ate)) return null;
+    const base = parseD(d), fim = new Date(base), ini = new Date(base); fim.setHours(+ate.slice(0, 2), +ate.slice(3, 5)); ini.setHours(+de.slice(0, 2), +de.slice(3, 5));
+    if (ini >= fim) ini.setDate(ini.getDate() - 1);
+    return cleanSono({ id: "s-" + addD(d, -1), de: ini.getTime(), ate: fim.getTime(), u: agora });
+  }
+  /* últimas 7 noites completas: horas em média, hora de acordar em média (min do dia) e quanto ela varia (min, para mais ou para menos) */
+  function resumoSono(l, t) {
+    const de = addD(t || hoje(), -7), ns = (l || []).filter(x => !x.no && x.ate && x.id.slice(2) >= de).sort((a, b) => (a.id < b.id ? 1 : -1)).slice(0, 7);
+    if (!ns.length) return { n: 0, noites: [] };
+    const hs = ns.map(x => (x.ate - x.de) / H), ac = ns.map(x => { const d = new Date(x.ate); return d.getHours() * 60 + d.getMinutes(); }), md = media(ac);
+    return { n: ns.length, noites: ns, horas: media(hs), acorda: Math.round(md), varia: Math.round(media(ac.map(x => Math.abs(x - md)))), ultima: ns[0] };
+  }
+  const horasTxt = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + "h" + (m % 60 ? pad(m % 60) : ""); };
+
+  /* ---------- ação da hora (Início, 25/12/2026) ----------
+     Escolhe uma coisa só, pelos horários dos avisos do dono, pelo que já foi feito hoje (feitos = AtlasAvisos.feitos) e pela ordem das metas.
+     peso cai 6 pontos por hora de atraso; "ate" = minutos depois dos quais já não se propõe (treinar tarde rouba sono). */
+  const ACOES = {
+    estudo: { p: 100, t: "Estudar para o ENEM", b: "Estudar agora", s: "Um conteúdo já move a trilha." },
+    treino: { p: 80, t: "Treinar", b: "Abrir o treino", s: "O treino da vez já está montado.", ate: 100 },
+    ingles: { p: 60, t: "Inglês", b: "Abrir o inglês", s: "Continua de onde você parou." },
+    complementar: { p: 55, t: "Revisar e fazer questões", b: "Abrir a revisão", s: "Os cards de hoje cabem em 15 minutos.", h: "#revisao" },
+    leitura: { p: 40, t: "Ler", b: "Anotar as folhas", s: "Dez folhas, sem tela." },
+    cama: { p: 38, t: "Arrumar a cama", b: "Feito", s: "Dois minutos e o dia começa arrumado.", ate: 240 }
+  };
+  function acaoDaHora(o) {
+    const agora = new Date(o.agora), dw = agora.getDay(), m = agora.getHours() * 60 + agora.getMinutes(), fe = new Set(o.feitos || []), av = cleanAvisos(o.avisos).l, l = [];
+    av.forEach(a => {
+      const d = AVISOS_DEF.find(x => x.id === a.id), com = d.app === "dieta", A = ACOES[a.id] || (com ? { p: 34, b: "Anotar", s: "Meio minuto.", ate: 180 } : null);
+      if (!A || !a.on || fe.has(a.id)) return;
+      const dias = a.id === "treino" && o.treino ? o.treino : a.dias, sab = dw === 6 && a.id === "estudo" && !a.dias.includes(6) && (av.find(x => x.id === "sabado") || {}).on;
+      if (!dias.includes(dw) && !sab) return;
+      const h = hm2m(sab ? av.find(x => x.id === "sabado").h : a.h), at = m - h;
+      l.push({ id: a.id, h, hm: m2hm(h), app: d.app, hash: A.h || "", t: com ? "Anotar " + d.n.toLowerCase() : A.t, b: A.b, s: A.s, n: d.n, vale: at >= -30 && !(A.ate && at > A.ate), nota: A.p - Math.max(0, at) / 10 });
+    });
+    const agoraL = l.filter(x => x.vale).sort((a, b) => b.nota - a.nota), acao = agoraL[0] || null;
+    return { acao, tambem: agoraL.slice(1, 3), depois: l.filter(x => x.h - m > 30).sort((a, b) => a.h - b.h).slice(0, 3) };
   }
 
   function clean(src) {
@@ -458,6 +574,7 @@
     const ct = arr(src.contagens, 200); o.contagens = ct ? ct.map(cleanContagem).filter(Boolean) : [];
     const dt = arr(src.destino, 50); o.destino = dt ? dt.map(cleanDestino).filter(Boolean) : [];
     const sm = arr(src.semanas, 500); o.semanas = sm ? juntaSemanas(sm.map(cleanSemana).filter(Boolean), []) : [];
+    const so = arr(src.sono, 5000); o.sono = so ? juntaSono(so.map(cleanSono).filter(Boolean), []) : [];
     o.avisos = cleanAvisos(src.avisos);
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
@@ -569,7 +686,7 @@
     o.habits = lista(novo.habits || [], velho.habits || []).map(h => {
       const x = JSON.parse(JSON.stringify(h)), y = hv.get(h.id);
       if (y && (novo.habits || []).some(n => n.id === h.id)) {
-        x.log = Object.assign({}, y.log, h.log); x.notes = Object.assign({}, y.notes, h.notes); x.hist = Object.assign({}, y.hist, h.hist);
+        x.log = Object.assign({}, y.log, h.log); x.notes = Object.assign({}, y.notes, h.notes); x.hist = Object.assign({}, y.hist, h.hist); if (y.au || h.au) x.au = Object.assign({}, y.au, h.au);
       }
       return x;
     });
@@ -580,6 +697,7 @@
     ["restarts", "resets", "refocos"].forEach(k => { o[k] = juntarDatas(a[k], b[k]); });
     /* revisões de domingo: pela semana, vale a mais recente */
     o.semanas = juntaSemanas(a.semanas, b.semanas);
+    o.sono = juntaSono(a.sono, b.sono);
     o.avisos = juntaAvisos(novo.avisos, velho.avisos);
     /* só uma principal: vale a do aparelho que mudou por último */
     const pNovo = (novo.contagens || []).find(c => c.p);
@@ -587,6 +705,14 @@
     o.apagados = apagados;
     o.oferecidos = [...new Set((novo.oferecidos || []).concat(velho.oferecidos || []))];
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
+    return o;
+  }
+
+  /* o que chega do GitHub: vale o arquivo, mas o que uma versão antiga do ATLAS não conhece (sono, marcas automáticas, avisos em lote) continua */
+  function daNuvem(local, src) {
+    const o = clean(src), hv = new Map((local.habits || []).map(h => [h.id, h]));
+    o.avisos = juntaAvisos(o.avisos, local.avisos); o.sono = juntaSono(o.sono, local.sono);
+    o.habits.forEach(h => { const y = hv.get(h.id); if (y && y.au) h.au = Object.assign({}, y.au, h.au); });
     return o;
   }
 
@@ -608,7 +734,7 @@
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
-    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos,
+    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos, juntarLotes, PESOS_ECONOMIA, mediaPesos, feitoNosApps, preencherHabitos, cleanSono, juntaSono, dormindo, deitar, acordar, desfazSono, noiteManual, resumoSono, horasTxt, ACOES, acaoDaHora, daNuvem,
     decidirSync, mesclar, juntarDatas,
     cleanContagem, faltaPara, ordemContagens, caminhoContagem,
     andarDia, alvoSemana, placarSemana, semanasAntes, semanaParaRevisar, cleanSemana, juntaSemanas, ajusteAtual

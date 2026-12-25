@@ -204,3 +204,13 @@ test("junção: o plano de 3 dias não some quando o outro aparelho tem a versã
   const O = comP3(antigo(), "2026-12-26"); O.p3.n0 = 6; O.pu = 100; // o outro aparelho começou o plano sem os últimos treinos
   assert.equal(T.limpar(T.mesclar(S, O)).p3.n0, 8, "vale o que conhece mais treinos antigos");
 });
+
+test("aparelho com a versão antiga: o plano, a dor e o peso voltam, e o treino novo não vira treino antigo", () => {
+  const S = comP3(antigo(), "2026-12-25"); S.sessions[9] = { status: "completa", d: "2026-12-26", tp: "A", dor: "nada", kg: { remada_mochila: "5" }, u: 9 }; S.dorOk = { abdomen: "2026-12-26" };
+  const velha = JSON.parse(JSON.stringify(T.limpar(S))); delete velha.p3; delete velha.dorOk; ["d", "tp", "dor", "kg"].forEach(k => delete velha.sessions[9][k]);
+  velha.sessions[9].notes = "escrito no aparelho antigo"; velha.sessions[9].u = 10; velha.pu = 50;
+  for (const o of [T.daNuvem(S, velha), T.limpar(T.mesclar(S, velha)), T.limpar(T.mesclar(velha, S))]) {
+    assert.equal(o.p3.n0, 8); assert.equal(o.sessions[9].tp, "A"); assert.equal(o.sessions[9].d, "2026-12-26"); assert.deepEqual(o.sessions[9].kg, { remada_mochila: "5" });
+    assert.equal(o.sessions[9].notes, "escrito no aparelho antigo"); assert.equal(o.dorOk.abdomen, "2026-12-26");
+  }
+});

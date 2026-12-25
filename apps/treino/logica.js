@@ -232,18 +232,32 @@
     return o;
   }
   /* Junta dois aparelhos: cada treino pelo horário da última mudança (u); perfil (início, descanso, fases, conquistas) pelo pu. */
+  /* sessão que passou por um aparelho com a versão antiga volta sem os campos do plano de 3 dias: completa com o que o outro lado sabe */
+  const DO_P3 = ["d", "tp", "dor", "kg"];
+  const completa = (x, y) => { if (y) DO_P3.forEach(k => { if (x[k] === undefined && y[k] !== undefined) x[k] = JSON.parse(JSON.stringify(y[k])); }); return x; };
+  const juntaP3 = (o, pa, pb, da, db) => {
+    if (pa || pb) o.p3 = JSON.parse(JSON.stringify(pa && pb ? (pb.n0 > pa.n0 ? Object.assign({}, pa, { n0: pb.n0, em: pb.em }) : pa) : pa || pb));
+    if (da || db) { o.dorOk = Object.assign({}, da); Object.keys(db || {}).forEach(k => { if (!(o.dorOk[k] >= db[k])) o.dorOk[k] = db[k]; }); }
+  };
+  /* o que chega do GitHub: vale o arquivo, mas o plano e os campos novos que só este aparelho conhece continuam */
+  function daNuvem(local, src) {
+    const o = limpar(src), l = local || {};
+    juntaP3(o, o.p3, l.p3, o.dorOk, l.dorOk);
+    Object.keys(o.sessions).forEach(n => completa(o.sessions[n], (l.sessions || {})[n]));
+    return o;
+  }
   function mesclar(a, b) {
     const novo = (b.pu || 0) > (a.pu || 0) ? b : a, velho = novo === a ? b : a;
     const o = JSON.parse(JSON.stringify(novo));
     o.sessions = {};
     new Set([...Object.keys(a.sessions || {}), ...Object.keys(b.sessions || {})]).forEach(n => {
       const x = (a.sessions || {})[n], y = (b.sessions || {})[n];
-      o.sessions[n] = JSON.parse(JSON.stringify(!x ? y : !y ? x : ((y.u || 0) > (x.u || 0) ? y : x)));
+      const yv = !x || (y && (y.u || 0) > (x.u || 0));
+      o.sessions[n] = completa(JSON.parse(JSON.stringify(yv ? y : x)), yv ? x : y);
     });
     o.badges = Object.assign({}, velho.badges, novo.badges);
     /* plano de 3 dias: um aparelho com a versão antiga não o conhece, então ele nunca some na junção; se os dois começaram o plano, vale o que tem mais treinos antigos */
-    const pa = novo.p3, pb = velho.p3; if (pa || pb) o.p3 = JSON.parse(JSON.stringify(pa && pb ? (pb.n0 > pa.n0 ? Object.assign({}, pa, { n0: pb.n0, em: pb.em }) : pa) : pa || pb));
-    if (a.dorOk || b.dorOk) { o.dorOk = Object.assign({}, a.dorOk); Object.keys(b.dorOk || {}).forEach(k => { if (!(o.dorOk[k] >= b.dorOk[k])) o.dorOk[k] = b.dorOk[k]; }); }
+    juntaP3(o, novo.p3, velho.p3, a.dorOk, b.dorOk);
     o.cron = a.cron || null;   // o cronômetro é do aparelho onde está correndo (a = este aparelho)
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
@@ -288,6 +302,6 @@
       selos: [x.status === "completa" ? "Treino completo" : x.status === "parcial" ? "Treino parcial" : "", seq > 1 ? seq + " treinos seguidos" : ""], barras };
   }
 
-  const T = { DIAS3, EQS, MAX_N, REGIOES, TROCA, temRegistro, feito, novoP3, montarPlano, proximoDia, seguidos, dorDe, doresAtivas, semDor, ultimaVez, alvoSerie, pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, limparExtra, chaveSerieExtra, tirarExtra, serieDaChave, chaveExtra, numerosSessao, resumoCartao, faixaDatas };
+  const T = { daNuvem, DIAS3, EQS, MAX_N, REGIOES, TROCA, temRegistro, feito, novoP3, montarPlano, proximoDia, seguidos, dorDe, doresAtivas, semDor, ultimaVez, alvoSerie, pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, limparExtra, chaveSerieExtra, tirarExtra, serieDaChave, chaveExtra, numerosSessao, resumoCartao, faixaDatas };
   if (typeof module !== "undefined" && module.exports) module.exports = T; else raiz.TreinoLogica = T;
 })(typeof window !== "undefined" ? window : this);

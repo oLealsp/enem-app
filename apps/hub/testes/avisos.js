@@ -25,7 +25,8 @@ const { chromium } = require("playwright"), { servidor, relatorio } = require(".
   await pg.fill("[name=url]", SV); const senha = await pg.inputValue("[name=senha]"); R.ok(senha.length >= 18, "senha criada sozinha");
   await pg.fill("[name=senha]", "errada"); await pg.click("text=Ligar avisos"); await pg.waitForFunction(() => /senha não confere/.test(document.getElementById("toastT").textContent)); R.ok(!(await pg.evaluate(() => AtlasAvisos.ligado())), "senha errada não liga e explica");
   await pg.fill("[name=senha]", senha); await pg.click("text=Ligar avisos"); await pg.waitForSelector("[data-a=av-teste]"); await foto("avisos-2");
-  R.ok(!!ult("ligar") && ult("config").avisos.length === 13 && ult("config").fuso === "America/Sao_Paulo", "inscrição e horários enviados");
+  R.ok(!!ult("ligar") && ult("config").avisos.some(a => a.id.startsWith("l-") && a.itens.length > 1) && ult("config").fuso === "America/Sao_Paulo", "inscrição e horários enviados, com os vizinhos juntos");
+  await pg.uncheck("[data-avl]"); await pg.waitForTimeout(1700); R.ok(ult("config").avisos.length === 13, "sem juntar, vão os 13 separados"); await pg.check("[data-avl]"); await pg.waitForTimeout(1700);
   await pg.click("[data-a=av-teste]"); await pg.waitForTimeout(200); R.ok(!!ult("teste"), "teste pedido");
   await pg.click('[data-av=almoco] summary b'); await pg.fill('[data-av=almoco] [data-avc=h]', "13:10"); await pg.click('[data-av=almoco] .wdays label:nth-child(7)'); await foto("avisos-3");
   await pg.click('[data-av=ceia] [data-avc=on]'); await pg.waitForTimeout(1800);

@@ -41,7 +41,7 @@ const SAIDA = process.env.CARTAO_SAIDA || "";
   // Treino: marcar Completa abre o cartão sozinho
   let { ctx, pg } = await novo("treino");
   await pg.click("#tabs [data-tab=treino]"); await pg.waitForTimeout(300);
-  await pg.fill("#mins", "32"); await pg.fill("[data-f=rpe]", "8"); await pg.click("h1");
+  await pg.click(".lmais > summary"); await pg.waitForTimeout(200); await pg.fill("#mins", "32"); await pg.fill("[data-f=rpe]", "8"); await pg.click("h1");
   await pg.click("[data-status=completa]");
   await conferir(pg, "treino", /32 min de (treino|prova)/);
   await pg.click("[data-act=cartao]"); ok(await pg.isVisible("#cartao-ov"), "treino: botão Compartilhar no story abre de novo"); await pg.click("[data-cv=x]");

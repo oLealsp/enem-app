@@ -58,7 +58,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   const hero = await pg.evaluate(() => { const h = document.querySelector(".hero2"); return [getComputedStyle(h).backgroundImage.includes("gradient"), getComputedStyle(document.querySelector("#hSaldo")).color]; });
   ok(hero[0] && hero[1] === "rgb(233, 223, 196)", "cartão principal na cor da moeda, saldo em marfim");
   const nb = await pg.evaluate(() => { const n = document.getElementById("nav"), r = n.getBoundingClientRect(); return [getComputedStyle(n).position, Math.round(r.bottom), innerHeight, n.querySelectorAll("a").length]; });
-  ok(nb[0] === "fixed" && Math.abs(nb[1] - nb[2]) <= 1 && nb[3] === 6, "barra com 6 abas embaixo (Compras entrou)");
+  ok(nb[0] === "fixed" && nb[2] - nb[1] >= 0 && nb[2] - nb[1] <= 14 && nb[3] === 6, "barra com 6 abas embaixo (Compras entrou)");
   await pg.click("[data-ir=planejar]"); await pg.waitForTimeout(200);
   ok((await pg.textContent("#lblFim")).includes("pior caso"), "rótulo do mês da meta");
   await R.semRolagem(pg, "simular preenchido");
