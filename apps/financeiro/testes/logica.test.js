@@ -1206,7 +1206,7 @@ test("gastoCats: verba do mês de hoje (cenário deste mês), gasto lançado no 
       { id: "d", d: "2026-12-11", v: 1000, cat: "cg-merc" }, { id: "e", d: "2026-12-12", v: -7000, cat: "cg-outros" }],
     plan: [{ id: "p", d: "2026-12-27", v: -3000, cat: "cg-lazer" }, { id: "q", d: "2026-11-28", v: -1000, cat: "cg-lazer" }, { id: "r", d: "2027-01-03", v: -8000, cat: "cg-lazer" }] });
   const g = F.gastoCats(S, H18), [laz, merc, inv] = g.itens;
-  assert.deepEqual(laz, { id: "cg-lazer", n: "Lazer", verba: 20000, gasto: 5000, plan: 4000, falta: 11000, passou: 0 }, "lançado de novembro fica fora; planejado atrasado conta, o de janeiro não");
+  assert.deepEqual(laz, { id: "cg-lazer", n: "Lazer", verba: 20000, gasto: 5000, ext: 0, plan: 4000, falta: 11000, passou: 0 }, "lançado de novembro fica fora; planejado atrasado conta, o de janeiro não");
   assert.deepEqual([merc.gasto, merc.plan, merc.falta, merc.passou], [44000, 0, 0, 4000], "receita na categoria desconta o gasto");
   // % pelo cenário de dezembro (sem o Curso que começa em janeiro)
   const livreDez = F.cenario(S, S.cen, "2026-12").livre;
@@ -1215,9 +1215,9 @@ test("gastoCats: verba do mês de hoje (cenário deste mês), gasto lançado no 
   assert.equal(g.somaFalta, 11000 + 0 + 20000);
   // categoria de gasto sem verba, mas com gasto no mês: aparece no fim, sem limite (semVerba), e não muda somaFalta
   assert.equal(g.itens.length, 4, "as 3 com verba + Outros (sem verba, com gasto)");
-  assert.deepEqual(g.itens[3], { id: "cg-outros", n: "Outros", verba: 0, gasto: 7000, plan: 0, falta: 0, passou: 0, semVerba: true });
+  assert.deepEqual(g.itens[3], { id: "cg-outros", n: "Outros", verba: 0, gasto: 7000, ext: 0, plan: 0, falta: 0, passou: 0, semVerba: true });
   assert.ok(g.itens.slice(0, 3).every(i => !("semVerba" in i)), "as com verba não levam semVerba");
-  assert.deepEqual(F.gastoCats(F.limpar({}), H18), { itens: [], somaFalta: 0 });
+  { const v = F.gastoCats(F.limpar({}), H18); assert.deepEqual(v.itens, []); assert.equal(v.somaFalta, 0); assert.equal(v.extAte, ""); }
   // virada do mês: em 01/01 só contam os lançamentos de janeiro (os planejados de dezembro ainda abertos contam como atrasados)
   const j = F.gastoCats(S, "2027-01-01").itens[0];
   assert.deepEqual([j.gasto, j.plan], [0, 3000 + 1000 + 8000]);
@@ -1240,8 +1240,8 @@ test("gastoCats: categoria sem verba entra só com gasto ou planejado no mês; r
   }));
   const g = F.gastoCats(S, H18);
   assert.deepEqual(g.itens.map(i => i.id), ["cg-lazer", "cg-transp", "cg-farm"], "com verba primeiro; Roupa (só novembro e janeiro) fica fora; receita nunca");
-  assert.deepEqual(g.itens[1], { id: "cg-transp", n: "Transporte", verba: 0, gasto: 2500, plan: 0, falta: 0, passou: 0, semVerba: true });
-  assert.deepEqual(g.itens[2], { id: "cg-farm", n: "Farmácia", verba: 0, gasto: 0, plan: 4000, falta: 0, passou: 0, semVerba: true }, "só planejado também entra");
+  assert.deepEqual(g.itens[1], { id: "cg-transp", n: "Transporte", verba: 0, gasto: 2500, ext: 0, plan: 0, falta: 0, passou: 0, semVerba: true });
+  assert.deepEqual(g.itens[2], { id: "cg-farm", n: "Farmácia", verba: 0, gasto: 0, ext: 0, plan: 4000, falta: 0, passou: 0, semVerba: true }, "só planejado também entra");
   assert.equal(g.somaFalta, 20000 - 1000, "somaFalta só das com verba");
   // categoria de receita com lançamento positivo e até negativo: nunca aparece
   S.lanc.push({ id: "e", d: "2026-12-08", v: -3000, cat: "cr-outros" });
@@ -1486,4 +1486,29 @@ test("avisoSync: valores inválidos não quebram nem inventam aviso", () => {
   for (const b of [NaN, "999999999999999", null, undefined, {}])
     assert.deepEqual(F.avisoSync(true, b, velho, agora), { tipo: "pendente", desde: velho }, "base inválido conta como nunca sincronizado: " + String(b));
   assert.doesNotThrow(() => F.avisoSync(undefined, undefined, undefined, undefined));
+});
+
+/* ---------- extrato nas categorias e ordem do dinheiro (25/12/2026) ---------- */
+test("extrato por categoria: nome igual ou palavras; conta fixa, transferência, renda e juros ficam de fora", () => {
+  const S = F.limpar({ fixos: [{ n: "Telefone", v: 5000 }], cats: [["a", "Alimentação"], ["t", "Transporte"], ["s", "Sair"], ["p", "Aparência"], ["o", "Outros"], ["z", "Academia"]].map(([id, n]) => ({ id, n, tipo: "gasto" })) });
+  const c = n => F.catDoExtrato(S, { c: n });
+  assert.equal(c("99 (corridas)"), "t"); assert.equal(c("Bar e adega"), "s"); assert.equal(c("Barbeiro (Pix)"), "p", "barbeiro não é bar"); assert.equal(c("academia"), "z"); assert.equal(c("Lanches e mercearia"), "a");
+  ["Salário", "Entradas", "Juros e IOF do limite", "Pix para alguém", "Caixinha", "Dívida antiga", "Telefone", "Coisa sem pista"].forEach(n => assert.equal(c(n), null, n));
+});
+
+test("gastoCats soma o extrato sem contar a mesma compra duas vezes", () => {
+  const S = F.limpar({ saldo: 500000, renda: [{ n: "S", v: 300000 }], cats: [{ id: "a", n: "Alimentação", tipo: "gasto" }], verba: [{ id: "a", n: "Alimentação", modo: "valor", v: 30000 }],
+    extrato: [{ d: "2026-12-02", n: "Padaria", v: -3000, c: "Alimentação" }, { d: "2026-12-10", n: "Almoço", v: -2000, c: "Alimentação" }, { d: "2026-11-30", n: "Antes", v: -9900, c: "Alimentação" }, { d: "2026-12-05", n: "Estorno", v: 1000, c: "Alimentação" }],
+    lanc: [{ id: "l1", d: "2026-12-02", v: -3000, cat: "a", em: 1 }, { id: "l2", d: "2026-12-15", v: -1500, cat: "a", em: 2 }] });
+  let i = F.gastoCats(S, "2026-12-18").itens[0]; assert.equal(i.gasto, 3000 + 2000 + 1500, "o lançado dentro do período do extrato não soma de novo"); assert.equal(i.ext, 2000); assert.equal(i.falta, 30000 - 6500);
+  S.lanc[0].v = -8000; i = F.gastoCats(S, "2026-12-18").itens[0]; assert.equal(i.gasto, 9500, "lançou mais do que o extrato mostra: vale o lançado"); assert.equal(i.ext, 0);
+  assert.equal(JSON.stringify(S.extrato).length > 0 && S.saldo, 500000, "só leitura: nada no saldo nem no extrato");
+});
+
+test("ordem do dinheiro: limite, reserva de um mês, investir; Livre negativo trava as verbas", () => {
+  const b = o => F.limpar(Object.assign({ limite: 100000, renda: [{ id: "r", n: "S", v: 200000 }], fixos: [{ id: "f", n: "Aluguel", v: 80000, venc: 28 }], cats: [{ id: "i", n: "Investir", tipo: "gasto" }], verba: [{ id: "i", n: "Investir", modo: "valor", v: 10000 }] }, o));
+  let g = F.gastoCats(b({ saldo: -5000 }), "2026-12-18"); assert.equal(g.ordem.passo, "limite"); assert.equal(g.ordem.limite, 5000); assert.equal(g.itens[0].espera, "limite"); assert.equal(g.travado, true);
+  g = F.gastoCats(b({ saldo: 200000 }), "2026-12-18"); assert.equal(g.ordem.passo, "reserva"); assert.equal(g.ordem.falta, 80000); assert.equal(g.travado, false);
+  const cx = v => [{ id: "c", n: "Reserva", ini: v }]; g = F.gastoCats(b({ saldo: 200000, caixas: cx(80000) }), "2026-12-18"); assert.equal(g.ordem.passo, "investir"); assert.equal(g.itens[0].espera, undefined);
+  assert.equal(F.ordemDinheiro(b({ saldo: 1, caixas: [{ id: "c", n: "Aluguel", ini: 80000, paga: "f" }] }), "2026-12-18").passo, "reserva", "caixinha que paga conta não é reserva");
 });

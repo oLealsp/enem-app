@@ -346,13 +346,13 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     const s = await est(o.pg), fs0 = await o.pg.textContent("#aForm .fsub");
     ok(s.lanc.some(l => l.id === "tel1") && s.saldo === -21000 && fs0.includes("210,00"), "Conferir com chave: sincroniza antes e abre com o saldo que já tem o lançamento do outro aparelho: " + fs0);
     ok(!(await o.pg.textContent("#aForm")).includes("Não deu para sincronizar"), "sincronizou: sem aviso");
-    await o.pg.click("#aFolha [data-afecha]"); await o.pg.waitForTimeout(150);
+    await o.pg.click("#aFolha .x[data-afecha]"); await o.pg.waitForTimeout(150);
     const cai = r => r.fulfill({ status: 500, body: "{}" });
     await o.ctx.route("https://api.github.com/**", cai);
     await o.pg.click("#irConferir"); await o.pg.waitForTimeout(900);
     ok(await o.pg.isVisible("#aFolha") && (await o.pg.textContent("#aForm")).includes("Não deu para sincronizar agora"), "sem conseguir sincronizar: abre a folha com o aviso");
     ok((await est(o.pg)).saldo === -21000, "e o saldo do aparelho fica como estava");
-    await o.pg.click("#aFolha [data-afecha]"); await o.pg.waitForTimeout(150);
+    await o.pg.click("#aFolha .x[data-afecha]"); await o.pg.waitForTimeout(150);
     await o.ctx.unroute("https://api.github.com/**", cai);
   }
 
@@ -683,7 +683,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     // conta de mês futuro: sem Paguei
     await p.click(linha("cur", "2027-01")); await espera();
     ok(!(await p.$("#aFolha [data-ac=pago]")) && (await txt("#aFolha")).includes("o Paguei aparece quando chegar o mês dela") && await p.isVisible("#aFolha [data-ac=pula]") && await p.isVisible("#aFolha [data-ac=adia]"), "conta de janeiro não mostra Paguei (aparece quando chegar o mês dela)");
-    await p.click("#aFolha [data-afecha]"); await espera(150);
+    await p.click("#aFolha .x[data-afecha]"); await espera(150);
     ok(await p.isHidden("#aFolha"), "× fecha a folha");
     // planejado atrasado: Saiu?
     ok((await txt("#planLista .vence")).includes("Saiu? Lazer") && (await txt("#planLista .vence")).includes("Era para"), "planejado atrasado pergunta se saiu");
@@ -783,7 +783,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
     await grava(cenA({ saldo: -5000 }));
     await p.click("#irConferir"); await espera();
     ok((await p.getAttribute("#cfNeg", "aria-pressed")) === "true", "saldo do app negativo: Negativo já vem ligado");
-    await p.click("#aFolha [data-afecha]"); await espera(150);
+    await p.click("#aFolha .x[data-afecha]"); await espera(150);
 
     // --- Por categoria ---
     await grava(cenA({ plan: [] }));

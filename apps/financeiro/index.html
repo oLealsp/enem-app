@@ -467,6 +467,9 @@ html.oculto .cf-dif{color:var(--ink)!important}
 #cfRes{display:flex;flex-direction:column;gap:10px}#cfRes:empty{display:none}
 .btn:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){.hero2 .comoch svg{transition:none}}
+.ordem{margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}.ordem>b{font:600 17px/1.2 var(--serif,Fraunces,serif)}.ordem ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}.ordem ol::before{content:"";position:absolute;top:15px;left:16%;right:16%;height:2px;background:var(--line)}
+.ordem li{position:relative;text-align:center;font-size:13.5px;line-height:1.25;color:var(--muted)}.ordem li i{position:relative;display:grid;place-items:center;width:32px;height:32px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--line);background:var(--g-card);font:700 14px var(--g-sans,Figtree,sans-serif)}.ordem li small{display:block;margin-top:3px;font-size:12px}.ordem li.vez{color:var(--ink)}.ordem li.vez i{border-color:var(--acc);color:var(--acc)}.ordem li.ok i{background:rgba(124,196,154,.2);border-color:#7CC49A;color:#8FD3AC}
+.cat-aviso.trava{border-radius:16px;padding:12px 14px;margin:0 0 12px;background:rgba(217,180,90,.12);line-height:1.45}.orc.pausa .bar i{opacity:.35}.orc.pausa .on,.orc.pausa .ov{opacity:.75}
 </style></head><body>
 <main class="wrap">
   <header class="top">
@@ -1438,13 +1441,18 @@ function folhaNovaCaixa(){const fx=S.fixos.filter(f=>f.on!==false).slice().sort(
       aviso("Caixinha criada: "+c.n,{t:"Desfazer",f:()=>{if(S.movs.some(m=>m.cx===c.id)){aviso("Já tem dinheiro guardado nela: tire antes.");return}const i=S.caixas.findIndex(x=>x.id===c.id);if(i>-1)S.caixas.splice(i,1);changed()}})}})}
 
 /* 6. gasto por categoria este mês (versão curta: só com verba ou com gasto) */
+/* a ordem do dinheiro: limite, reserva de um mês de contas, investir */
+function ordemHTML(o){const k={limite:0,reserva:1,investir:2}[o.passo],P=[["Sair do limite",k>0?"feito":F.fmt(o.limite)+" a pagar"],["Reserva de um mês",k>1?"feita":F.fmt(o.reserva)+" de "+F.fmt(o.meta)],["Investir",k===2?"agora sim":"depois da reserva"]];
+  return '<div class="ordem"><b>A ordem do dinheiro</b><ol>'+P.map((x,i)=>'<li class="'+(i<k?"ok":i===k?"vez":"")+'"><i>'+(i<k?"✓":i+1)+'</i><span>'+x[0]+'<small>'+x[1].replace(/R\$\s/g,"R$\u00a0")+'</small></span></li>').join("")+'</ol></div>'}
 function paintGcat(){const g=F.gastoCats(S,F.isoHoje()),its=g.itens.filter(i=>i.verba>0||i.gasto>0||i.plan>0);
   $("cGcat").hidden=!its.length;if(!its.length)return;
   setText($("gcatTag"),mesMin(hojeYM()));
-  $("gcatLista").innerHTML=its.map(i=>{const usado=i.gasto+i.plan;
-    return '<div class="orc'+(i.passou?" passou":"")+'"><span class="on">'+esc(i.n||"Sem nome")+'</span><span class="ov">'+F.fmt(i.gasto)+(i.verba?' <span class="hint">de '+F.fmt(i.verba)+'</span>':'')+'</span>'+
+  const o=g.ordem,ORD={limite:"Primeiro sair do limite: "+F.fmt(o.limite)+(o.juros?" a "+String(o.juros).replace(".",",")+"% ao mês":""),reserva:"Primeiro a reserva de um mês de contas: faltam "+F.fmt(o.falta)};
+  $("gcatLista").innerHTML=(g.travado?'<p class="cat-aviso trava"><b>Verbas em pausa.</b> O Livre está negativo: gastar por categoria agora é gastar o que falta para as contas. Voltam quando o Livre ficar positivo.</p>':'')+its.map(i=>{const usado=i.gasto+i.plan;
+    return '<div class="orc'+(i.passou?" passou":"")+(g.travado||i.espera?" pausa":"")+'"><span class="on">'+esc(i.n||"Sem nome")+'</span><span class="ov">'+F.fmt(i.gasto)+(i.verba?' <span class="hint">de '+F.fmt(i.verba)+'</span>':'')+'</span>'+
       '<span class="bar"><i style="width:'+(i.verba?Math.min(100,usado/i.verba*100):usado?100:0).toFixed(1)+'%"></i></span><small class="os">'+
-      [i.passou?"Passou "+F.fmt(i.passou):i.verba?"Faltam "+F.fmt(i.falta):"Sem verba este mês",i.plan?F.fmt(i.plan)+" planejado":""].filter(Boolean).join(" · ")+'</small></div>'}).join("")+
+      [i.passou?"Passou "+F.fmt(i.passou):i.espera?ORD[i.espera]:i.verba?(g.travado?"Em pausa":"Faltam "+F.fmt(i.falta)):"Sem verba este mês",i.ext?F.fmt(i.ext)+" do extrato":"",i.plan?F.fmt(i.plan)+" planejado":""].filter(Boolean).join(" · ")+'</small></div>'}).join("")+
+    (g.extAte?'<p class="hint">Junta o que você lançou com o extrato do banco até '+ddmm(g.extAte)+', sem contar a mesma compra duas vezes.'+(g.semCat?" Outros "+F.fmt(g.semCat)+" do extrato não têm categoria.":"")+'</p>':'')+ordemHTML(o)+
     (L.livre>=0&&g.somaFalta>L.livre?'<p class="cat-aviso">As verbas somam mais que o Livre até '+ddmm(L.fim)+': siga o Livre.</p>':'')}
 
 /* Conferir com o banco: a diferença vira gasto ou receita nas categorias escolhidas; o resto fica "não sei" (ajuste) */
@@ -1716,7 +1724,9 @@ var AJUDA_ABAS={
 "Gasto planejado (ex.: barbeiro) também aparece ali. No dia: <b>Saiu, confirmar</b>, <b>Mudar valor</b> ou <b>Não gastei</b> (ele sai da lista e o dinheiro volta para o Livre). Na folha de gasto, escolher um dia futuro também planeja.",
 "<b>Caixinhas</b>: toque em <b>+ Nova caixinha</b> e dê um nome. Se quiser, diga quanto já tem e qual conta ela paga (ex.: aluguel).",
 "<b>Guardar</b> tira do saldo; <b>Tirar</b> devolve. Não é gasto nem conta paga. O dinheiro guardado não entra no Livre, menos o da caixinha que paga uma conta: ele volta no dia dessa conta.",
-"<b>Por categoria este mês</b>: quanto já foi em cada categoria e a verba dela. Se as verbas somarem mais que o Livre, siga o Livre. <b>Ajustar verba</b> muda os valores.",
+"<b>Por categoria este mês</b>: quanto já foi em cada categoria e a verba dela. Junta o que você lançou com o extrato do banco, sem contar a mesma compra duas vezes. Se as verbas somarem mais que o Livre, siga o Livre. <b>Ajustar verba</b> muda os valores.",
+"<b>Verbas em pausa</b>: aparece quando o Livre está negativo. O dinheiro que sobraria para as categorias já está prometido para as contas. Volta sozinho.",
+"<b>A ordem do dinheiro</b>: três passos, um de cada vez. Sair do limite, juntar um mês de contas na caixinha e só depois investir. O passo da vez fica em destaque.",
 "O saldo de hoje e o <b>Histórico</b> ficam dentro do cartão do Livre. O mês inteiro e os cenários ficam em <b>Previsão e cenários ›</b>, no fim.",
 "Rotina: no dia do pagamento, <b>Caiu</b> e guardar na caixinha. Pagou uma conta, <b>Paguei</b>. Na semana, conferir com o banco 2 ou 3 vezes.",
 "O <b>olhinho</b> no topo esconde todos os valores, para mostrar o app a alguém.",
@@ -1783,7 +1793,7 @@ function ajudaHTML(k){var a=AJUDA_ABAS[k];if(!a)return "";
   return '<details class="ajuda" data-k="'+k+'"'+(AJUDA_ABERTA[k]?" open":"")+'><summary><span class="aj-i" aria-hidden="true">?</span>Como usar '+a.t+'</summary><ol>'+a.p.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>'+(a.d?'<p class="aj-d">'+a.d+'</p>':"")+'</details>'}
 /* ---------- abas ---------- */
 const TELAS=["inicio","mes","planejar","compras","extrato","dados"];
-TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("afterbegin",ajudaHTML(t)));
+TELAS.forEach(t=>$("t-"+t).insertAdjacentHTML("beforeend",ajudaHTML(t)));
 function rota(){const h=location.hash.slice(1),t=TELAS.includes(h)?h:"inicio";TT.mostrar(h==="trilha");
   TELAS.forEach(x=>{$("t-"+x).hidden=x!==t});
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -1803,6 +1813,7 @@ try{AtlasSeguranca.copiaDoDia(KEY,S);AtlasSeguranca.persistir()}catch(e){}
 tudo();rota();status(SY.token()?"Sincronizando…":"Salvo neste aparelho");
 $("vibOn").checked=MV.vibracaoAtiva();$("vibOn").addEventListener("change",e=>{MV.ligarVibracao(e.target.checked);if(e.target.checked)MV.vibrar(20)});
 MV.iniciar({onda:"button,.g-nav a",avisos:["aviso"]});
+if(MV.folha)[["fForm",fecharFolha],["vForm",fecharViavel],["aForm",fecharA]].forEach(x=>MV.folha($(x[0]),x[1]));
 new ResizeObserver(()=>{if(C)drawProj(C)}).observe($("svgProj"));
 if(SY.token())sincronizar();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")guardar();else if(SY.token()&&!syB)sincronizar()});
