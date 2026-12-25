@@ -40,6 +40,92 @@
     return out;
   }
 
+  /* ---------- Plano de 3 dias (25/12/2026) ----------
+     Corpo todo em cada treino, 3 vezes por semana, e a fila anda por treino FEITO, não pelo calendário: faltou, o próximo espera.
+     S.p3 = { n0: último treino do plano antigo (o que já foi feito fica como está), em: dia em que o plano começou, dias: [1, 3, 5], eq: equipamento de puxada }.
+     Os treinos novos continuam a numeração (n0 + 1, n0 + 2…). Cada sessão feita guarda o dia (d) e o tipo (tp). */
+  const DIAS3 = [1, 3, 5], EQS = ["mochila", "elastico", "barra"], POR_FASE = 12;
+  const temRegistro = d => !!d && !!(d.status || d.secs || d.rpe || d.notes || ["sets", "done", "chk", "rounds", "prova", "extras"].some(k => d[k] && Object.keys(d[k]).length));
+  const feito = d => !!d && (d.status === "completa" || d.status === "parcial");
+  function novoP3(S, hojeIso) {
+    const ns = Object.keys(S.sessions || {}).map(Number).filter(n => temRegistro(S.sessions[n]));
+    return { n0: ns.length ? Math.max(...ns) : 0, em: hojeIso, dias: DIAS3.slice(), eq: "mochila" };
+  }
+  /* próximo dia de treino a partir de "de" (inclusive) */
+  function proximoDia(de, dias) { let d = de; for (let i = 0; i < 8; i++, d = addDays(d, 1)) if (dias.includes(d.getDay())) return d; return de; }
+  function montarPlano(S, hojeIso) {
+    if (!S.p3) return montarSlots(S.start);
+    const p = S.p3, ses = S.sessions || {}, out = montarSlots(S.start).filter(s => s.n <= p.n0).map(s => Object.assign(s, { velho: true }));
+    for (let n = out.length + 1; n <= p.n0; n++) out.push({ n, date: parse(p.em), iso: p.em, wd: parse(p.em).getDay(), week: 1, phase: 1, type: "SUP", wip: 0, velho: true }); // início mudado depois: nenhum registro fica sem lugar
+    const temProva = out.some(s => s.type === "PROVA" && (ses[s.n] || {}).status === "completa");
+    let k = 1; while (feito(ses[p.n0 + k])) k++;
+    const tot = Math.max(3 * POR_FASE, Math.ceil(k / POR_FASE) * POR_FASE, Math.max(0, ...Object.keys(ses).map(Number)) - p.n0);
+    const datas = Object.keys(ses).filter(n => feito(ses[n]) && ses[n].d).map(n => ses[n].d).sort(), ult = datas[datas.length - 1];
+    const hoje = parse(hojeIso), folga = p.dias.some(x => p.dias.includes((x + 1) % 7)) ? 1 : 2; // um dia de descanso entre treinos, a não ser que o dono tenha escolhido dias seguidos
+    let cur = hoje; if (ult) { const min = addDays(parse(ult), folga); if (min > hoje) cur = min; }
+    for (let i = 1; i <= tot; i++) {
+      const n = p.n0 + i, d = ses[n] || {}, week = Math.ceil(i / 3), phase = Math.min(3, Math.ceil(week / 4));
+      let dt; if (d.d) dt = parse(d.d); else { dt = proximoDia(cur, p.dias); cur = addDays(dt, 1); }
+      const type = TIPOS3.includes(d.tp) ? d.tp : i % POR_FASE === 0 || (i === 1 && !temProva) ? "PROVA" : ["A", "B", "C"][(i - 1) % 3];
+      out.push({ n, k: i, date: dt, iso: iso(dt), wd: dt.getDay(), week, phase, type, wip: (week - 1) % 4 });
+    }
+    return out;
+  }
+  const TIPOS3 = ["A", "B", "C", "PROVA"];
+  /* treinos seguidos: conta para trás enquanto o intervalo for de até 4 dias (seg, qua e sex cabem com folga de um dia) */
+  function seguidos(slots, sessoes, hojeIso) {
+    const ds = slots.filter(s => (sessoes[s.n] || {}).status === "completa" && s.iso <= hojeIso).map(s => (sessoes[s.n].d || s.iso)).sort().reverse();
+    let n = 0, ref = hojeIso; for (const d of ds) { if (Math.round((parse(ref) - parse(d)) / 864e5) > 4) break; n++; ref = d; } return n;
+  }
+
+  /* ---------- dor ----------
+     A dor pode ser marcada no fim do treino (d.dor) ou estar só na anotação. Vale até o dono tocar em "Já passou" (S.dorOk[região] = dia). */
+  const REGIOES = { abdomen: "abdômen", lombar: "lombar", ombro: "ombro", joelho: "joelho", punho: "punho" };
+  const PALAVRA = { abdomen: /abd[oô]m|barriga|virilha/i, lombar: /lombar|coluna/i, ombro: /ombro/i, joelho: /joelho/i, punho: /punho|pulso/i };
+  function dorDe(d) {
+    if (!d) return ""; if (d.dor === "nada") return ""; if (REGIOES[d.dor]) return d.dor;
+    const t = String(d.notes || ""); if (/\b(sem|nenhuma?|zero) dor/i.test(t) || !/\bdor(es)?\b|doeu|doendo|fisgad|pontada|distens|lesion|machuq|estir/i.test(t)) return "";
+    return Object.keys(PALAVRA).find(k => PALAVRA[k].test(t)) || "";
+  }
+  /* regiões com dor em aberto: [{r, d (dia), n}], da mais recente para a mais antiga */
+  function doresAtivas(slots, sessoes, ok) {
+    const o = {}; slots.forEach(s => { const d = sessoes[s.n], r = dorDe(d); if (r) { const dia = d.d || s.iso; if (!((ok || {})[r] >= dia)) o[r] = { r, d: dia, n: s.n }; } });
+    return Object.values(o).sort((a, b) => (a.d < b.d ? 1 : -1));
+  }
+  /* o que sai do treino enquanto dói, e o que entra no lugar ("" = só sai) */
+  const TROCA = {
+    abdomen: { prancha: "panturrilha", dead_bug: "panturrilha", canoinha: "panturrilha", elev_pernas: "panturrilha", abdominal: "panturrilha", prancha_lateral: "panturrilha", mountain: "", burpee: "", barra_fixa: "remada_uni", agach_salto: "agachamento", flexao_explosiva: "flexao_inclinada", flexao_declinada: "flexao_inclinada", flexao: "flexao_inclinada", flexao_diamante: "flexao_inclinada" },
+    lombar: { terra_uni: "ponte", remada_mochila: "remada_uni", elev_pernas: "dead_bug", canoinha: "dead_bug", superman: "ytw", agach_salto: "agachamento" },
+    ombro: { flexao_pike: "flexao_inclinada", mergulho: "flexao_inclinada", flexao_declinada: "flexao_inclinada", flexao_diamante: "flexao_inclinada", flexao_explosiva: "flexao_inclinada", barra_fixa: "remada_uni" },
+    joelho: { agachamento: "ponte", agach_pausa: "ponte", agach_salto: "ponte", bulgaro: "terra_uni", afundo_reverso: "ponte", afundo_salto: "ponte", cadeira_iso: "ponte" },
+    punho: { flexao: "ytw", flexao_inclinada: "ytw", flexao_pike: "ytw", flexao_diamante: "ytw", flexao_declinada: "ytw", flexao_explosiva: "ytw", mergulho: "ytw", mountain: "", burpee: "" }
+  };
+  /* aplica as trocas; devolve o exercício que fica, ou "" se sai. Troca em cadeia (ombro e punho juntos) sem dar volta. */
+  function semDor(ex, regioes) { let e = ex; for (let i = 0; i < 4; i++) { const r = (regioes || []).find(x => TROCA[x] && e in TROCA[x]); if (!r) return e; e = TROCA[r][e]; if (!e) return ""; } return ""; }
+
+  /* ---------- carga que se ajusta ----------
+     Regra: a série boa termina com 1 a 3 repetições de sobra (esforço 7 a 9). Olha a última vez do exercício: folgou, sobe; pesou, mantém; estourou, desce.
+     Passou do teto de repetições, sobe a dificuldade (variação ou peso) e volta para a faixa de baixo. */
+  const SOBRA = { 1: .6, 2: .68, 3: .72 };
+  function ultimaVez(ex, sessoes, antesDe) {
+    const ns = Object.keys(sessoes || {}).map(Number).filter(n => n < antesDe).sort((a, b) => b - a);
+    for (const n of ns) { const d = sessoes[n], v = Object.keys(d.sets || {}).filter(k => k.split("#")[0] === ex && !chaveExtra(k) && +d.sets[k] > 0).map(k => +d.sets[k]);
+      if (v.length) return { n, v, rpe: +d.rpe || 0, kg: +(d.kg || {})[ex] || 0, dor: dorDe(d) }; }
+    return null;
+  }
+  /* o: {seg: conta em segundos, base: número da prova, m: fração, fase, ult, teto, min} → {alvo, sobe: passou do teto, porque} */
+  function alvoSerie(o) {
+    const min = o.min || (o.seg ? 15 : 5), teto = o.teto || (o.seg ? 60 : 20), passo = o.seg ? 5 : 1; let a, porque = "";
+    if (o.ult && o.ult.v.length) {
+      const med = o.ult.v.reduce((x, y) => x + y, 0) / o.ult.v.length, r = o.ult.rpe;
+      if (r >= 10) { a = med * .85; porque = "Na última foi no limite: hoje, um pouco menos."; }
+      else if (r === 9) { a = med; porque = "Na última pesou: repete e capricha."; }
+      else { a = med + passo * (r && r <= 6 ? 2 : 1); porque = r ? "Na última sobrou: um pouco mais." : ""; }
+    } else a = (o.base || 0) * (o.m || 1) * SOBRA[o.fase || 1];
+    a = o.seg ? Math.round(a / 5) * 5 : Math.floor(a + 1e-9);
+    const sobe = a > teto; return { alvo: Math.max(min, Math.min(teto, a)), sobe, porque };
+  }
+
   /* nível (0 = Mosca ... 4 = Pesado) de um resultado de teste */
   function lvl(t, v) {
     if (v === "" || v == null) return null;
@@ -115,8 +201,12 @@
       u: num(d.u) ? d.u : 0
     };
     if (extras.length) o.extras = extras;
+    /* plano de 3 dias: dia em que foi feito, tipo do treino, dor e peso usado (só quando existem: sessão antiga fica igual) */
+    if (okData(d.d)) o.d = d.d; if (TIPOS3.includes(d.tp)) o.tp = d.tp; if (d.dor === "nada" || REGIOES[d.dor]) o.dor = d.dor;
+    const kg = mapa(d.kg, v => (num(+v) && +v > 0 && +v <= 200 ? String(v).slice(0, 6) : undefined), 20); if (Object.keys(kg).length) o.kg = kg;
     return o;
   }
+  const MAX_N = 400;
   const padrao = () => ({ v: 1, start: "", sessions: {}, rest: 60, unlocked: {}, badges: {}, pu: 0, tab: "trilha", atualizado: 0, cron: null });
   /* Valida um estado (do aparelho, de um arquivo importado ou da sincronização).
      Aceita também a exportação do artefato antigo: {inicio, sessoes}. */
@@ -125,7 +215,7 @@
     if (src.tipo === "atlas-treino" && src.dados) src = src.dados;
     const inicio = src.start || src.inicio, ses = src.sessions || src.sessoes;
     o.start = okData(inicio) ? inicio : "";
-    Object.keys(ses && typeof ses === "object" ? ses : {}).slice(0, 80).forEach(k => { const n = +k; if (Number.isInteger(n) && n >= 1 && n <= 60) { const d = limparSessao(ses[k]); if (d) o.sessions[n] = d; } });
+    Object.keys(ses && typeof ses === "object" ? ses : {}).slice(0, 400).forEach(k => { const n = +k; if (Number.isInteger(n) && n >= 1 && n <= MAX_N) { const d = limparSessao(ses[k]); if (d) o.sessions[n] = d; } });
     o.rest = num(src.rest) ? Math.min(300, Math.max(15, Math.round(src.rest))) : 60;
     o.unlocked = mapa(src.unlocked, v => (v ? true : undefined), 5);
     o.badges = mapa(src.badges, v => (okData(v) ? v : undefined), 30);
@@ -134,8 +224,11 @@
     o.sel = Number.isInteger(src.sel) ? src.sel : undefined;
     /* cronômetro em andamento (treino aberto): sobrevive a fechar o app; é deste aparelho */
     const c = src.cron;
-    o.cron = c && Number.isInteger(c.day) && c.day >= 1 && c.day <= 60 && num(c.t0) && num(c.base) ? { day: c.day, t0: c.t0, base: Math.max(0, Math.round(c.base)) } : null;
+    o.cron = c && Number.isInteger(c.day) && c.day >= 1 && c.day <= MAX_N && num(c.t0) && num(c.base) ? { day: c.day, t0: c.t0, base: Math.max(0, Math.round(c.base)) } : null;
     o.atualizado = num(src.atualizado) ? src.atualizado : 0;
+    const p = src.p3;
+    if (p && Number.isInteger(p.n0) && p.n0 >= 0 && p.n0 < MAX_N && okData(p.em)) { const ds = [...new Set((Array.isArray(p.dias) ? p.dias : []).filter(x => Number.isInteger(x) && x >= 0 && x <= 6))].sort(); o.p3 = { n0: p.n0, em: p.em, dias: ds.length ? ds : DIAS3.slice(), eq: EQS.includes(p.eq) ? p.eq : "mochila" }; }
+    const ok = mapa(src.dorOk, v => (okData(v) ? v : undefined), 10); if (Object.keys(ok).length) o.dorOk = ok;
     return o;
   }
   /* Junta dois aparelhos: cada treino pelo horário da última mudança (u); perfil (início, descanso, fases, conquistas) pelo pu. */
@@ -148,6 +241,9 @@
       o.sessions[n] = JSON.parse(JSON.stringify(!x ? y : !y ? x : ((y.u || 0) > (x.u || 0) ? y : x)));
     });
     o.badges = Object.assign({}, velho.badges, novo.badges);
+    /* plano de 3 dias: um aparelho com a versão antiga não o conhece, então ele nunca some na junção; se os dois começaram o plano, vale o que tem mais treinos antigos */
+    const pa = novo.p3, pb = velho.p3; if (pa || pb) o.p3 = JSON.parse(JSON.stringify(pa && pb ? (pb.n0 > pa.n0 ? Object.assign({}, pa, { n0: pb.n0, em: pb.em }) : pa) : pa || pb));
+    if (a.dorOk || b.dorOk) { o.dorOk = Object.assign({}, a.dorOk); Object.keys(b.dorOk || {}).forEach(k => { if (!(o.dorOk[k] >= b.dorOk[k])) o.dorOk[k] = b.dorOk[k]; }); }
     o.cron = a.cron || null;   // o cronômetro é do aparelho onde está correndo (a = este aparelho)
     o.atualizado = Math.max(a.atualizado || 0, b.atualizado || 0);
     return o;
@@ -168,7 +264,7 @@
   function resumoCartao(slots, sessoes, n, periodo, extra) {
     extra = extra || {}; const s = slots.find(x => x.n === n) || slots[0]; if (!s) return { titulo: "Treino" };
     const tipos = extra.tipos || {}, unid = extra.unid || {}, seq = extra.seq || 0;
-    const sem = slots.filter(x => x.week === s.week), ns = sem.map(x => numerosSessao(sessoes[x.n], unid));
+    const sem = slots.filter(x => x.week === s.week && !x.velho === !s.velho), ns = sem.map(x => numerosSessao(sessoes[x.n], unid));
     const usaMin = ns.some(x => x.min > 0);
     const barras = { r: sem.map(x => DIA_CURTO[x.wd]), v: ns.map(x => (usaMin ? x.min : x.series)), marca: sem.indexOf(s), titulo: usaMin ? "Minutos na semana" : "Séries na semana" };
     if (periodo === "semana") {
@@ -192,6 +288,6 @@
       selos: [x.status === "completa" ? "Treino completo" : x.status === "parcial" ? "Treino parcial" : "", seq > 1 ? seq + " treinos seguidos" : ""], barras };
   }
 
-  const T = { pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, limparExtra, chaveSerieExtra, tirarExtra, serieDaChave, chaveExtra, numerosSessao, resumoCartao, faixaDatas };
+  const T = { DIAS3, EQS, MAX_N, REGIOES, TROCA, temRegistro, feito, novoP3, montarPlano, proximoDia, seguidos, dorDe, doresAtivas, semDor, ultimaVez, alvoSerie, pad, pad3, iso, parse, addDays, okData, WTYPE, CATS, TESTS, montarSlots, lvl, provaCats, sequencia, padrao, limpar, limparSessao, mesclar, limparExtra, chaveSerieExtra, tirarExtra, serieDaChave, chaveExtra, numerosSessao, resumoCartao, faixaDatas };
   if (typeof module !== "undefined" && module.exports) module.exports = T; else raiz.TreinoLogica = T;
 })(typeof window !== "undefined" ? window : this);

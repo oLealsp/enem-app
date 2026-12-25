@@ -117,3 +117,90 @@ test("extras: numerosSessao conta as séries e os rounds extras no cartão", () 
   const n = T.numerosSessao({ sets: { "flexao#0": "10", "abdominal#xab1.0": "15" }, done: { "flexao#0": true, "abdominal#xab1.0": true }, rounds: { "xrd1#0": true } }, {});
   assert.equal(n.series, 2); assert.equal(n.reps, 25); assert.equal(n.rounds, 1);
 });
+
+/* ---------- plano de 3 dias (25/12/2026) ---------- */
+const antigo = () => T.limpar({ start: "2026-12-01", sessions: {
+  1: { status: "completa", prova: { flexoes: "16" }, u: 1 }, 2: { status: "completa", u: 2 }, 6: { status: "parcial", notes: "Fisgada no abdômen, parei", u: 6 },
+  8: { status: "completa", sets: { "flexao#0": "10", "flexao#1": "10" }, rpe: "9", u: 8 } } });
+const comP3 = (S, dia) => { S.p3 = T.novoP3(S, dia); return S; };
+
+test("plano de 3 dias: o que já foi feito fica igual e os novos continuam a numeração", () => {
+  const S = comP3(antigo(), "2026-12-25"), l = T.montarPlano(S, "2026-12-25"), velhos = T.montarSlots("2026-12-01");
+  assert.equal(S.p3.n0, 8);
+  l.slice(0, 8).forEach((s, i) => { assert.equal(s.velho, true); assert.equal(s.iso, velhos[i].iso); assert.equal(s.type, velhos[i].type); });
+  const nv = l.slice(8);
+  assert.equal(nv.length, 36); assert.deepEqual(l.map(s => s.n), l.map((_, i) => i + 1), "numeração sem furo");
+  assert.ok(nv.every(s => [1, 3, 5].includes(s.wd)), "só seg, qua e sex");
+  assert.deepEqual(nv.slice(0, 4).map(s => s.type), ["A", "B", "C", "A"], "já tem prova: começa treinando");
+  assert.deepEqual(nv.filter(s => s.type === "PROVA").map(s => s.k), [12, 24, 36]);
+  assert.deepEqual([...new Set(nv.map(s => s.phase))], [1, 2, 3]);
+});
+
+test("plano de 3 dias: aparelho novo começa pela prova", () => {
+  const S = comP3(T.limpar({ start: "2027-01-04" }), "2027-01-04"), l = T.montarPlano(S, "2027-01-04");
+  assert.equal(l.length, 36); assert.equal(l[0].type, "PROVA"); assert.equal(l[0].iso, "2027-01-04"); assert.equal(l[1].type, "B");
+});
+
+test("plano de 3 dias: a fila anda pelo treino feito, e falta não abre furo", () => {
+  const S = comP3(antigo(), "2026-12-25");
+  assert.equal(T.montarPlano(S, "2027-01-08")[8].iso, "2027-01-08", "duas semanas parado: o mesmo treino, hoje");
+  assert.equal(T.montarPlano(S, "2027-01-08")[8].type, "A");
+  S.sessions[9] = { status: "completa", d: "2026-12-26", tp: "A" }; // sábado: fora dos dias marcados, vale igual
+  const l = T.montarPlano(S, "2026-12-27");
+  assert.equal(l[8].iso, "2026-12-26"); assert.equal(l[9].type, "B"); assert.equal(l[9].iso, "2026-12-28");
+  S.sessions[9].d = "2026-12-27";
+  assert.equal(T.montarPlano(S, "2026-12-27")[9].iso, "2026-12-30", "treinou no domingo: segunda é descanso");
+  const antes = T.montarPlano(S, "2026-12-27")[8].type; S.p3.dias = [2, 4, 6];
+  assert.equal(T.montarPlano(S, "2026-12-27")[8].type, antes, "mudar os dias não muda o treino feito");
+  assert.ok(T.montarPlano(S, "2026-12-27").slice(9).every(s => [2, 4, 6].includes(s.wd)));
+});
+
+test("plano de 3 dias: depois dos 36 treinos o ciclo continua, e o plano nunca esconde um registro", () => {
+  const S = comP3(T.limpar({ start: "2026-12-01" }), "2026-12-25");
+  for (let i = 1; i <= 36; i++) S.sessions[i] = { status: "completa", d: "2026-12-25", tp: "A" };
+  assert.equal(T.montarPlano(S, "2027-04-01").length, 48);
+  const M = comP3(antigo(), "2026-12-25"); M.start = "2027-03-01"; // início mudado depois
+  const l = T.montarPlano(M, "2026-12-25"); Object.keys(M.sessions).forEach(n => assert.ok(l.find(s => s.n === +n), "treino " + n));
+  M.sessions[70] = { status: "completa", d: "2027-06-01", tp: "B" };
+  assert.ok(T.montarPlano(M, "2027-06-02").find(s => s.n === 70));
+});
+
+test("treinos seguidos: até 4 dias entre um e outro", () => {
+  const S = comP3(T.limpar({ start: "2026-12-01" }), "2026-12-01");
+  ["2026-12-01", "2026-12-07", "2026-12-09", "2026-12-11", "2026-12-15"].forEach((d, i) => { S.sessions[i + 1] = { status: "completa", d, tp: "A" }; });
+  const l = T.montarPlano(S, "2026-12-16");
+  assert.equal(T.seguidos(l, S.sessions, "2026-12-16"), 4, "o furo de 6 dias corta");
+  assert.equal(T.seguidos(l, S.sessions, "2026-12-20"), 0, "5 dias parado");
+});
+
+test("dor: lê a marca e a anotação, dura até 'Já passou' e troca os exercícios", () => {
+  assert.equal(T.dorDe({ notes: "Fisgada no abdômen" }), "abdomen"); assert.equal(T.dorDe({ notes: "sem dor no joelho" }), "");
+  assert.equal(T.dorDe({ notes: "Joelho bem" }), ""); assert.equal(T.dorDe({ dor: "nada", notes: "doeu o ombro ontem" }), "", "a marca vale mais que o texto");
+  assert.equal(T.dorDe({ dor: "ombro" }), "ombro");
+  const S = comP3(antigo(), "2026-12-25"), l = T.montarPlano(S, "2026-12-25");
+  assert.deepEqual(T.doresAtivas(l, S.sessions, {}).map(x => [x.r, x.d]), [["abdomen", "2026-12-08"]]);
+  assert.equal(T.doresAtivas(l, S.sessions, { abdomen: "2026-12-25" }).length, 0);
+  S.sessions[9] = { status: "completa", d: "2026-12-28", tp: "A", dor: "abdomen" };
+  assert.equal(T.doresAtivas(T.montarPlano(S, "2026-12-29"), S.sessions, { abdomen: "2026-12-25" }).length, 1, "voltou a doer depois");
+  Object.keys(T.TROCA).forEach(r => Object.keys(T.TROCA[r]).forEach(e => { const x = T.semDor(e, [r]); assert.ok(x === "" || !(x in T.TROCA[r]), r + ": " + e + " → " + x); }));
+  for (const a of Object.keys(T.TROCA)) for (const b of Object.keys(T.TROCA)) ["flexao", "agachamento", "remada_mochila", "elev_pernas"].forEach(e => { const x = T.semDor(e, [a, b]); assert.ok(x === "" || (!(x in T.TROCA[a]) && !(x in T.TROCA[b])), [a, b, e, x].join()); });
+});
+
+test("carga: sobe quando sobrou, mantém quando pesou, desce no limite", () => {
+  const u = (v, rpe) => ({ ult: { v, rpe } });
+  assert.equal(T.alvoSerie(u([10, 10], 8)).alvo, 11); assert.equal(T.alvoSerie(u([10, 10], 6)).alvo, 12);
+  assert.equal(T.alvoSerie(u([10, 10], 9)).alvo, 10); assert.equal(T.alvoSerie(u([10, 10], 10)).alvo, 8);
+  assert.equal(T.alvoSerie(Object.assign(u([40], 7), { seg: true })).alvo, 45, "segundos sobem de 5 em 5");
+  const t = T.alvoSerie(Object.assign(u([15, 15], 7), { teto: 15 })); assert.equal(t.sobe, true); assert.equal(t.alvo, 15);
+  assert.equal(T.alvoSerie({ base: 20, fase: 1 }).alvo, 12, "primeira vez: 60% da prova");
+  assert.equal(T.alvoSerie({ base: 1, fase: 1 }).alvo, 5, "nunca abaixo do mínimo");
+  const S = antigo(); assert.deepEqual(T.ultimaVez("flexao", S.sessions, 9).v, [10, 10]); assert.equal(T.ultimaVez("flexao", S.sessions, 8), null);
+});
+
+test("junção: o plano de 3 dias não some quando o outro aparelho tem a versão antiga", () => {
+  const S = comP3(antigo(), "2026-12-25"); S.pu = 5; S.dorOk = { abdomen: "2026-12-26" };
+  const V = antigo(); V.pu = 99;
+  for (const m of [T.mesclar(S, V), T.mesclar(V, S)]) { const o = T.limpar(m); assert.equal(o.p3.n0, 8); assert.equal(o.dorOk.abdomen, "2026-12-26"); }
+  const O = comP3(antigo(), "2026-12-26"); O.p3.n0 = 6; O.pu = 100; // o outro aparelho começou o plano sem os últimos treinos
+  assert.equal(T.limpar(T.mesclar(S, O)).p3.n0, 8, "vale o que conhece mais treinos antigos");
+});

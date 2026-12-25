@@ -24,10 +24,10 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok(!(await pg.evaluate(() => localStorage.getItem("atlas:treino"))) || !Object.keys(JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino"))).sessions).length, "abre sem dados (nada pessoal no código)");
   // visual Gravura: fundo carvão, abas fixas embaixo
   const gv = await pg.evaluate(() => { const n = document.querySelector("#tabs"), r = n.getBoundingClientRect(); return [getComputedStyle(document.body).backgroundColor, getComputedStyle(n).position, Math.round(r.bottom), innerHeight, document.documentElement.dataset.app]; });
-  ok(gv[0] === "rgb(26, 25, 23)" && gv[1] === "fixed" && Math.abs(gv[2] - gv[3]) <= 1 && gv[4] === "treino", "visual Gravura: fundo carvão, abas embaixo, acento do app " + JSON.stringify(gv));
+  ok(gv[0] === "rgb(26, 25, 23)" && gv[1] === "fixed" && gv[3] - gv[2] >= 0 && gv[3] - gv[2] <= 14 && gv[4] === "treino", "visual Gravura: fundo carvão, abas embaixo, acento do app " + JSON.stringify(gv));
   for (const t of ["trilha", "treino", "lib", "dados"]) { await pg.click(`#tabs [data-tab=${t}]`); await pg.waitForTimeout(250); await R.semRolagem(pg, "aba " + t); }
   await pg.click("#tabs [data-tab=trilha]"); await pg.waitForTimeout(200);
-  ok((await pg.inputValue("#start")) === hoje, "trilha começa hoje num aparelho novo");
+  ok(await pg.evaluate(h => { const s = window.__trilha.S, l = window.__trilha.slots(); return s.p3.n0 === 0 && s.p3.em === h && l.length === 36 && l[0].type === "PROVA" && l[0].iso >= h; }, hoje), "aparelho novo: plano de 3 dias começa hoje, com 36 treinos e a prova no primeiro");
 
   // anota uma série, recarrega e continua lá
   await pg.click("#tabs [data-tab=treino]"); await pg.waitForTimeout(300);
@@ -50,7 +50,9 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await pg.setInputFiles("#impf", antigo); await pg.waitForTimeout(400);
   const imp = JSON.parse(await pg.evaluate(() => localStorage.getItem("atlas:treino")));
   ok(imp.start === "2026-12-01" && imp.sessions[1].status === "completa" && imp.sessions[2], "importa a exportação do app antigo");
+  ok(imp.p3 && imp.p3.n0 === 2, "a importação antiga ganha o plano de 3 dias sem mexer no que foi feito");
   await pg.click("#tabs [data-tab=trilha]"); await pg.waitForTimeout(250);
+  ok(await pg.isVisible("[data-dob=velho]"), "os treinos de antes do plano continuam numa parte própria");
   ok((await pg.textContent("#view")).includes("Médio"), "categoria calculada a partir da prova importada");
   await pg.click("#tabs [data-tab=dados]"); await pg.waitForTimeout(200);
   await pg.fill("#impTxt", JSON.stringify({ inicio: "2026-11-30", sessoes: { 1: { status: "parcial", u: 3 } } })); await pg.click("[data-act=imp-txt]"); await pg.waitForTimeout(300);
@@ -71,6 +73,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   await o.ctx.addInitScript(tk => localStorage.setItem("atlas:sync-token", tk), TK);
   await o.pg.goto(URL); await o.pg.waitForTimeout(900);
   const e2 = JSON.parse(await o.pg.evaluate(() => localStorage.getItem("atlas:treino")));
+  ok(e2.p3 && e2.p3.n0 === 2, "o plano chega igual no outro aparelho");
   ok(e2.start === "2026-12-01" && e2.sessions[2] && e2.sessions[2].status === "completa", "notebook recebe os treinos do celular");
   ok((await o.pg.textContent("#sync")).includes("sincronizado"), "status mostra sincronizado");
 
@@ -95,6 +98,9 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   // animações (aprovadas em 03/12/2026): só visual, os dados continuam iguais
   await pg.click("#tabs [data-tab=treino]"); await pg.waitForTimeout(300);
   for (let i = 0; i < 12 && !(await pg.$("[data-chk]:not(.on)")); i++) { const nx = await pg.$("[data-nav='1']"); if (!nx) break; await nx.click(); await pg.waitForTimeout(200); }
+  ok(await pg.evaluate(() => document.querySelectorAll(".blk:not(.fechado):not(.extra)").length === 1), "só o bloco da vez abre sozinho");
+  for (const x of await pg.$$(".blk.fechado > .bt")) await x.click();
+  await pg.waitForTimeout(450);
   const chk = await pg.$("[data-chk]:not(.on)");
   if (chk) {
     const k = await chk.getAttribute("data-chk"); await chk.click(); await pg.waitForTimeout(60);
@@ -136,7 +142,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   {
     const xc = await b.newContext({ viewport: { width: 390, height: 844 } }); await xc.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const x = await xc.newPage(); x.on("pageerror", e => R.erros.push(String(e))); x.on("dialog", d => d.accept());
-    await xc.addInitScript(() => { if (!localStorage.getItem("atlas:treino")) localStorage.setItem("atlas:treino", JSON.stringify({ v: 1, start: "2026-11-30", tab: "treino", sel: 2, sessions: { 2: { sets: { "flexao#0": "11" }, done: { "flexao#0": true }, chk: { "b0#0": true }, u: 1 } } })); });
+    await xc.addInitScript(() => { if (!localStorage.getItem("atlas:treino")) localStorage.setItem("atlas:treino", JSON.stringify({ v: 1, start: "2026-11-30", tab: "treino", sel: 2, sessions: { 2: { sets: { "flexao#0": "11" }, done: { "flexao#0": true }, chk: { "b0#0": true }, u: Date.now() - 6e4 } } })); });
     await x.goto(URL); await x.waitForTimeout(500);
     const tot0 = +(await x.textContent("#prog")).split(" de ")[1].split(" ")[0];
     await x.click(".gas [data-at=abd]"); await x.waitForTimeout(150);

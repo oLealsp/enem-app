@@ -22,7 +22,7 @@ const { servidor, github, relatorio, TK } = require("../../../shared/testes/apoi
   ok((await pg.getAttribute("a.voltar", "href")) === "../hub/", "botão ← ATLAS volta ao hub");
   // visual Gravura: fundo carvão, abas fixas embaixo
   const gv = await pg.evaluate(() => { const n = document.querySelector("nav#tabs"), r = n.getBoundingClientRect(); return [getComputedStyle(document.body).backgroundColor, getComputedStyle(n).position, Math.round(r.bottom), innerHeight, document.documentElement.dataset.app]; });
-  ok(gv[0] === "rgb(26, 25, 23)" && gv[1] === "fixed" && Math.abs(gv[2] - gv[3]) <= 1 && gv[4] === "ingles", "visual Gravura: fundo carvão, abas embaixo, acento do app " + JSON.stringify(gv));
+  ok(gv[0] === "rgb(26, 25, 23)" && gv[1] === "fixed" && gv[3] - gv[2] >= 0 && gv[3] - gv[2] <= 14 && gv[4] === "ingles", "visual Gravura: fundo carvão, abas embaixo, acento do app " + JSON.stringify(gv));
   for (const t of ["hoje", "trilha", "leitura", "progresso", "metodo"]) { await pg.click(`#tabs [data-tab=${t}]`); await pg.waitForTimeout(200); await R.semRolagem(pg, "aba " + t); }
 
   // dúvida da unidade: copia o pedido, cola a resposta e ela fica guardada

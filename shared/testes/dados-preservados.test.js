@@ -19,6 +19,17 @@ test("Treino: treinos, séries, provas, notas, conquistas e cronômetro em andam
   for (const k of ["start", "rest", "pu", "atualizado", "tab", "sel", "unlocked", "badges"]) assert.deepEqual(o[k], x[k], k);
 });
 
+test("Treino: plano de 3 dias, dia, tipo, dor e peso (25/12/2026) sobrevivem; sessão antiga não ganha campo", () => {
+  const T = require("../../apps/treino/logica.js");
+  const x = { v: 1, start: "2026-12-01", p3: { n0: 8, em: "2026-12-25", dias: [1, 3, 5], eq: "elastico" }, dorOk: { abdomen: "2026-12-28" }, cron: { day: 120, t0: 1796300000000, base: 0 },
+    sessions: { 8: { status: "completa", u: 8 }, 9: { status: "completa", d: "2026-12-25", tp: "A", dor: "ombro", kg: { remada_mochila: "7.5" }, rpe: "8", u: 9 }, 120: { status: "parcial", d: "2027-09-01", tp: "PROVA", dor: "nada", u: 10 } } };
+  const o = T.limpar(x);
+  assert.deepEqual(ida(T, "limpar", x), o);
+  assert.deepEqual(o.p3, x.p3); assert.deepEqual(o.dorOk, x.dorOk); assert.deepEqual(o.cron, x.cron);
+  for (const n of [9, 120]) for (const k of Object.keys(x.sessions[n])) assert.deepEqual(o.sessions[n][k], x.sessions[n][k], n + " " + k);
+  for (const k of ["d", "tp", "dor", "kg"]) assert.ok(!(k in o.sessions[8]), "antiga sem " + k);
+});
+
 test("Inglês: unidades, questões, revisões, textos, dias, calibração e prova de nível sobrevivem", () => {
   const I = require("../../apps/ingles/logica.js");
   const x = { v: 2, updated: 7, atualizado: 7, placement: { ok: 12, n: 20, d: "2026-12-01" }, units: { u1: { st: "done", best: 7 } }, ust: { u1: { log: { pre: "2026-12-01" }, pre: true, notes: "dúvida", qa: [["p", "r"]] } },
