@@ -49,6 +49,7 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 ## Visual
 - Gravura do ATLAS (desde 03/12/2026): carvão quente, Fraunces nos títulos, Figtree no texto, botões em pílula, cartões arredondados, azul da coruja (#8FA9E0) como acento. É a última camada do CSS (`v6`) no `app.src.html`; as camadas antigas ficaram por baixo.
 - Abas numa barra fixa embaixo, com ícones; a barra e o cabeçalho somem durante a resolução de questões e do treino (`body.sessao`; desde 13/12/2026 o cabeçalho também, porque a barra da sessão cortava o título). Tabelas largas ficam dentro de `.tab-rola` (rolam no cartão, não na tela). Teste: `fonte/teste_tela_dez.py`.
+- **Notebook** (desde 26/12/2026): bloco `notebook` no fim do CSS do `app.src.html`, só a partir de 1000 px de largura; abaixo disso nada muda. Abas numa faixa à esquerda, Hoje/Revisão/Progresso/resultado em duas colunas, questão com o texto parado à esquerda (`.q-tx`, rola sozinho e guarda o ponto ao marcar) e as alternativas à direita, aula e cards na medida da leitura. O `render` põe o nome da tela em `body[data-tela]` para o CSS. Teclado: questão A a E, 1 a 3, setas e Enter (próxima, depois de responder); cards Enter, 1 e 2; aula e redação com as setas (nunca concluem sozinhas). A dica (`.tecs`) só aparece com mouse ou touchpad. Tela nova: confira também em 1366×625.
 - Área da Fátima: tema claro do ATLAS (fundo #F4F0E8, cartões #FFFDF8, pílula escura, acento azul-coruja #14295F, erro #B23A2B), letra grande e botões altos mantidos. Bloco "Gravura clara" no fim do primeiro `<style>` de `fonte/fatima.html`.
 - Fontes de `../../shared/fontes.css` (funcionam offline; o `sw.js` guarda).
 
@@ -103,6 +104,7 @@ Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport 
 - `teste_treino.py` cobre os modos por matéria, o diagnóstico, os blocos, o teclado, o treino que volta depois de fechar, os flashcards e a junção do `hab`.
 - `teste_usabilidade.py` cobre as correções da análise de dez/2026 (conferência do INEP, "Comece por aqui", conteúdos completos).
 - `node fonte/teste_telas.cjs` (de `apps/enem/`, Playwright do Node, cerca de 45 s): telas em etapas, o que abre e fecha, nada some, 360 px sem rolagem lateral, foto do caderno e primeiro toque depois de digitar. Os `teste_*.py` usam `teste_apoio.py` para abrir as etapas.
+- `node fonte/teste_notebook.cjs` (de `apps/enem/`, cerca de 10 s): notebook em três tamanhos, questão em duas colunas, teclado, e o celular sem mudança.
 - `node fonte/teste_listas.cjs` (de `apps/enem/`, Playwright do Node, cerca de 35 s): listas, ligações, aula completa, sequência de vídeos, cópia e restauração.
 - `node fonte/teste_aulas.cjs` (cerca de 6 s): aulas em arquivos, sem internet, falha e nova tentativa, versão nova baixando só o que mudou, gravação cancelada.
 - `node fonte/teste_redacao.cjs` (cerca de 15 s): Redação inteira, cronômetro, cópias e restauração, sincronização simulada, sem internet. `SO=parte` roda só um pedaço.

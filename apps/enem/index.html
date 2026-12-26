@@ -458,6 +458,40 @@ body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(sa
 .red-txt p{max-width:none}.red-txt>p:not(:first-child):not(.au-fonte){font:400 19px/1.6 var(--disp);text-indent:1.4em}.red-txt h4{margin:0;font:600 21px/1.3 var(--disp);color:#2A2620;text-align:center}.au .au-fala a:not(.lg){color:#2F4A86;text-decoration:underline}
 .red-tr{display:flex;flex-direction:column;gap:10px}.red-tr blockquote{margin:0;background:#F0E8D5;color:#2A2620;border-radius:6px;padding:12px 14px;font:400 19px/1.45 var(--disp)}.red-tr+.red-tr{margin-top:4px}
 .red-nv{padding:12px 14px;gap:4px;margin:0 0 8px}.red-nv p{margin:0;font:400 17px/1.5 var(--disp)}.card .au-lista{margin:0}
+.tecs{display:none}
+/* ===== notebook (26/12/2026): só a partir de 1000 px de largura; o celular não muda. Abas numa faixa à esquerda (não cobrem
+   mais o conteúdo), questão em duas colunas com o texto parado, telas de números em duas colunas e largura de leitura na aula ===== */
+@media(min-width:1000px){
+ body:not(.modo-fatima){padding-bottom:32px}body:not(.sessao):not(.modo-fatima):not(.modo-gate){padding-left:104px}
+ header{padding:10px 28px 0}header .top{max-width:1080px;justify-content:flex-start;gap:20px}header h1{margin:0;text-align:left}
+ nav{left:0;right:auto;top:0;bottom:0;transform:none;width:104px;border:0;border-right:1px solid var(--line);border-radius:0;padding:12px 8px;grid-template-columns:minmax(0,1fr);align-content:center;gap:8px;overflow-y:auto}
+ nav a,nav a.on{min-height:64px}nav a:hover{color:var(--ink)}
+ main{max-width:860px;padding-left:28px;padding-right:28px}
+ .toast,#nova-versao,body.sessao #nova-versao{bottom:24px}
+ .qbar{margin:-12px -28px 18px;padding:8px 28px}
+ /* Hoje: o que fazer à esquerda, o que já foi feito à direita */
+ body[data-tela=hoje] main,body[data-tela=revisao] main,body[data-tela=desempenho] main,body[data-tela=resultado] main{max-width:1136px}
+ .col2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+ .abre{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 16px;align-items:end;padding-bottom:16px}.abre .kicker,.saud{grid-column:1}.saud{font-size:40px;margin:0}.abre .seg{grid-column:2;grid-row:1/3}
+ /* Revisão, Progresso e resultado: cartões inteiros correndo em duas colunas */
+ body[data-tela=revisao] main,body[data-tela=desempenho] main,body[data-tela=resultado] main{columns:2;column-gap:16px}
+ body[data-tela=revisao] main>*,body[data-tela=desempenho] main>*,body[data-tela=resultado] main>*{break-inside:avoid}
+ body[data-tela=desempenho] .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main>.ajuda,main>.foco-bn,main>.tabs,body[data-tela=resultado] main>.card:first-of-type{column-span:all}
+ /* questão: texto parado à esquerda (rola sozinho se for longo), alternativas à direita */
+ body[data-tela=questao] main:has(.q-2){max-width:1256px}
+ .q-2{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:40px;align-items:start}
+ .q-2 .q-tx{position:sticky;top:70px;max-height:calc(100vh - 86px);overflow-y:auto;overscroll-behavior:contain;padding-right:12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ .q-2 .enun{margin-top:0}
+ /* sem sobra embaixo da questão: a folga empurrava o começo do texto para trás da faixa do topo no fim da página */
+ body[data-tela=questao]:not(.modo-fatima){padding-bottom:0}body[data-tela=questao] main{padding-bottom:16px}
+ .alt .pick:hover:not(:disabled),.ex-alt:hover:not(:disabled),.tr-row:hover{background:rgba(237,230,214,.05)}
+ /* aula, redação, cards e exercícios: uma coluna na medida da leitura */
+ body[data-tela=aula] main,body[data-tela=red-ler] main,body[data-tela=cartoes] main,body[data-tela=treino] main,body[data-tela=lista] main{max-width:776px}
+ .au-capa{margin:0;border-radius:22px}.au-capa svg{display:block;max-width:none}.au-capa>div{padding:20px 28px 28px}
+}
+/* dica do teclado: só onde há teclado de verdade (mouse ou touchpad e tela larga) */
+@media(min-width:1000px) and (hover:hover) and (pointer:fine){.tecs{display:block;margin:16px 0 0;font-size:13.5px;color:var(--mut)}.tecs kbd{font:600 12.5px var(--sans);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}}
 </style>
 <style>
 #gate,#fat{display:none}
@@ -1032,7 +1066,7 @@ function iniciar(tipo,lista,extra){
   const ids=lista.map(z=>typeof z==='string'?z:z.id);
   if(!ids.length){toast('Nenhuma questão com esses filtros.');return}
   ses={tipo,fase:'fazendo',ids,i:0,resp:{},flag:{},ini:Date.now(),qIni:Date.now(),min:extra.min||3,limite:tipo==='simulado'?(extra.limiteMin?extra.limiteMin*60000:ids.length*(extra.min||3)*60000):0,nome:extra.nome||''};
-  saveSes();location.hash='#questao';render();
+  saveSes();location.hash='#questao';render();scrollTo(0,0);
 }
 function marcaTempo(){
   if(!ses||ses.fase!=='fazendo'||!ses.qIni)return;
@@ -4252,7 +4286,7 @@ function vTreino(){
     const h=H[a.l[a.k]];
     return topo(`${a.k+1}<span class="mut"> / ${a.l.length}</span>`)+`<div class="card"><p class="mut" style="margin:0 0 6px">${esc(c)} · ${esc((SABER[c]||[])[a.l[a.k]]||'')}</p><h2 style="font-size:22px">${esc(h.f)}</h2>
      ${a.ver?`<div class="card" style="margin-top:14px"><div class="txt-c">${md(h.v)}</div></div><p class="mut">Você lembrou antes de ver? Seja honesto: é isso que decide quando ele volta.</p><div class="row"><button class="pri" data-act="ex-card" data-v="1">Lembrei</button><button data-act="ex-card" data-v="0">Não lembrei</button></div>`
-      :`<p class="mut" style="margin:14px 0">Responda de cabeça (em voz baixa ou no caderno) antes de ver.</p><button class="pri" data-act="ex-ver">Mostrar resposta</button>`}</div>`}
+      :`<p class="mut" style="margin:14px 0">Responda de cabeça (em voz baixa ou no caderno) antes de ver.</p><button class="pri" data-act="ex-ver">Mostrar resposta</button>`}${TEC_CARD(a.ver)}</div>`}
   const res=a.res.filter(Boolean),ok=res.filter(x=>x.ok).length,nome=a.modo==='diag'?'Diagnóstico':a.modo==='rev'?'Misturado':'Treino';
   if(a.fim){const st=a.modo==='rev'?null:EX.estadoTreino(((S.mapa[c]||{}).hab||{})[a.i],EX.temNiveis((H[a.i]||{}).g)),pc=Math.round(100*ok/(res.length||1)),hp=habDe(c),outro=st&&EX.precisaOutroDia(((S.mapa[c]||{}).hab||{})[a.i],hoje());
     const prox=hp&&hp.prox&&hp.prox.i!==a.i?hp.prox:null;
@@ -4340,7 +4374,7 @@ function vAula(){const c=S.trSel,A=aulaDe(c);
   return `<div class="qbar"><span class="mut">Parte ${p+1} de ${N} · ${esc(A.partes[p].n)}</span><button data-act="au-sair">Sair</button></div>
   <div class="au-nav">${A.partes.map((x,i)=>`<button data-act="au-ir" data-v="${i}" class="${i<=Math.max(p,e.mx||0)?'on':''} ${i===p?'aq':''}" aria-label="Parte ${i+1}: ${esc(x.n)}" ${i===p?'aria-current="step"':''}></button>`).join('')}</div>
   <article class="au">${AU.parte(A,p,e)}</article>
-  <div class="row au-pe">${p?`<button data-act="au-ir" data-v="${p-1}">Voltar</button>`:''}${p<N-1?`<button class="pri" data-act="au-ir" data-v="${p+1}">Continuar: ${esc(A.partes[p+1].n)}</button>`:'<button class="pri" data-act="au-fim">Terminei a aula</button>'}</div>`}
+  <div class="row au-pe">${p?`<button data-act="au-ir" data-v="${p-1}">Voltar</button>`:''}${p<N-1?`<button class="pri" data-act="au-ir" data-v="${p+1}">Continuar: ${esc(A.partes[p+1].n)}</button>`:'<button class="pri" data-act="au-fim">Terminei a aula</button>'}</div>${TEC_PARTE}`}
 /* ================= Redação: sorteio de tema, dossiê do nota 1.000 e como a nota é dada (23/12/2026) =================
    Temas, sorteio e estado em redacao-logica.js. Os textos vêm de redacao/dossie.js, carregado só quando é preciso.
    Papel claro = palavras da redação, sem mudar nada; todo o resto é explicação. */
@@ -4394,7 +4428,7 @@ function vRedLer(){const id=S.redSel,cab=t=>`<div class="qbar"><span class="mut"
   return `${cab(`${p+1} de ${N} · ${RED_P[p]}`)}
   <div class="au-nav">${RED_P.map((n,i)=>`<button data-act="red-ir" data-v="${i}" class="${i<=Math.max(p,e.mx||0)?'on':''} ${i===p?'aq':''}" aria-label="Parte ${i+1}: ${n}" ${i===p?'aria-current="step"':''}></button>`).join('')}</div>
   <article class="au">${T[p]()}</article>
-  <div class="row au-pe">${p?`<button data-act="red-ir" data-v="${p-1}">Voltar</button>`:''}${p<N-1?`<button class="pri" data-act="red-ir" data-v="${p+1}">Continuar: ${RED_P[p+1]}</button>`:'<button class="pri" data-act="red-fim">Terminei esta redação</button>'}</div>`}
+  <div class="row au-pe">${p?`<button data-act="red-ir" data-v="${p-1}">Voltar</button>`:''}${p<N-1?`<button class="pri" data-act="red-ir" data-v="${p+1}">Continuar: ${RED_P[p+1]}</button>`:'<button class="pri" data-act="red-fim">Terminei esta redação</button>'}</div>${TEC_PARTE}`}
 function vRedComum(){if(!window.RED_DADOS)return redVolta+redEspera();const c=RD.comum(RED_DADOS.red),n=c.total;
   const it=[[`${c.par4} de ${n}`,'têm quatro parágrafos','Introdução, dois argumentos e conclusão.'],
    [`${c.duas} de ${n}`,'anunciam os dois caminhos na introdução','Cada caminho vira um parágrafo, na mesma ordem. É o jeito mais simples de mostrar projeto de texto.'],
@@ -4499,13 +4533,13 @@ function vHoje(){
   const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   return `<section class="abre"><p class="kicker">${esc(dt)}</p><h2 class="saud">${saud}</h2>
    <div class="seg seg3" role="group" aria-label="Onde você está">${Object.entries(BLOCOS).map(([k,b])=>`<button class="${S.bloco===k?'on':''}" data-act="bloco" data-v="${k}" aria-pressed="${S.bloco===k}"><b>${b.n}</b><span>${b.min} min</span></button>`).join('')}<button class="${livre?'on':''}" data-act="bloco" data-v="livre" aria-pressed="${livre}"><b>Livre</b><span>${S.livreMeta?S.livreMeta+' min':'você decide'}</span></button></div></section>
-  ${foco}${prox}
-  <div class="card"><h3>Mínimo de hoje</h3>
+  <div class="col2"><div>${foco}${prox}</div>
+  <div><div class="card"><h3>Mínimo de hoje</h3>
    <p style="margin:6px 0">${ok?'<b>Mínimo cumprido.</b> O resto é bônus: pode parar sem culpa ou seguir estudando.':`10 questões <b>ou</b> ${bl.min} min de estudo (${bl.n.toLowerCase()}). Qualquer um conta.`}</p>
    <div class="row mut"><span>${qh}/10 questões</span><span>·</span><span><span data-contar="min-hoje" data-valor="${mh}">${mh}</span> min de estudo${S.foco?' (sessão em andamento)':''}</span></div>
    <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.round(100*Math.max(qh/10,mh/bl.min)))}%"></i></div>
    <div class="row" style="margin-top:12px"><button class="btn-cartao" data-act="cartao" data-v="dia">Compartilhar no story</button></div></div>
-  ${rec.length?`<div class="card"><h3>Últimas sessões</h3><table><tbody>${rec.map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  ${rec.length?`<div class="card"><h3>Últimas sessões</h3><table><tbody>${rec.map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')}</tbody></table></div>`:''}</div></div>`;
 }
 function logEstudo(o){S.estudo.push(Object.assign({ts:Date.now(),data:hoje()},o));save()}
 const REN_MAPA={'Regra de três e proporções':'Regra de três composta','Porcentagem e juros simples/compostos':'Juros compostos e financiamentos','Equações e inequações':'Equação do 2º grau e inequações','Geometria plana e espacial':'Geometria plana: áreas e perímetros'};
@@ -4609,10 +4643,13 @@ function vQuestao(){
     ${nr?`<div class="row" style="margin-top:10px"><button data-act="encerrar">Encerrar e ver resultado (${nr})</button></div>`:''}`;
   }
   return `<div class="qbar"><span class="n">${ses.i+1}<span class="mut"> / ${ses.ids.length}</span></span>${sim&&!rev?`<span class="timer ${restante<5*60000?'low':''}" id="tm">${mmss(restante)}</span>`:''}<span class="row"><button data-act="fav" aria-label="${S.fav[id]?'Desfavoritar':'Favoritar'}">${S.fav[id]?'★':'☆'}</button><button data-act="sair">${rev?'Fechar':'Sair'}</button></span></div>
-  <div class="q"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${nivel(x)&&!(sim&&!rev)?`<span class="tag dif d${DIF.findIndex(d=>d[0]===difDe(x))+1}" title="Dificuldade calculada pelo INEP">${difNome(difDe(x))} · nível ${nivel(x)}</span>`:''}${x.disciplina&&x.disciplina!==(AREAS[x.area]||x.area)?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!conferida(x)?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
-  <div class="base">${baseH}${imgs}</div><div class="enun">${enunH}</div><div class="alts">${alts}</div>${acao}</div>${nav}
-  <div class="row" style="margin-top:16px"><span class="mut">Letra:</span><button class="chip ${S.pref.ff!=='sans'?'on':''}" data-act="ff" data-v="serif">Serifa</button><button class="chip ${S.pref.ff==='sans'?'on':''}" data-act="ff" data-v="sans">Sem serifa</button><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>`;
+  <div class="${baseH||imgs?'q-2':''}"><div class="q q-tx" data-q="${esc(id)}"><div><span class="tag ${x.fonte===X?'ex':''}">${esc(x.fonte||'')}</span><span class="tag">${AREAS[x.area]||esc(x.area)}</span>${nivel(x)&&!(sim&&!rev)?`<span class="tag dif d${DIF.findIndex(d=>d[0]===difDe(x))+1}" title="Dificuldade calculada pelo INEP">${difNome(difDe(x))} · nível ${nivel(x)}</span>`:''}${x.disciplina&&x.disciplina!==(AREAS[x.area]||x.area)?`<span class="tag">${esc(x.disciplina)}</span>`:''}<span class="tag">${esc(x.assunto||'sem assunto')}</span>${x._p!=='exemplo'&&!conferida(x)?'<span class="tag">não conferida</span>':''}${x.habilidade?`<span class="tag">${esc(x.habilidade)}</span>`:''}</div>
+  <div class="base">${baseH}${imgs}</div></div><div><div class="q"><div class="enun">${enunH}</div><div class="alts">${alts}</div>${acao}</div>${nav}
+  <div class="row" style="margin-top:16px"><span class="mut">Letra:</span><button class="chip ${S.pref.ff!=='sans'?'on':''}" data-act="ff" data-v="serif">Serifa</button><button class="chip ${S.pref.ff==='sans'?'on':''}" data-act="ff" data-v="sans">Sem serifa</button><button class="chip" data-act="fs" data-v="-1" aria-label="Diminuir texto">A−</button><button class="chip" data-act="fs" data-v="1" aria-label="Aumentar texto">A+</button></div>
+  ${tecs(rev?'<kbd>←</kbd> <kbd>→</kbd> mudam de questão':`<kbd>A</kbd> a <kbd>E</kbd> marcam · <kbd>1</kbd> confiante, <kbd>2</kbd> dúvida, <kbd>3</kbd> chutei · ${feito&&!ult?'<kbd>Enter</kbd> próxima':'<kbd>←</kbd> <kbd>→</kbd> mudam de questão'}`)}</div></div>`;
 }
+/* atalhos do teclado escritos na tela: aparecem só no notebook (CSS) */
+const tecs=h=>`<p class="tecs">${h}</p>`,TEC_CARD=v=>tecs(v?'<kbd>1</kbd> lembrei · <kbd>2</kbd> não lembrei':'<kbd>Enter</kbd> mostra a resposta'),TEC_PARTE=tecs('<kbd>←</kbd> <kbd>→</kbd> mudam de parte');
 
 let CS=null;
 function vCartoes(){
@@ -4623,7 +4660,7 @@ function vCartoes(){
   const cd=cardDe(x);
   return `<div class="qbar"><span class="n">${CS.i+1}<span class="mut"> / ${CS.l.length}</span></span><button data-act="cards-fim">Sair</button></div>
    <div class="card"><p class="mut" style="margin:0 0 6px">${esc(discDe(x.c)||'')}${codigo(x.c)?' · '+esc(codigo(x.c)):''} · ${esc(x.c)}</p>${cd.sub?`<p class="mut" style="margin:0 0 8px;font-size:13px">${esc(cd.sub)}</p>`:''}<h2 style="font-size:23px">${cd.f}</h2>
-   ${CS.ver?`<div class="card" style="margin-top:14px">${cd.v}</div><p class="mut">Você lembrou antes de ver? Seja honesto: é isso que decide quando ele volta.</p><div class="row"><button class="pri" data-act="card-r" data-v="1">Lembrei</button><button data-act="card-r" data-v="0">Não lembrei</button></div>`:`<p class="mut" style="margin:14px 0">Tente responder de cabeça (ou em voz baixa) antes de ver.</p><button class="pri" data-act="card-ver">Ver resposta</button>`}</div>`;
+   ${CS.ver?`<div class="card" style="margin-top:14px">${cd.v}</div><p class="mut">Você lembrou antes de ver? Seja honesto: é isso que decide quando ele volta.</p><div class="row"><button class="pri" data-act="card-r" data-v="1">Lembrei</button><button data-act="card-r" data-v="0">Não lembrei</button></div>`:`<p class="mut" style="margin:14px 0">Tente responder de cabeça (ou em voz baixa) antes de ver.</p><button class="pri" data-act="card-ver">Ver resposta</button>`}${TEC_CARD(CS.ver)}</div>`;
 }
 function vResultado(){
   if(!ses)return vInicio();
@@ -4810,7 +4847,8 @@ var AJUDA_ABAS={
 "<b>Provas oficiais</b>: baixe uma vez com internet. <b>Dia 1</b> e <b>Dia 2</b> abrem a prova inteira, com o tempo oficial.",
 "<b>Treinar</b>: escolha a área e comece, com correção a cada questão. Em <b>Mais filtros</b> há disciplina, assunto, prova, situação (inéditas, erradas…) e dificuldade.",
 "O <b>Simulado</b> usa a mesma área e os mesmos filtros, tem tempo e só corrige no fim.",
-"Ao responder, marque sua certeza: <b>Confiante</b>, <b>Dúvida</b> ou <b>Chutei</b>. Acerto no chute volta para revisão."
+"Ao responder, marque sua certeza: <b>Confiante</b>, <b>Dúvida</b> ou <b>Chutei</b>. Acerto no chute volta para revisão.",
+"No notebook dá para responder só com o teclado: <b>A</b> a <b>E</b> marcam, <b>1</b>, <b>2</b> e <b>3</b> dizem a certeza e <b>Enter</b> passa para a próxima."
 ]
 },
 "desempenho": {
@@ -4835,7 +4873,8 @@ var AJUDA_ABAS={
 "t": "os cartões",
 "p": [
 "Tente responder de cabeça (ou em voz baixa) antes de ver.",
-"Toque em <b>Ver resposta</b> e diga se <b>Lembrei</b> ou <b>Não lembrei</b>. O que você não lembrou volta amanhã."
+"Toque em <b>Ver resposta</b> e diga se <b>Lembrei</b> ou <b>Não lembrei</b>. O que você não lembrou volta amanhã.",
+"No notebook: <b>Enter</b> mostra a resposta, <b>1</b> é lembrei e <b>2</b> é não lembrei."
 ]
 },
 "dados": {
@@ -4910,8 +4949,11 @@ function render(){clearTimeout(DEP);
   if(r==='questao'&&ses.tipo==='simulado'&&ses.fase==='fazendo'&&ses.limite-(Date.now()-ses.ini)<=0)entregaTempo();
   const faixa=S.foco&&r!=='hoje'?`<button class="foco-bn" data-act="foco-ir"><span>${S.foco.pausa?'Pausado':'Estudando'}</span><b id="ft">${focoTxt().t}</b><span>Ver ›</span></button>`:'';
   const vt=(S.volta||[]).slice(-1)[0],voltar=r==='conteudo'&&vt&&vt.para===S.trSel?`<button class="vt-bn" data-act="volta">← Voltar para ${esc(vt.nome)}</button>`:'';
+  const tx0=$('.q-tx'),txQ=tx0&&tx0.dataset.q,txY=tx0?tx0.scrollTop:0;document.body.dataset.tela=r;
   $('#app').innerHTML=faixa+voltar+ajudaHTML(r)+(r==='questao'?vQuestao():r==='resultado'?vResultado():r==='desempenho'?vProg():r==='dados'?vDados():r==='inicio'?vInicio():r==='trilha'?vTrilha():r==='conteudo'?vConteudo():r==='cartoes'?vCartoes():r==='revisao'?vRevisao():r==='treino'?vTreino():r==='listas'?vListas():r==='lista'?vLista():r==='aula'?vAula():r==='redacao'?vRedacao():r==='red-ler'?vRedLer():r==='red-comum'?vRedComum():r==='red-nota'?vRedNota():vHoje());
   document.body.classList.toggle('sessao',r==='questao'||r==='treino'||r==='cartoes'||r==='lista'||r==='aula'||r==='red-ler');
+  /* notebook: o texto da questão rola sozinho; marcar uma alternativa redesenha a tela e não pode devolver o texto ao começo */
+  const tx1=txY&&$('.q-tx');if(tx1&&tx1.dataset.q===txQ){const poe=()=>{tx1.scrollTop=txY};poe();tx1.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',poe,{once:true})})}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||r.startsWith('red')&&a.dataset.r==='trilha'||(r==='questao'||r==='resultado')&&a.dataset.r==='inicio'));
   document.body.style.setProperty('--fs',(S.pref.fs||17)+'px');document.body.classList.toggle('ler-sans',S.pref.ff==='sans');
   if(ROLA){const k=ROLA,m1=r===ULTR;ROLA='';const el=m1&&[...document.querySelectorAll('#app .etapa.vez')].find(d=>d.dataset.k===k);if(el&&el.getBoundingClientRect().top<70)el.scrollIntoView({block:'start'})}
@@ -5212,8 +5254,15 @@ addEventListener('keydown',ev=>{
     if(x.res[x.i]){if(k==='Enter'||k===' '){ev.preventDefault();lsProximo()}return}
     if(ex.t==='alt'){const j='abcde'.indexOf(k.toLowerCase());if(j>=0&&j<ex.alts.length)lsConfere(String(j));return}
     if(/^[0-9]$/.test(k)||k==='/')lsTecla(k);else if(k===','||k==='.')lsTecla(',');else if(k==='-')lsTecla('−');else if(k==='Backspace'){ev.preventDefault();lsTecla('⌫')}else if(k==='Enter'){ev.preventDefault();lsConfere(x.resp||'')}return}
-  if(rota()!=='questao'||!ses||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
   const tg=ev.target.tagName;if(tg==='TEXTAREA'||tg==='INPUT'||tg==='SELECT')return;
+  /* aula, redação e cards: a tecla só aperta o botão que já está na tela. Segurar a tecla não repete, e Enter num botão em foco é dele */
+  const rt=rota(),aperta=sel=>{const e=document.querySelector('#app '+sel);if(e&&!e.disabled){ev.preventDefault();e.click()}},noBotao=/^(BUTTON|A|SUMMARY)$/.test(tg);
+  if(rt==='aula'||rt==='red-ler'){if(ev.repeat)return;if(ev.key==='ArrowRight')aperta('.au-pe .pri[data-act$="-ir"]');else if(ev.key==='ArrowLeft')aperta('.au-pe [data-act$="-ir"]:not(.pri)');return}
+  if(rt==='cartoes'||rt==='treino'&&S.exAt&&S.exAt.modo==='cards'){if(ev.repeat)return;
+    if((ev.key==='Enter'||ev.key===' ')&&!noBotao)aperta(':is([data-act=card-ver],[data-act=ex-ver])');else if(ev.key==='1'||ev.key==='2')aperta(`:is([data-act=card-r],[data-act=ex-card])[data-v="${ev.key==='1'?1:0}"]`);return}
+  if(rt!=='questao'||!ses)return;
+  if(ev.key==='Enter'){const p=document.querySelector('#app .pri[data-act=next]');if(p&&!p.disabled&&!ev.repeat&&!noBotao){ev.preventDefault();p.click()}return}
   const k=ev.key.toLowerCase(),click=(act,val)=>{const e=document.querySelector(`#app [data-act="${act}"]${val?`[data-v="${val}"]`:''}`);if(e&&!e.disabled){e.click();return true}return false};
   if(k.length===1&&'abcde'.includes(k))click('pick',k.toUpperCase());
   else if('123'.includes(k)&&k.length===1){const cf=['confiante','duvida','chutei'][+k-1];click('conf',cf)||click('sconf',cf)}
