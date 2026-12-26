@@ -25310,5 +25310,4420 @@
 ]
 }
 ]
+},
+"Expressões numéricas": {
+"t": "A mesma conta, duas respostas",
+"min": 24,
+"partes": [
+{
+"n": "A briga da calculadora",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas calculadoras com a mesma conta e respostas diferentes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"40\" width=\"200\" height=\"220\" fill=\"#24324F\" rx=\"18\"></rect><rect x=\"110\" y=\"62\" width=\"160\" height=\"56\" fill=\"#E9DFC4\" rx=\"8\"></rect><text x=\"190\" y=\"102\" fill=\"#0B1838\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">20</text><rect x=\"390\" y=\"40\" width=\"200\" height=\"220\" fill=\"#5E1A20\" rx=\"18\"></rect><rect x=\"410\" y=\"62\" width=\"160\" height=\"56\" fill=\"#E9DFC4\" rx=\"8\"></rect><text x=\"490\" y=\"102\" fill=\"#5E1A20\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">14</text><rect x=\"114\" y=\"136\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"414\" y=\"136\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"114\" y=\"174\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"414\" y=\"174\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"114\" y=\"212\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"414\" y=\"212\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"166\" y=\"136\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"466\" y=\"136\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"166\" y=\"174\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"466\" y=\"174\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"166\" y=\"212\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"466\" y=\"212\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"218\" y=\"136\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"518\" y=\"136\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"218\" y=\"174\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"518\" y=\"174\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><rect x=\"218\" y=\"212\" width=\"40\" height=\"28\" fill=\"#4B5C82\" rx=\"6\"></rect><rect x=\"518\" y=\"212\" width=\"40\" height=\"28\" fill=\"#8E3A40\" rx=\"6\"></rect><text x=\"340\" y=\"160\" fill=\"#E3B95B\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">≠</text></svg>",
+"2 + 3 × 4",
+"Uma pessoa diz 20. Outra diz 14. As duas sabem somar e multiplicar."
+],
+[
+"p",
+"Pegue uma calculadora simples, dessas de mercado, e digite 2 + 3 × 4. Muitas mostram **20**, porque fazem a conta na ordem em que você digita. A do celular mostra **14**. Quem está certo?"
+],
+[
+"p",
+"Pense numa compra: um pão de R$ 2 e três cafés de R$ 4. O total é 2 mais 3 vezes 4. Ninguém pagaria R$ 20. Paga 2 + 12 = **R$ 14**. O 3 e o 4 estão grudados: são três cafés. O 2 está sozinho."
+],
+[
+"chave",
+"Multiplicação e divisão vêm antes de soma e subtração, porque formam grupos. Primeiro se fecha o grupo, depois se junta tudo."
+],
+[
+"p",
+"Uma expressão numérica é isso: uma história com várias contas escrita numa linha só. A ordem das contas não é capricho de professor. É um combinado para que todo mundo leia a mesma história."
+],
+[
+"pausa",
+"Escreva em uma linha: comprei 2 cadernos de R$ 9 e 5 canetas de R$ 3. Quanto deu?",
+"2 × 9 + 5 × 3 = 18 + 15 = **R$ 33**. São dois grupos. Cada multiplicação se resolve sozinha, e só no fim eles se juntam."
+]
+]
+},
+{
+"n": "A fila de prioridade",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Quatro degraus numerados com as operações\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"70\" y=\"70\" width=\"130\" height=\"200\" fill=\"#2E6B54\" ></rect><text x=\"135\" y=\"108\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">( )</text><rect x=\"210\" y=\"115\" width=\"130\" height=\"155\" fill=\"#3B7F66\" ></rect><text x=\"275\" y=\"153\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">x²</text><rect x=\"350\" y=\"160\" width=\"130\" height=\"110\" fill=\"#4A9079\" ></rect><text x=\"415\" y=\"198\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">× ÷</text><rect x=\"490\" y=\"205\" width=\"130\" height=\"65\" fill=\"#5AA18B\" ></rect><text x=\"555\" y=\"243\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">+ −</text></svg>",
+"Quem passa na frente",
+"Quatro degraus. Só se desce quando o de cima acabou."
+],
+[
+"fluxo",
+[
+"Parênteses: resolva primeiro o que está dentro",
+"Potências e raízes",
+"Multiplicações e divisões, da esquerda para a direita",
+"Somas e subtrações, da esquerda para a direita"
+]
+],
+[
+"p",
+"Note o detalhe que mais derruba: multiplicação e divisão estão no **mesmo** degrau. Não é \"primeiro todas as vezes, depois todas as divisões\". Vale a que aparece antes, na leitura. O mesmo para soma e subtração."
+],
+[
+"cartoes",
+[
+[
+"24 ÷ 4 × 3",
+"Da esquerda para a direita: 6 × 3 = **18**. Quem faz 4 × 3 primeiro acha 2, e erra.",
+"#14295F"
+],
+[
+"10 − 4 + 3",
+"6 + 3 = **9**. Quem soma 4 + 3 antes acha 3, e erra.",
+"#5E1A20"
+],
+[
+"2 × 3²",
+"Potência primeiro: 2 × 9 = **18**. Não é 6².",
+"#5A4312"
+],
+[
+"(2 × 3)²",
+"Agora o parêntese manda: 6² = **36**.",
+"#33302C"
+]
+]
+],
+[
+"h",
+"Uma linha por vez"
+],
+[
+"p",
+"Escreva a expressão, resolva **uma** etapa e copie o resto inteiro embaixo. Dá preguiça, e é o que separa quem acerta de quem se perde. Veja 5 + 2 × 3² − 8 ÷ 4:"
+],
+[
+"fluxo",
+[
+"5 + 2 × 3² − 8 ÷ 4",
+"5 + 2 × 9 − 8 ÷ 4  (potência)",
+"5 + 18 − 2  (vezes e dividir)",
+"23 − 2  (soma, que vem antes na leitura)",
+"21"
+]
+],
+[
+"chave",
+"Uma etapa por linha. Copiar o resto faz parte da conta."
+],
+[
+"pausa",
+"Resolva 18 ÷ 3 × 2 − 4 + 1.",
+"18 ÷ 3 = 6; 6 × 2 = 12; 12 − 4 = 8; 8 + 1 = **9**. Tudo da esquerda para a direita, em cada degrau."
+]
+]
+},
+{
+"n": "Parênteses mudam a história",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três caixas, uma dentro da outra\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"40\" width=\"520\" height=\"220\" fill=\"#7A2C30\" rx=\"20\"></rect><rect x=\"150\" y=\"75\" width=\"380\" height=\"150\" fill=\"#A3524E\" rx=\"18\"></rect><rect x=\"230\" y=\"110\" width=\"220\" height=\"80\" fill=\"#C9736E\" rx=\"16\"></rect><text x=\"340\" y=\"162\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">(  )</text><text x=\"182\" y=\"162\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">[</text><text x=\"498\" y=\"162\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">]</text><text x=\"112\" y=\"168\" fill=\"#E9DFC4\" font-size=\"64\" text-anchor=\"middle\" font-family=\"sans-serif\">{</text><text x=\"568\" y=\"168\" fill=\"#E9DFC4\" font-size=\"64\" text-anchor=\"middle\" font-family=\"sans-serif\">}</text></svg>",
+"De dentro para fora",
+"Parênteses, colchetes e chaves: caixas dentro de caixas."
+],
+[
+"p",
+"Três amigos racham uma pizza de R$ 48 e um refrigerante de R$ 12. Quanto dá para cada um? Escrever 48 + 12 ÷ 3 dá 48 + 4 = 52: só o refrigerante foi dividido. É preciso juntar antes: **(48 + 12) ÷ 3** = 60 ÷ 3 = **R$ 20**."
+],
+[
+"p",
+"O parêntese é um aviso: \"isto aqui é uma coisa só\". Quando uma conta precisa de caixa dentro de caixa, usamos colchetes [ ] e, por fora, chaves { }. Só muda o desenho. A regra é sempre a mesma: **de dentro para fora**."
+],
+[
+"fluxo",
+[
+"{20 − [3 × (5 − 1) + 2]} × 2",
+"{20 − [3 × 4 + 2]} × 2",
+"{20 − [12 + 2]} × 2",
+"{20 − 14} × 2",
+"6 × 2 = 12"
+]
+],
+[
+"h",
+"O sinal na porta do parêntese"
+],
+[
+"p",
+"Um **menos** antes do parêntese troca o sinal de tudo que está dentro: 10 − (4 + 3) = 10 − 4 − 3 = 3. Faz sentido: se você devia tirar 4 e mais 3, tira os dois. Já 10 − (4 − 3) = 10 − 4 + 3 = 9: tirou 4, mas era para tirar um pouco menos, então devolve 3."
+],
+[
+"chave",
+"Menos na porta: todos os sinais de dentro trocam. Mais na porta: nada muda."
+],
+[
+"pausa",
+"Ponha parênteses em 6 + 2 × 5 − 1 para o resultado dar 14. E depois para dar 39.",
+"6 + 2 × (5 − 1) = 6 + 8 = **14**. E (6 + 2) × 5 − 1 = 40 − 1 = **39**. Sem parênteses seria 15. Três histórias com os mesmos números."
+]
+]
+},
+{
+"n": "Do problema para a linha",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um caixa de feira com sacolas e moedas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"60\" y=\"170\" width=\"560\" height=\"90\" fill=\"#33260B\" ></rect><circle cx=\"120\" cy=\"150\" r=\"30\" fill=\"#C9736E\" ></circle><circle cx=\"190\" cy=\"150\" r=\"30\" fill=\"#7CC49A\" ></circle><circle cx=\"260\" cy=\"150\" r=\"30\" fill=\"#E8804A\" ></circle><circle cx=\"330\" cy=\"150\" r=\"30\" fill=\"#C9736E\" ></circle><circle cx=\"400\" cy=\"150\" r=\"30\" fill=\"#7CC49A\" ></circle><rect x=\"500\" y=\"90\" width=\"90\" height=\"80\" fill=\"#E9DFC4\" rx=\"10\"></rect><text x=\"545\" y=\"142\" fill=\"#5A4312\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">R$</text></svg>",
+"Traduzir é metade da conta",
+"A prova raramente entrega a expressão pronta. Você é quem escreve."
+],
+[
+"p",
+"Troque palavra por sinal, na ordem da história:"
+],
+[
+"lista",
+[
+"\"Ao todo\", \"no total\", \"juntos\": **soma**.",
+"\"Sobrou\", \"faltam\", \"a mais que\": **subtração**.",
+"\"Cada um\", \"por dia\", \"o dobro\": **multiplicação**.",
+"\"Repartir igualmente\", \"cabe quantas vezes\": **divisão**."
+]
+],
+[
+"p",
+"Exemplo da aula: Ana tinha R$ 100. Comprou 3 camisetas de R$ 18 e dividiu o que sobrou com o irmão. Quanto ficou para ela? O que sobrou é 100 − 3 × 18. A divisão é do que sobrou **inteiro**, então ele entra na caixa: (100 − 3 × 18) ÷ 2 = (100 − 54) ÷ 2 = 46 ÷ 2 = **R$ 23**."
+],
+[
+"p",
+"Confira pelo caminho de volta: 23 + 23 = 46; 46 + 54 = 100. Fechou. Essa conferência de dez segundos salva questões."
+],
+[
+"h",
+"Conta de cabeça também usa ordem"
+],
+[
+"p",
+"6 × 98 assusta. Mas 98 é 100 − 2, então 6 × (100 − 2) = 600 − 12 = **588**. O 6 multiplica as duas partes. Isso se chama **distributiva**, e volta em todas as equações."
+],
+[
+"chave",
+"Se uma operação vale para um pedaço inteiro da história, esse pedaço vai entre parênteses."
+],
+[
+"pausa",
+"Um técnico cobra R$ 50 pela visita e R$ 30 por hora. Dois amigos dividem o preço de um conserto de 3 horas. Escreva a expressão e resolva.",
+"(50 + 30 × 3) ÷ 2 = (50 + 90) ÷ 2 = 140 ÷ 2 = **R$ 70** para cada um."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"7 + 5 × 2.",
+"40 ÷ 5 × 2 − 6.",
+"3 × 2³ − 4².",
+"15 − (8 − 3) + 2.",
+"{30 − [2 × (7 + 1) − 6]} ÷ 4.",
+"Calcule de cabeça 7 × 99.",
+"Uma van cobra R$ 120 pela viagem mais R$ 2 por quilômetro. Seis pessoas dividem uma viagem de 90 km. Quanto paga cada uma?"
+]
+],
+[
+"pausa",
+"Faça as sete no caderno, uma etapa por linha.",
+"1) 17. 2) 8 × 2 − 6 = 10. 3) 3 × 8 − 16 = 8. 4) 15 − 5 + 2 = 12. 5) 2 × 8 = 16; 16 − 6 = 10; 30 − 10 = 20; 20 ÷ 4 = 5. 6) 700 − 7 = 693. 7) (120 + 2 × 90) ÷ 6 = 300 ÷ 6 = R$ 50."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Na Paciência, um jogo de 52 cartas, montam-se sete colunas: a primeira com 1 carta, a segunda com 2, e assim por diante até a sétima, com 7. O que sobra forma o **monte**. Repare que a conta inteira cabe numa expressão: 52 − (1 + 2 + 3 + 4 + 5 + 6 + 7)."
+],
+[
+"p",
+"ENEM 2012. A quantidade de cartas que forma o monte é"
+],
+[
+"questao",
+[
+[
+"A",
+"21."
+],
+[
+"B",
+"24."
+],
+[
+"C",
+"26."
+],
+[
+"D",
+"28."
+],
+[
+"E",
+"31."
+]
+],
+"B",
+[
+"Letra B. Dentro do parêntese: 1 + 7 = 8, 2 + 6 = 8, 3 + 5 = 8, e sobra o 4. São 8 + 8 + 8 + 4 = **28** cartas nas colunas. Então 52 − 28 = **24**.",
+"A letra D é a armadilha: 28 são as cartas **usadas**, e a pergunta é pelo monte. Pare sempre no fim e releia o que foi pedido."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Divisão|Divisão]]."
+],
+[
+"p",
+"**Próxima:** [[c:Números primos, MMC e MDC|Números primos, MMC e MDC]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Equações do 1º grau e manipulação algébrica|Equações do 1º grau]], em que um dos números da expressão está escondido, e em toda fórmula de Física e Química."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os exemplos de compra são inventados. A questão é da prova oficial do ENEM de 2012."
+]
+]
+}
+]
+},
+"Números primos, MMC e MDC": {
+"t": "Os tijolos dos números",
+"min": 26,
+"partes": [
+{
+"n": "Números que não se quebram",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Pontos arrumados em retângulo e em fila\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"90\" cy=\"90\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"90\" cy=\"130\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"90\" cy=\"170\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"130\" cy=\"90\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"130\" cy=\"130\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"130\" cy=\"170\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"170\" cy=\"90\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"170\" cy=\"130\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"170\" cy=\"170\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"210\" cy=\"90\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"210\" cy=\"130\" r=\"13\" fill=\"#E3B95B\" ></circle><circle cx=\"210\" cy=\"170\" r=\"13\" fill=\"#E3B95B\" ></circle><text x=\"150\" y=\"240\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">12 = 3 × 4</text><circle cx=\"330\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><circle cx=\"376\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><circle cx=\"422\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><circle cx=\"468\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><circle cx=\"514\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><circle cx=\"560\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><circle cx=\"606\" cy=\"130\" r=\"13\" fill=\"#E9DFC4\" ></circle><text x=\"468\" y=\"240\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">7 = 1 × 7</text></svg>",
+"Tente fazer um retângulo",
+"Doze moedas viram retângulo. Sete, só em fila."
+],
+[
+"p",
+"Pegue 12 moedas e arrume em retângulo: 3 por 4, 2 por 6. Agora pegue 7. Não dá: só uma fila de 7. O 7 é **primo**. Ele só se divide exatamente por 1 e por ele mesmo."
+],
+[
+"p",
+"Os primeiros são **2, 3, 5, 7, 11, 13, 17, 19, 23, 29**. Dois cuidados. O **1 não é primo**, porque tem um divisor só. E o **2 é o único primo par**, porque todo outro par se divide por 2."
+],
+[
+"h",
+"Como saber sem testar tudo"
+],
+[
+"p",
+"O 97 é primo? Teste só os primos, 2, 3, 5, 7…, e pare quando o primo vezes ele mesmo passar do número. 11 × 11 = 121, já passou de 97. Então basta 2, 3, 5 e 7. Nenhum serve: 97 é primo. Se houvesse um divisor grande, haveria um pequeno fazendo par com ele."
+],
+[
+"lista",
+[
+"Divide por **2**: termina em par.",
+"Divide por **3**: a soma dos algarismos divide por 3. Em 471, 4 + 7 + 1 = 12. Serve.",
+"Divide por **5**: termina em 0 ou 5.",
+"Divide por **10**: termina em 0."
+]
+],
+[
+"chave",
+"Primo é o número que não vira retângulo: só dá para fazer uma fila."
+],
+[
+"pausa",
+"51 e 91 são primos?",
+"Nenhum dos dois, e os dois enganam. Em 51, 5 + 1 = 6, que divide por 3: 51 = 3 × **17**. E 91 = 7 × **13**."
+]
+]
+},
+{
+"n": "A receita de cada número",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um número sendo quebrado em fatores primos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"340\" y=\"60\" fill=\"#E9DFC4\" font-size=\"46\" text-anchor=\"middle\" font-family=\"sans-serif\">60</text><line x1=\"320\" y1=\"76\" x2=\"250\" y2=\"116\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"360\" y1=\"76\" x2=\"430\" y2=\"116\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><text x=\"240\" y=\"150\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text><text x=\"440\" y=\"150\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">10</text><line x1=\"226\" y1=\"164\" x2=\"180\" y2=\"206\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"252\" y1=\"164\" x2=\"292\" y2=\"206\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"428\" y1=\"164\" x2=\"388\" y2=\"206\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"454\" y1=\"164\" x2=\"500\" y2=\"206\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><circle cx=\"172\" cy=\"234\" r=\"28\" fill=\"#8A6A2A\" ></circle><text x=\"172\" y=\"245\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><circle cx=\"300\" cy=\"234\" r=\"28\" fill=\"#8A6A2A\" ></circle><text x=\"300\" y=\"245\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><circle cx=\"380\" cy=\"234\" r=\"28\" fill=\"#8A6A2A\" ></circle><text x=\"380\" y=\"245\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><circle cx=\"508\" cy=\"234\" r=\"28\" fill=\"#8A6A2A\" ></circle><text x=\"508\" y=\"245\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text></svg>",
+"60 = 2 × 2 × 3 × 5",
+"Quebre como quiser. No fim, os pedaços são sempre os mesmos."
+],
+[
+"p",
+"60 é 6 × 10, ou 4 × 15, ou 2 × 30. Continue quebrando cada pedaço até só sobrarem primos. Por qualquer caminho, chega-se a **2 × 2 × 3 × 5**. Todo número tem uma receita de primos, e só uma. Por isso eles são os tijolos."
+],
+[
+"h",
+"Na coluna"
+],
+[
+"p",
+"Divida pelo menor primo que servir, escreva o resultado embaixo e repita até chegar a 1:"
+],
+[
+"fluxo",
+[
+"60 ÷ 2 = 30",
+"30 ÷ 2 = 15",
+"15 ÷ 3 = 5",
+"5 ÷ 5 = 1",
+"60 = 2² × 3 × 5"
+]
+],
+[
+"p",
+"A receita conta quantos divisores o número tem. Some 1 a cada expoente e multiplique: 2² × 3¹ × 5¹ dá (2 + 1) × (1 + 1) × (1 + 1) = **12 divisores**. São eles: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 e 60. Conte: doze."
+],
+[
+"chave",
+"Fatorar é escrever a receita do número só com primos."
+],
+[
+"pausa",
+"Fatore 84.",
+"84 ÷ 2 = 42; 42 ÷ 2 = 21; 21 ÷ 3 = 7; 7 ÷ 7 = 1. Então 84 = **2² × 3 × 7**. Confira: 4 × 3 × 7 = 84."
+]
+]
+},
+{
+"n": "MMC: quando os dois se encontram",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Dois saltos numa reta que se encontram no 12\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"60\" y1=\"200\" x2=\"620\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"60\" y1=\"190\" x2=\"60\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"103\" y1=\"190\" x2=\"103\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"146\" y1=\"190\" x2=\"146\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"189\" y1=\"190\" x2=\"189\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"232\" y1=\"190\" x2=\"232\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"275\" y1=\"190\" x2=\"275\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"318\" y1=\"190\" x2=\"318\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"361\" y1=\"190\" x2=\"361\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"404\" y1=\"190\" x2=\"404\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"447\" y1=\"190\" x2=\"447\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"490\" y1=\"190\" x2=\"490\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"533\" y1=\"190\" x2=\"533\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"576\" y1=\"190\" x2=\"576\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"619\" y1=\"190\" x2=\"619\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><path d=\"M60 200 Q146 90 232 200\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\"></path><path d=\"M232 200 Q318 90 404 200\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\"></path><path d=\"M404 200 Q490 90 576 200\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\"></path><path d=\"M60 200 Q189 290 318 200\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"6\"></path><path d=\"M318 200 Q447 290 576 200\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"6\"></path><circle cx=\"576\" cy=\"200\" r=\"13\" fill=\"#E8804A\" ></circle><text x=\"576\" y=\"160\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">12</text></svg>",
+"De 4 em 4, de 6 em 6",
+"Dois ônibus saem juntos. Quando saem juntos de novo?"
+],
+[
+"p",
+"Um ônibus sai a cada 4 minutos; outro, a cada 6. Saíram juntos agora. O primeiro sai em 4, 8, **12**, 16… O segundo, em 6, **12**, 18… Eles se encontram em 12 minutos. Esse é o **mínimo múltiplo comum**: o menor número que está nas duas listas."
+],
+[
+"p",
+"Com números grandes, listar cansa. Fatore os dois ao mesmo tempo:"
+],
+[
+"fluxo",
+[
+"12 e 18, dividir por 2: 6 e 9",
+"por 2 de novo: 3 e 9 (o 9 não divide, repete)",
+"por 3: 1 e 3",
+"por 3: 1 e 1",
+"MMC = 2 × 2 × 3 × 3 = 36"
+]
+],
+[
+"p",
+"Pela receita dá no mesmo: 12 = 2² × 3 e 18 = 2 × 3². O MMC leva **todos** os primos, cada um com o **maior** expoente: 2² × 3² = **36**. Tem que caber o 12 e caber o 18."
+],
+[
+"chave",
+"MMC: encontros que se repetem. \"Daqui a quanto tempo vão coincidir de novo?\""
+],
+[
+"pausa",
+"Um remédio é de 6 em 6 horas e outro de 8 em 8. Tomei os dois às 7h. Quando tomo os dois juntos outra vez?",
+"MMC de 6 e 8: 6 = 2 × 3 e 8 = 2³, então 2³ × 3 = **24** horas. Às 7h do dia seguinte."
+]
+]
+},
+{
+"n": "MDC: o maior pedaço igual",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas fitas cortadas em pedaços do mesmo tamanho\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"60\" y=\"90\" width=\"84\" height=\"46\" fill=\"#C9736E\" rx=\"6\"></rect><rect x=\"150\" y=\"90\" width=\"84\" height=\"46\" fill=\"#C9736E\" rx=\"6\"></rect><rect x=\"240\" y=\"90\" width=\"84\" height=\"46\" fill=\"#C9736E\" rx=\"6\"></rect><rect x=\"330\" y=\"90\" width=\"84\" height=\"46\" fill=\"#C9736E\" rx=\"6\"></rect><rect x=\"60\" y=\"170\" width=\"84\" height=\"46\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"150\" y=\"170\" width=\"84\" height=\"46\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"240\" y=\"170\" width=\"84\" height=\"46\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"330\" y=\"170\" width=\"84\" height=\"46\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"420\" y=\"170\" width=\"84\" height=\"46\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"510\" y=\"170\" width=\"84\" height=\"46\" fill=\"#8FA9E0\" rx=\"6\"></rect><text x=\"500\" y=\"122\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">24 m</text><text x=\"640\" y=\"202\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">36 m</text></svg>",
+"Cortar sem sobra",
+"Duas fitas, 24 e 36 metros. Pedaços iguais, os maiores possíveis."
+],
+[
+"p",
+"Você tem fitas de 24 m e de 36 m e quer cortar as duas em pedaços do **mesmo tamanho**, sem sobra e com os maiores pedaços possíveis. O tamanho precisa dividir 24 e dividir 36. Servem 1, 2, 3, 4, 6 e **12**. O maior é 12: o **máximo divisor comum**."
+],
+[
+"p",
+"Pela receita: 24 = 2³ × 3 e 36 = 2² × 3². O MDC leva só os primos que aparecem **nos dois**, com o **menor** expoente: 2² × 3 = **12**. Serão 2 pedaços de uma e 3 da outra, 5 no total."
+],
+[
+"cartoes",
+[
+[
+"MMC",
+"**Encontro, repetição, coincidir de novo.** A resposta é maior ou igual aos números.",
+"#1F4A3A"
+],
+[
+"MDC",
+"**Dividir em partes iguais, o maior tamanho, o menor número de peças.** A resposta é menor ou igual aos números.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Um truque que confere tudo: para dois números, **MMC × MDC = produto deles**. Com 12 e 18, 36 × 6 = 216, e 12 × 18 = 216. Fechou."
+],
+[
+"chave",
+"A palavra \"maior\" no texto costuma pedir o máximo **divisor**. \"Quando de novo\" pede o mínimo **múltiplo**."
+],
+[
+"pausa",
+"Num colégio, 48 meninas e 60 meninos formarão grupos iguais, com o mesmo número de meninas em cada um e o mesmo de meninos. No máximo, quantos grupos?",
+"MDC de 48 (2⁴ × 3) e 60 (2² × 3 × 5) = 2² × 3 = **12 grupos**, cada um com 4 meninas e 5 meninos."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Quais são primos: 21, 23, 27, 29, 39?",
+"Fatore 90.",
+"MMC de 8 e 10.",
+"MDC de 45 e 75.",
+"MMC de 6, 9 e 15.",
+"Duas luzes piscam: uma a cada 15 segundos, outra a cada 20. Piscaram juntas agora. Quantas vezes piscarão juntas na próxima hora, sem contar esta?",
+"Tábuas de 540 cm, 810 cm e 1 080 cm serão cortadas em peças iguais, as maiores possíveis, sem sobra. Quanto mede cada peça?"
+]
+],
+[
+"pausa",
+"Faça as sete. A última segue o modelo de uma questão do ENEM.",
+"1) 23 e 29. 2) 2 × 3² × 5. 3) 40. 4) 15. 5) 90. 6) MMC = 60 segundos; em 3 600 segundos, **60 vezes**. 7) 540 = 2² × 3³ × 5; 810 = 2 × 3⁴ × 5; 1 080 = 2³ × 3³ × 5. MDC = 2 × 3³ × 5 = **270 cm**."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O calendário maia contava dois anos ao mesmo tempo: o **Tzolkim**, religioso, de 260 dias, e o **Haab**, agrícola, de 365. Um ciclo se fecha quando os dois recomeçam juntos. É um MMC: 260 = 2² × 5 × 13 e 365 = 5 × 73, logo 2² × 5 × 13 × 73 = 18 980 dias, que são **52 anos Haab**. Na questão, uma família governou por 20 desses ciclos."
+],
+[
+"p",
+"ENEM 2023. De acordo com as informações fornecidas, durante quantos anos Tzolkim aquela comunidade maia foi governada por tal família?"
+],
+[
+"questao",
+[
+[
+"A",
+"741"
+],
+[
+"B",
+"1 040"
+],
+[
+"C",
+"1 460"
+],
+[
+"D",
+"2 100"
+],
+[
+"E",
+"5 200"
+]
+],
+"C",
+[
+"Letra C. Em um ciclo de 18 980 dias cabem 18 980 ÷ 260 = **73** anos Tzolkim. Em 20 ciclos, 20 × 73 = **1 460**.",
+"Outro caminho: 20 × 52 = 1 040 anos Haab; 1 040 × 365 ÷ 260. Como 1 040 ÷ 260 = 4, sobra 4 × 365 = 1 460. A letra B para no 1 040, que ainda está em anos **Haab**."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Expressões numéricas|Expressões numéricas]]."
+],
+[
+"p",
+"**Próxima:** [[c:Números decimais|Números decimais]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Frações e operações fundamentais|Frações]]: o MMC é o denominador comum, e o MDC é o que simplifica a fração de uma vez."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os dados do calendário maia são os do enunciado da questão, da prova oficial do ENEM de 2023."
+]
+]
+}
+]
+},
+"Números decimais": {
+"t": "A vírgula manda",
+"min": 24,
+"partes": [
+{
+"n": "Qual é maior?",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma régua ampliada entre 0 e 1\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"60\" y1=\"190\" x2=\"620\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"60\" y1=\"155\" x2=\"60\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"116\" y1=\"170\" x2=\"116\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"172\" y1=\"170\" x2=\"172\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"228\" y1=\"170\" x2=\"228\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"284\" y1=\"170\" x2=\"284\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"340\" y1=\"155\" x2=\"340\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"396\" y1=\"170\" x2=\"396\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"452\" y1=\"170\" x2=\"452\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"508\" y1=\"170\" x2=\"508\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"564\" y1=\"170\" x2=\"564\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"620\" y1=\"155\" x2=\"620\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"60\" y=\"230\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">0</text><text x=\"620\" y=\"230\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">1</text><circle cx=\"452\" cy=\"190\" r=\"11\" fill=\"#E3B95B\" ></circle><text x=\"452\" y=\"140\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">0,7</text><circle cx=\"312\" cy=\"190\" r=\"11\" fill=\"#8FC0DE\" ></circle><text x=\"312\" y=\"140\" fill=\"#8FC0DE\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">0,45</text></svg>",
+"0,7 ou 0,45?",
+"Quase todo mundo já errou esta. Quarenta e cinco parece mais que sete."
+],
+[
+"p",
+"Pense em dinheiro. 0,7 é R$ 0,70: setenta centavos. 0,45 são quarenta e cinco centavos. **0,7 é maior.** O erro vem de ler o que está depois da vírgula como número inteiro. Não é \"sete\" contra \"quarenta e cinco\". É sete **décimos** contra quarenta e cinco **centésimos**."
+],
+[
+"cartoes",
+[
+[
+"Décimos",
+"1ª casa. 0,1 é uma parte de 10. Dez centavos.",
+"#14295F"
+],
+[
+"Centésimos",
+"2ª casa. 0,01 é uma parte de 100. Um centavo.",
+"#1F4A3A"
+],
+[
+"Milésimos",
+"3ª casa. 0,001 é uma parte de 1 000. Um milímetro do metro.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Para comparar, iguale o número de casas com zeros à direita: 0,7 = 0,70. Zero **no fim**, depois da vírgula, não muda nada. Zero **no meio** muda tudo: 0,7 é dez vezes 0,07."
+],
+[
+"chave",
+"Compare casa por casa, da esquerda para a direita. A primeira diferença decide."
+],
+[
+"pausa",
+"Ponha em ordem crescente: 3,1 / 3,07 / 3,021 / 2,99.",
+"Com três casas: 3,100; 3,070; 3,021; 2,990. A ordem é **2,99 < 3,021 < 3,07 < 3,1**. O número com mais algarismos não é o maior."
+]
+]
+},
+{
+"n": "Somar e subtrair",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma conta armada com as vírgulas alinhadas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"340\" y=\"90\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"end\" font-family=\"sans-serif\">12</text><text x=\"340\" y=\"90\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"start\" font-family=\"sans-serif\">,50</text><text x=\"340\" y=\"155\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"end\" font-family=\"sans-serif\">+ 3</text><text x=\"340\" y=\"155\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"start\" font-family=\"sans-serif\">,75</text><text x=\"340\" y=\"240\" fill=\"#E3B95B\" font-size=\"54\" text-anchor=\"end\" font-family=\"sans-serif\">16</text><text x=\"340\" y=\"240\" fill=\"#E3B95B\" font-size=\"54\" text-anchor=\"start\" font-family=\"sans-serif\">,25</text><line x1=\"230\" y1=\"178\" x2=\"450\" y2=\"178\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><path d=\"M347 40 V262\" fill=\"none\" stroke=\"#E8804A\" stroke-width=\"3\" stroke-dasharray=\"3 9\" opacity=\".8\"></path></svg>",
+"Vírgula embaixo de vírgula",
+"É a única regra. O resto você já sabe."
+],
+[
+"p",
+"12,5 + 3,75: escreva um embaixo do outro com as **vírgulas alinhadas**. Complete com zero: 12,50 + 3,75 = **16,25**. Alinhar a vírgula é garantir que centavo some com centavo e real com real."
+],
+[
+"p",
+"Na subtração, o zero é obrigatório: 10 − 3,47 vira 10,00 − 3,47 = **6,53**. É o troco. Confira somando de volta: 6,53 + 3,47 = 10."
+],
+[
+"h",
+"De cabeça, como o caixa da feira"
+],
+[
+"p",
+"Para o troco, em vez de subtrair, **suba**: de 3,47 para 3,50 faltam 0,03; para 4,00, 0,50; para 10, 6. Total: **6,53**. É mais rápido e erra menos."
+],
+[
+"chave",
+"Inteiro sem vírgula tem a vírgula escondida no fim: 10 = 10,00."
+],
+[
+"pausa",
+"Paguei R$ 7,85 e R$ 12,40 com uma nota de R$ 50. Quanto volta?",
+"7,85 + 12,40 = 20,25. E 50,00 − 20,25 = **R$ 29,75**."
+]
+]
+},
+{
+"n": "Andar com a vírgula",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"A vírgula pulando casas para a direita\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"340\" y=\"170\" fill=\"#E9DFC4\" font-size=\"84\" text-anchor=\"middle\" font-family=\"sans-serif\">3,482</text><path d=\"M300 190 Q324 240 348 190\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"7\"></path><path d=\"M350 190 Q374 240 398 190\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"7\"></path><path d=\"M400 190 Q424 240 448 190\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"7\"></path><text x=\"340\" y=\"275\" fill=\"#E3B95B\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">× 10   × 100   × 1 000</text></svg>",
+"Vezes 10, vezes 100",
+"Aqui não se arma conta. A vírgula anda."
+],
+[
+"p",
+"Vezes 10: cada algarismo passa a valer dez vezes mais. Na escrita, a vírgula anda **uma casa para a direita**: 3,482 × 10 = 34,82. Vezes 100, duas casas: 348,2. Dividir é o contrário: 34,82 ÷ 100 = 0,3482."
+],
+[
+"p",
+"Faltou casa? Ponha zero: 2,5 × 1 000 = 2 500. E 0,4 ÷ 10 = 0,04."
+],
+[
+"lista",
+[
+"Multiplicar por **0,1** é dividir por 10.",
+"Multiplicar por **0,5** é tirar a metade.",
+"Multiplicar por **0,25** é tirar um quarto.",
+"Dividir por **0,5** é dobrar: quantas metades cabem em 6? Doze."
+]
+],
+[
+"p",
+"Esse último espanta: dividir **aumentou**. É que dividir por um número menor que 1 é perguntar quantos pedacinhos cabem, e cabem muitos. Do mesmo jeito, multiplicar por um número menor que 1 **diminui**."
+],
+[
+"chave",
+"O tamanho do número manda: multiplicar por menos de 1 diminui, dividir por menos de 1 aumenta."
+],
+[
+"pausa",
+"Quanto é 0,06 × 100? E 45 ÷ 1 000?",
+"A vírgula anda duas casas para a direita: **6**. E três para a esquerda: **0,045**."
+]
+]
+},
+{
+"n": "Multiplicar e dividir",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma balança de mercado com o preço por quilo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"200\" y=\"190\" width=\"280\" height=\"60\" fill=\"#33302C\" rx=\"12\"></rect><rect x=\"230\" y=\"120\" width=\"220\" height=\"20\" fill=\"#E9DFC4\" ></rect><path d=\"M250 120 Q340 60 430 120 Z\" fill=\"#C9736E\" ></path><rect x=\"270\" y=\"204\" width=\"140\" height=\"32\" fill=\"#0F0E0D\" rx=\"6\"></rect><text x=\"340\" y=\"229\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">1,250 kg</text></svg>",
+"1,25 kg a R$ 8,40",
+"A conta mais comum do mercado tem duas vírgulas."
+],
+[
+"p",
+"Para **multiplicar**, esqueça as vírgulas, faça a conta e devolva no fim. 8,4 × 1,25: calcule 84 × 125 = 10 500. Quantas casas havia? Uma em 8,4 e duas em 1,25: **três**. Então 10,500 = **R$ 10,50**."
+],
+[
+"p",
+"Confira pelo tamanho antes de confiar: 1 kg custa 8,40, e um quarto de quilo, 2,10. A soma é 10,50. Fechou. Quem estima não erra a vírgula."
+],
+[
+"h",
+"Dividir"
+],
+[
+"p",
+"Para **dividir**, livre-se da vírgula do divisor: multiplique os dois por 10, 100 ou 1 000. 7,2 ÷ 0,06 = 720 ÷ 6 = **120**. Pode, porque multiplicar os dois pelo mesmo número não muda a divisão, como nas frações equivalentes."
+],
+[
+"p",
+"Se sobra resto, ponha a vírgula no resultado e continue com zeros: 7 ÷ 4 = 1, sobram 3; 30 ÷ 4 = 7, sobram 2; 20 ÷ 4 = 5. Dá **1,75**. Às vezes não acaba: 1 ÷ 3 = 0,333… É uma **dízima**, e aí se arredonda."
+],
+[
+"h",
+"Arredondar"
+],
+[
+"p",
+"Olhe só o algarismo seguinte. De 0 a 4, corta. De 5 a 9, soma 1. Então 2,347 com duas casas é **2,35**, e com uma casa é **2,3**. Não arredonde em cascata: 2,347 → 2,35 → 2,4 está errado."
+],
+[
+"chave",
+"Na multiplicação, somam-se as casas. Na divisão, igualam-se as casas e cortam-se as vírgulas."
+],
+[
+"pausa",
+"Um carro fez 156 km com 12,5 litros. Quantos quilômetros por litro?",
+"156 ÷ 12,5 = 1 560 ÷ 125 = **12,48 km/L**. Estimativa: 150 ÷ 12,5 = 12. Está no lugar certo."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Qual é maior: 0,3 ou 0,29?",
+"4,8 + 0,57.",
+"20 − 8,36.",
+"0,035 × 1 000.",
+"1,5 × 0,4.",
+"9 ÷ 0,75.",
+"A gasolina custa R$ 6,19 o litro. Quanto se paga por 8,5 litros, arredondando para os centavos?"
+]
+],
+[
+"pausa",
+"Faça as sete. Antes de cada conta, chute o tamanho da resposta.",
+"1) 0,3 = 0,30. 2) 5,37. 3) 11,64. 4) 35. 5) 15 × 4 = 60, duas casas: 0,60. 6) 900 ÷ 75 = 12. 7) 619 × 85 = 52 615, três casas: 52,615. Arredonda para **R$ 52,62**."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Uma pessoa precisa de lentes para óculos com espessura **o mais próxima possível de 3 mm**. A loja tem cinco: 3,10 mm; 3,021 mm; 2,96 mm; 2,099 mm e 3,07 mm. Próxima não quer dizer menor: pode passar um pouco ou faltar um pouco. Calcule a **distância** de cada uma até 3,000."
+],
+[
+"p",
+"ENEM 2015. Se as lentes forem adquiridas nessa loja, a espessura escolhida será, em milímetros, de"
+],
+[
+"questao",
+[
+[
+"A",
+"2,099."
+],
+[
+"B",
+"2,96."
+],
+[
+"C",
+"3,021."
+],
+[
+"D",
+"3,07."
+],
+[
+"E",
+"3,10"
+]
+],
+"C",
+[
+"Letra C. As distâncias até 3 são: 0,100; **0,021**; 0,040; 0,901; 0,070. A menor é a de 3,021 mm.",
+"Quem marca 2,099 leu \"2,99\", que estaria pertinho de 3. E quem marca 2,96 viu que faltam só \"4\", mas são 4 centésimos, 0,040, quase o dobro de 0,021. Pôr três casas em todos resolve."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Números primos, MMC e MDC|Números primos, MMC e MDC]]."
+],
+[
+"p",
+"**Próxima:** [[c:Unidades de medida|Unidades de medida]], em que a vírgula anda o tempo todo. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Porcentagem e juros simples|Porcentagem]]: 35% é 0,35, e a conta vira uma multiplicação só."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os preços são inventados. A questão é da prova oficial do ENEM de 2015, e a situação das lentes foi resumida por nós."
+]
+]
+}
+]
+},
+"Unidades de medida": {
+"t": "O erro que derrubou uma nave",
+"min": 26,
+"partes": [
+{
+"n": "Número sem unidade não diz nada",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma sonda se aproximando demais de um planeta vermelho\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"560\" cy=\"210\" r=\"150\" fill=\"#A3524E\" ></circle><circle cx=\"520\" cy=\"170\" r=\"20\" fill=\"#8A3F3B\" ></circle><path d=\"M60 60 Q300 40 430 150\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"4\" stroke-dasharray=\"10 10\"></path><rect x=\"180\" y=\"34\" width=\"44\" height=\"26\" fill=\"#E9DFC4\" ></rect><rect x=\"140\" y=\"40\" width=\"36\" height=\"14\" fill=\"#8FC0DE\" ></rect><rect x=\"228\" y=\"40\" width=\"36\" height=\"14\" fill=\"#8FC0DE\" ></rect><circle cx=\"60\" cy=\"200\" r=\"2.5\" fill=\"#E9DFC4\" ></circle><circle cx=\"140\" cy=\"260\" r=\"2.5\" fill=\"#E9DFC4\" ></circle><circle cx=\"260\" cy=\"220\" r=\"2.5\" fill=\"#E9DFC4\" ></circle><circle cx=\"350\" cy=\"60\" r=\"2.5\" fill=\"#E9DFC4\" ></circle><circle cx=\"90\" cy=\"120\" r=\"2.5\" fill=\"#E9DFC4\" ></circle><circle cx=\"300\" cy=\"270\" r=\"2.5\" fill=\"#E9DFC4\" ></circle></svg>",
+"Marte, 1999",
+"Uma sonda da Nasa se perdeu. A conta estava certa. A unidade, não."
+],
+[
+"p",
+"Em 1999, a sonda Mars Climate Orbiter chegou a Marte baixo demais e foi destruída. Uma equipe calculava a força em unidades inglesas; a outra leu os números como se fossem do sistema métrico. Cada conta, sozinha, estava certa."
+],
+[
+"p",
+"A prova usa a mesma armadilha todo ano, com menos fogo: dá uma medida em centímetros, outra em metros, e pergunta em milímetros. Quem converte **antes** de calcular quase não erra."
+],
+[
+"chave",
+"Primeiro, ponha tudo na mesma unidade. Só depois faça a conta."
+],
+[
+"h",
+"O padrão atrás dos nomes"
+],
+[
+"p",
+"No sistema métrico, o começo da palavra é um número. **Quilo** é 1 000. **Centi** é um centésimo. **Mili** é um milésimo. Serve para tudo: quilômetro, quilograma, quilowatt; centímetro, centilitro; milímetro, mililitro, miligrama."
+],
+[
+"pausa",
+"Sem decorar tabela: quantos miligramas tem 1 grama? E quantos metros tem 1 quilômetro?",
+"Mili é milésimo, então são precisos **1 000 mg** para fazer 1 g. Quilo é mil: 1 km = **1 000 m**."
+]
+]
+},
+{
+"n": "A escada do comprimento e da massa",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma escada com km, hm, dam, m, dm, cm e mm\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"40\" y=\"60\" width=\"82\" height=\"220\" fill=\"#3B7F66\" ></rect><text x=\"81\" y=\"92\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">km</text><rect x=\"126\" y=\"90\" width=\"82\" height=\"190\" fill=\"#2E6B54\" ></rect><text x=\"167\" y=\"122\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">hm</text><rect x=\"212\" y=\"120\" width=\"82\" height=\"160\" fill=\"#3B7F66\" ></rect><text x=\"253\" y=\"152\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">dam</text><rect x=\"298\" y=\"150\" width=\"82\" height=\"130\" fill=\"#2E6B54\" ></rect><text x=\"339\" y=\"182\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">m</text><rect x=\"384\" y=\"180\" width=\"82\" height=\"100\" fill=\"#3B7F66\" ></rect><text x=\"425\" y=\"212\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">dm</text><rect x=\"470\" y=\"210\" width=\"82\" height=\"70\" fill=\"#2E6B54\" ></rect><text x=\"511\" y=\"242\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">cm</text><rect x=\"556\" y=\"240\" width=\"82\" height=\"40\" fill=\"#3B7F66\" ></rect><text x=\"597\" y=\"272\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">mm</text></svg>",
+"Cada degrau vale 10",
+"Desceu, multiplica. Subiu, divide."
+],
+[
+"p",
+"De km para m são 3 degraus: × 1 000. De m para cm, 2 degraus: × 100. De cm para mm, 1 degrau: × 10. Na descida o número **cresce**, porque a unidade ficou menor e cabem mais delas."
+],
+[
+"cartoes",
+[
+[
+"3,2 km em metros",
+"3 degraus para baixo: a vírgula anda 3 casas. **3 200 m**.",
+"#14295F"
+],
+[
+"45 mm em metros",
+"3 degraus para cima: **0,045 m**.",
+"#5E1A20"
+],
+[
+"2,5 kg em gramas",
+"Mesma escada, com g no lugar de m: **2 500 g**.",
+"#5A4312"
+],
+[
+"1 tonelada",
+"É **1 000 kg**. Um carro popular pesa perto disso.",
+"#33302C"
+]
+]
+],
+[
+"p",
+"Faça sempre a pergunta do bom senso: a resposta faz sentido? Uma porta de 0,021 m não existe. Uma pessoa de 7 000 g também não. Esse filtro pega o erro de quem dividiu quando era para multiplicar."
+],
+[
+"chave",
+"Unidade menor, número maior. Unidade maior, número menor."
+],
+[
+"pausa",
+"Um parafuso mede 18 mm. Enfileirando 250 deles, quantos metros dá?",
+"250 × 18 = 4 500 mm. Subindo 3 degraus: **4,5 m**."
+]
+]
+},
+{
+"n": "Área e volume pulam mais longe",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um metro quadrado dividido em cem quadradinhos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"40\" width=\"220\" height=\"220\" fill=\"#7A2C30\" ></rect><line x1=\"90\" y1=\"40\" x2=\"90\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"40\" x2=\"310\" y2=\"40\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"112\" y1=\"40\" x2=\"112\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"62\" x2=\"310\" y2=\"62\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"134\" y1=\"40\" x2=\"134\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"84\" x2=\"310\" y2=\"84\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"156\" y1=\"40\" x2=\"156\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"106\" x2=\"310\" y2=\"106\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"178\" y1=\"40\" x2=\"178\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"128\" x2=\"310\" y2=\"128\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"200\" y1=\"40\" x2=\"200\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"150\" x2=\"310\" y2=\"150\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"222\" y1=\"40\" x2=\"222\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"172\" x2=\"310\" y2=\"172\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"244\" y1=\"40\" x2=\"244\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"194\" x2=\"310\" y2=\"194\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"266\" y1=\"40\" x2=\"266\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"216\" x2=\"310\" y2=\"216\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"288\" y1=\"40\" x2=\"288\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"238\" x2=\"310\" y2=\"238\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"310\" y1=\"40\" x2=\"310\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><line x1=\"90\" y1=\"260\" x2=\"310\" y2=\"260\" stroke=\"#A3524E\" stroke-width=\"2\"></line><text x=\"200\" y=\"162\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">1 m²</text><rect x=\"420\" y=\"120\" width=\"90\" height=\"90\" fill=\"#A3524E\" ></rect><path d=\"M420 120 L450 90 H540 L510 120 Z\" fill=\"#C9736E\" ></path><path d=\"M510 120 L540 90 V180 L510 210 Z\" fill=\"#8A3F3B\" ></path><text x=\"478\" y=\"250\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">1 m³ = 1 000 L</text></svg>",
+"1 m² não é 100 cm²",
+"O erro mais caro desta aula."
+],
+[
+"p",
+"Desenhe um quadrado de 1 metro de lado. Cada lado tem 100 cm. Quantos quadradinhos de 1 cm cabem dentro? 100 fileiras de 100: **10 000 cm²**. O fator é multiplicado **por ele mesmo**, porque são duas direções."
+],
+[
+"p",
+"No volume são três: 1 m³ = 100 × 100 × 100 = **1 000 000 cm³**."
+],
+[
+"lista",
+[
+"Comprimento: cada degrau vale 10.",
+"Área: cada degrau vale 100. A vírgula anda **duas** casas por degrau.",
+"Volume: cada degrau vale 1 000. A vírgula anda **três** casas por degrau."
+]
+],
+[
+"h",
+"Volume e litro"
+],
+[
+"p",
+"Uma caixinha de leite de 1 litro ocupa um cubo de 10 cm de lado: **1 dm³ = 1 L**. Daí saem as duas que caem sempre: **1 m³ = 1 000 L** e **1 cm³ = 1 mL**."
+],
+[
+"p",
+"E para terrenos: **1 hectare = 10 000 m²**, um quadrado de 100 m por 100 m. É um pouco mais que um campo de futebol."
+],
+[
+"chave",
+"1 m³ é mil litros. 1 mL é 1 cm³."
+],
+[
+"pausa",
+"Uma caixa-d'água tem 2 m por 1,5 m por 1 m. Quantos litros cabem?",
+"2 × 1,5 × 1 = 3 m³, que são **3 000 litros**."
+]
+]
+},
+{
+"n": "O tempo não é decimal",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um relógio marcando uma hora e meia\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"340\" cy=\"150\" r=\"110\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"150\" r=\"98\" fill=\"#5A4312\" ></circle><circle cx=\"422\" cy=\"150\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"411\" cy=\"191\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"381\" cy=\"221\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"232\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"299\" cy=\"221\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"269\" cy=\"191\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"258\" cy=\"150\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"269\" cy=\"109\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"299\" cy=\"79\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"68\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"381\" cy=\"79\" r=\"5\" fill=\"#E9DFC4\" ></circle><circle cx=\"411\" cy=\"109\" r=\"5\" fill=\"#E9DFC4\" ></circle><line x1=\"340\" y1=\"150\" x2=\"340\" y2=\"216\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><line x1=\"340\" y1=\"150\" x2=\"376\" y2=\"118\" stroke=\"#E9DFC4\" stroke-width=\"10\"></line><circle cx=\"340\" cy=\"150\" r=\"10\" fill=\"#E3B95B\" ></circle></svg>",
+"1,5 h não é 1 h 50 min",
+"O relógio conta de 60 em 60."
+],
+[
+"p",
+"Meia hora é 30 minutos, e meio é 0,5. Então 1,5 h = **1 h 30 min**. Para transformar a parte decimal em minutos, **multiplique por 60**: 0,2 h = 12 min; 0,75 h = 45 min. Para voltar, divida por 60: 24 min = 0,4 h."
+],
+[
+"p",
+"Uma hora tem 60 × 60 = **3 600 segundos**. É daí que vem o número da Física: 1 km/h é 1 000 m em 3 600 s. Para passar de km/h para m/s, **divida por 3,6**. 72 km/h = 20 m/s."
+],
+[
+"h",
+"Somar horas"
+],
+[
+"p",
+"Some minutos com minutos, e a cada 60 vai uma hora. 2 h 45 min + 1 h 40 min = 3 h 85 min = **4 h 25 min**. Na subtração, empreste 60: 5 h 10 min − 2 h 35 min = 4 h 70 min − 2 h 35 min = **2 h 35 min**."
+],
+[
+"chave",
+"Decimal de hora vezes 60 dá minutos."
+],
+[
+"pausa",
+"Um filme tem 137 minutos. Quantas horas e minutos? E em horas decimais, com duas casas?",
+"137 = 2 × 60 + 17: **2 h 17 min**. E 137 ÷ 60 = **2,28 h**. Repare: 2,28 h não é 2 h 28 min."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"0,8 km em metros.",
+"350 g em quilogramas.",
+"2,75 L em mililitros.",
+"2,4 h em horas e minutos.",
+"5 000 cm² em m².",
+"108 km/h em m/s.",
+"Uma torneira pinga 20 gotas por minuto, e cada gota tem 0,05 mL. Quantos litros ela desperdiça em um dia?"
+]
+],
+[
+"pausa",
+"Faça as sete, escrevendo a unidade em cada linha.",
+"1) 800 m. 2) 0,35 kg. 3) 2 750 mL. 4) 2 h 24 min. 5) 0,5 m². 6) 30 m/s. 7) 20 × 0,05 = 1 mL por minuto; o dia tem 24 × 60 = 1 440 minutos: 1 440 mL = **1,44 L**."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Nos Estados Unidos, o volume da lata de refrigerante vem em **onça fluida** (fl oz), que vale cerca de 2,95 centilitros. No Brasil, a lata tem 355 mL. A questão já entrega a relação. Falta pôr os dois na **mesma unidade** antes de dividir."
+],
+[
+"p",
+"ENEM 2013. Assim, a medida do volume da lata de refrigerante de 355 mL, em onça fluida (fl oz), é mais próxima de"
+],
+[
+"questao",
+[
+[
+"A",
+"0,83"
+],
+[
+"B",
+"1,20"
+],
+[
+"C",
+"12,03"
+],
+[
+"D",
+"104,73"
+],
+[
+"E",
+"120,34"
+]
+],
+"C",
+[
+"Letra C. Centi é centésimo e mili é milésimo: 1 cL = 10 mL. Então 355 mL = 35,5 cL. E 35,5 ÷ 2,95 = **12,03**.",
+"A letra E divide 355 por 2,95 sem converter e acha dez vezes mais, 120,34. É a mesma conta da sonda: números certos, unidades diferentes."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Números decimais|Números decimais]]."
+],
+[
+"p",
+"**Próxima:** você terminou a base. Siga para [[c:Números inteiros, racionais, irracionais|Números inteiros, racionais e irracionais]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Análise Dimensional|Análise dimensional]], [[c:Razão, escalas e gráficos|escalas]] e [[c:Geometria espacial: volumes e sólidos|volumes]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A perda da sonda em 1999 por mistura de unidades é um fato conhecido, contado aqui de forma resumida. A questão é da prova oficial do ENEM de 2013."
+]
+]
+}
+]
+},
+"Introdução à Geometria Plana": {
+"t": "Tudo começa num giro",
+"min": 27,
+"partes": [
+{
+"n": "Ângulo é giro",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um relógio com os ponteiros abertos em ângulo reto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"340\" cy=\"150\" r=\"112\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"150\" r=\"100\" fill=\"#14295F\" ></circle><line x1=\"340\" y1=\"150\" x2=\"340\" y2=\"72\" stroke=\"#E9DFC4\" stroke-width=\"9\"></line><line x1=\"340\" y1=\"150\" x2=\"418\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"9\"></line><path d=\"M340 118 A32 32 0 0 1 372 150\" fill=\"none\" stroke=\"#E8804A\" stroke-width=\"6\"></path><circle cx=\"340\" cy=\"150\" r=\"9\" fill=\"#E9DFC4\" ></circle><text x=\"395\" y=\"112\" fill=\"#E8804A\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">90°</text></svg>",
+"Três horas",
+"Do 12 ao 3, o ponteiro girou um quarto de volta."
+],
+[
+"p",
+"Fique em pé, abra o braço para a frente e gire o corpo até voltar ao mesmo lugar. Você fez **360 graus**. Metade disso, e está de costas: **180°**. Metade da metade, e o braço aponta para o lado: **90°**, o ângulo **reto**, o canto da folha de papel."
+],
+[
+"p",
+"Ângulo mede **giro**, não tamanho. Uma pizza grande e uma pequena cortadas em 8 têm fatias de tamanhos diferentes, mas a abertura da ponta é a mesma: 360 ÷ 8 = **45°**."
+],
+[
+"cartoes",
+[
+[
+"Agudo",
+"Menor que 90°. A ponta fechada.",
+"#14295F"
+],
+[
+"Reto",
+"Exatamente 90°. O canto da parede.",
+"#1F4A3A"
+],
+[
+"Obtuso",
+"Entre 90° e 180°. A cadeira reclinada.",
+"#5A4312"
+],
+[
+"Raso",
+"180°. Uma linha reta.",
+"#33302C"
+]
+]
+],
+[
+"chave",
+"Aumentar o desenho não muda o ângulo. Só girar muda."
+],
+[
+"pausa",
+"Que ângulo os ponteiros de um relógio formam às 4 horas em ponto?",
+"O mostrador tem 12 espaços: 360 ÷ 12 = 30° cada um. Do 12 ao 4 são quatro espaços: **120°**."
+]
+]
+},
+{
+"n": "Pares que se completam",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas retas que se cruzam formando quatro ângulos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"120\" y1=\"240\" x2=\"560\" y2=\"60\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><line x1=\"120\" y1=\"60\" x2=\"560\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><circle cx=\"340\" cy=\"150\" r=\"8\" fill=\"#E3B95B\" ></circle><text x=\"340\" y=\"110\" fill=\"#E3B95B\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">136°</text><text x=\"340\" y=\"212\" fill=\"#E3B95B\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">136°</text><text x=\"230\" y=\"160\" fill=\"#8FC0DE\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">44°</text><text x=\"450\" y=\"160\" fill=\"#8FC0DE\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">44°</text></svg>",
+"Um dá os outros três",
+"Duas retas se cruzam. Sabendo um ângulo, você sabe todos."
+],
+[
+"p",
+"Dois ângulos que juntos fazem 90° são **complementares**. Os que juntos fazem 180° são **suplementares**. Truque de memória: **c** de canto, **s** de semicírculo."
+],
+[
+"p",
+"Quando duas retas se cruzam, os ângulos de frente um para o outro são **iguais**: são os **opostos pelo vértice**. Os vizinhos somam 180°, porque juntos formam uma reta. Se um mede 44°, o oposto mede 44°, e os outros dois medem 180 − 44 = 136°."
+],
+[
+"chave",
+"De frente, iguais. Vizinhos na mesma reta, somam 180°."
+],
+[
+"h",
+"Montando a conta"
+],
+[
+"p",
+"Dois ângulos vizinhos sobre uma reta medem x e o triplo de x. Quanto vale cada um? x + 3x = 180, então 4x = 180 e x = **45°**. O outro é **135°**. Repare: a geometria dá a frase, e a equação faz o resto."
+],
+[
+"pausa",
+"Um ângulo é 20° maior que o seu complementar. Quanto medem os dois?",
+"x + (x + 20) = 90, logo 2x = 70 e x = 35. São **35° e 55°**. Somam 90. Certo."
+]
+]
+},
+{
+"n": "Paralelas cortadas",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas ruas paralelas cortadas por uma avenida inclinada\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"60\" y1=\"95\" x2=\"620\" y2=\"95\" stroke=\"#E9DFC4\" stroke-width=\"16\"></line><line x1=\"60\" y1=\"215\" x2=\"620\" y2=\"215\" stroke=\"#E9DFC4\" stroke-width=\"16\"></line><line x1=\"200\" y1=\"280\" x2=\"470\" y2=\"20\" stroke=\"#E3B95B\" stroke-width=\"14\"></line><text x=\"472\" y=\"82\" fill=\"#F4D9A0\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">62°</text><text x=\"346\" y=\"202\" fill=\"#F4D9A0\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">62°</text><text x=\"310\" y=\"130\" fill=\"#8FC0DE\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">118°</text><text x=\"185\" y=\"250\" fill=\"#8FC0DE\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">118°</text></svg>",
+"Uma avenida, duas ruas",
+"A avenida cruza as duas ruas com a mesma inclinação."
+],
+[
+"p",
+"Duas ruas paralelas e uma avenida que corta as duas. Como as ruas têm a mesma direção, a avenida entorta **igual** em cada cruzamento. São oito ângulos, mas só **dois valores**: um agudo e um obtuso, que somam 180°."
+],
+[
+"lista",
+[
+"**Correspondentes** (mesma posição em cada cruzamento): iguais.",
+"**Alternos internos** (entre as ruas, em lados opostos da avenida; formam um Z): iguais.",
+"**Colaterais internos** (entre as ruas, do mesmo lado): somam 180°."
+]
+],
+[
+"p",
+"Não decore os nomes antes da ideia. Olhe os dois ângulos: parecem do mesmo tamanho? São iguais. Um é agudo e o outro é obtuso? Somam 180°."
+],
+[
+"chave",
+"Em paralelas cortadas por uma reta, só existem dois valores, e eles somam 180°."
+],
+[
+"pausa",
+"Dois ângulos colaterais internos medem 2x + 10 e 3x − 5. Quanto vale x?",
+"Somam 180: 5x + 5 = 180, logo 5x = 175 e **x = 35**. Os ângulos são 80° e 100°."
+]
+]
+},
+{
+"n": "Polígonos por dentro",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um hexágono dividido em quatro triângulos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M340 40 L435 95 V205 L340 260 L245 205 V95 Z\" fill=\"#A3524E\" ></path><line x1=\"340\" y1=\"40\" x2=\"435\" y2=\"205\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"340\" y1=\"40\" x2=\"340\" y2=\"260\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"340\" y1=\"40\" x2=\"245\" y2=\"205\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><circle cx=\"340\" cy=\"40\" r=\"8\" fill=\"#E3B95B\" ></circle><text x=\"560\" y=\"140\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">6 lados</text><text x=\"560\" y=\"180\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">4 triângulos</text></svg>",
+"Corte em triângulos",
+"De um canto só, puxe linhas até os outros."
+],
+[
+"p",
+"Rasgue as três pontas de um triângulo de papel e junte: elas formam uma reta. Os ângulos de dentro somam **180°**, em qualquer triângulo."
+],
+[
+"p",
+"E num hexágono? Escolha um canto e ligue aos outros: aparecem 4 triângulos. 4 × 180 = **720°**. O número de triângulos é sempre dois a menos que o de lados. Daí a fórmula: **S = (n − 2) × 180**."
+],
+[
+"p",
+"Se o polígono é **regular**, com lados e ângulos iguais, divida: no hexágono, 720 ÷ 6 = **120°** em cada canto."
+],
+[
+"h",
+"O atalho de fora"
+],
+[
+"p",
+"Ande em volta de um polígono. Em cada canto você vira um pouco, e no fim deu **uma volta**: os ângulos de fora somam sempre **360°**. No octógono regular, 360 ÷ 8 = 45° por fora. Por dentro, 180 − 45 = **135°**."
+],
+[
+"h",
+"Por que piso é quadrado e favo é hexágono"
+],
+[
+"p",
+"Para cobrir o chão sem deixar buraco, os cantos que se encontram num ponto precisam somar 360°. Quadrado: 4 × 90. Hexágono: 3 × 120. Triângulo: 6 × 60. Com octógono, 135 + 135 = 270 e faltam 90: por isso, entre octógonos, entra um **quadradinho**. O ENEM de 2020 cobrou isso."
+],
+[
+"chave",
+"Dentro: (n − 2) × 180. Fora: sempre 360."
+],
+[
+"pausa",
+"Cada ângulo interno de um polígono regular mede 144°. Quantos lados ele tem?",
+"Por fora, 180 − 144 = 36°. E 360 ÷ 36 = **10 lados**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Qual é o complementar de 27°? E o suplementar?",
+"Dois ângulos opostos pelo vértice medem 3x e x + 40. Quanto vale x?",
+"Um ângulo mede o dobro do suplementar dele. Quanto mede?",
+"Soma dos ângulos internos de um pentágono, e cada ângulo do pentágono regular.",
+"Que ângulo os ponteiros formam às 9 horas?",
+"Entre dois pentágonos regulares e um terceiro, encostados num ponto, sobra quanto?",
+"Um robô anda 1 m, vira 24° e repete, até voltar ao ponto de partida. Quantos metros andou?"
+]
+],
+[
+"pausa",
+"Faça as sete no caderno, com um desenho em cada uma.",
+"1) 63° e 153°. 2) 2x = 40, x = 20. 3) x + x/2 = 180, x = 120°. 4) 540° e 108°. 5) 90°. 6) 360 − 3 × 108 = 36°. 7) 360 ÷ 24 = 15 lados, 15 metros."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Rosa dos ventos com oito sentidos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"340\" cy=\"150\" r=\"103\" fill=\"#24324F\" ></circle><line x1=\"340\" y1=\"150\" x2=\"435\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"465\" y=\"159\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">L</text><line x1=\"340\" y1=\"150\" x2=\"407\" y2=\"83\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><text x=\"428\" y=\"71\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">NE</text><line x1=\"340\" y1=\"150\" x2=\"340\" y2=\"55\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"340\" y=\"34\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">N</text><line x1=\"340\" y1=\"150\" x2=\"273\" y2=\"83\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><text x=\"252\" y=\"71\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">NO</text><line x1=\"340\" y1=\"150\" x2=\"245\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"215\" y=\"159\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">O</text><line x1=\"340\" y1=\"150\" x2=\"273\" y2=\"217\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><text x=\"252\" y=\"247\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">SO</text><line x1=\"340\" y1=\"150\" x2=\"340\" y2=\"245\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"340\" y=\"284\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">S</text><line x1=\"340\" y1=\"150\" x2=\"407\" y2=\"217\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><text x=\"428\" y=\"247\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">SE</text><circle cx=\"340\" cy=\"150\" r=\"8\" fill=\"#E3B95B\" ></circle></svg>",
+"Oito sentidos, 45° entre vizinhos",
+"NO é noroeste. O é oeste."
+],
+[
+"p",
+"Uma câmera aponta para **Oeste**. Ela gira três vezes: 135° no sentido **anti-horário**, 60° no **horário** e 45° no **anti-horário**. Depois precisa ir para o **Noroeste (NO)**, girando o mínimo possível. Antes de ler as alternativas, ponha o dedo na rosa dos ventos e gire junto."
+],
+[
+"p",
+"ENEM 2018. Qual mudança de sentido o controlador deve efetuar para reposicionar a câmera?"
+],
+[
+"questao",
+[
+[
+"A",
+"75° no sentido horário."
+],
+[
+"B",
+"105° no sentido anti-horário."
+],
+[
+"C",
+"120° no sentido anti-horário."
+],
+[
+"D",
+"135° no sentido anti-horário."
+],
+[
+"E",
+"165° no sentido horário."
+]
+],
+"E",
+[
+"Letra E. Some os giros: 135 − 60 + 45 = **120° anti-horário** a partir de Oeste.",
+"Do Oeste, no anti-horário, vêm Sudoeste (45°), Sul (90°) e Sudeste (135°). A câmera está em 120°, entre Sul e Sudeste. Para voltar pelo caminho de vinda, no **horário**, são 120° até o Oeste e mais 45° até o Noroeste: **165°**. Pelo outro lado seriam 360 − 165 = 195°, que é mais.",
+"Quem escolhe a A soma 120 − 45 = 75: andou para o lado errado do Oeste."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Equações do 1º grau e manipulação algébrica|Equações do 1º grau]], para achar o x."
+],
+[
+"p",
+"**Próxima:** [[c:Triângulos|Triângulos]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Trigonometria básica|Trigonometria]] e em [[c:Óptica (espelhos, lentes)|Óptica]], onde a luz bate e volta com o mesmo ângulo."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A questão é da prova oficial do ENEM de 2018, e a situação da câmera foi resumida por nós. A referência aos azulejos é da questão 171 de 2020."
+]
+]
+}
+]
+},
+"Triângulos": {
+"t": "A forma que não entorta",
+"min": 28,
+"partes": [
+{
+"n": "Por que o telhado é de triângulo",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma casa com telhado em triângulos ao lado de um quadrado torto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M80 150 L220 50 L360 150 Z\" fill=\"#A3524E\" ></path><line x1=\"150\" y1=\"100\" x2=\"220\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"290\" y1=\"100\" x2=\"220\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"220\" y1=\"50\" x2=\"220\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><rect x=\"100\" y=\"150\" width=\"240\" height=\"100\" fill=\"#2E6B54\" ></rect><path d=\"M440 230 L480 80 L620 80 L580 230 Z\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"9\"></path><text x=\"530\" y=\"275\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">o quadrado cede</text></svg>",
+"Quatro palitos e três palitos",
+"Um quadrado de palitos entorta com o dedo. Um triângulo, não."
+],
+[
+"p",
+"Prenda quatro palitos em quadrado, com um alfinete em cada canto, e empurre: ele vira um losango. Faça o mesmo com três palitos. Nada se mexe. Com três lados dados, só existe **um** triângulo possível. Por isso ele está no telhado, na ponte, na torre e no quadro da bicicleta."
+],
+[
+"cartoes",
+[
+[
+"Equilátero",
+"Três lados iguais. Três ângulos de 60°.",
+"#14295F"
+],
+[
+"Isósceles",
+"Dois lados iguais. Os ângulos da base são iguais.",
+"#1F4A3A"
+],
+[
+"Escaleno",
+"Três lados diferentes.",
+"#5A4312"
+],
+[
+"Retângulo",
+"Tem um ângulo de 90°. É o mais usado de todos.",
+"#5E1A20"
+]
+]
+],
+[
+"h",
+"Nem todo trio fecha"
+],
+[
+"p",
+"Tente com palitos de 3, 4 e 9 cm. Os dois menores, juntos, dão 7 e não alcançam as pontas do 9. A regra: **cada lado é menor que a soma dos outros dois**. Basta testar o maior."
+],
+[
+"chave",
+"Os três ângulos de dentro somam 180°. O maior lado fica de frente para o maior ângulo."
+],
+[
+"pausa",
+"Num triângulo isósceles, o ângulo do topo mede 40°. Quanto medem os da base?",
+"Sobram 180 − 40 = 140 para dois ângulos iguais: **70°** cada um."
+]
+]
+},
+{
+"n": "Pitágoras",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um triângulo 3, 4, 5 com um quadrado em cada lado\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M280 200 H400 V110 Z\" fill=\"#8FA9E0\" ></path><rect x=\"280\" y=\"200\" width=\"120\" height=\"85\" fill=\"#24407F\" ></rect><rect x=\"400\" y=\"110\" width=\"90\" height=\"90\" fill=\"#24407F\" ></rect><path d=\"M280 200 L400 110 L346 38 L226 128 Z\" fill=\"#E3B95B\" ></path><text x=\"340\" y=\"250\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">16</text><text x=\"445\" y=\"166\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">9</text><text x=\"313\" y=\"132\" fill=\"#14295F\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">25</text></svg>",
+"9 + 16 = 25",
+"Os dois quadrados pequenos cabem, exatos, no grande."
+],
+[
+"p",
+"No triângulo com um ângulo reto, os lados que formam o canto são os **catetos**. O maior, de frente para o canto, é a **hipotenusa**. Faça um quadrado em cada lado. As áreas dos dois menores somam a do maior. É o Teorema de Pitágoras: **a² = b² + c²**, com a hipotenusa sozinha de um lado."
+],
+[
+"p",
+"Com catetos 3 e 4: 9 + 16 = 25, e a raiz de 25 é **5**. Pedreiros usam isso para conferir se a parede está no esquadro: marcam 3 m num lado, 4 m no outro, e a diagonal tem que dar 5 m."
+],
+[
+"h",
+"Dois usos"
+],
+[
+"fluxo",
+[
+"Falta a hipotenusa: some os quadrados e tire a raiz",
+"Falta um cateto: do maior quadrado, tire o outro; depois a raiz"
+]
+],
+[
+"p",
+"Uma escada de 5 m está com o pé a 3 m da parede. Até que altura chega? A escada é a hipotenusa: 25 − 9 = 16, e a raiz é **4 m**. Quem soma 25 + 9 põe a parede mais comprida que a escada. O bom senso pega o erro."
+],
+[
+"p",
+"Vale conhecer os trios que caem sempre: **3, 4, 5** · **5, 12, 13** · **8, 15, 17**. E os múltiplos: 6, 8, 10; 9, 12, 15; 30, 40, 50."
+],
+[
+"chave",
+"A hipotenusa é sempre o maior lado, e só existe com ângulo reto."
+],
+[
+"pausa",
+"Uma tela de TV tem 80 cm de largura e 60 cm de altura. Quanto mede a diagonal?",
+"É o trio 3, 4, 5 vezes 20: **100 cm**. Pela conta: 6 400 + 3 600 = 10 000, raiz 100."
+]
+]
+},
+{
+"n": "Raiz que não sai exata",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um quadrado com a diagonal traçada e um triângulo com a altura traçada\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"60\" width=\"180\" height=\"180\" fill=\"#8A6A2A\" ></rect><line x1=\"90\" y1=\"240\" x2=\"270\" y2=\"60\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><text x=\"212\" y=\"190\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">L√2</text><path d=\"M400 240 H600 L500 67 Z\" fill=\"#8A6A2A\" ></path><line x1=\"500\" y1=\"67\" x2=\"500\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><text x=\"548\" y=\"200\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">h</text></svg>",
+"Duas medidas famosas",
+"A diagonal do quadrado e a altura do triângulo equilátero."
+],
+[
+"p",
+"Nem sempre dá número inteiro. No quadrado de lado L, a diagonal é a hipotenusa: d² = L² + L² = 2L², logo **d = L√2**, cerca de 1,4 vezes o lado."
+],
+[
+"p",
+"No triângulo equilátero, a altura corta a base ao meio e forma um triângulo retângulo: hipotenusa L e cateto L/2. Então h² = L² − L²/4 = 3L²/4, e **h = L√3 ÷ 2**, cerca de 0,87 do lado."
+],
+[
+"h",
+"Tirar da raiz"
+],
+[
+"p",
+"As alternativas vêm em forma de raiz. Procure dentro do número um quadrado perfeito: √180 = √(36 × 5) = **6√5**. E √72 = √(36 × 2) = **6√2**. A prova costuma dar a aproximação, como √3 = 1,7. Só use a que ela der."
+],
+[
+"chave",
+"Fatore, tire os pares. Cada par sai da raiz como um número só."
+],
+[
+"pausa",
+"Simplifique √50 e √48.",
+"√(25 × 2) = **5√2**. √(16 × 3) = **4√3**."
+]
+]
+},
+{
+"n": "Semelhança: medir sem tocar",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um poste e uma pessoa com as sombras no chão\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"240\" width=\"680\" height=\"60\" fill=\"#33302C\" ></rect><rect x=\"180\" y=\"60\" width=\"12\" height=\"180\" fill=\"#E9DFC4\" ></rect><path d=\"M186 60 L440 240 H186 Z\" fill=\"#A3524E\" opacity=\".55\"></path><rect x=\"500\" y=\"168\" width=\"10\" height=\"72\" fill=\"#E9DFC4\" ></rect><circle cx=\"505\" cy=\"158\" r=\"12\" fill=\"#E9DFC4\" ></circle><path d=\"M505 168 L606 240 H505 Z\" fill=\"#C9736E\" opacity=\".7\"></path><text x=\"312\" y=\"272\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">sombra 6 m</text><text x=\"556\" y=\"272\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">1,5 m</text><text x=\"545\" y=\"155\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">1,7 m</text></svg>",
+"Quanto mede o poste?",
+"Ninguém subiu nele. Bastou medir duas sombras."
+],
+[
+"p",
+"Na mesma hora do dia, o Sol bate com a mesma inclinação em tudo. O triângulo do poste e o da pessoa têm os mesmos ângulos: são **semelhantes**, um é ampliação do outro. Então os lados são proporcionais."
+],
+[
+"fluxo",
+[
+"altura do poste ÷ sombra dele = altura da pessoa ÷ sombra dela",
+"h ÷ 6 = 1,7 ÷ 1,5",
+"h = 6 × 1,7 ÷ 1,5 = 6,8 m"
+]
+],
+[
+"p",
+"Outro caminho, sem fração: a sombra do poste é 6 ÷ 1,5 = **4 vezes** a da pessoa. Logo, o poste também é 4 vezes maior: 4 × 1,7 = **6,8 m**. Achar \"quantas vezes\" costuma ser mais rápido."
+],
+[
+"h",
+"Quando dois triângulos são semelhantes?"
+],
+[
+"p",
+"Basta que **dois ângulos** sejam iguais: o terceiro será também, porque a soma é 180°. Na prova, procure ângulo reto nos dois, um canto que eles dividem ou linhas paralelas. Ao montar a proporção, compare lado de frente para o **mesmo** ângulo. Se os lados dobram, a área fica **quatro** vezes maior."
+],
+[
+"chave",
+"Mesmos ângulos, lados proporcionais."
+],
+[
+"pausa",
+"Um prédio faz sombra de 20 m quando uma vara de 2 m faz sombra de 2,5 m. Qual é a altura dele?",
+"20 ÷ 2,5 = 8 vezes. 8 × 2 = **16 m**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Dois ângulos medem 35° e 65°. Quanto mede o terceiro?",
+"Dá para formar triângulo com lados 5, 6 e 12?",
+"Catetos 6 e 8. Quanto mede a hipotenusa?",
+"Hipotenusa 13 e um cateto 5. Quanto mede o outro?",
+"Um terreno retangular tem 60 m por 80 m. Quanto se economiza cruzando pela diagonal, em vez de andar pelos dois lados?",
+"Simplifique √45.",
+"Uma pessoa de 1,6 m está a 4 m de um poste com uma lâmpada no alto. A sombra dela mede 2 m. Qual é a altura do poste?"
+]
+],
+[
+"pausa",
+"Faça as sete, com desenho.",
+"1) 80°. 2) Não: 5 + 6 = 11, menor que 12. 3) 10. 4) 12. 5) Diagonal 100 m; pelos lados, 140 m; economiza 40 m. 6) 3√5. 7) O triângulo grande tem base 4 + 2 = 6 m, três vezes a sombra: 3 × 1,6 = 4,8 m."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Folha de papel com um canto dobrado para dentro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M130 70 H470 V250 H270 Z\" fill=\"#E9DFC4\" ></path><path d=\"M130 70 L305 145 L270 250 Z\" fill=\"#C9736E\" ></path><text x=\"300\" y=\"58\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">18 cm</text><text x=\"520\" y=\"168\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">12 cm</text><text x=\"370\" y=\"284\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">12 cm</text><text x=\"112\" y=\"72\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">A</text><text x=\"250\" y=\"275\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">E</text><text x=\"325\" y=\"140\" fill=\"#5E1A20\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">D</text><text x=\"490\" y=\"72\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">B</text><text x=\"490\" y=\"268\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">C</text></svg>",
+"A primeira dobra do cisne",
+"O canto D foi dobrado para dentro da folha."
+],
+[
+"p",
+"Uma folha de 18 cm por 12 cm tem o canto D dobrado para dentro, formando a dobra **AE**. Depois da dobra, o pedaço de E até o canto C mede 12 cm. Dobrar não estica papel: o lado que media 12 cm antes, de A até D, continua com 12 cm, e o ângulo em D continua reto."
+],
+[
+"p",
+"ENEM 2019. Após essa primeira dobradura, a medida do segmento AE é"
+],
+[
+"questao",
+[
+[
+"A",
+"2√22 ​cm"
+],
+[
+"B",
+"6√3 ​cm"
+],
+[
+"C",
+"12cm."
+],
+[
+"D",
+"6√​5​​ cm"
+],
+[
+"E",
+"12√​2 ​cm"
+]
+],
+"D",
+[
+"Letra D. O lado de baixo tinha 18 cm; de E até C são 12, então de D até E são 18 − 12 = **6 cm**. O outro cateto, AD, é a altura da folha: **12 cm**.",
+"AE é a hipotenusa: 12² + 6² = 144 + 36 = 180. E √180 = √(36 × 5) = **6√5 cm**, cerca de 13,4. A letra C, 12 cm, não serve: a hipotenusa precisa ser maior que cada cateto."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Introdução à Geometria Plana|Introdução à Geometria Plana]] e [[c:Potenciação, radiciação e propriedades|raízes]]."
+],
+[
+"p",
+"**Próxima:** [[c:Teorema de Tales|Teorema de Tales]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Trigonometria básica|Trigonometria]] e em Física, para somar forças em ângulo reto."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A questão é da prova oficial do ENEM de 2019; o desenho da dobra foi refeito por nós a partir do original."
+]
+]
+}
+]
+},
+"Teorema de Tales": {
+"t": "As paralelas repartem igual",
+"min": 24,
+"partes": [
+{
+"n": "Três ruas e duas avenidas",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três ruas paralelas cortadas por duas avenidas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"60\" y1=\"60\" x2=\"620\" y2=\"60\" stroke=\"#E9DFC4\" stroke-width=\"12\"></line><line x1=\"60\" y1=\"130\" x2=\"620\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"12\"></line><line x1=\"60\" y1=\"250\" x2=\"620\" y2=\"250\" stroke=\"#E9DFC4\" stroke-width=\"12\"></line><line x1=\"190\" y1=\"20\" x2=\"190\" y2=\"285\" stroke=\"#E3B95B\" stroke-width=\"10\"></line><line x1=\"330\" y1=\"20\" x2=\"520\" y2=\"285\" stroke=\"#8FC0DE\" stroke-width=\"10\"></line><text x=\"160\" y=\"104\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><text x=\"160\" y=\"200\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text><text x=\"420\" y=\"104\" fill=\"#8FC0DE\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"480\" y=\"204\" fill=\"#8FC0DE\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text></svg>",
+"O quarteirão que ninguém mediu",
+"Numa avenida, 3 e 6. Na outra, 2 e…"
+],
+[
+"p",
+"Três ruas paralelas. Duas avenidas cortam as três. Numa avenida, os quarteirões medem 3 e 6 (em centenas de metros). Na outra, o primeiro mede 2. Quanto mede o segundo?"
+],
+[
+"p",
+"Olhe a avenida que você conhece: o segundo quarteirão é o **dobro** do primeiro. As ruas são as mesmas. A outra avenida só está menos inclinada, mas precisa atravessar as mesmas faixas. Então o segundo também é o dobro: **4**."
+],
+[
+"chave",
+"Retas paralelas repartem todas as transversais na mesma proporção."
+],
+[
+"p",
+"Esse é o **Teorema de Tales**. O nome vem de Tales de Mileto, da Grécia antiga. Conta a tradição que ele mediu a altura de uma pirâmide pela sombra. As medidas mudam de uma avenida para a outra. A **razão** entre os pedaços, não."
+],
+[
+"pausa",
+"Se o primeiro quarteirão da segunda avenida medisse 2,5, quanto mediria o segundo?",
+"O dobro: **5**. A razão continua 3 para 6."
+]
+]
+},
+{
+"n": "Montar a proporção",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma fração igual a outra fração com setas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"210\" y=\"110\" fill=\"#E9DFC4\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><line x1=\"170\" y1=\"130\" x2=\"250\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><text x=\"210\" y=\"195\" fill=\"#E9DFC4\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text><text x=\"340\" y=\"150\" fill=\"#E3B95B\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">=</text><text x=\"470\" y=\"110\" fill=\"#E9DFC4\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><line x1=\"430\" y1=\"130\" x2=\"510\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><text x=\"470\" y=\"195\" fill=\"#E3B95B\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text><text x=\"210\" y=\"260\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">avenida 1</text><text x=\"470\" y=\"260\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">avenida 2</text></svg>",
+"De cima sobre de baixo",
+"Nas duas avenidas, na mesma ordem."
+],
+[
+"p",
+"Escreva sempre do mesmo jeito: **pedaço de cima ÷ pedaço de baixo**, nas duas avenidas."
+],
+[
+"fluxo",
+[
+"3 ÷ 6 = 2 ÷ x",
+"multiplique em cruz: 3x = 6 × 2",
+"3x = 12",
+"x = 4"
+]
+],
+[
+"p",
+"Também funciona comparar avenida com avenida: 3 está para 2 assim como 6 está para x. O resultado é o mesmo. O que não pode é misturar: se num lado você pôs o de cima em cima, no outro também tem que pôr."
+],
+[
+"h",
+"Com o total"
+],
+[
+"p",
+"Às vezes a prova dá o **comprimento inteiro**. Uma avenida tem 9 no total, repartida em 3 e 6. A outra tem 12 no total. Quanto mede cada pedaço? O primeiro é 3 de 9, um terço. Um terço de 12 é **4**, e o resto é **8**. Pedaço sobre total também é proporção."
+],
+[
+"chave",
+"Escolha uma ordem e repita a mesma ordem do outro lado."
+],
+[
+"pausa",
+"Três paralelas cortam uma reta em pedaços de 5 e 8, e outra em pedaços de 7,5 e y. Quanto vale y?",
+"5 ÷ 8 = 7,5 ÷ y, logo 5y = 60 e **y = 12**. Confira: 7,5 é uma vez e meia 5, e 12 é uma vez e meia 8."
+]
+]
+},
+{
+"n": "Tales dentro do triângulo",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um triângulo cortado por uma reta paralela à base\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M340 30 L140 260 H540 Z\" fill=\"#A3524E\" ></path><path d=\"M340 30 L253 130 H427 Z\" fill=\"#C9736E\" ></path><line x1=\"220\" y1=\"130\" x2=\"460\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"110\" y1=\"260\" x2=\"570\" y2=\"260\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><text x=\"270\" y=\"84\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">4</text><text x=\"174\" y=\"200\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text><text x=\"412\" y=\"84\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"516\" y=\"200\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text></svg>",
+"Um corte paralelo à base",
+"O triângulo de cima é uma miniatura do inteiro."
+],
+[
+"p",
+"Trace uma reta paralela à base de um triângulo. Os dois lados são as avenidas, e as ruas são a base e o corte. Vale Tales: 4 ÷ 6 = 5 ÷ x, então 4x = 30 e x = **7,5**."
+],
+[
+"h",
+"A pegadinha da base"
+],
+[
+"p",
+"E se perguntarem o tamanho do corte, sabendo que a base mede 20? Aqui **não** use 4 sobre 6. A base e o corte não são pedaços das avenidas: são os lados do triângulo pequeno e do **grande**. Compare triângulo com triângulo: o pequeno tem lado 4, e o grande, 4 + 6 = **10**. Então corte ÷ 20 = 4 ÷ 10, e o corte mede **8**."
+],
+[
+"cartoes",
+[
+[
+"Pedaço com pedaço",
+"Tales. Só para segmentos que estão **nas transversais**.",
+"#14295F"
+],
+[
+"Corte com base",
+"Semelhança. Use o lado **inteiro**: do topo até o corte e do topo até a base.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Para as linhas paralelas, use o triângulo inteiro, não o pedaço que sobrou."
+],
+[
+"pausa",
+"Num triângulo de 12 m de altura e base de 9 m, corta-se uma faixa paralela à base a 4 m do topo. Qual é a largura do corte?",
+"4 ÷ 12 = um terço. Um terço de 9 é **3 m**."
+]
+]
+},
+{
+"n": "Onde isso aparece",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma rampa com dois postes verticais de alturas diferentes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M80 250 H600 V70 Z\" fill=\"#8A6A2A\" ></path><line x1=\"300\" y1=\"250\" x2=\"300\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"8\"></line><line x1=\"600\" y1=\"250\" x2=\"600\" y2=\"70\" stroke=\"#E9DFC4\" stroke-width=\"8\"></line><text x=\"180\" y=\"190\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">3,3 m</text><text x=\"436\" y=\"104\" fill=\"#E3B95B\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text><text x=\"342\" y=\"226\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">1,1 m</text><text x=\"642\" y=\"170\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">2,6 m</text></svg>",
+"Rampa também é avenida",
+"As alturas são verticais, e verticais são paralelas entre si."
+],
+[
+"p",
+"A prova quase nunca desenha \"três retas paralelas\". Ela esconde. Procure linhas que **só podem ser** paralelas:"
+],
+[
+"lista",
+[
+"Postes, paredes, árvores e alturas: todos verticais.",
+"Degraus de uma escada e prateleiras de uma estante.",
+"Faixas de um terreno com divisas paralelas à rua.",
+"Linhas de um caderno. Aliás, é assim que se divide uma régua torta em partes iguais."
+]
+],
+[
+"p",
+"Exemplo da aula: dois terrenos vizinhos vão da rua da frente até a rua dos fundos, com todas as divisas em ângulo reto com a rua da frente. Se na frente eles medem 12 m e 18 m, e a rua dos fundos, inclinada, tem 35 m no total, quanto cabe a cada um nos fundos? As divisas são as paralelas. Na frente, a proporção é 12 para 18, ou 2 para 3: cinco partes. 35 ÷ 5 = 7. São **14 m e 21 m**."
+],
+[
+"p",
+"Repare no método: reduzir a razão (12 : 18 = 2 : 3), somar as partes e dividir o total. É a mesma conta de repartir lucro entre sócios."
+],
+[
+"chave",
+"Achou verticais ou divisas paralelas? Tem Tales ali."
+],
+[
+"pausa",
+"Quatro divisas paralelas cortam a frente em 10, 15 e 20 m. Os fundos têm 54 m. Quanto mede cada fundo?",
+"2 : 3 : 4 são 9 partes, e 54 ÷ 9 = 6. Então **12, 18 e 24 m**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Pedaços 4 e 10 numa transversal; na outra, 6 e x. Quanto vale x?",
+"Pedaços 3 e x; na outra, 9 e 12.",
+"Uma transversal inteira mede 20, com o primeiro pedaço 8. A outra mede 30. Qual é o primeiro pedaço dela?",
+"Num triângulo, o corte paralelo à base divide um lado em 6 e 3 e o outro em 8 e y.",
+"No mesmo triângulo, a base mede 15. Quanto mede o corte?",
+"Três terrenos têm frentes de 8, 12 e 20 m, com divisas paralelas. Os fundos somam 60 m.",
+"Pedaços x e x + 3 numa transversal; na outra, 4 e 6. Ache x."
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 15. 2) 4. 3) 12. 4) 4. 5) 6 de 9 são dois terços: 10. 6) 2 : 3 : 5, dez partes de 6: 12, 18 e 30 m. 7) 6x = 4x + 12, x = 6; os pedaços são 6 e 9."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"A rampa de um hospital tem **2,2 m** de altura na parte mais alta. Um paciente andou **3,2 m** sobre ela e está a **0,8 m** do chão. A altura em que ele está e a altura final são duas verticais, portanto paralelas. A rampa é a transversal. Atenção ao que se pede: quanto **ainda falta** andar."
+],
+[
+"p",
+"ENEM 2009. A distância em metros que o paciente ainda deve caminhar para atingir o ponto mais alto da rampa é"
+],
+[
+"questao",
+[
+[
+"A",
+"1,16 metros."
+],
+[
+"B",
+"3,0 metros."
+],
+[
+"C",
+"5,4 metros."
+],
+[
+"D",
+"5,6 metros."
+],
+[
+"E",
+"7,04 metros."
+]
+],
+"D",
+[
+"Letra D. Subiu 0,8 andando 3,2: são **4 m de rampa para cada metro de altura**. Faltam subir 2,2 − 0,8 = 1,4 m. Então 1,4 × 4 = **5,6 m**.",
+"Por Tales: 0,8 ÷ 1,4 = 3,2 ÷ x, e x = 5,6. Quem calcula a rampa inteira acha 2,2 × 4 = 8,8 m e precisa lembrar de tirar os 3,2 já andados."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Triângulos|Triângulos]] e [[c:Razão, proporção e regra de três|Razão, proporção e regra de três]]."
+],
+[
+"p",
+"**Próxima:** [[c:Geometria plana: áreas e perímetros|Áreas e perímetros]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Trigonometria básica|Trigonometria]], em que a proporção da rampa ganha nome: tangente e seno."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A história da pirâmide é tradição contada desde a Antiguidade, e por isso está dita como tradição. A questão é da prova oficial do ENEM de 2009."
+]
+]
+}
+]
+},
+"Geometria plana: áreas e perímetros": {
+"t": "A tinta e a cerca",
+"min": 29,
+"partes": [
+{
+"n": "Duas perguntas diferentes",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um terreno cercado e com grama por dentro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"150\" y=\"60\" width=\"380\" height=\"190\" fill=\"#5AA18B\" ></rect><path d=\"M150 60 H530 V250 H150 Z\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"12\" stroke-dasharray=\"6 14\"></path><text x=\"340\" y=\"165\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">grama = área</text><text x=\"340\" y=\"42\" fill=\"#E3B95B\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">cerca = perímetro</text></svg>",
+"Cercar ou plantar?",
+"A cerca dá a volta. A grama cobre o chão."
+],
+[
+"p",
+"Você tem um terreno de 6 m por 4 m. Para cercar, precisa dar a volta: 6 + 4 + 6 + 4 = **20 metros** de cerca. É o **perímetro**. Para plantar grama, precisa cobrir o chão: 4 fileiras de 6 quadradinhos de 1 m, **24 metros quadrados**. É a **área**."
+],
+[
+"p",
+"As duas não andam juntas. Um terreno de 9 m por 1 m também usa 20 m de cerca, mas só tem 9 m² de chão. Com a mesma cerca, a figura mais \"redonda\" guarda mais: entre os retângulos, o **quadrado** é o que rende mais."
+],
+[
+"cartoes",
+[
+[
+"Perímetro",
+"Moldura, rodapé, cerca, fita em volta, volta na praça. Mede em **metro**.",
+"#5A4312"
+],
+[
+"Área",
+"Tinta, piso, grama, tecido, plantação. Mede em **metro quadrado**.",
+"#1F4A3A"
+]
+]
+],
+[
+"chave",
+"Antes da fórmula, pergunte: é para dar a volta ou para cobrir?"
+],
+[
+"pausa",
+"Uma sala de 5 m por 3 m tem uma porta de 1 m. Quanto de rodapé e quanto de piso?",
+"Rodapé: 16 m de volta, menos 1 da porta: **15 m**. Piso: 5 × 3 = **15 m²**. O número é o mesmo, mas a coisa não é."
+]
+]
+},
+{
+"n": "Todas saem do retângulo",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Paralelogramo, triângulo e trapézio transformados em retângulo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M60 220 L110 90 H250 L200 220 Z\" fill=\"#8FA9E0\" ></path><line x1=\"110\" y1=\"90\" x2=\"110\" y2=\"220\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><path d=\"M280 220 H420 L380 90 Z\" fill=\"#8FC0DE\" ></path><line x1=\"380\" y1=\"90\" x2=\"380\" y2=\"220\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><path d=\"M460 220 H640 L600 90 H510 Z\" fill=\"#C9736E\" ></path><line x1=\"510\" y1=\"90\" x2=\"510\" y2=\"220\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"155\" y=\"262\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">b × h</text><text x=\"350\" y=\"262\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">b × h ÷ 2</text><text x=\"550\" y=\"262\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">(B + b) × h ÷ 2</text></svg>",
+"Recorte e cole",
+"Não são seis fórmulas. É uma, com recortes."
+],
+[
+"p",
+"**Retângulo**: base × altura. **Quadrado**: lado × lado. Agora corte a ponta torta de um **paralelogramo** e cole do outro lado: vira retângulo. Então também é base × altura, e a altura é a **reta em pé**, não o lado inclinado."
+],
+[
+"p",
+"Um **triângulo** é metade de um retângulo ou paralelogramo: base × altura ÷ 2. Dois **trapézios** iguais, um de ponta-cabeça, formam um paralelogramo de base B + b: por isso (B + b) × h ÷ 2. O **losango** ocupa metade do retângulo feito com as diagonais: D × d ÷ 2."
+],
+[
+"h",
+"A altura mora em pé"
+],
+[
+"p",
+"O erro que mais tira ponto é usar o lado inclinado como altura. Num triângulo de lados 5, 5 e 6, a altura sobre o 6 não é 5. Ela corta a base em 3 e 3, e por Pitágoras h² = 25 − 9 = 16: **h = 4**. Área: 6 × 4 ÷ 2 = **12**."
+],
+[
+"chave",
+"Altura faz ângulo reto com a base. Lado inclinado não é altura."
+],
+[
+"pausa",
+"Um trapézio tem bases de 10 m e 6 m e altura de 5 m. Quantos sacos de semente, se cada um cobre 8 m²?",
+"(10 + 6) × 5 ÷ 2 = 40 m². 40 ÷ 8 = **5 sacos**."
+]
+]
+},
+{
+"n": "O círculo",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um círculo cortado em fatias que viram quase um retângulo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"170\" cy=\"150\" r=\"100\" fill=\"#C9736E\" ></circle><line x1=\"170\" y1=\"150\" x2=\"270\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"241\" y2=\"221\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"170\" y2=\"250\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"99\" y2=\"221\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"70\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"99\" y2=\"79\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"170\" y2=\"50\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"170\" y1=\"150\" x2=\"241\" y2=\"79\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><path d=\"M360 210 L377 100 L395 210 Z\" fill=\"#E9DFC4\" ></path><path d=\"M395 100 L412 210 L430 100 Z\" fill=\"#C9736E\" ></path><path d=\"M430 210 L447 100 L465 210 Z\" fill=\"#E9DFC4\" ></path><path d=\"M465 100 L482 210 L500 100 Z\" fill=\"#C9736E\" ></path><path d=\"M500 210 L517 100 L535 210 Z\" fill=\"#E9DFC4\" ></path><path d=\"M535 100 L552 210 L570 100 Z\" fill=\"#C9736E\" ></path><path d=\"M570 210 L587 100 L605 210 Z\" fill=\"#E9DFC4\" ></path><text x=\"490\" y=\"262\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">π × r  por  r</text></svg>",
+"Fatias viram retângulo",
+"Quanto mais finas as fatias, mais reto fica."
+],
+[
+"p",
+"Meça a volta de uma tampa com barbante e divida pelo diâmetro. Dá um pouco mais que 3, em **qualquer** tampa. Esse número é o **π**, cerca de 3,14. Então a volta é π × diâmetro, ou **C = 2πr**."
+],
+[
+"p",
+"Para a área, corte o círculo em fatias finas e encaixe uma para cima e outra para baixo. Forma quase um retângulo: a altura é o raio, e a base é metade da volta, πr. Área: πr × r = **πr²**."
+],
+[
+"lista",
+[
+"Leia se a prova deu **raio** ou **diâmetro**. O raio é a metade.",
+"Use o π que ela mandar: 3, 3,1 ou 3,14.",
+"**Coroa** (o anel entre dois círculos): área grande menos área pequena.",
+"**Setor** (fatia): a parte da volta. Uma fatia de 90° é um quarto do círculo."
+]
+],
+[
+"chave",
+"Volta: 2πr. Área: πr². Quem está ao quadrado é a área, que também se mede em quadrados."
+],
+[
+"pausa",
+"Uma pizza de 40 cm de diâmetro custa o dobro de uma de 20 cm. Qual compensa?",
+"Raios 20 e 10. Áreas: 400π e 100π. A grande tem **quatro vezes** mais pizza pelo dobro do preço. Compensa a grande."
+]
+]
+},
+{
+"n": "Recortar, somar e ampliar",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma figura em L dividida em dois retângulos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M160 50 H330 V150 H520 V250 H160 Z\" fill=\"#8A6A2A\" ></path><path d=\"M160 150 H330\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\" stroke-dasharray=\"12 10\"></path><text x=\"245\" y=\"112\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">1</text><text x=\"340\" y=\"212\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text></svg>",
+"O apartamento em L",
+"Nenhuma fórmula tem o seu formato. Corte."
+],
+[
+"p",
+"Figura estranha se resolve de dois jeitos: **cortar** em pedaços conhecidos e somar, ou completar até um retângulo e **tirar** o que falta. Um quintal de 10 m por 8 m com um canteiro circular de 2 m de raio tem 80 − 3 × 4 = **68 m²** livres, com π = 3."
+],
+[
+"h",
+"Dobrou o lado, quadruplicou a área"
+],
+[
+"p",
+"Uma foto de 10 por 15 cm ampliada para 20 por 30 parece \"duas vezes maior\". A área foi de 150 para 600: **quatro** vezes. Se as medidas são multiplicadas por k, a área é multiplicada por **k²**. Triplicou o lado? Nove vezes a área e nove vezes a tinta."
+],
+[
+"p",
+"Vale para escala de planta: em 1 : 100, cada centímetro vale 1 metro, e cada **centímetro quadrado** vale 1 metro quadrado, que são 10 000 cm²."
+],
+[
+"chave",
+"Comprimento cresce k. Área cresce k²."
+],
+[
+"pausa",
+"Os lados de um terreno diminuíram 10%. Quanto diminuiu a área?",
+"0,9 × 0,9 = 0,81. Sobrou 81%: diminuiu **19%**, e não 20%."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Área e perímetro de um retângulo de 12 m por 5 m.",
+"Área de um triângulo de base 14 e altura 9.",
+"Um losango tem diagonais de 10 e 24 cm. Área e perímetro?",
+"Uma praça circular tem 50 m de raio. Quantos metros em 4 voltas? Use π = 3.",
+"Quantos pisos de 50 cm por 50 cm cobrem uma sala de 6 m por 4 m?",
+"Um hectare tem 10 000 m². Quantos hectares tem uma fazenda de 2 km por 1,5 km?",
+"Um canteiro circular de 3 m de raio ganha em volta um caminho de 1 m de largura. Qual é a área do caminho? Use π = 3."
+]
+],
+[
+"pausa",
+"Faça as sete. Escreva m ou m² em cada resposta.",
+"1) 60 m² e 34 m. 2) 63. 3) 120 cm²; meias diagonais 5 e 12, lado 13, perímetro 52 cm. 4) 300 × 4 = 1 200 m. 5) 24 ÷ 0,25 = 96. 6) 3 000 000 m² = 300 hectares. 7) 3 × (16 − 9) = 21 m²."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Para a Copa de 2014, o campo do Maracanã foi reduzido: media **110 m por 75 m** e passou a **105 m por 68 m**. A pergunta é em quanto a **área** diminuiu. Resista à tentação de multiplicar as diferenças, 5 por 7."
+],
+[
+"p",
+"ENEM 2024. Em quantos metros quadrados a área do campo do Maracanã foi reduzida?"
+],
+[
+"questao",
+[
+[
+"A",
+"24"
+],
+[
+"B",
+"35"
+],
+[
+"C",
+"555"
+],
+[
+"D",
+"1 110"
+],
+[
+"E",
+"1 145"
+]
+],
+"D",
+[
+"Letra D. Antes: 110 × 75 = 8 250 m². Depois: 105 × 68 = 7 140 m². Diferença: **1 110 m²**.",
+"Outro caminho: a faixa tirada do comprimento tem 5 × 75 = 375, e a da largura, 7 × 105 = 735. Soma: 1 110. Quem faz 5 × 7 = 35 contou só o cantinho onde as duas faixas se cruzam."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Teorema de Tales|Teorema de Tales]], [[c:Triângulos|Triângulos]] e [[c:Unidades de medida|Unidades de medida]]."
+],
+[
+"p",
+"**Próxima:** [[c:Geometria espacial: volumes e sólidos|Geometria espacial]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Equação do 2º grau e inequações|Equação do 2º grau]]: a cerca fixa que dá a maior área é uma parábola."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As medidas do Maracanã são as do enunciado da questão, da prova oficial do ENEM de 2024."
+]
+]
+}
+]
+},
+"Trigonometria básica": {
+"t": "Medir o que não se alcança",
+"min": 28,
+"partes": [
+{
+"n": "A inclinação tem número",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três rampas de inclinações diferentes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M60 240 H230 V200 Z\" fill=\"#8FA9E0\" ></path><path d=\"M270 240 H410 V140 Z\" fill=\"#8FC0DE\" ></path><path d=\"M460 240 H560 V67 Z\" fill=\"#E3B95B\" ></path><text x=\"150\" y=\"276\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">13°</text><text x=\"340\" y=\"276\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">35°</text><text x=\"515\" y=\"276\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">60°</text></svg>",
+"Qual é mais íngreme?",
+"O olho responde. A trigonometria põe um número."
+],
+[
+"p",
+"Uma rampa anda 10 m na horizontal e sobe 1 m. Outra anda 20 m e sobe 2 m. São igualmente cansativas: as duas sobem **0,1** para cada metro que andam. O tamanho muda, a **razão** não. E cada ângulo tem a sua razão."
+],
+[
+"p",
+"É só isso. Em todo triângulo retângulo com um ângulo de 30°, grande ou pequeno, a divisão entre dois lados dá sempre o mesmo número. Alguém calculou esses números uma vez, e o mundo usa até hoje."
+],
+[
+"chave",
+"Trigonometria é uma tabela que troca ângulo por razão entre lados."
+],
+[
+"p",
+"No triângulo retângulo, olhe a partir do ângulo escolhido. O lado de frente é o **cateto oposto**. O que encosta nele é o **adjacente**. O maior é a **hipotenusa**. Troque de ângulo, e oposto e adjacente trocam de nome."
+],
+[
+"pausa",
+"Uma rampa de ângulo x sobe 3 m andando 4 m na horizontal. Qual é o oposto, o adjacente e a hipotenusa?",
+"Oposto a x: **3**. Adjacente: **4**. Hipotenusa, por Pitágoras: **5**."
+]
+]
+},
+{
+"n": "Seno, cosseno e tangente",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um triângulo retângulo com os nomes dos lados\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M150 240 H470 V60 Z\" fill=\"#3B7F66\" ></path><rect x=\"446\" y=\"216\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"4\" ></rect><path d=\"M205 240 A56 56 0 0 0 198 213\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\"></path><text x=\"228\" y=\"228\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text><text x=\"310\" y=\"274\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">adjacente</text><text x=\"545\" y=\"158\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">oposto</text><text x=\"270\" y=\"130\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">hipotenusa</text></svg>",
+"Três divisões",
+"Cada uma usa dois dos três lados."
+],
+[
+"cartoes",
+[
+[
+"Seno",
+"**oposto ÷ hipotenusa**. Quanto sobe para cada metro de rampa.",
+"#14295F"
+],
+[
+"Cosseno",
+"**adjacente ÷ hipotenusa**. Quanto avança para cada metro de rampa.",
+"#1F4A3A"
+],
+[
+"Tangente",
+"**oposto ÷ adjacente**. Quanto sobe para cada metro de chão.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"No triângulo 3, 4, 5, com x de frente para o 3: seno 3/5 = **0,6**; cosseno 4/5 = **0,8**; tangente 3/4 = **0,75**. Seno e cosseno nunca passam de 1, porque nenhum cateto é maior que a hipotenusa. A tangente pode passar."
+],
+[
+"h",
+"Como escolher"
+],
+[
+"fluxo",
+[
+"Marque o lado que você tem e o que você quer",
+"Um deles é a hipotenusa? Use seno (oposto) ou cosseno (adjacente)",
+"Nenhum é a hipotenusa? Use tangente"
+]
+],
+[
+"p",
+"E uma relação que serve de prova real: **sen² + cos² = 1**. Aqui, 0,36 + 0,64 = 1. É Pitágoras com a hipotenusa valendo 1."
+],
+[
+"chave",
+"Tem hipotenusa na história? Seno ou cosseno. Não tem? Tangente."
+],
+[
+"pausa",
+"Uma escada de 6 m faz 60° com o chão. Quero a altura que ela alcança. Qual das três uso?",
+"Tenho a hipotenusa e quero o oposto: **seno**. Altura = 6 × sen 60°."
+]
+]
+},
+{
+"n": "Os três ângulos que caem",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Meio quadrado e meio triângulo equilátero\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M80 240 H250 V70 Z\" fill=\"#8A6A2A\" ></path><text x=\"122\" y=\"228\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">45°</text><text x=\"150\" y=\"140\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">√2</text><text x=\"165\" y=\"274\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">1</text><text x=\"274\" y=\"162\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">1</text><path d=\"M400 240 H500 V67 Z\" fill=\"#8A6A2A\" ></path><text x=\"434\" y=\"230\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">60°</text><text x=\"436\" y=\"140\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><text x=\"450\" y=\"274\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">1</text><text x=\"532\" y=\"162\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">√3</text><text x=\"484\" y=\"116\" fill=\"#E9DFC4\" font-size=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\">30°</text></svg>",
+"De onde vem a tabela",
+"Um quadrado cortado e um triângulo equilátero cortado."
+],
+[
+"p",
+"Corte um quadrado de lado 1 pela diagonal: sobra o triângulo de **45°**, com hipotenusa √2. Corte um triângulo equilátero de lado 2 ao meio: aparecem **30° e 60°**, com lados 1, √3 e 2. A tabela inteira sai desses dois desenhos."
+],
+[
+"cartoes",
+[
+[
+"30°",
+"sen = **1/2** · cos = **√3/2** · tg = **√3/3** (0,58)",
+"#14295F"
+],
+[
+"45°",
+"sen = **√2/2** · cos = **√2/2** · tg = **1**",
+"#1F4A3A"
+],
+[
+"60°",
+"sen = **√3/2** · cos = **1/2** · tg = **√3** (1,73)",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Truque para lembrar: nos senos, escreva 1, 2, 3; ponha raiz em todos e divida por 2. Nos cossenos, a mesma lista ao contrário: 3, 2, 1. E a tangente é seno dividido por cosseno."
+],
+[
+"chave",
+"Seno de 30 é meio. Se lembrar só de uma, lembre dessa."
+],
+[
+"pausa",
+"A escada de 6 m a 60° alcança que altura? Use √3 = 1,7.",
+"6 × 1,7 ÷ 2 = **5,1 m**."
+]
+]
+},
+{
+"n": "Graus, radianos e o círculo",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um círculo com um ponto girando e a altura marcada\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"300\" cy=\"150\" r=\"105\" fill=\"#24407F\" ></circle><path d=\"M300 45 A105 105 0 1 1 299 45\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"4\"></path><line x1=\"180\" y1=\"150\" x2=\"420\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"300\" y1=\"30\" x2=\"300\" y2=\"270\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"300\" y1=\"150\" x2=\"391\" y2=\"97\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><line x1=\"391\" y1=\"97\" x2=\"391\" y2=\"150\" stroke=\"#E8804A\" stroke-width=\"7\"></line><circle cx=\"391\" cy=\"97\" r=\"9\" fill=\"#E3B95B\" ></circle><text x=\"450\" y=\"130\" fill=\"#E8804A\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">seno</text><text x=\"345\" y=\"178\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">cosseno</text></svg>",
+"Uma roda-gigante de raio 1",
+"A altura do ponto é o seno. O quanto ele está para o lado é o cosseno."
+],
+[
+"p",
+"E ângulos maiores que 90°? Imagine uma roda de raio 1. O ponto sai da direita e gira no anti-horário. A cada instante, a **altura** dele em relação ao centro é o seno, e o **deslocamento lateral** é o cosseno. Em 90°, altura 1. Em 180°, altura 0. Em 270°, altura −1. Depois tudo se repete."
+],
+[
+"p",
+"Por isso o seno descreve o que vai e volta: a roda-gigante, a maré, o som, as horas de luz ao longo do ano. No ENEM, funções como f(t) = 88 + 80 sen(t) variam de 88 − 80 = **8** até 88 + 80 = **168**: o seno só vai de −1 a 1."
+],
+[
+"h",
+"Radiano"
+],
+[
+"p",
+"É outra régua para medir giro. Uma volta inteira, 360°, vale **2π**. Meia volta, 180°, vale **π**. Para converter, regra de três com 180° = π: 60° = π/3; 90° = π/2; 3π/4 = 3 × 180 ÷ 4 = **135°**."
+],
+[
+"chave",
+"Seno e cosseno ficam sempre entre −1 e 1. Daí saem o máximo e o mínimo."
+],
+[
+"pausa",
+"O preço de uma fruta segue P = 8 + 5 cos(t). Qual é o maior e o menor preço?",
+"Com cosseno 1, **13**. Com cosseno −1, **3**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"No triângulo 5, 12, 13, calcule seno, cosseno e tangente do ângulo de frente para o 5.",
+"Uma rampa de 10 m tem 30° de inclinação. Quanto ela sobe?",
+"A 20 m de uma torre, vejo o topo a 45°, do nível do chão. Qual é a altura?",
+"Uma sombra de 6 m com o Sol a 60°. Qual é a altura do objeto? Use √3 = 1,7.",
+"Converta 150° em radianos e 5π/4 em graus.",
+"Entre que valores varia f(x) = 10 − 4 sen(x)?",
+"Uma pipa está presa a 40 m de linha esticada, a 30° do chão. A mão está a 1,5 m de altura. A que altura está a pipa?"
+]
+],
+[
+"pausa",
+"Faça as sete, com o desenho e o nome de cada lado.",
+"1) 5/13, 12/13 e 5/12. 2) 5 m. 3) tangente 1: 20 m. 4) 6 × 1,7 = 10,2 m. 5) 5π/6 e 225°. 6) De 6 a 14. 7) 40 × 0,5 + 1,5 = 21,5 m."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Balão no alto visto por duas pessoas em linha\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"110\" y1=\"240\" x2=\"600\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"110\" y1=\"240\" x2=\"110\" y2=\"40\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"110\" y1=\"40\" x2=\"260\" y2=\"240\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"110\" y1=\"40\" x2=\"570\" y2=\"240\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><circle cx=\"110\" cy=\"40\" r=\"16\" fill=\"#E8804A\" ></circle><text x=\"222\" y=\"230\" fill=\"#E3B95B\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">60°</text><text x=\"500\" y=\"230\" fill=\"#8FC0DE\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">30°</text><text x=\"185\" y=\"272\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">1,8 km</text><text x=\"415\" y=\"272\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">3,7 km</text></svg>",
+"Duas pessoas, um balão",
+"A primeira está a 1,8 km; a segunda, a 5,5 km do ponto embaixo dele."
+],
+[
+"p",
+"Um balão de pesquisa foi visto por duas pessoas alinhadas. Uma, a **1,8 km** do ponto exatamente embaixo dele, viu o balão a **60°**. A outra, a **5,5 km** desse ponto, viu a **30°**. Você tem o lado do chão e quer o lado em pé. A hipotenusa não aparece: é tangente."
+],
+[
+"p",
+"ENEM 2010. Qual a altura aproximada em que se encontrava o balão?"
+],
+[
+"questao",
+[
+[
+"A",
+"1,8 km"
+],
+[
+"B",
+"1,9 km"
+],
+[
+"C",
+"3,1 km"
+],
+[
+"D",
+"3,7 km"
+],
+[
+"E",
+"5,5 km"
+]
+],
+"C",
+[
+"Letra C. Pela primeira pessoa: altura = 1,8 × tg 60° = 1,8 × 1,73 = **3,1 km**.",
+"Confira pela segunda: 5,5 × tg 30° = 5,5 × 0,577 = 3,17 km. Bate, no arredondamento. Um dado só bastava; o outro é a sua prova real, de graça."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Triângulos|Triângulos]] e [[c:Teorema de Tales|Teorema de Tales]]."
+],
+[
+"p",
+"**Próxima:** [[c:Análise combinatória|Análise combinatória]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Dinâmica (leis de Newton)|Dinâmica]], para decompor forças, e em [[c:Ondas e acústica|Ondas]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A questão é da prova oficial do ENEM de 2010; o desenho foi refeito por nós a partir do original. A função 88 + 80 sen(t) vem da questão da roda-gigante de 2018."
+]
+]
+}
+]
+},
+"Regra de três composta": {
+"t": "Quando muda mais de uma coisa",
+"min": 25,
+"partes": [
+{
+"n": "Uma obra, três números",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Pedreiros, dias e um muro de tijolos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"330\" y=\"70\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"374\" y=\"70\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"418\" y=\"70\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"462\" y=\"70\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"506\" y=\"70\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"550\" y=\"70\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"352\" y=\"98\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"396\" y=\"98\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"440\" y=\"98\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"484\" y=\"98\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"528\" y=\"98\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"572\" y=\"98\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"330\" y=\"126\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"374\" y=\"126\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"418\" y=\"126\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"462\" y=\"126\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"506\" y=\"126\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"550\" y=\"126\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"352\" y=\"154\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"396\" y=\"154\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"440\" y=\"154\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"484\" y=\"154\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"528\" y=\"154\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"572\" y=\"154\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"330\" y=\"182\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"374\" y=\"182\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"418\" y=\"182\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"462\" y=\"182\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"506\" y=\"182\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"550\" y=\"182\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"352\" y=\"210\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"396\" y=\"210\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"440\" y=\"210\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"484\" y=\"210\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"528\" y=\"210\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><rect x=\"572\" y=\"210\" width=\"40\" height=\"24\" fill=\"#A3524E\" rx=\"3\"></rect><circle cx=\"90\" cy=\"152\" r=\"17\" fill=\"#E9DFC4\" ></circle><path d=\"M66 238 V200 Q66 174 90 174 Q114 174 114 200 V238 Z\" fill=\"#E9DFC4\" ></path><circle cx=\"160\" cy=\"152\" r=\"17\" fill=\"#C9736E\" ></circle><path d=\"M136 238 V200 Q136 174 160 174 Q184 174 184 200 V238 Z\" fill=\"#C9736E\" ></path><circle cx=\"230\" cy=\"152\" r=\"17\" fill=\"#8FC0DE\" ></circle><path d=\"M206 238 V200 Q206 174 230 174 Q254 174 254 200 V238 Z\" fill=\"#8FC0DE\" ></path><text x=\"160\" y=\"110\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">3 pessoas</text></svg>",
+"3 pedreiros, 8 horas, 5 dias",
+"E se forem 6 pedreiros, 5 horas por dia? A conta não é de uma linha só."
+],
+[
+"p",
+"Na regra de três simples, duas coisas variam. Na vida, mudam três ou quatro de uma vez: mais gente, menos horas, obra maior. O truque é não tentar resolver tudo junto. **Mude uma coisa de cada vez.**"
+],
+[
+"p",
+"Exemplo da aula: 3 pedreiros, trabalhando 8 horas por dia, erguem um muro em 5 dias. Em quantos dias 6 pedreiros, com 5 horas por dia, erguem um igual?"
+],
+[
+"fluxo",
+[
+"Dobrou a gente (3 → 6): metade dos dias. 5 → 2,5",
+"Menos horas por dia (8 → 5): demora mais. 2,5 × 8 ÷ 5",
+"Resultado: 4 dias"
+]
+],
+[
+"chave",
+"Uma mudança por vez, e em cada uma a mesma pergunta: isso aumenta ou diminui a resposta?"
+],
+[
+"pausa",
+"E se o muro novo tivesse o dobro do tamanho?",
+"O dobro de trabalho, o dobro dos dias: **8 dias**."
+]
+]
+},
+{
+"n": "Direta ou inversa",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas setas para cima e duas setas opostas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"150\" y1=\"240\" x2=\"150\" y2=\"84\" stroke=\"#E3B95B\" stroke-width=\"12\"></line><path d=\"M150 70 L163 92 L137 92 Z\" fill=\"#E3B95B\" ></path><line x1=\"250\" y1=\"240\" x2=\"250\" y2=\"84\" stroke=\"#E3B95B\" stroke-width=\"12\"></line><path d=\"M250 70 L263 92 L237 92 Z\" fill=\"#E3B95B\" ></path><line x1=\"430\" y1=\"240\" x2=\"430\" y2=\"84\" stroke=\"#8FC0DE\" stroke-width=\"12\"></line><path d=\"M430 70 L443 92 L417 92 Z\" fill=\"#8FC0DE\" ></path><line x1=\"530\" y1=\"70\" x2=\"530\" y2=\"226\" stroke=\"#8FC0DE\" stroke-width=\"12\"></line><path d=\"M530 240 L517 218 L543 218 Z\" fill=\"#8FC0DE\" ></path><text x=\"200\" y=\"284\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">direta</text><text x=\"480\" y=\"284\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">inversa</text></svg>",
+"Sobem juntas ou em sentidos opostos",
+"É a única decisão da questão. O resto é conta."
+],
+[
+"p",
+"**Direta**: uma dobra, a outra dobra. Mais horas, mais tijolos. **Inversa**: uma dobra, a outra cai pela metade. Mais pedreiros, menos dias."
+],
+[
+"p",
+"Compare sempre com a grandeza que você **procura**, fingindo que as outras ficaram paradas. \"Mais ralos, com o mesmo tanque: esvazia em mais ou em menos tempo?\" Menos. Inversa."
+],
+[
+"cartoes",
+[
+[
+"Quase sempre direta",
+"Produção com tempo; custo com quantidade; consumo com distância; dias com tamanho da obra.",
+"#14295F"
+],
+[
+"Quase sempre inversa",
+"Pessoas com dias; máquinas com horas; velocidade com tempo; ralos com tempo.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Cuidado com \"quase sempre\". A mesma palavra muda de lado conforme a pergunta. Se eu procuro os **dias**, mais pessoas é inversa. Se eu procuro os **tijolos feitos**, mais pessoas é direta. Decore a pergunta, nunca a lista."
+],
+[
+"chave",
+"Direta ou inversa depende do que você está procurando."
+],
+[
+"pausa",
+"Procuro quantos **caminhões** preciso. Se cada caminhão fizer mais viagens por dia, precisarei de mais ou de menos? Direta ou inversa?",
+"Menos caminhões. **Inversa**."
+]
+]
+},
+{
+"n": "A tabela",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma tabela com três colunas e uma interrogação\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"120\" y=\"60\" width=\"440\" height=\"180\" fill=\"#33260B\" rx=\"12\"></rect><line x1=\"120\" y1=\"120\" x2=\"560\" y2=\"120\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"120\" y1=\"180\" x2=\"560\" y2=\"180\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"267\" y1=\"60\" x2=\"267\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"413\" y1=\"60\" x2=\"413\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><text x=\"193\" y=\"100\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">pessoas</text><text x=\"340\" y=\"100\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">horas</text><text x=\"486\" y=\"100\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">dias</text><text x=\"193\" y=\"162\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"340\" y=\"162\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">8</text><text x=\"486\" y=\"162\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"193\" y=\"222\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text><text x=\"340\" y=\"222\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"486\" y=\"222\" fill=\"#E3B95B\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text></svg>",
+"Uma linha antes, uma linha depois",
+"Escreva a tabela mesmo quando parecer fácil."
+],
+[
+"p",
+"Escreva a situação conhecida em cima e a nova embaixo. A coluna do que você procura fica no fim. Depois monte **uma linha só**: comece com o número conhecido da coluna da pergunta e multiplique por uma fração para cada mudança."
+],
+[
+"fluxo",
+[
+"Comece com 5 dias",
+"Pessoas, 3 e 6: a resposta diminui, então a fração é menor que 1: 3/6",
+"Horas, 8 e 5: a resposta aumenta, então a fração é maior que 1: 8/5",
+"5 × 3/6 × 8/5 = 4 dias"
+]
+],
+[
+"p",
+"Você não precisa lembrar \"inverte a fração\". Só existem duas frações com os números 3 e 6: três sextos, que diminui, e seis terços, que aumenta. Você já sabe para que lado a resposta vai. **Escolha a que vai para lá.**"
+],
+[
+"h",
+"Conferir por outro caminho"
+],
+[
+"p",
+"Conte o trabalho total em horas de uma pessoa. O muro custou 3 × 8 × 5 = **120** horas de pedreiro. A nova equipe faz 6 × 5 = 30 por dia. 120 ÷ 30 = **4 dias**. Bateu. Em obra, produção e limpeza, esse caminho costuma ser até mais rápido."
+],
+[
+"chave",
+"Para cada mudança, uma fração: maior que 1 se a resposta sobe, menor que 1 se desce."
+],
+[
+"pausa",
+"4 máquinas fazem 600 peças em 5 horas. Quantas peças fazem 6 máquinas em 8 horas?",
+"600 × 6/4 × 8/5 = 900 × 1,6 = **1 440**. Conferindo: uma máquina faz 600 ÷ 20 = 30 por hora; 30 × 48 = 1 440."
+]
+]
+},
+{
+"n": "O que a prova esconde",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um tanque com ralos soltando água\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"200\" y=\"50\" width=\"280\" height=\"130\" fill=\"#33302C\" rx=\"10\"></rect><rect x=\"212\" y=\"80\" width=\"256\" height=\"96\" fill=\"#8FC0DE\" ></rect><rect x=\"226\" y=\"180\" width=\"16\" height=\"26\" fill=\"#E9DFC4\" ></rect><path d=\"M234 214 q-9 20 0 30 q9 -10 0 -30 Z\" fill=\"#8FC0DE\" ></path><rect x=\"268\" y=\"180\" width=\"16\" height=\"26\" fill=\"#E9DFC4\" ></rect><path d=\"M276 214 q-9 20 0 30 q9 -10 0 -30 Z\" fill=\"#8FC0DE\" ></path><rect x=\"310\" y=\"180\" width=\"16\" height=\"26\" fill=\"#E9DFC4\" ></rect><path d=\"M318 214 q-9 20 0 30 q9 -10 0 -30 Z\" fill=\"#8FC0DE\" ></path><rect x=\"352\" y=\"180\" width=\"16\" height=\"26\" fill=\"#E9DFC4\" ></rect><path d=\"M360 214 q-9 20 0 30 q9 -10 0 -30 Z\" fill=\"#8FC0DE\" ></path><rect x=\"394\" y=\"180\" width=\"16\" height=\"26\" fill=\"#E9DFC4\" ></rect><path d=\"M402 214 q-9 20 0 30 q9 -10 0 -30 Z\" fill=\"#8FC0DE\" ></path><rect x=\"436\" y=\"180\" width=\"16\" height=\"26\" fill=\"#E9DFC4\" ></rect><path d=\"M444 214 q-9 20 0 30 q9 -10 0 -30 Z\" fill=\"#8FC0DE\" ></path></svg>",
+"900 m³, 6 ralos, 6 horas",
+"Quatro grandezas numa frase só."
+],
+[
+"lista",
+[
+"**\"A mais\" e \"passou a\"**. \"Contratou mais 2 funcionários\" quando havia 3: a linha nova é **5**, não 2.",
+"**Trabalho já feito.** Se metade do muro ficou pronta, a linha nova é o que **falta**, com o que sobrou de dias.",
+"**Unidades diferentes.** Horas com minutos, metros com centímetros. Iguale antes da tabela.",
+"**Dado que não muda.** Se os dois tanques são iguais, essa coluna vale 1. Risque.",
+"**Resposta quebrada.** Precisa de 4,2 caminhões? São **5**. Arredonde pelo sentido, não pela regra."
+]
+],
+[
+"p",
+"Exemplo da aula: 10 pessoas fariam um serviço em 12 dias. Depois de 4 dias, 2 foram embora. Quantos dias a mais vai levar? Faltavam 8 dias de 10 pessoas: 80 dias de trabalho. Com 8 pessoas, 80 ÷ 8 = **10 dias**. O total será 14: atrasa **2 dias**."
+],
+[
+"chave",
+"Leia o que a pergunta quer por último: total, o que falta ou a diferença?"
+],
+[
+"pausa",
+"5 torneiras enchem um tanque em 6 horas. Depois de 2 horas, fecharam 1. Em quanto tempo ele enche, desde o começo?",
+"Faltavam 5 × 4 = 20 horas de torneira. Com 4, são 5 horas. No total, 2 + 5 = **7 horas**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"2 impressoras fazem 300 cópias em 5 minutos. Quantas cópias fazem 3 impressoras em 10 minutos?",
+"8 pessoas colhem uma lavoura em 6 dias, com 5 horas por dia. Quantos dias levam 6 pessoas, com 8 horas por dia?",
+"Um carro gasta 40 litros para 480 km. Outro, igual, fará 3 viagens de 180 km. Quantos litros?",
+"15 operários fazem 300 m de estrada em 10 dias. Quantos operários fazem 480 m em 12 dias?",
+"6 gatos comem 9 kg de ração em 15 dias. Quantos quilos comem 8 gatos em 30 dias?",
+"Com 4 máquinas a 6 horas por dia, um pedido fica pronto em 10 dias. O cliente quer em 5, com 8 horas por dia. Quantas máquinas **a mais**?",
+"20 pessoas têm comida para 30 dias. Depois de 10 dias, chegam mais 5. A comida que resta dura quanto?"
+]
+],
+[
+"pausa",
+"Faça as sete. Escreva a tabela em todas.",
+"1) 300 × 3/2 × 10/5 = 900. 2) 6 × 8/6 × 5/8 = 5 dias. 3) 540 km: 45 litros. 4) 15 × 480/300 × 10/12 = 20. 5) 9 × 8/6 × 30/15 = 24 kg. 6) 4 × 10/5 × 6/8 = 6; são 2 a mais. 7) Restam 20 × 20 = 400 porções; 400 ÷ 25 = 16 dias."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Uma indústria tem um reservatório de **900 m³** que se esvazia por **6 ralos** em **6 horas**. O novo terá **500 m³** e precisa se esvaziar em **4 horas**, com ralos iguais. Monte a tabela com três colunas: volume, horas e ralos. O que você procura são os ralos."
+],
+[
+"p",
+"ENEM 2013. A quantidade de ralos do novo reservatório deverá ser igual a"
+],
+[
+"questao",
+[
+[
+"A",
+"2"
+],
+[
+"B",
+"4"
+],
+[
+"C",
+"5"
+],
+[
+"D",
+"8"
+],
+[
+"E",
+"9"
+]
+],
+"C",
+[
+"Letra C. Volume menor pede menos ralos: 500/900. Tempo menor pede **mais** ralos: 6/4. Então 6 × 500/900 × 6/4 = **5**.",
+"Conferindo por um ralo só: 900 ÷ 6 ÷ 6 = 25 m³ por hora em cada ralo. O novo precisa escoar 500 ÷ 4 = 125 por hora. 125 ÷ 25 = **5**. Quem trata as horas como direta faz 4/6 e chega perto de 2, a letra A."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Razão, proporção e regra de três|Razão, proporção e regra de três]]."
+],
+[
+"p",
+"**Próxima:** [[c:Porcentagem e juros simples|Porcentagem e juros simples]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Energia, trabalho e potência|Potência]], que é trabalho por tempo, e em Química, na estequiometria."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os exemplos de obra são inventados. A questão é da prova oficial do ENEM de 2013."
+]
+]
+}
+]
+},
+"Equações do 1º grau e manipulação algébrica": {
+"t": "O número que se escondeu",
+"min": 28,
+"partes": [
+{
+"n": "A balança",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma balança equilibrada com caixas e pesos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"340\" y1=\"90\" x2=\"340\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"8\"></line><line x1=\"160\" y1=\"100\" x2=\"520\" y2=\"100\" stroke=\"#E9DFC4\" stroke-width=\"8\"></line><rect x=\"280\" y=\"240\" width=\"120\" height=\"14\" fill=\"#E9DFC4\" ></rect><path d=\"M100 170 H220 L200 196 H120 Z\" fill=\"#8FA9E0\" ></path><path d=\"M460 170 H580 L560 196 H480 Z\" fill=\"#8FA9E0\" ></path><line x1=\"160\" y1=\"100\" x2=\"110\" y2=\"170\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"160\" y1=\"100\" x2=\"210\" y2=\"170\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"520\" y1=\"100\" x2=\"470\" y2=\"170\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"520\" y1=\"100\" x2=\"570\" y2=\"170\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><rect x=\"118\" y=\"130\" width=\"38\" height=\"40\" fill=\"#E3B95B\" ></rect><text x=\"137\" y=\"160\" fill=\"#0B1838\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text><rect x=\"162\" y=\"130\" width=\"38\" height=\"40\" fill=\"#E3B95B\" ></rect><text x=\"181\" y=\"160\" fill=\"#0B1838\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text><rect x=\"494\" y=\"120\" width=\"52\" height=\"50\" fill=\"#C9736E\" ></rect><text x=\"520\" y=\"154\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">10</text></svg>",
+"Duas caixas iguais pesam 10",
+"Quanto pesa cada caixa? Você já fez a equação de cabeça."
+],
+[
+"p",
+"**x** não é um número misterioso. É só um número que ainda não sabemos, e por isso ganhou um apelido. Uma equação é uma balança em equilíbrio: o sinal de igual diz que os dois lados pesam o mesmo."
+],
+[
+"p",
+"A regra única: o que fizer de um lado, **faça do outro**. Tirou 3 de cá, tire 3 de lá. A balança continua reta."
+],
+[
+"fluxo",
+[
+"2x + 3 = 13",
+"tire 3 dos dois lados: 2x = 10",
+"divida os dois lados por 2: x = 5",
+"confira: 2 × 5 + 3 = 13"
+]
+],
+[
+"p",
+"O famoso \"passa para o outro lado trocando o sinal\" é um atalho disso. Funciona, mas quem só decora o atalho passa o **2 que multiplica** como −2. Ele estava multiplicando, então a operação contrária é **dividir**."
+],
+[
+"chave",
+"Faça a operação contrária, dos dois lados."
+],
+[
+"pausa",
+"Resolva 5x − 8 = 2x + 7.",
+"Tire 2x dos dois: 3x − 8 = 7. Some 8: 3x = 15. **x = 5**. Conferindo: 25 − 8 = 17 e 10 + 7 = 17."
+]
+]
+},
+{
+"n": "Parênteses e frações",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um retângulo dividido em duas partes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"140\" y=\"90\" width=\"180\" height=\"120\" fill=\"#3B7F66\" ></rect><rect x=\"320\" y=\"90\" width=\"220\" height=\"120\" fill=\"#5AA18B\" ></rect><text x=\"230\" y=\"72\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text><text x=\"430\" y=\"72\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"112\" y=\"160\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"230\" y=\"162\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">3x</text><text x=\"430\" y=\"162\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">15</text><text x=\"340\" y=\"262\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">3 · (x + 5) = 3x + 15</text></svg>",
+"O de fora multiplica todos",
+"A área inteira é a soma dos dois pedaços."
+],
+[
+"p",
+"**3(x + 5)** é um retângulo de altura 3 e largura x + 5. A área é 3x + 15. Esquecer de multiplicar o segundo termo é o erro número um da álgebra. Com menos na frente, os sinais trocam: **−2(x − 4) = −2x + 8**."
+],
+[
+"h",
+"Fração incomoda? Acabe com ela"
+],
+[
+"p",
+"Em x/2 + x/3 = 10, multiplique **tudo** pelo MMC, que é 6: 3x + 2x = 60, então 5x = 60 e x = **12**. Confira: 6 + 4 = 10. Todo termo é multiplicado, inclusive o que não tem fração."
+],
+[
+"h",
+"Três contas que se repetem"
+],
+[
+"cartoes",
+[
+[
+"(a + b)²",
+"a² + **2ab** + b². Não é a² + b². Teste: (3 + 4)² = 49, e 9 + 16 = 25.",
+"#14295F"
+],
+[
+"(a − b)²",
+"a² − **2ab** + b².",
+"#5E1A20"
+],
+[
+"(a + b)(a − b)",
+"a² − b². Serve de cabeça: 21 × 19 = 20² − 1² = 399.",
+"#5A4312"
+]
+]
+],
+[
+"p",
+"E o caminho de volta, pôr em evidência: 6x + 9 = 3(2x + 3). Procure o que é comum a todos e ponha para fora."
+],
+[
+"chave",
+"Na dúvida, troque a letra por um número. Se não bater, a conta de letras está errada."
+],
+[
+"pausa",
+"Resolva 2(x − 3) = x + 4 e confira.",
+"2x − 6 = x + 4, então **x = 10**. Confira: 2 × 7 = 14 e 10 + 4 = 14."
+]
+]
+},
+{
+"n": "Do texto para a equação",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma frase se transformando em símbolos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"340\" y=\"100\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">\"o dobro, mais 7, dá 31\"</text><line x1=\"340\" y1=\"125\" x2=\"340\" y2=\"161\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><path d=\"M340 175 L327 153 L353 153 Z\" fill=\"#E3B95B\" ></path><text x=\"340\" y=\"235\" fill=\"#E3B95B\" font-size=\"50\" text-anchor=\"middle\" font-family=\"sans-serif\">2x + 7 = 31</text></svg>",
+"Traduza em vez de adivinhar",
+"É aqui que a prova separa. A conta depois é fácil."
+],
+[
+"fluxo",
+[
+"Quem é x? Escreva com palavras: x = número de adultos",
+"Escreva o resto usando x: crianças = 40 − x",
+"Ache na história o \"é igual a\": total, sobrou, empatou",
+"Resolva e responda o que foi perguntado"
+]
+],
+[
+"p",
+"Exemplo da aula: um barbeiro paga R$ 90 por dia de aluguel da cadeira e ganha R$ 25 por corte, já descontado o material. Quantos cortes para sobrar pelo menos R$ 200? A sobra é 25x − 90. Queremos 25x − 90 = 200, logo 25x = 290 e x = 11,6. Não existe 0,6 corte: são **12 cortes**. Com 11 sobram 185, e não chega."
+],
+[
+"lista",
+[
+"\"O triplo de um número\": **3x**.",
+"\"5 a menos que x\": **x − 5**, e não 5 − x.",
+"\"x aumentado em 20%\": **1,2x**.",
+"\"Dividido entre x pessoas\": o x vai **embaixo**.",
+"\"Um tem 8 a mais que o outro\": **x** e **x + 8**."
+]
+],
+[
+"chave",
+"Escreva o que é o x. Metade dos erros é esquecer isso no caminho."
+],
+[
+"pausa",
+"Pai e filho têm juntos 50 anos. O pai tem 26 a mais. Quantos anos tem o filho?",
+"x + (x + 26) = 50, então 2x = 24 e **x = 12**. O pai tem 38. Somam 50."
+]
+]
+},
+{
+"n": "Duas perguntas ao mesmo tempo",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas retas que se cruzam num ponto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"110\" y1=\"250\" x2=\"600\" y2=\"250\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"110\" y1=\"250\" x2=\"110\" y2=\"40\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"140\" y1=\"80\" x2=\"560\" y2=\"220\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><line x1=\"140\" y1=\"230\" x2=\"560\" y2=\"70\" stroke=\"#8FC0DE\" stroke-width=\"7\"></line><circle cx=\"350\" cy=\"150\" r=\"13\" fill=\"#E9DFC4\" ></circle></svg>",
+"Só um ponto serve às duas",
+"Cada equação é uma reta. A resposta é o encontro."
+],
+[
+"p",
+"Numa festa há 50 pessoas. Adulto paga R$ 20, criança R$ 12, e a bilheteria somou R$ 840. Quantos adultos? São duas incógnitas e duas informações:"
+],
+[
+"fluxo",
+[
+"a + c = 50",
+"20a + 12c = 840"
+]
+],
+[
+"p",
+"**Substituição**: c = 50 − a. Entra na segunda: 20a + 12(50 − a) = 840, logo 8a + 600 = 840 e a = **30**. Crianças: 20."
+],
+[
+"p",
+"**Adição**: multiplique a primeira por −12: −12a − 12c = −600. Some com a segunda: 8a = 240, a = 30. Mesma resposta."
+],
+[
+"p",
+"**De cabeça**: se fossem todos crianças, daria 600. Faltam 240. Cada adulto acrescenta 8. São 240 ÷ 8 = 30. Este é o caminho mais rápido na prova, e vale para rodas de carros e motos, notas de 2 e de 5, acertos e erros."
+],
+[
+"chave",
+"Duas incógnitas pedem duas informações. Procure a segunda no texto."
+],
+[
+"pausa",
+"Num estacionamento há 30 veículos, carros e motos, e 96 rodas. Quantos carros?",
+"Se fossem 30 motos, 60 rodas. Sobram 36, e cada carro acrescenta 2: **18 carros**. São 72 + 24 = 96 rodas."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"3x + 7 = 28.",
+"4x − 5 = x + 13.",
+"2(x + 1) − 3(x − 2) = 5.",
+"x/4 + x/6 = 5.",
+"Calcule 52 × 48 com produto notável.",
+"Uma academia cobra R$ 60 de matrícula e R$ 80 por mês. Outra cobra R$ 95 por mês, sem matrícula. A partir de quantos meses completos a primeira sai mais barata?",
+"Um caixa tem 40 notas de R$ 5 e de R$ 20, num total de R$ 470. Quantas são de R$ 20?"
+]
+],
+[
+"pausa",
+"Faça as sete e confira cada uma, trocando o x.",
+"1) 7. 2) 6. 3) 2x + 2 − 3x + 6 = 5; −x = −3; x = 3. 4) 3x + 2x = 60, x = 12. 5) 50² − 2² = 2 496. 6) 60 + 80x = 95x, x = 4: empatam em 4; mais barata a partir de **5**. 7) Se todas fossem de 5: 200; faltam 270; 270 ÷ 15 = 18 notas."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Um lava-rápido cobra **R$ 20** pela lavagem simples e **R$ 35** pela completa. Para não ter prejuízo, precisa faturar pelo menos **R$ 300** por dia. A pergunta quer o **menor número de lavagens** que garante isso. Pense no melhor caso: qual das duas lavagens chega mais depressa aos 300?"
+],
+[
+"p",
+"ENEM 2021. Para não ter prejuízo, o menor número de lavagens diárias que o lava rápido deve efetuar é"
+],
+[
+"questao",
+[
+[
+"A",
+"6"
+],
+[
+"B",
+"8"
+],
+[
+"C",
+"9"
+],
+[
+"D",
+"15"
+],
+[
+"E",
+"20"
+]
+],
+"C",
+[
+"Letra C. Para usar o menor número, faça todas completas: 35x ≥ 300, logo x ≥ 8,57. Como não há lavagem pela metade, são **9**. Com 8 daria 280, e faltariam 20.",
+"A letra D usa só a lavagem simples: 300 ÷ 20 = 15. Também cobre as despesas, mas com mais trabalho. A palavra que decide é **menor**."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Expressões numéricas|Expressões numéricas]] e [[c:Razão, escalas e gráficos|Razão, escalas e gráficos]]."
+],
+[
+"p",
+"**Próxima:** [[c:Conjuntos e operações|Conjuntos e operações]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Funções (afim, quadrática, exponencial, logarítmica)|Funções]], e em toda fórmula de Física em que o que você procura não está sozinho."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os exemplos são inventados. A questão é da prova oficial do ENEM de 2021."
+]
+]
+}
+]
+},
+"Conjuntos e operações": {
+"t": "Ninguém pode ser contado duas vezes",
+"min": 24,
+"partes": [
+{
+"n": "A lista de convidados",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Dois círculos que se cruzam com pontos dentro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"270\" cy=\"150\" r=\"115\" fill=\"#8FA9E0\" opacity=\".55\"></circle><circle cx=\"410\" cy=\"150\" r=\"115\" fill=\"#C9736E\" opacity=\".55\"></circle><circle cx=\"200\" cy=\"120\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"215\" cy=\"185\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"240\" cy=\"90\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"190\" cy=\"155\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"325\" cy=\"120\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"175\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"355\" cy=\"140\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"450\" cy=\"100\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"470\" cy=\"170\" r=\"8\" fill=\"#E9DFC4\" ></circle><circle cx=\"440\" cy=\"205\" r=\"8\" fill=\"#E9DFC4\" ></circle><text x=\"200\" y=\"45\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">futebol</text><text x=\"480\" y=\"45\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">música</text></svg>",
+"7 gostam de futebol, 6 de música",
+"São 13 pessoas? Conte os pontos: são 10."
+],
+[
+"p",
+"Três pessoas gostam das duas coisas. Quem soma 7 + 6 conta essas três **duas vezes**. O total é 7 + 6 − 3 = **10**. Este capítulo inteiro serve para não cair nisso."
+],
+[
+"p",
+"Um **conjunto** é um grupo com regra clara de quem entra. Escreve-se entre chaves: A = {2, 4, 6}. Ordem não importa e repetição não conta: {2, 4, 6} e {6, 2, 4, 4} são o mesmo conjunto."
+],
+[
+"cartoes",
+[
+[
+"União: A ∪ B",
+"Quem está em **um ou no outro**, ou nos dois. Palavra-chave: **ou**.",
+"#14295F"
+],
+[
+"Interseção: A ∩ B",
+"Quem está **nos dois ao mesmo tempo**. Palavra-chave: **e**.",
+"#1F4A3A"
+],
+[
+"Diferença: A − B",
+"Quem está em A e **não** está em B. Palavra-chave: **só**, **apenas**.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Total = A + B − os dois. O que foi contado duas vezes sai uma."
+],
+[
+"pausa",
+"A = {1, 2, 3, 4} e B = {3, 4, 5}. Escreva a união, a interseção e A − B.",
+"União {1, 2, 3, 4, 5}. Interseção {3, 4}. Diferença {1, 2}. Repare: 4 + 3 − 2 = 5 elementos na união."
+]
+]
+},
+{
+"n": "Dentro, fora e contido",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Caixas dentro de caixas com os conjuntos numéricos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"70\" y=\"40\" width=\"540\" height=\"220\" fill=\"#2E6B54\" rx=\"24\"></rect><rect x=\"110\" y=\"70\" width=\"360\" height=\"160\" fill=\"#3B7F66\" rx=\"22\"></rect><rect x=\"150\" y=\"95\" width=\"220\" height=\"110\" fill=\"#5AA18B\" rx=\"20\"></rect><text x=\"260\" y=\"160\" fill=\"#E9DFC4\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">N</text><text x=\"420\" y=\"160\" fill=\"#E9DFC4\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">Z</text><text x=\"540\" y=\"160\" fill=\"#E9DFC4\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">Q</text></svg>",
+"Caixas dentro de caixas",
+"Todo natural é inteiro. Nem todo inteiro é natural."
+],
+[
+"p",
+"Dois sinais parecidos, dois usos. **∈** (pertence) liga um **elemento** a um conjunto: 3 ∈ {1, 2, 3}. **⊂** (está contido) liga um **conjunto** a outro: {1, 3} ⊂ {1, 2, 3}. Pense em pessoa e família: você pertence à família; seu casal de avós está contido nela."
+],
+[
+"p",
+"O conjunto **vazio**, ∅, não tem ninguém e está contido em todos. Dois conjuntos sem nada em comum são **disjuntos**."
+],
+[
+"h",
+"O complemento"
+],
+[
+"p",
+"Quem está **fora** também conta. Numa turma de 40, se 28 passaram, 12 não passaram: esse é o complementar. Em pesquisas, é a frase \"nenhum dos dois\". Muita questão fica curta quando se conta quem **não** é e se tira do total."
+],
+[
+"h",
+"Intervalos"
+],
+[
+"p",
+"Entre 2 e 5, na reta, cabem infinitos números. Escreve-se **[2, 5]** se as pontas entram e **]2, 5[** se não entram. \"Pelo menos 2\" inclui o 2. \"Mais que 2\" não inclui."
+],
+[
+"chave",
+"Elemento pertence. Conjunto está contido."
+],
+[
+"pausa",
+"Quantos números inteiros existem em ]3, 8]?",
+"O 3 não entra e o 8 entra: 4, 5, 6, 7, 8. São **5**."
+]
+]
+},
+{
+"n": "Comece pelo meio",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Diagrama de dois círculos com uma seta no meio\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"270\" cy=\"160\" r=\"105\" fill=\"#A3524E\" ></circle><circle cx=\"410\" cy=\"160\" r=\"105\" fill=\"#C9736E\" opacity=\".8\"></circle><text x=\"222\" y=\"172\" fill=\"#E9DFC4\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">2º</text><text x=\"340\" y=\"172\" fill=\"#E3B95B\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">1º</text><text x=\"460\" y=\"172\" fill=\"#E9DFC4\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">2º</text><text x=\"340\" y=\"40\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">comece aqui</text><line x1=\"340\" y1=\"52\" x2=\"340\" y2=\"106\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><path d=\"M340 120 L327 98 L353 98 Z\" fill=\"#E3B95B\" ></path></svg>",
+"A ordem que resolve",
+"Primeiro o meio. Depois o que sobra em cada lado."
+],
+[
+"p",
+"Numa turma, 25 alunos leem quadrinhos, 18 leem mangá e 10 leem os dois; 7 não leem nada disso. Quantos alunos há? Desenhe os círculos e preencha **de dentro para fora**:"
+],
+[
+"fluxo",
+[
+"No meio: 10",
+"Só quadrinhos: 25 − 10 = 15",
+"Só mangá: 18 − 10 = 8",
+"Fora: 7",
+"Total: 15 + 10 + 8 + 7 = 40"
+]
+],
+[
+"p",
+"A palavra **só** muda tudo. \"25 leem quadrinhos\" inclui quem lê os dois. \"25 leem só quadrinhos\" não inclui. Sublinhe esse \"só\" toda vez."
+],
+[
+"h",
+"Quando o meio é a pergunta"
+],
+[
+"p",
+"Se o total é 40, 7 não leem nada, 25 leem quadrinhos e 18, mangá, quantos leem os dois? Nos círculos há 40 − 7 = 33 pessoas. Mas 25 + 18 = 43. Sobraram 10: são os contados duas vezes. O meio é o **excesso**: 43 − 33 = **10**."
+],
+[
+"chave",
+"Se a soma passa do total, o que passou é a interseção."
+],
+[
+"pausa",
+"De 100 pessoas, 70 têm carro, 45 têm moto e 5 não têm nada. Quantas têm os dois? E só moto?",
+"95 têm alguma coisa. 70 + 45 = 115. Excesso: **20** têm os dois. Só moto: 45 − 20 = **25**."
+]
+]
+},
+{
+"n": "Três círculos",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três círculos que se cruzam\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"270\" cy=\"125\" r=\"88\" fill=\"#8FA9E0\" opacity=\".6\"></circle><circle cx=\"410\" cy=\"125\" r=\"88\" fill=\"#C9736E\" opacity=\".6\"></circle><circle cx=\"340\" cy=\"205\" r=\"88\" fill=\"#7CC49A\" opacity=\".6\"></circle><text x=\"340\" y=\"162\" fill=\"#E9DFC4\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"340\" y=\"108\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">10</text><text x=\"286\" y=\"186\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"394\" y=\"186\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">7</text><text x=\"230\" y=\"110\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text><text x=\"450\" y=\"110\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text><text x=\"340\" y=\"262\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text></svg>",
+"Oito regiões",
+"O meio é de todos. Depois, os pares. Depois, os sozinhos."
+],
+[
+"p",
+"Pesquisa com três jornais, A, B e C: 5 leem os três; 15 leem A e B; 8 leem A e C; 12 leem B e C. A armadilha: os 15 que leem A e B **incluem** os 5 que leem os três. Então só A e B são 15 − 5 = **10**. Só A e C, **3**. Só B e C, **7**."
+],
+[
+"p",
+"Se 40 leem A, quantos leem só A? Tire tudo o que já está dentro do círculo: 40 − 10 − 5 − 3 = **22**. Faça o mesmo com os outros. No fim, some as oito regiões, com a de fora."
+],
+[
+"chave",
+"Os três, depois os pares sem os três, depois os sozinhos."
+],
+[
+"p",
+"Desenhar parece perda de tempo. Não é: o desenho impede de contar alguém duas vezes, que é o único erro possível aqui."
+],
+[
+"pausa",
+"No mesmo caso, 35 leem B e 30 leem C. Quantos leem só B? E quantas pessoas leem pelo menos um jornal?",
+"Só B: 35 − 10 − 5 − 7 = **13**. Só C: 30 − 3 − 5 − 7 = 15. Total: 22 + 13 + 15 + 10 + 3 + 7 + 5 = **75**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"A = {pares de 1 a 10} e B = {múltiplos de 3 de 1 a 10}. Escreva A ∩ B e A ∪ B.",
+"Certo ou errado: {2} ∈ {1, 2, 3}.",
+"De 50 pessoas, 30 tomam café, 25 tomam chá e 10 tomam os dois. Quantas não tomam nenhum?",
+"De 60 alunos, 38 passaram em Matemática, 35 em Português e 5 em nenhuma. Quantos passaram nas duas?",
+"No caso anterior, quantos passaram em **apenas uma**?",
+"Quantos números de 1 a 100 são múltiplos de 2 ou de 5?",
+"Em 200 clientes, 120 compram pão, 90 leite, 60 café; 40 pão e leite, 30 pão e café, 25 leite e café; 10 os três. Quantos não compram nenhum?"
+]
+],
+[
+"pausa",
+"Faça as sete, com desenho a partir da terceira.",
+"1) {6} e {2, 3, 4, 6, 8, 9, 10}. 2) Errado: 2 pertence; {2} está contido. 3) 30 + 25 − 10 = 45; faltam 5. 4) 73 − 55 = 18. 5) 55 − 18 = 37. 6) 50 + 20 − 10 = 60. 7) 270 − 95 + 10 = 185; 15 não compram."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O sangue é classificado por dois antígenos, A e B. Quem tem só o A é do **tipo A**; só o B, **tipo B**; os dois, **AB**; nenhum, **O**. Em 200 amostras, o antígeno **A está presente** em 100, o **B está presente** em 110, e 20 não têm nenhum. Atenção: \"antígeno A presente\" não é o mesmo que \"tipo A\"."
+],
+[
+"p",
+"ENEM 2020. Dessas pessoas que foram submetidas à coleta de sangue, o número das que possuem o tipo sanguíneo A é igual a"
+],
+[
+"questao",
+[
+[
+"A",
+"30."
+],
+[
+"B",
+"60."
+],
+[
+"C",
+"70."
+],
+[
+"D",
+"90."
+],
+[
+"E",
+"100."
+]
+],
+"C",
+[
+"Letra C. Com algum antígeno: 200 − 20 = 180. A soma dá 100 + 110 = 210. O excesso é 30: são os **AB**. Tipo A é quem tem **só** o A: 100 − 30 = **70**.",
+"Conferindo: 70 + 30 + 80 + 20 = 200. A letra A é o AB. A D é 200 − 110: todos os que não têm o B, e aí entram também os 20 do tipo O. A E é a resposta de quem confundiu \"tem o antígeno A\" com \"é do tipo A\"."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Equações do 1º grau e manipulação algébrica|Equações do 1º grau]]."
+],
+[
+"p",
+"**Próxima:** [[c:Equação do 2º grau e inequações|Equação do 2º grau e inequações]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Probabilidade|Probabilidade]], em que \"ou\" e \"e\" viram contas, e em [[c:Imunologia|Imunologia]], com antígenos de verdade."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As pesquisas são inventadas. A questão é da prova oficial do ENEM de 2020."
+]
+]
+}
+]
+},
+"Equação do 2º grau e inequações": {
+"t": "Quando o x se multiplica por ele mesmo",
+"min": 29,
+"partes": [
+{
+"n": "Um quintal e duas respostas",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um retângulo com lados x e x mais 3 e área 40\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"200\" y=\"70\" width=\"280\" height=\"160\" fill=\"#3B7F66\" ></rect><text x=\"340\" y=\"162\" fill=\"#E9DFC4\" font-size=\"42\" text-anchor=\"middle\" font-family=\"sans-serif\">40 m²</text><text x=\"340\" y=\"50\" fill=\"#E3B95B\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">x + 3</text><text x=\"164\" y=\"162\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text></svg>",
+"Um lado tem 3 metros a mais",
+"A área é 40. Quanto mede cada lado?"
+],
+[
+"p",
+"Tente adivinhar: que números diferem 3 e, multiplicados, dão 40? **5 e 8**. Você resolveu uma equação do 2º grau de cabeça. Escrita, ela é x(x + 3) = 40, ou **x² + 3x − 40 = 0**."
+],
+[
+"p",
+"Só que −8 também serve: (−8) × (−5) = 40. A equação aceita **duas** respostas. O quintal, não: não existe lado negativo. A conta diz o que é possível nos números, e você diz o que é possível na vida."
+],
+[
+"chave",
+"Achou as duas raízes? Volte ao texto e descarte a que não faz sentido."
+],
+[
+"p",
+"A forma geral é **ax² + bx + c = 0**, com a diferente de zero. Aqui, a = 1, b = 3, c = −40. O sinal vai junto com o número."
+],
+[
+"pausa",
+"Em 2x² − 7 + x = 0, quem são a, b e c?",
+"Arrume a ordem: 2x² + x − 7 = 0. **a = 2, b = 1, c = −7**."
+]
+]
+},
+{
+"n": "As fáceis e o atalho",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas caixas, soma e produto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"80\" width=\"220\" height=\"130\" fill=\"#2E6B54\" rx=\"18\"></rect><rect x=\"370\" y=\"80\" width=\"220\" height=\"130\" fill=\"#3B7F66\" rx=\"18\"></rect><text x=\"200\" y=\"130\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">soma</text><text x=\"200\" y=\"180\" fill=\"#E3B95B\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">−b ÷ a</text><text x=\"480\" y=\"130\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">produto</text><text x=\"480\" y=\"180\" fill=\"#E3B95B\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">c ÷ a</text></svg>",
+"Antes de Bhaskara",
+"Olhe primeiro. Muitas saem sem fórmula."
+],
+[
+"p",
+"**Sem o b**: x² − 49 = 0. Então x² = 49 e x = **7 ou −7**. Não esqueça o negativo."
+],
+[
+"p",
+"**Sem o c**: x² − 6x = 0. Ponha x em evidência: x(x − 6) = 0. Se um produto dá zero, um dos dois é zero: x = **0 ou 6**. Quem divide os dois lados por x perde o zero."
+],
+[
+"h",
+"Soma e produto"
+],
+[
+"p",
+"Com a = 1, as raízes **somam −b** e **multiplicam c**. Em x² − 7x + 12 = 0: soma 7, produto 12. São **3 e 4**. Em x² + 3x − 40 = 0: soma −3, produto −40. São 5 e −8. Comece pelo produto: liste os pares e veja qual dá a soma."
+],
+[
+"p",
+"E se você tem as raízes, monta a equação ao contrário: raízes 2 e 5 dão (x − 2)(x − 5) = 0, isto é, x² − 7x + 10 = 0."
+],
+[
+"chave",
+"Produto primeiro, soma depois. Se em 20 segundos não sair, vá de Bhaskara."
+],
+[
+"pausa",
+"Resolva x² − 9x + 20 = 0 e x² + 5x = 0.",
+"Soma 9, produto 20: **4 e 5**. Na outra, x(x + 5) = 0: **0 e −5**."
+]
+]
+},
+{
+"n": "Bhaskara e o delta",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três parábolas que cortam o chão em dois, um e nenhum ponto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"50\" y1=\"190\" x2=\"630\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><path d=\"M70 60 Q145 390 220 60\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"7\"></path><path d=\"M270 60 Q345 320 420 60\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"7\"></path><path d=\"M470 40 Q545 240 620 40\" fill=\"none\" stroke=\"#C9736E\" stroke-width=\"7\"></path><text x=\"145\" y=\"265\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">Δ > 0</text><text x=\"345\" y=\"265\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">Δ = 0</text><text x=\"545\" y=\"265\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">Δ < 0</text></svg>",
+"Quantas vezes toca o chão?",
+"O delta responde antes de você achar as raízes."
+],
+[
+"fluxo",
+[
+"Δ = b² − 4ac",
+"x = (−b ± √Δ) ÷ 2a"
+]
+],
+[
+"p",
+"Em 2x² − 5x − 3 = 0: Δ = 25 − 4 × 2 × (−3) = 25 + 24 = **49**. A raiz é 7. x = (5 + 7) ÷ 4 = **3** ou x = (5 − 7) ÷ 4 = **−1/2**. Confira o 3: 18 − 15 − 3 = 0."
+],
+[
+"p",
+"Os dois tropeços: o sinal do c (menos vezes menos dá **mais**) e o −b, que aqui vira +5 porque b já era negativo."
+],
+[
+"cartoes",
+[
+[
+"Δ maior que 0",
+"**Duas** raízes. A parábola corta o eixo em dois pontos.",
+"#14295F"
+],
+[
+"Δ igual a 0",
+"**Uma** raiz, repetida. Só encosta.",
+"#5A4312"
+],
+[
+"Δ menor que 0",
+"**Nenhuma** raiz real. Não toca. Na prática: aquela situação nunca acontece.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Delta diz quantas. A fórmula diz quais."
+],
+[
+"pausa",
+"Um cartaz retangular deve ter 20 cm de soma entre largura e altura e área de 120 cm². Existe?",
+"x(20 − x) = 120, ou x² − 20x + 120 = 0. Δ = 400 − 480 = −80. **Não existe.** A maior área possível é 10 × 10 = 100."
+]
+]
+},
+{
+"n": "Maior ou menor que",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma reta numérica com um trecho destacado\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"70\" y1=\"160\" x2=\"610\" y2=\"160\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"230\" y1=\"160\" x2=\"470\" y2=\"160\" stroke=\"#E3B95B\" stroke-width=\"16\"></line><circle cx=\"230\" cy=\"160\" r=\"15\" fill=\"#5A4312\" ></circle><path d=\"M230 145 A15 15 0 1 0 231 145\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><circle cx=\"470\" cy=\"160\" r=\"15\" fill=\"#E3B95B\" ></circle><text x=\"230\" y=\"215\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"470\" y=\"215\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">8</text><text x=\"350\" y=\"115\" fill=\"#E3B95B\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">3 < x ≤ 8</text></svg>",
+"A resposta é um trecho",
+"Bolinha vazia não entra. Bolinha cheia entra."
+],
+[
+"p",
+"Uma **inequação** se resolve como equação, com um cuidado: ao multiplicar ou dividir por número **negativo**, o sinal vira. Veja: 2 < 5, mas −2 > −5. Então −3x < 12 vira x **>** −4."
+],
+[
+"p",
+"Exemplo da aula: um aplicativo cobra R$ 4 fixos e R$ 2,50 por quilômetro. Com R$ 30, até onde vou? 4 + 2,5x ≤ 30, logo 2,5x ≤ 26 e x ≤ **10,4 km**."
+],
+[
+"h",
+"A do 2º grau pede desenho"
+],
+[
+"p",
+"x² − 5x + 6 < 0. As raízes são 2 e 3. A parábola tem a boca para cima, então fica **abaixo** do chão só entre as raízes: **2 < x < 3**. Se fosse \"maior que zero\", seria fora delas: x < 2 ou x > 3. Teste um número do meio para conferir: 2,5 dá 6,25 − 12,5 + 6 = −0,25. Negativo, certo."
+],
+[
+"h",
+"O ponto mais alto"
+],
+[
+"p",
+"Problemas de \"maior área\" ou \"maior lucro\" pedem o **vértice**, que fica no meio das raízes: x = −b ÷ 2a. Com 40 m de cerca, a área é x(20 − x). As raízes são 0 e 20. O meio é **10**: um quadrado de 10 por 10, com 100 m²."
+],
+[
+"chave",
+"Dividiu por negativo, vire o sinal. Quer o máximo, procure o meio das raízes."
+],
+[
+"pausa",
+"O lucro de uma barraca é L = −x² + 12x − 20, com x em reais por unidade. Que preço dá o maior lucro, e quanto?",
+"x = −12 ÷ (−2) = **6**. L = −36 + 72 − 20 = **16**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"x² = 81.",
+"x² − 8x = 0.",
+"x² − 10x + 21 = 0, por soma e produto.",
+"3x² + 2x − 1 = 0, por Bhaskara.",
+"Quantas raízes reais tem x² + 2x + 5 = 0?",
+"Resolva 7 − 2x ≥ 1.",
+"Um jardim de 8 m por 5 m ganha em volta uma calçada de largura x. A área total passa a 88 m². Quanto vale x?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 9 e −9. 2) 0 e 8. 3) 3 e 7. 4) Δ = 4 + 12 = 16; x = 1/3 ou −1. 5) Δ = 4 − 20 < 0: nenhuma. 6) −2x ≥ −6, x ≤ 3. 7) (8 + 2x)(5 + 2x) = 88; 4x² + 26x − 48 = 0; 2x² + 13x − 24 = 0; Δ = 169 + 192 = 361, raiz 19; x = 6/4 = 1,5 m. Confira: 11 × 8 = 88."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Um fazendeiro cerca um galinheiro retangular. Nos **dois lados L**, usa tela de R$ 20 o metro; nos **dois lados C**, tela de R$ 15. Quer gastar no máximo **R$ 6 000** e ter a **maior área** possível. A pergunta é a medida do **maior lado**. O custo: 2 × 20L + 2 × 15C = 40L + 30C = 6 000."
+],
+[
+"p",
+"ENEM 2024. Qual será a medida, em metro, do maior lado do galinheiro?"
+],
+[
+"questao",
+[
+[
+"A",
+"85"
+],
+[
+"B",
+"100"
+],
+[
+"C",
+"175"
+],
+[
+"D",
+"200"
+],
+[
+"E",
+"350"
+]
+],
+"B",
+[
+"Letra B. Isole: C = 200 − 4L/3. A área é L × (200 − 4L/3). Ela zera em L = 0 e em L = 150. O meio é L = **75**, e então C = 200 − 100 = **100**. O maior lado mede 100 m.",
+"Conferindo o gasto: 40 × 75 = 3 000 e 30 × 100 = 3 000. Metade do dinheiro em cada tipo de tela. Isso acontece sempre nesse modelo de problema, e serve de atalho para checar."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Conjuntos e operações|Conjuntos e operações]] e [[c:Equações do 1º grau e manipulação algébrica|Equações do 1º grau]]."
+],
+[
+"p",
+"**Próxima:** [[c:Funções (afim, quadrática, exponencial, logarítmica)|Funções]], em que a parábola aparece inteira. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Cinemática (MRU, MRUV)|Cinemática]]: a posição de quem acelera é uma equação do 2º grau no tempo."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. No Brasil, a fórmula das raízes leva o nome do matemático indiano Bhaskara; em outros países, chama-se só fórmula quadrática. A questão é da prova oficial do ENEM de 2024."
+]
+]
+}
+]
+},
+"Juros compostos e financiamentos": {
+"t": "O juro que rende juro",
+"min": 28,
+"partes": [
+{
+"n": "A dívida que cresce sozinha",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Colunas que crescem cada vez mais\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"222\" width=\"46\" height=\"28\" fill=\"#C9736E\" ></rect><rect x=\"146\" y=\"214\" width=\"46\" height=\"36\" fill=\"#C9736E\" ></rect><rect x=\"212\" y=\"205\" width=\"46\" height=\"45\" fill=\"#C9736E\" ></rect><rect x=\"278\" y=\"193\" width=\"46\" height=\"57\" fill=\"#C9736E\" ></rect><rect x=\"344\" y=\"177\" width=\"46\" height=\"73\" fill=\"#C9736E\" ></rect><rect x=\"410\" y=\"157\" width=\"46\" height=\"93\" fill=\"#C9736E\" ></rect><rect x=\"476\" y=\"133\" width=\"46\" height=\"117\" fill=\"#E3B95B\" ></rect><rect x=\"542\" y=\"101\" width=\"46\" height=\"149\" fill=\"#E3B95B\" ></rect><text x=\"200\" y=\"70\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">mês a mês</text></svg>",
+"R$ 1 000 no cartão",
+"A 14% ao mês, em um ano vira quase cinco vezes mais."
+],
+[
+"p",
+"Você deve R$ 1 000 a 14% ao mês e não paga nada. No primeiro mês, os juros são R$ 140, e a dívida vira 1 140. No segundo, os 14% incidem sobre **1 140**, não sobre 1 000: são 159,60. O juro passou a render juro."
+],
+[
+"p",
+"Em 12 meses, a dívida é 1 000 × 1,14¹² = **R$ 4 818**, arredondando. Se fossem juros **simples**, seria 1 000 + 12 × 140 = R$ 2 680. A diferença, mais de R$ 2 100, é só juro sobre juro."
+],
+[
+"cartoes",
+[
+[
+"Juros simples",
+"Sempre sobre o valor **inicial**. Soma a mesma quantia todo mês. O gráfico é uma reta.",
+"#14295F"
+],
+[
+"Juros compostos",
+"Sempre sobre o valor **atual**. Multiplica pelo mesmo fator todo mês. O gráfico curva para cima.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Simples soma. Composto multiplica."
+],
+[
+"pausa",
+"R$ 500 a 10% ao mês, por 2 meses. Quanto dá em cada sistema?",
+"Simples: 500 + 50 + 50 = **600**. Composto: 500 × 1,1 × 1,1 = **605**. No primeiro mês os dois são iguais."
+]
+]
+},
+{
+"n": "A fórmula é uma repetição",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma quantia passando por três multiplicações\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"90\" y=\"160\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">C</text><line x1=\"125\" y1=\"145\" x2=\"201\" y2=\"145\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><path d=\"M215 145 L193 158 L193 132 Z\" fill=\"#E3B95B\" ></path><text x=\"170\" y=\"120\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">× 1,02</text><line x1=\"305\" y1=\"145\" x2=\"381\" y2=\"145\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><path d=\"M395 145 L373 158 L373 132 Z\" fill=\"#E3B95B\" ></path><text x=\"350\" y=\"120\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">× 1,02</text><line x1=\"485\" y1=\"145\" x2=\"561\" y2=\"145\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><path d=\"M575 145 L553 158 L553 132 Z\" fill=\"#E3B95B\" ></path><text x=\"530\" y=\"120\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">× 1,02</text><circle cx=\"245\" cy=\"145\" r=\"18\" fill=\"#8FA9E0\" ></circle><circle cx=\"425\" cy=\"145\" r=\"18\" fill=\"#8FA9E0\" ></circle><text x=\"610\" y=\"162\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">M</text><text x=\"340\" y=\"250\" fill=\"#E9DFC4\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">M = C × (1 + i)ᵗ</text></svg>",
+"O mesmo fator, t vezes",
+"Aumentar 2% é multiplicar por 1,02."
+],
+[
+"p",
+"Da aula de porcentagem: aumentar 2% é multiplicar por **1,02**. Aumentar 2% três vezes é multiplicar por 1,02 três vezes. Daí **M = C × (1 + i)ᵗ**: M é o montante, o valor final; C, o capital, o inicial; i, a taxa em decimal; t, o número de períodos."
+],
+[
+"fluxo",
+[
+"R$ 2 000 a 5% ao mês, por 3 meses",
+"Fator: 1 + 0,05 = 1,05",
+"1,05³ = 1,157625",
+"M = 2 000 × 1,157625 = R$ 2 315,25"
+]
+],
+[
+"p",
+"A taxa e o tempo precisam falar a mesma língua: taxa **ao mês**, tempo em **meses**. Se a prova der potências prontas, como 1,03¹² = 1,43, use a que ela deu e não arredonde de novo."
+],
+[
+"h",
+"Voltar no tempo"
+],
+[
+"p",
+"Para saber quanto uma quantia do futuro vale **hoje**, divida pelo fator. R$ 210 daqui a um mês, a 5%, valem hoje 210 ÷ 1,05 = **R$ 200**. É a ideia mais cobrada: avançar no tempo multiplica, voltar no tempo **divide**. Não tire 5% de 210: daria 199,50, e está errado."
+],
+[
+"chave",
+"Para a frente, multiplica. Para trás, divide."
+],
+[
+"pausa",
+"Daqui a 2 meses vou receber R$ 1 210. A 10% ao mês, quanto isso vale hoje?",
+"1 210 ÷ 1,1² = 1 210 ÷ 1,21 = **R$ 1 000**."
+]
+]
+},
+{
+"n": "Taxas que enganam",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Doze degraus de um por cento e um total maior que doze\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"230\" width=\"38\" height=\"20\" fill=\"#5AA18B\" ></rect><rect x=\"122\" y=\"217\" width=\"38\" height=\"33\" fill=\"#3B7F66\" ></rect><rect x=\"164\" y=\"204\" width=\"38\" height=\"46\" fill=\"#5AA18B\" ></rect><rect x=\"206\" y=\"191\" width=\"38\" height=\"59\" fill=\"#3B7F66\" ></rect><rect x=\"248\" y=\"178\" width=\"38\" height=\"72\" fill=\"#5AA18B\" ></rect><rect x=\"290\" y=\"165\" width=\"38\" height=\"85\" fill=\"#3B7F66\" ></rect><rect x=\"332\" y=\"152\" width=\"38\" height=\"98\" fill=\"#5AA18B\" ></rect><rect x=\"374\" y=\"139\" width=\"38\" height=\"111\" fill=\"#3B7F66\" ></rect><rect x=\"416\" y=\"126\" width=\"38\" height=\"124\" fill=\"#5AA18B\" ></rect><rect x=\"458\" y=\"113\" width=\"38\" height=\"137\" fill=\"#3B7F66\" ></rect><rect x=\"500\" y=\"100\" width=\"38\" height=\"150\" fill=\"#5AA18B\" ></rect><rect x=\"542\" y=\"87\" width=\"38\" height=\"163\" fill=\"#3B7F66\" ></rect><text x=\"330\" y=\"60\" fill=\"#E3B95B\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">12 × 1%  ≠  12%</text></svg>",
+"1% ao mês não é 12% ao ano",
+"É um pouco mais."
+],
+[
+"p",
+"1% ao mês, em 12 meses: 1,01¹² = 1,1268. São **12,68% ao ano**. Parece detalhe. Agora faça com 10% ao mês: 1,1¹² = 3,138, ou seja, **213,8% ao ano**, e não 120%. Quanto maior a taxa, maior o engano."
+],
+[
+"p",
+"Duas taxas que levam ao mesmo valor no mesmo tempo são **equivalentes**. Para comparar propostas, ponha todas no mesmo período."
+],
+[
+"h",
+"Aumento e desconto"
+],
+[
+"p",
+"Subiu 20% e depois caiu 20%: 1,2 × 0,8 = 0,96. Você perdeu **4%**. Dois aumentos de 10% dão 1,21: **21%**. Fatores se multiplicam, porcentagens não se somam."
+],
+[
+"h",
+"Quando dobra?"
+],
+[
+"p",
+"Um truque antigo de banco: divida **72** pela taxa. A 1% ao mês, dobra em cerca de 72 meses, seis anos. A 6% ao ano, em cerca de 12 anos. A 12% ao mês, em 6 meses. É aproximação, boa para conferir se a resposta tem o tamanho certo."
+],
+[
+"chave",
+"Fatores multiplicam. Nunca some porcentagens de períodos diferentes."
+],
+[
+"pausa",
+"Um investimento rendeu 10% num ano e perdeu 10% no outro. Quem aplicou R$ 1 000 ficou com quanto?",
+"1 000 × 1,1 × 0,9 = **R$ 990**. Perdeu 1%."
+]
+]
+},
+{
+"n": "À vista ou em 10 vezes?",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma etiqueta de preço com duas opções\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"100\" y=\"60\" width=\"220\" height=\"180\" fill=\"#E9DFC4\" rx=\"14\"></rect><rect x=\"360\" y=\"60\" width=\"220\" height=\"180\" fill=\"#E9DFC4\" rx=\"14\"></rect><text x=\"210\" y=\"110\" fill=\"#5A4312\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">à vista</text><text x=\"210\" y=\"180\" fill=\"#5A4312\" font-size=\"42\" text-anchor=\"middle\" font-family=\"sans-serif\">R$ 950</text><text x=\"470\" y=\"110\" fill=\"#5A4312\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">2 vezes</text><text x=\"470\" y=\"180\" fill=\"#5A4312\" font-size=\"42\" text-anchor=\"middle\" font-family=\"sans-serif\">R$ 500</text></svg>",
+"\"Sem juros\"",
+"Se à vista tem desconto, a prazo tem juro."
+],
+[
+"p",
+"Um celular custa R$ 1 000 em 2 vezes de R$ 500 \"sem juros\", a primeira no ato. À vista, R$ 950. Tem juro? Faça a conta: pagando 500 agora, você fica devendo 950 − 500 = **450**. E vai pagar **500** daqui a um mês. 500 ÷ 450 = 1,111. A taxa é de **11,1% ao mês**. É isso que \"5% de desconto\" escondia."
+],
+[
+"fluxo",
+[
+"Preço à vista menos a entrada = quanto você pegou emprestado",
+"Traga cada parcela para hoje: divida pelo fator de cada mês",
+"A soma das parcelas trazidas para hoje é o preço à vista"
+]
+],
+[
+"p",
+"Vale para casa, carro e empréstimo. **O valor à vista é a soma das parcelas trazidas para hoje.** Uma parcela de R$ 110 em um mês e outra de R$ 121 em dois, a 10%: 110 ÷ 1,1 + 121 ÷ 1,21 = 100 + 100 = **R$ 200**."
+],
+[
+"h",
+"Na vida real"
+],
+[
+"p",
+"Se você tem o dinheiro e ele rende menos que a taxa escondida, pague à vista. Se não há desconto nenhum à vista, parcelar e deixar o dinheiro rendendo é melhor, desde que ele fique guardado de verdade. Isso continua na Trilha do dinheiro, no app Financeiro."
+],
+[
+"chave",
+"Nunca some parcelas de meses diferentes sem trazê-las para a mesma data."
+],
+[
+"pausa",
+"Um tênis: R$ 180 à vista, ou R$ 100 no ato e R$ 100 em 30 dias. Qual é a taxa?",
+"Devo 180 − 100 = 80 e pago 100. 100 ÷ 80 = 1,25: **25% ao mês**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"R$ 800 a 5% ao mês, juros simples, por 4 meses. Qual é o montante?",
+"R$ 1 000 a 10% ao mês, compostos, por 3 meses.",
+"Por quanto se multiplica um valor que cai 3% ao mês, durante 2 meses?",
+"R$ 1 323 daqui a 2 meses, a 5% ao mês, valem quanto hoje?",
+"Uma inflação de 1% ao mês por 2 meses dá quanto no total?",
+"Uma TV: R$ 1 900 à vista ou duas de R$ 1 000, no ato e em 30 dias. Qual é a taxa?",
+"Tenho R$ 1 000 rendendo 1% ao mês e uma dívida de R$ 1 000 a 8% ao mês. Em 2 meses, quanto perco por não quitar a dívida já?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 800 + 160 = R$ 960. 2) R$ 1 331. 3) 0,97² = 0,9409. 4) 1 323 ÷ 1,1025 = R$ 1 200. 5) 2,01%. 6) Deve 900 e paga 1 000: 11,1%. 7) Dívida: 1 166,40. Dinheiro: 1 020,10. Perco R$ 146,30."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Uma pessoa comprou um produto a juros compostos de **1% ao mês**, em dois pagamentos: **R$ 202,00** um mês depois da compra e **R$ 204,02** dois meses depois. A nota fiscal precisa trazer o valor **à vista**. É voltar no tempo com cada parcela."
+],
+[
+"p",
+"ENEM 2019. O valor à vista, em real, que deverá constar na nota fiscal é de"
+],
+[
+"questao",
+[
+[
+"A",
+"398,02"
+],
+[
+"B",
+"400,00"
+],
+[
+"C",
+"401,94"
+],
+[
+"D",
+"404,00"
+],
+[
+"E",
+"406,02"
+]
+],
+"B",
+[
+"Letra B. A primeira volta um mês: 202 ÷ 1,01 = **200**. A segunda volta dois: 204,02 ÷ 1,0201 = **200**. À vista, **R$ 400,00**.",
+"A letra E, 406,02, só soma as parcelas, como se dinheiro de meses diferentes valesse o mesmo. Confira para a frente: 400 vira 404; paga 202, sobram 202; vira 204,02, que é a segunda parcela. Zerou."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Porcentagem e juros simples|Porcentagem e juros simples]] e [[c:Funções (afim, quadrática, exponencial, logarítmica)|Funções]], em que esta curva se chama exponencial."
+],
+[
+"p",
+"**Próxima:** [[c:Estatística (média, mediana, moda, desvio padrão)|Estatística]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Demografia|Demografia]], no crescimento da população, e na sua fatura."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As taxas dos exemplos são inventadas para a conta, não são as de nenhum banco. A questão é da prova oficial do ENEM de 2019."
+]
+]
+}
+]
+},
+"Análise combinatória": {
+"t": "Contar sem contar",
+"min": 28,
+"partes": [
+{
+"n": "Multiplicar escolhas",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três camisas ligadas a duas calças por linhas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"110\" y=\"46\" width=\"70\" height=\"54\" fill=\"#C9736E\" rx=\"8\"></rect><rect x=\"110\" y=\"122\" width=\"70\" height=\"54\" fill=\"#7CC49A\" rx=\"8\"></rect><rect x=\"110\" y=\"198\" width=\"70\" height=\"54\" fill=\"#E3B95B\" rx=\"8\"></rect><rect x=\"470\" y=\"80\" width=\"60\" height=\"66\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"470\" y=\"180\" width=\"60\" height=\"66\" fill=\"#8FC0DE\" rx=\"6\"></rect><line x1=\"180\" y1=\"73\" x2=\"470\" y2=\"113\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"180\" y1=\"73\" x2=\"470\" y2=\"213\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"180\" y1=\"149\" x2=\"470\" y2=\"113\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"180\" y1=\"149\" x2=\"470\" y2=\"213\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"180\" y1=\"225\" x2=\"470\" y2=\"113\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"180\" y1=\"225\" x2=\"470\" y2=\"213\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line></svg>",
+"3 camisas, 2 calças",
+"Quantas linhas saem do desenho? Seis."
+],
+[
+"p",
+"Cada camisa combina com 2 calças. São 3 camisas: 3 × 2 = **6** roupas diferentes. Com 4 tênis, cada uma das 6 se abre em 4: **24**. Esse é o **princípio multiplicativo**, e quase tudo neste capítulo é ele com outro nome."
+],
+[
+"p",
+"O jeito de pensar: imagine as decisões em fila, uma casinha para cada uma. Escreva dentro **quantas opções** há naquele momento. Multiplique."
+],
+[
+"fluxo",
+[
+"Senha de 3 algarismos, podendo repetir: 10 × 10 × 10 = 1 000",
+"Sem repetir: 10 × 9 × 8 = 720",
+"Sem repetir e sem começar por zero: 9 × 9 × 8 = 648"
+]
+],
+[
+"p",
+"No último caso, a primeira casa tem 9 opções (sem o zero). Na segunda, o zero volta a valer, mas saiu o que você usou: 9 de novo. **Comece sempre pela casa que tem restrição.**"
+],
+[
+"chave",
+"Decisões em sequência se multiplicam. Casos separados se somam."
+],
+[
+"pausa",
+"Uma lanchonete tem 4 lanches, 3 bebidas e 2 sobremesas. Quantos pedidos completos? E se a sobremesa for opcional?",
+"4 × 3 × 2 = **24**. Opcional: a sobremesa passa a ter 3 opções, contando \"nenhuma\": 4 × 3 × 3 = **36**."
+]
+]
+},
+{
+"n": "Filas e anagramas",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Cinco pessoas em fila com cinco casinhas numeradas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"160\" cy=\"104\" r=\"17\" fill=\"#E9DFC4\" ></circle><path d=\"M136 190 V152 Q136 126 160 126 Q184 126 184 152 V190 Z\" fill=\"#E9DFC4\" ></path><circle cx=\"250\" cy=\"104\" r=\"17\" fill=\"#C9736E\" ></circle><path d=\"M226 190 V152 Q226 126 250 126 Q274 126 274 152 V190 Z\" fill=\"#C9736E\" ></path><circle cx=\"340\" cy=\"104\" r=\"17\" fill=\"#8FC0DE\" ></circle><path d=\"M316 190 V152 Q316 126 340 126 Q364 126 364 152 V190 Z\" fill=\"#8FC0DE\" ></path><circle cx=\"430\" cy=\"104\" r=\"17\" fill=\"#7CC49A\" ></circle><path d=\"M406 190 V152 Q406 126 430 126 Q454 126 454 152 V190 Z\" fill=\"#7CC49A\" ></path><circle cx=\"520\" cy=\"104\" r=\"17\" fill=\"#E3B95B\" ></circle><path d=\"M496 190 V152 Q496 126 520 126 Q544 126 544 152 V190 Z\" fill=\"#E3B95B\" ></path><text x=\"340\" y=\"262\" fill=\"#E9DFC4\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">5 × 4 × 3 × 2 × 1</text></svg>",
+"Cinco amigos na fila do cinema",
+"De quantos jeitos eles podem se arrumar?"
+],
+[
+"p",
+"O primeiro lugar tem 5 opções; o segundo, 4; depois 3, 2 e 1. São 5 × 4 × 3 × 2 × 1 = **120**. Isso se escreve **5!** e se lê \"cinco fatorial\". Arrumar tudo em ordem é uma **permutação**."
+],
+[
+"p",
+"Anagrama é embaralhar letras. ROMA tem 4! = **24**. E ANA? Seriam 3! = 6, mas trocar um A pelo outro não muda nada: cada palavra foi contada 2 vezes. 6 ÷ 2 = **3**: ANA, AAN, NAA."
+],
+[
+"p",
+"Letra repetida, **divida** pelo fatorial das repetições. BANANA tem 6 letras, 3 A e 2 N: 720 ÷ (6 × 2) = **60**."
+],
+[
+"h",
+"Juntos ou separados"
+],
+[
+"p",
+"Se dois amigos querem ficar **juntos**, amarre os dois: viram uma pessoa só. Dos 5, sobram 4 blocos: 4! = 24. Dentro do bloco, eles trocam de lugar: × 2. Total **48**. E separados? Todos menos os juntos: 120 − 48 = **72**."
+],
+[
+"chave",
+"Contou a mesma coisa mais de uma vez? Divida por quantas vezes."
+],
+[
+"pausa",
+"Quantos anagramas tem a palavra ARARA?",
+"5 letras, 3 A e 2 R: 120 ÷ (6 × 2) = **10**."
+]
+]
+},
+{
+"n": "A ordem importa?",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um pódio de um lado e uma mesa redonda do outro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"190\" width=\"70\" height=\"60\" fill=\"#A3524E\" ></rect><rect x=\"160\" y=\"140\" width=\"70\" height=\"110\" fill=\"#E3B95B\" ></rect><rect x=\"230\" y=\"210\" width=\"70\" height=\"40\" fill=\"#C9736E\" ></rect><text x=\"125\" y=\"226\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><text x=\"195\" y=\"190\" fill=\"#5E1A20\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">1</text><text x=\"265\" y=\"238\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><circle cx=\"490\" cy=\"170\" r=\"62\" fill=\"#A3524E\" ></circle><circle cx=\"490\" cy=\"82\" r=\"18\" fill=\"#E9DFC4\" ></circle><circle cx=\"414\" cy=\"214\" r=\"18\" fill=\"#E9DFC4\" ></circle><circle cx=\"566\" cy=\"214\" r=\"18\" fill=\"#E9DFC4\" ></circle></svg>",
+"Pódio ou comissão",
+"No pódio, trocar de lugar muda tudo. Na comissão, nada."
+],
+[
+"p",
+"Dez pessoas. Escolher **ouro, prata e bronze**: 10 × 9 × 8 = **720**. Ana, Bia, Caio é diferente de Caio, Bia, Ana. A ordem importa: é um **arranjo**."
+],
+[
+"p",
+"Agora escolher uma **comissão** de 3. Ana, Bia, Caio é a mesma comissão de Caio, Bia, Ana. As mesmas três pessoas foram contadas 3! = 6 vezes. 720 ÷ 6 = **120**. É uma **combinação**."
+],
+[
+"cartoes",
+[
+[
+"A ordem importa",
+"Pódio, senha, placa, cargos **diferentes**, fila, lugares marcados.",
+"#14295F"
+],
+[
+"A ordem não importa",
+"Comissão, grupo, time, aperto de mão, sabores no mesmo pote, números da loteria.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"O teste é um só: **troque dois de lugar. Mudou a situação?** Mudou, só multiplique. Não mudou, divida pelo fatorial de quantos você escolheu. A fórmula Cₙ,ₚ = n! ÷ (p! × (n − p)!) é isso escrito de outro modo."
+],
+[
+"chave",
+"Multiplique como se fosse fila. Se a ordem não importa, divida."
+],
+[
+"pausa",
+"8 amigos se cumprimentam, todos com todos, uma vez. Quantos apertos de mão?",
+"Escolher 2 de 8, sem ordem: 8 × 7 ÷ 2 = **28**."
+]
+]
+},
+{
+"n": "Problemas com condição",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas urnas com setas para um grupo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"80\" width=\"150\" height=\"140\" fill=\"#33260B\" rx=\"14\"></rect><rect x=\"270\" y=\"80\" width=\"150\" height=\"140\" fill=\"#33260B\" rx=\"14\"></rect><circle cx=\"115\" cy=\"120\" r=\"14\" fill=\"#8FC0DE\" ></circle><circle cx=\"155\" cy=\"120\" r=\"14\" fill=\"#8FC0DE\" ></circle><circle cx=\"195\" cy=\"120\" r=\"14\" fill=\"#8FC0DE\" ></circle><circle cx=\"115\" cy=\"168\" r=\"14\" fill=\"#8FC0DE\" ></circle><circle cx=\"155\" cy=\"168\" r=\"14\" fill=\"#8FC0DE\" ></circle><circle cx=\"195\" cy=\"168\" r=\"14\" fill=\"#8FC0DE\" ></circle><circle cx=\"305\" cy=\"120\" r=\"14\" fill=\"#C9736E\" ></circle><circle cx=\"365\" cy=\"120\" r=\"14\" fill=\"#C9736E\" ></circle><circle cx=\"305\" cy=\"168\" r=\"14\" fill=\"#C9736E\" ></circle><circle cx=\"365\" cy=\"168\" r=\"14\" fill=\"#C9736E\" ></circle><line x1=\"440\" y1=\"150\" x2=\"506\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><path d=\"M520 150 L498 163 L498 137 Z\" fill=\"#E3B95B\" ></path><text x=\"155\" y=\"252\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">6 mulheres</text><text x=\"345\" y=\"252\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">4 homens</text><text x=\"590\" y=\"160\" fill=\"#E3B95B\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">2 + 1</text></svg>",
+"2 mulheres e 1 homem",
+"Escolha em cada urna e multiplique."
+],
+[
+"p",
+"De 6 mulheres e 4 homens, formar uma comissão com **2 mulheres e 1 homem**: (6 × 5 ÷ 2) × 4 = 15 × 4 = **60**. São decisões em sequência, então multiplica."
+],
+[
+"p",
+"E com **pelo menos um homem**? Contar 1, 2 ou 3 homens dá trabalho. Conte o contrário: todas as comissões de 3 são 10 × 9 × 8 ÷ 6 = 120. Sem nenhum homem: 6 × 5 × 4 ÷ 6 = 20. Resposta: 120 − 20 = **100**."
+],
+[
+"lista",
+[
+"**\"Pelo menos um\"**: total menos nenhum.",
+"**\"E\"**: multiplique. **\"Ou\"**, em casos que não se misturam: some.",
+"**Um depende do outro** (quem já foi não volta): diminua as opções.",
+"**Resposta em forma de conta.** Muitas alternativas do ENEM são expressões. Monte e procure, sem calcular."
+]
+],
+[
+"chave",
+"\"Pelo menos um\" se conta pelo avesso."
+],
+[
+"pausa",
+"Uma senha tem 2 letras (26) e depois 2 algarismos, sem repetir nada. Quantas senhas? Deixe em forma de produto.",
+"**26 × 25 × 10 × 9**, que são 58 500."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"3 estradas ligam A a B, e 4 ligam B a C. Quantos caminhos de A a C?",
+"Quantos números de 3 algarismos diferentes se formam com 1, 2, 3, 4 e 5?",
+"E quantos deles são pares?",
+"Anagramas de CASA.",
+"De 7 sabores, quantos potes com 3 diferentes?",
+"Um time de vôlei vai escolher capitão e vice entre 6 jogadoras. De quantos modos?",
+"De 5 médicos e 4 enfermeiros, quantas equipes de 4 com pelo menos 1 médico?"
+]
+],
+[
+"pausa",
+"Faça as sete. Em cada uma, escreva antes: a ordem importa?",
+"1) 12. 2) 5 × 4 × 3 = 60. 3) Comece pelo último: 2 × 4 × 3 = 24. 4) 24 ÷ 2 = 12. 5) 7 × 6 × 5 ÷ 6 = 35. 6) 6 × 5 = 30. 7) 126 − 1 = 125 (só há uma equipe com os 4 enfermeiros)."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"**Dez casais** vão formar uma diretoria com **presidente, secretário e tesoureiro**. A condição: no máximo **uma pessoa por casal**. São 20 pessoas e três cargos diferentes, então a ordem importa. Faça as três casinhas. Quando alguém é escolhido, quem mais sai da lista?"
+],
+[
+"p",
+"ENEM 2025. Quantas diretorias diferentes podem ser constituídas por esses 10 casais?"
+],
+[
+"questao",
+[
+[
+"A",
+"10 × 9 × 8"
+],
+[
+"B",
+"20 × 18 × 16"
+],
+[
+"C",
+"20 × 19 × 18"
+],
+[
+"D",
+"10 × 9 × 8 × 2"
+],
+[
+"E",
+"20 × 18 × 16 × 2"
+]
+],
+"B",
+[
+"Letra B. Para presidente, **20** pessoas. Escolhido um, saem ele e o par: sobram **18**. Escolhido o secretário, saem mais dois: **16**. Total: 20 × 18 × 16.",
+"A letra C, 20 × 19 × 18, esquece a condição dos casais. A letra A escolhe os casais, mas não diz qual dos dois ocupa o cargo. A E multiplica por 2 algo que já foi contado."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Trigonometria básica|Trigonometria básica]], na ordem da Trilha. De conteúdo, basta saber multiplicar e dividir bem."
+],
+[
+"p",
+"**Próxima:** [[c:Probabilidade|Probabilidade]], que é contar duas vezes e dividir. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Genética e evolução|Genética]], nos cruzamentos."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A questão é da prova oficial do ENEM de 2025."
+]
+]
+}
+]
+},
+"Probabilidade": {
+"t": "O tamanho da chance",
+"min": 28,
+"partes": [
+{
+"n": "Quantos em quantos",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma urna com bolas de duas cores\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M240 60 H440 L420 250 H260 Z\" fill=\"#2E6B54\" ></path><circle cx=\"290\" cy=\"110\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"324\" cy=\"110\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"358\" cy=\"110\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"392\" cy=\"110\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"290\" cy=\"154\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"324\" cy=\"154\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"358\" cy=\"154\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"392\" cy=\"154\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"290\" cy=\"198\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"324\" cy=\"198\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"358\" cy=\"198\" r=\"15\" fill=\"#E9DFC4\" ></circle><circle cx=\"392\" cy=\"198\" r=\"15\" fill=\"#E9DFC4\" ></circle></svg>",
+"3 bolas douradas em 12",
+"Feche os olhos e tire uma. Qual é a chance?"
+],
+[
+"p",
+"São 3 douradas em 12 bolas. A chance é **3/12 = 1/4 = 25%**. Probabilidade é uma fração: em cima, os casos que **servem**; embaixo, **todos** os casos, desde que sejam igualmente prováveis. Vai de 0, impossível, a 1, certeza."
+],
+[
+"p",
+"Aquele \"desde que\" importa. \"Ou chove ou não chove, então é 50%\" está errado: os dois casos não têm a mesma chance. Num dado honesto, sim, cada face tem 1/6."
+],
+[
+"h",
+"Dois dados"
+],
+[
+"p",
+"Lance dois dados. São 6 × 6 = **36** resultados. Soma 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1): 6 em 36, ou **1/6**. Soma 2: só (1,1), 1/36. O 7 é a soma mais provável, porque se forma de mais jeitos. Repare que (2,5) e (5,2) são casos diferentes."
+],
+[
+"chave",
+"Conte tudo. Conte os que servem. Divida."
+],
+[
+"pausa",
+"Qual é a chance de a soma de dois dados ser 5?",
+"(1,4), (2,3), (3,2), (4,1): 4 em 36 = **1/9**."
+]
+]
+},
+{
+"n": "O avesso da pergunta",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma barra dividida em uma parte pequena e uma grande\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"110\" width=\"520\" height=\"90\" fill=\"#24407F\" rx=\"12\"></rect><rect x=\"80\" y=\"110\" width=\"65\" height=\"90\" fill=\"#E3B95B\" rx=\"12\"></rect><text x=\"112\" y=\"165\" fill=\"#0B1838\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">1/8</text><text x=\"370\" y=\"165\" fill=\"#E9DFC4\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">7/8</text><text x=\"112\" y=\"240\" fill=\"#E9DFC4\" font-size=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\">nenhuma cara</text><text x=\"370\" y=\"240\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">pelo menos uma cara</text></svg>",
+"Três moedas",
+"É mais fácil contar o que não serve."
+],
+[
+"p",
+"Lanço 3 moedas. Qual é a chance de sair **pelo menos uma** cara? Pode ser uma, duas ou três. Em vez de somar tudo, pense no contrário: **nenhuma** cara. Só acontece com três coroas, 1/2 × 1/2 × 1/2 = 1/8. Então pelo menos uma cara é 1 − 1/8 = **7/8**."
+],
+[
+"p",
+"Isso é o **complementar**: a chance de acontecer mais a de não acontecer dá sempre 1. Se a chance de chuva é 30%, a de não chover é 70%."
+],
+[
+"chave",
+"\"Pelo menos um\" = 1 − nenhum."
+],
+[
+"h",
+"Por que tanta gente se engana com isso"
+],
+[
+"p",
+"Um teste acerta 95% das vezes. Fazendo 10 testes, qual é a chance de ao menos um erro? 1 − 0,95¹⁰ = 1 − 0,60 = **40%**. Um risco pequeno, repetido muitas vezes, vira grande. Vale para acidente, defeito de fábrica e senha fraca."
+],
+[
+"pausa",
+"Um jogador acerta 80% dos pênaltis. Em 2 cobranças, qual é a chance de errar pelo menos um?",
+"1 − 0,8 × 0,8 = 1 − 0,64 = **36%**."
+]
+]
+},
+{
+"n": "E, ou",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um caminho que se divide em dois e depois em quatro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"90\" y1=\"150\" x2=\"260\" y2=\"80\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"90\" y1=\"150\" x2=\"260\" y2=\"220\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"260\" y1=\"80\" x2=\"430\" y2=\"45\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"260\" y1=\"80\" x2=\"430\" y2=\"115\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"260\" y1=\"220\" x2=\"430\" y2=\"185\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"260\" y1=\"220\" x2=\"430\" y2=\"255\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><circle cx=\"90\" cy=\"150\" r=\"12\" fill=\"#E9DFC4\" ></circle><circle cx=\"260\" cy=\"80\" r=\"12\" fill=\"#E9DFC4\" ></circle><circle cx=\"260\" cy=\"220\" r=\"12\" fill=\"#E9DFC4\" ></circle><text x=\"545\" y=\"54\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">1/2 × 1/2 = 1/4</text></svg>",
+"Cada galho é uma multiplicação",
+"Siga o caminho e multiplique."
+],
+[
+"p",
+"**E**: multiplique. Duas caras seguidas: 1/2 × 1/2 = **1/4**. Se um resultado não mexe no outro, são **independentes**. A moeda não tem memória: depois de cinco caras, a próxima continua com 1/2."
+],
+[
+"p",
+"Se mexe, ajuste a segunda fração. Numa urna com 3 vermelhas e 2 azuis, tirar duas vermelhas **sem devolver**: 3/5 × 2/4 = 6/20 = **3/10**. Depois da primeira, restam 2 vermelhas em 4 bolas."
+],
+[
+"p",
+"**Ou**: some, e tire o que foi contado duas vezes. Num baralho de 52, copas ou rei: 13 copas + 4 reis − 1 rei de copas = 16. 16/52 = **4/13**. É a conta dos conjuntos."
+],
+[
+"h",
+"Em qualquer ordem"
+],
+[
+"p",
+"Uma vermelha **e** uma azul, sem devolver: pode sair VA ou AV. 3/5 × 2/4 + 2/5 × 3/4 = 6/20 + 6/20 = 12/20 = **3/5**. Esquecer a segunda ordem é o erro mais comum."
+],
+[
+"chave",
+"E multiplica. Ou soma. Em qualquer ordem, conte todas as ordens."
+],
+[
+"pausa",
+"Dois sinais de trânsito: cada um está aberto com chance 2/3. Qual é a chance de pegar exatamente um aberto?",
+"Aberto e fechado: 2/3 × 1/3 = 2/9. Fechado e aberto: 2/9. Total **4/9**."
+]
+]
+},
+{
+"n": "Sabendo que",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma tabela com uma linha destacada\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"120\" y=\"60\" width=\"440\" height=\"180\" fill=\"#33260B\" rx=\"12\"></rect><rect x=\"120\" y=\"120\" width=\"440\" height=\"60\" fill=\"#8A6A2A\" ></rect><line x1=\"267\" y1=\"60\" x2=\"267\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"413\" y1=\"60\" x2=\"413\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"120\" y1=\"120\" x2=\"560\" y2=\"120\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"120\" y1=\"180\" x2=\"560\" y2=\"180\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><text x=\"340\" y=\"100\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">usa óculos</text><text x=\"486\" y=\"100\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">não usa</text><text x=\"193\" y=\"160\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">manhã</text><text x=\"193\" y=\"220\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">tarde</text><text x=\"340\" y=\"162\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">12</text><text x=\"486\" y=\"162\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">18</text><text x=\"340\" y=\"222\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">9</text><text x=\"486\" y=\"222\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">21</text></svg>",
+"A informação corta a tabela",
+"Se é da manhã, esqueça a linha da tarde."
+],
+[
+"p",
+"São 60 alunos. Sorteio um. Chance de usar óculos: 21/60. Agora eu conto que ele é **da manhã**. A tarde sumiu: o total passou a ser 30, e 12 usam óculos: **12/30 = 40%**. Isso é probabilidade **condicional**: a informação nova muda o **denominador**."
+],
+[
+"p",
+"As senhas são \"sabendo que\", \"entre os que\", \"dado que\". O grupo que vem depois delas vai embaixo da fração."
+],
+[
+"h",
+"A ordem da pergunta"
+],
+[
+"p",
+"Chance de usar óculos **sabendo que** é da manhã: 12/30. Chance de ser da manhã **sabendo que** usa óculos: 12/21. São perguntas diferentes, e trocar uma pela outra é um erro famoso, até em tribunal e consultório."
+],
+[
+"p",
+"Exemplo da aula: uma doença atinge 1% das pessoas, e o teste acerta 90% dos doentes e 90% dos saudáveis. Deu positivo: qual é a chance de estar doente? Em 1 000 pessoas, 10 doentes, 9 com positivo. Dos 990 saudáveis, 99 com positivo **falso**. São 108 positivos, só 9 doentes: 9/108, cerca de **8%**. Por isso se repete o exame."
+],
+[
+"chave",
+"O que você já sabe vira o novo total."
+],
+[
+"pausa",
+"Na tabela, sorteio alguém que **não usa** óculos. Qual é a chance de ser da tarde?",
+"Não usam: 18 + 21 = 39. Da tarde: 21. **21/39 = 7/13**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"De 1 a 20, sorteia-se um número. Qual é a chance de ser múltiplo de 3?",
+"Dois dados: chance de sair soma maior que 10.",
+"Chance de sair pelo menos um 6 em dois dados.",
+"Urna com 5 brancas e 3 pretas. Duas sem devolver: chance de as duas serem pretas.",
+"Na mesma urna, chance de uma de cada cor.",
+"60% de uma turma gosta de Biologia, 50% de Química e 30% das duas. Chance de alguém não gostar de nenhuma?",
+"Uma fábrica tem duas máquinas. A faz 60% das peças, com 2% de defeito. B faz 40%, com 5%. Uma peça saiu com defeito. Qual é a chance de ser da B?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 6/20 = 3/10. 2) (5,6), (6,5), (6,6): 3/36 = 1/12. 3) 1 − 25/36 = 11/36. 4) 3/8 × 2/7 = 6/56 = 3/28. 5) 2 × 5/8 × 3/7 = 30/56 = 15/28. 6) 1 − (0,6 + 0,5 − 0,3) = 0,2. 7) Em 1 000 peças: A, 12 com defeito; B, 20. 20/32 = 62,5%."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Numa competição, cada jogador lança **3 dardos** e pontua se acertar **pelo menos um** no alvo. Em cada lançamento, a chance de acertar é **1/2**. O organizador quer que a chance de pontuar numa rodada seja de **9/10 ou mais**. Quantos dardos, no mínimo? Você já tem a ferramenta: o avesso."
+],
+[
+"p",
+"ENEM 2021. Com base nos valores considerados pelo organizador da competição, a quantidade mínima de dardos que devem ser disponibilizados em uma rodada para tornar o jogo mais atrativo é"
+],
+[
+"questao",
+[
+[
+"A",
+"2"
+],
+[
+"B",
+"4"
+],
+[
+"C",
+"6"
+],
+[
+"D",
+"9"
+],
+[
+"E",
+"10"
+]
+],
+"B",
+[
+"Letra B. A chance de errar todos precisa ser **1/10 ou menos**. Com 3 dardos: 1/8, que ainda é mais que 1/10. Com 4: **1/16**. Serve. A chance de pontuar passa a 15/16, cerca de 94%.",
+"Quem tenta somar 1/2 + 1/2 acha que 2 dardos dão certeza, a letra A. Se fosse assim, ninguém tiraria duas coroas seguidas."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Análise combinatória|Análise combinatória]] e [[c:Frações e operações fundamentais|Frações]]."
+],
+[
+"p",
+"**Próxima:** você chegou ao fim da Matemática. Volte ao que o app mostrar como mais fraco. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Genética e evolução|Genética]]: cada cruzamento é um sorteio."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os números do teste da doença e da fábrica são inventados. A questão é da prova oficial do ENEM de 2021."
+]
+]
+}
+]
 }
 }

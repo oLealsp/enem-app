@@ -34,3 +34,7 @@ def seta(x1,y1,x2,y2,c,w=9):
     a=math.atan2(y2-y1,x2-x1); p=lambda d,g:(round(x2+d*math.cos(a+g)),round(y2+d*math.sin(a+g)))
     q,r=p(26,2.6),p(26,-2.6); m=(round(x2-14*math.cos(a)),round(y2-14*math.sin(a)))
     return L(x1,y1,m[0],m[1],c,w)+D(f'M{x2} {y2} L{q[0]} {q[1]} L{r[0]} {r[1]} Z',c)
+
+def pessoa(x,y,c,e=1.0):
+    """uma pessoa de pé: x é o meio, y é a linha do chão, e é o tamanho"""
+    return C(x,round(y-86*e),round(17*e),c)+D(f'M{round(x-24*e)} {y} V{round(y-38*e)} Q{round(x-24*e)} {round(y-64*e)} {x} {round(y-64*e)} Q{round(x+24*e)} {round(y-64*e)} {round(x+24*e)} {round(y-38*e)} V{y} Z',c)

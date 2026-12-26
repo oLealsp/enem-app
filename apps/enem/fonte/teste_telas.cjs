@@ -91,7 +91,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   await p.fill("#rs-t", LONGO); await p.click("[data-act=rs]"); await w(p); ok("resumo completo fecha a etapa e abre as questões", await abertas(p) === "q" && await naTela(p, "q") && await S(p, `S.mapa[${J}].resumo.length>150`));
   await titulo(p, "extras"); const ks = await p.locator(et("extras") + " details.sec").evaluateAll(l => l.map(d => d.dataset.k)); ok("Extras de Humanas guarda os cards de memória: " + ks, ks.includes("cards"));
   await conteudo(p, "Triângulos"); await titulo(p, "extras"); const kt = await p.locator(et("extras") + " > .et-c > details.sec").evaluateAll(l => l.map(d => d.dataset.k)); ok("Extras de Matemática guarda listas e material de apoio: " + kt, ["ls", "apoio"].every(k => kt.includes(k)));
-  await sec(p, "apoio"); await p.click(et("extras") + " [data-act=et][data-v=texto]"); await w(p); ok("marcar o texto do apoio não fecha os Extras", await aberto(p, et("extras")) && await aberto(p, "details.sec[data-k=apoio]") && await S(p, "S.mapa['Triângulos'].etapas.texto===true"));
+  await sec(p, "apoio"); await p.click(et("extras") + " [data-act=et][data-v=video]"); await w(p); ok("marcar o vídeo do apoio não fecha os Extras", await aberto(p, et("extras")) && await aberto(p, "details.sec[data-k=apoio]") && await S(p, "S.mapa['Triângulos'].etapas.video===true"));
 
   /* ---------- 3a. rascunho do resumo: fechar o app logo depois de digitar não perde nada ---------- */
   const guardado = (pg, k) => pg.evaluate(k => new Promise(ok => { const r = indexedDB.open("enem-questoes", 1); r.onsuccess = () => { const g = r.result.transaction("kv").objectStore("kv").get(k); g.onsuccess = () => { r.result.close(); ok(g.result); }; }; }), k);
