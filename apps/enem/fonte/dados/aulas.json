@@ -29725,5 +29725,2270 @@
 ]
 }
 ]
+},
+"Termometria": {
+"t": "Quente em relação a quê?",
+"min": 23,
+"partes": [
+{
+"n": "A mão mente",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três bacias com água fria, morna e quente\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M70 130 H230 L205 220 H95 Z\" fill=\"#8FC0DE\" ></path><text x=\"150\" y=\"260\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">fria</text><path d=\"M270 130 H430 L405 220 H295 Z\" fill=\"#C9D6F2\" ></path><text x=\"350\" y=\"260\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">morna</text><path d=\"M470 130 H630 L605 220 H495 Z\" fill=\"#C9736E\" ></path><text x=\"550\" y=\"260\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">quente</text></svg>",
+"Três bacias",
+"Uma mão na fria, outra na quente. Depois, as duas na morna."
+],
+[
+"p",
+"Deixe uma mão na água fria e outra na quente por um minuto. Depois ponha as duas na morna. Uma mão jura que está quente. A outra jura que está fria. É a **mesma água**."
+],
+[
+"p",
+"A pele não mede temperatura. Ela sente **calor entrando ou saindo**. Por isso a maçaneta de metal parece mais fria que a porta de madeira, embora as duas estejam no mesmo quarto há horas, na mesma temperatura. O metal só leva o calor da sua mão mais depressa."
+],
+[
+"chave",
+"Se o corpo engana, é preciso um instrumento: o termômetro."
+],
+[
+"p",
+"**Temperatura** mede a **agitação** das partículas. Água quente é água com moléculas mais agitadas. Quando algo esquenta, quase sempre se dilata um pouco, e o termômetro usa isso: o líquido sobe no tubo."
+],
+[
+"pausa",
+"Por que andar descalço no azulejo parece mais frio que no tapete, na mesma sala?",
+"Os dois estão na mesma temperatura. O azulejo conduz melhor e tira calor do pé mais depressa. O pé sente a **saída de calor**."
+]
+]
+},
+{
+"n": "Calor não é temperatura",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma faísca pequena e uma banheira grande\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"150\" cy=\"140\" r=\"16\" fill=\"#E8804A\" ></circle><line x1=\"150\" y1=\"140\" x2=\"198\" y2=\"140\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"184\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"150\" y2=\"188\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"116\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"102\" y2=\"140\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"116\" y2=\"106\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"150\" y2=\"92\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"150\" y1=\"140\" x2=\"184\" y2=\"106\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><rect x=\"340\" y=\"120\" width=\"260\" height=\"100\" fill=\"#8FC0DE\" rx=\"30\"></rect><rect x=\"325\" y=\"110\" width=\"290\" height=\"22\" fill=\"#E9DFC4\" rx=\"10\"></rect><text x=\"150\" y=\"262\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">1 000 °C</text><text x=\"470\" y=\"262\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">40 °C</text></svg>",
+"Qual queima mais?",
+"A faísca está a mil graus e mal incomoda. A banheira aquece o banheiro inteiro."
+],
+[
+"p",
+"A faísca tem temperatura altíssima e quase nada de matéria. A banheira tem temperatura baixa e muita matéria. Temperatura diz o **quanto cada partícula** está agitada. Não diz quanta energia há no total."
+],
+[
+"p",
+"**Calor** é outra coisa: é a energia **em viagem**, do corpo mais quente para o mais frio. Não se \"tem\" calor, assim como não se tem chuva. Um corpo tem energia térmica; calor é o que passa de um para o outro."
+],
+[
+"cartoes",
+[
+[
+"Temperatura",
+"Um **estado**. Mede-se em °C, °F ou K. Responde: \"quão agitado?\"",
+"#14295F"
+],
+[
+"Calor",
+"Uma **transferência**. Mede-se em joule ou caloria. Responde: \"quanta energia passou?\"",
+"#5E1A20"
+]
+]
+],
+[
+"h",
+"Dá para receber calor e não esquentar"
+],
+[
+"p",
+"Uma panela de água fervendo continua recebendo calor do fogo, e o termômetro não sai de **100 °C**, ao nível do mar. Para onde vai a energia? Para separar as moléculas: a água vira vapor. Esse exemplo derruba a ideia de que calor é \"coisa quente\"."
+],
+[
+"chave",
+"Calor é o que passa. Temperatura é o que se mede."
+],
+[
+"pausa",
+"A frase \"o casaco esquenta\" está certa para a Física?",
+"Não. Casaco não produz calor. Ele **dificulta a saída** do calor do seu corpo. Um casaco em volta de um sorvete o conserva gelado por mais tempo."
+]
+]
+},
+{
+"n": "Equilíbrio",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Dois blocos trocando calor até ficarem iguais\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"110\" y=\"90\" width=\"150\" height=\"120\" fill=\"#C9736E\" rx=\"10\"></rect><rect x=\"260\" y=\"90\" width=\"150\" height=\"120\" fill=\"#8FC0DE\" rx=\"10\"></rect><line x1=\"200\" y1=\"150\" x2=\"306\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"8\"></line><path d=\"M320 150 L298 163 L298 137 Z\" fill=\"#E9DFC4\" ></path><text x=\"185\" y=\"70\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">80 °C</text><text x=\"335\" y=\"70\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">20 °C</text><text x=\"540\" y=\"160\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">até igualar</text></svg>",
+"O calor só para no empate",
+"Sempre do mais quente para o mais frio."
+],
+[
+"p",
+"Encoste dois corpos com temperaturas diferentes. O calor passa do quente para o frio até os dois ficarem **iguais**. É o **equilíbrio térmico**. É assim que o termômetro funciona: você espera um pouco, até ele ficar na temperatura do seu corpo, e então lê a dele."
+],
+[
+"p",
+"Não existe \"frio\" entrando pela janela. O que há é calor saindo. O gelo não passa frio para o refrigerante: recebe calor dele."
+],
+[
+"p",
+"A temperatura final não é sempre a média. Depende de quanto há de cada corpo e do material. Uma colher quente num balde de água fria quase não muda o balde. Essa conta é da aula de calorimetria."
+],
+[
+"chave",
+"Se A está em equilíbrio com C, e B também, então A e B estão em equilíbrio entre si."
+],
+[
+"p",
+"Essa frase parece boba e tem nome solene: **lei zero da termodinâmica**. É ela que permite comparar duas febres com o mesmo termômetro."
+],
+[
+"pausa",
+"Por que se espera um minuto com o termômetro embaixo do braço?",
+"Para ele chegar ao **equilíbrio** com o corpo. Antes disso, a leitura é a de alguém no meio do caminho, mais baixa que a verdadeira."
+]
+]
+},
+{
+"n": "Três réguas para a mesma coisa",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três termômetros lado a lado com o mesmo nível\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"159\" y=\"40\" width=\"22\" height=\"170\" fill=\"#E9DFC4\" rx=\"11\"></rect><circle cx=\"170\" cy=\"222\" r=\"24\" fill=\"#E9DFC4\" ></circle><circle cx=\"170\" cy=\"222\" r=\"17\" fill=\"#C9736E\" ></circle><rect x=\"164\" y=\"105\" width=\"12\" height=\"110\" fill=\"#C9736E\" ></rect><text x=\"170\" y=\"280\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">°C</text><rect x=\"329\" y=\"40\" width=\"22\" height=\"170\" fill=\"#E9DFC4\" rx=\"11\"></rect><circle cx=\"340\" cy=\"222\" r=\"24\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"222\" r=\"17\" fill=\"#C9736E\" ></circle><rect x=\"334\" y=\"105\" width=\"12\" height=\"110\" fill=\"#C9736E\" ></rect><text x=\"340\" y=\"280\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">°F</text><rect x=\"499\" y=\"40\" width=\"22\" height=\"170\" fill=\"#E9DFC4\" rx=\"11\"></rect><circle cx=\"510\" cy=\"222\" r=\"24\" fill=\"#E9DFC4\" ></circle><circle cx=\"510\" cy=\"222\" r=\"17\" fill=\"#C9736E\" ></circle><rect x=\"504\" y=\"105\" width=\"12\" height=\"110\" fill=\"#C9736E\" ></rect><text x=\"510\" y=\"280\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">K</text><line x1=\"120\" y1=\"105\" x2=\"560\" y2=\"105\" stroke=\"#E3B95B\" stroke-width=\"3\"></line><text x=\"236\" y=\"98\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">100</text><text x=\"406\" y=\"98\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">212</text><text x=\"576\" y=\"98\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">373</text></svg>",
+"O mesmo ponto, três números",
+"A água ferve a 100, a 212 e a 373."
+],
+[
+"p",
+"**Celsius** pôs 0 no gelo derretendo e 100 na água fervendo. **Fahrenheit**, usado nos Estados Unidos, marca 32 e 212 nos mesmos pontos. **Kelvin** começa do ponto em que a agitação seria a mínima possível: o **zero absoluto**, −273 °C. Por isso não há kelvin negativo."
+],
+[
+"fluxo",
+[
+"K = °C + 273",
+"°F = 1,8 × °C + 32",
+"°C = (°F − 32) ÷ 1,8"
+]
+],
+[
+"p",
+"De onde sai o 1,8? Entre o gelo e a fervura há 100 graus Celsius e 212 − 32 = 180 Fahrenheit. Cada grau Celsius vale 180 ÷ 100 = **1,8** Fahrenheit. O 32 é o ponto de partida."
+],
+[
+"p",
+"Exemplo: 25 °C é 1,8 × 25 + 32 = 45 + 32 = **77 °F**, e 25 + 273 = **298 K**. Um forno americano a 350 °F está a (350 − 32) ÷ 1,8 = 176,7: cerca de **180 °C**."
+],
+[
+"h",
+"Variação é outra conta"
+],
+[
+"p",
+"Se a temperatura **subiu** 10 °C, subiu também **10 K**: o tamanho do grau é o mesmo, só o zero mudou de lugar. E subiu 18 °F. Aqui não se soma 273 nem 32. A prova adora trocar \"está a\" por \"aumentou\"."
+],
+[
+"chave",
+"Para o valor, use a fórmula inteira. Para a variação, esqueça o 273 e o 32."
+],
+[
+"pausa",
+"Um paciente está a 104 °F. É febre?",
+"(104 − 32) ÷ 1,8 = 72 ÷ 1,8 = **40 °C**. Febre alta."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Passe 27 °C para kelvin.",
+"Passe 10 °C para Fahrenheit.",
+"Passe 95 °F para Celsius.",
+"O nitrogênio líquido ferve a 77 K. Quanto é em Celsius?",
+"A temperatura subiu 15 °C. Quanto subiu em kelvin e em Fahrenheit?",
+"Explique em uma frase por que um copo de metal parece mais gelado que um de plástico, tirados da mesma geladeira.",
+"Em que temperatura os termômetros Celsius e Fahrenheit marcam o mesmo número?"
+]
+],
+[
+"pausa",
+"Faça as sete no caderno.",
+"1) 300 K. 2) 18 + 32 = 50 °F. 3) 63 ÷ 1,8 = 35 °C. 4) −196 °C. 5) 15 K e 27 °F. 6) O metal conduz melhor e tira calor da mão mais depressa; a temperatura é a mesma. 7) x = 1,8x + 32; −0,8x = 32; x = **−40**."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"No dia a dia, diz-se que calor é \"algo quente\" e que temperatura mede a \"quantidade de calor\" de um corpo. A questão pede uma situação que **não cabe** nessas ideias. Procure uma em que entra calor e a temperatura não muda, ou o contrário."
+],
+[
+"p",
+"ENEM 2010. Do ponto de vista científico, que situação prática mostra a limitação dos conceitos corriqueiros de calor e temperatura?"
+],
+[
+"questao",
+[
+[
+"A",
+"A temperatura da água pode ficar constante durante o tempo em que estiver fervendo."
+],
+[
+"B",
+"Uma mãe coloca a mão na água da banheira do bebê para verificar a temperatura da água."
+],
+[
+"C",
+"A chama de um fogão pode ser usada para aumentar a temperatura da água em uma panela."
+],
+[
+"D",
+"A água quente que está em uma caneca é passada para outra caneca a fim de diminuir sua temperatura."
+],
+[
+"E",
+"Um forno pode fornecer calor para uma vasilha de água que está em seu interior com menor temperatura do que a dele."
+]
+],
+"A",
+[
+"Letra A. A água fervendo recebe calor o tempo todo, e a temperatura fica parada. Se temperatura fosse \"quantidade de calor\", ela teria que subir.",
+"As outras alternativas são situações normais, que o senso comum explica: fogo esquenta a água, a mão percebe a banheira, a caneca fria esfria o café."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Energia, trabalho e potência|Energia, trabalho e potência]]."
+],
+[
+"p",
+"**Próxima:** [[c:Calorimetria|Calorimetria]], para calcular quanto calor passa. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Termodinâmica|Termodinâmica]], em que só vale kelvin."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os valores das escalas são os usuais nos livros de Física, com o zero absoluto arredondado para −273 °C. A questão é da prova oficial do ENEM de 2010."
+]
+]
+}
+]
+},
+"Calorimetria": {
+"t": "Quanto custa esquentar",
+"min": 28,
+"partes": [
+{
+"n": "Por que o mar demora",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Sol sobre a areia e o mar\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"540\" cy=\"70\" r=\"42\" fill=\"#E3B95B\" ></circle><rect x=\"0\" y=\"200\" width=\"340\" height=\"100\" fill=\"#C9A86A\" ></rect><rect x=\"340\" y=\"200\" width=\"340\" height=\"100\" fill=\"#8FC0DE\" ></rect><text x=\"170\" y=\"255\" fill=\"#5A4312\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">areia</text><text x=\"510\" y=\"255\" fill=\"#14295F\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">mar</text><text x=\"170\" y=\"170\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">55 °C</text><text x=\"510\" y=\"170\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">24 °C</text></svg>",
+"O mesmo sol, a mesma praia",
+"Ao meio-dia, a areia queima o pé. O mar está fresco."
+],
+[
+"p",
+"O sol é o mesmo para os dois. Mas a areia esquenta depressa e a água, devagar. À noite acontece o contrário: a areia esfria logo, e o mar continua morno. A água é \"difícil de convencer\": precisa de muita energia para mudar de temperatura, e devolve muita quando esfria."
+],
+[
+"p",
+"O número que mede isso é o **calor específico (c)**: quanto calor é preciso para aquecer **1 grama em 1 °C**. Água: **1 cal/g·°C**. Areia: cerca de 0,2. Alumínio: 0,22. Ferro: 0,11."
+],
+[
+"chave",
+"Calor específico alto: esquenta devagar e esfria devagar."
+],
+[
+"p",
+"É por isso que cidade à beira-mar tem temperatura mais regular que deserto, que o carro usa água no radiador e que o recheio da torta queima a língua quando a massa já esfriou."
+],
+[
+"pausa",
+"De dia, a brisa sopra do mar para a areia. Por quê?",
+"A areia aquece mais, o ar sobre ela esquenta e **sobe**, e o ar mais fresco do mar vem ocupar o lugar. À noite, a areia esfria primeiro, e o vento se inverte."
+]
+]
+},
+{
+"n": "Calor que muda a temperatura",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma panela no fogo com a fórmula\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"220\" y=\"110\" width=\"240\" height=\"90\" fill=\"#8C8A85\" rx=\"8\"></rect><rect x=\"460\" y=\"130\" width=\"90\" height=\"16\" fill=\"#33302C\" ></rect><path d=\"M260 262 q-18 -30 0 -52 q18 22 0 52 Z\" fill=\"#E8804A\" ></path><path d=\"M310 262 q-18 -30 0 -52 q18 22 0 52 Z\" fill=\"#E8804A\" ></path><path d=\"M360 262 q-18 -30 0 -52 q18 22 0 52 Z\" fill=\"#E8804A\" ></path><path d=\"M410 262 q-18 -30 0 -52 q18 22 0 52 Z\" fill=\"#E8804A\" ></path><text x=\"340\" y=\"70\" fill=\"#E9DFC4\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">Q = m · c · ΔT</text></svg>",
+"Três coisas fazem a conta subir",
+"Mais água, material mais \"teimoso\", mais graus."
+],
+[
+"p",
+"Quanto calor para aquecer uma panela? Depende de **quanta** água há, do **material** e de **quantos graus** você quer subir. Multiplique os três: **Q = m · c · ΔT**. É o calor **sensível**, o que muda a temperatura."
+],
+[
+"fluxo",
+[
+"500 g de água, de 20 °C a 80 °C",
+"ΔT = 60 °C",
+"Q = 500 × 1 × 60 = 30 000 cal = 30 kcal"
+]
+],
+[
+"p",
+"Um fogão que entrega 1 000 cal por segundo levaria 30 segundos. Na vida real, demora mais, porque boa parte do calor escapa para o ar."
+],
+[
+"p",
+"Uma caloria vale cerca de **4,2 joules**. E a \"caloria\" do rótulo de alimento é, na verdade, a **quilocaloria**: 1 000 calorias da Física."
+],
+[
+"h",
+"Capacidade térmica"
+],
+[
+"p",
+"É o mesmo raciocínio para o corpo **inteiro**: C = m · c, quantas calorias para subir 1 °C aquele objeto. Uma colher de ferro de 50 g tem C = 50 × 0,11 = 5,5 cal/°C. Um lago tem uma capacidade enorme."
+],
+[
+"chave",
+"Específico é do material. Capacidade é do objeto."
+],
+[
+"pausa",
+"Quanto calor para aquecer 200 g de alumínio (c = 0,22) de 25 °C a 75 °C?",
+"200 × 0,22 × 50 = **2 200 cal**. A mesma massa de água pediria 10 000."
+]
+]
+},
+{
+"n": "Calor que muda o estado",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Gráfico com subidas e dois patamares\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"90\" y1=\"250\" x2=\"620\" y2=\"250\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"90\" y1=\"250\" x2=\"90\" y2=\"40\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><path d=\"M90 240 L150 200 H270 L390 110 H560 L610 80\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"8\" stroke-linejoin=\"round\"></path><text x=\"210\" y=\"190\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">derrete</text><text x=\"475\" y=\"98\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">ferve</text><text x=\"58\" y=\"206\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">0</text><text x=\"54\" y=\"118\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">100</text></svg>",
+"Os dois patamares",
+"O fogo não parou. A temperatura, sim."
+],
+[
+"p",
+"Gelo a 0 °C no fogo: o calor entra, o gelo derrete, e o termômetro fica em 0 até **a última pedra** sumir. A energia está sendo gasta para soltar as moléculas umas das outras. É o calor **latente**: **Q = m · L**. Não tem ΔT, porque a temperatura não muda."
+],
+[
+"lista",
+[
+"Derreter 1 g de gelo: **80 cal**.",
+"Vaporizar 1 g de água: **540 cal**.",
+"No caminho de volta, o corpo **devolve** as mesmas quantidades: ao congelar, 80; ao condensar, 540."
+]
+],
+[
+"p",
+"Compare: aquecer 1 g de água de 0 a 100 °C custa 100 cal. Vaporizar o mesmo grama custa 540, mais de cinco vezes. Por isso o suor refresca tanto, e por isso a queimadura de vapor é pior que a de água fervente: o vapor **despeja** as 540 na pele quando vira água."
+],
+[
+"h",
+"Conta em pedaços"
+],
+[
+"p",
+"100 g de gelo a −10 °C até virar água a 20 °C (c do gelo = 0,5). São três etapas: aquecer o gelo, 100 × 0,5 × 10 = 500; derreter, 100 × 80 = 8 000; aquecer a água, 100 × 1 × 20 = 2 000. Total **10 500 cal**. A maior parte vai para derreter."
+],
+[
+"chave",
+"Na rampa, use m·c·ΔT. No patamar, m·L."
+],
+[
+"pausa",
+"Por que gelo gela a bebida melhor que a mesma massa de água a 0 °C?",
+"Porque, para derreter, cada grama de gelo ainda **tira** 80 calorias da bebida antes de começar a esquentar."
+]
+]
+},
+{
+"n": "Misturar e viajar",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três jeitos de o calor passar\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"130\" width=\"130\" height=\"20\" fill=\"#C9736E\" ></rect><circle cx=\"90\" cy=\"140\" r=\"24\" fill=\"#E8804A\" ></circle><text x=\"150\" y=\"230\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">condução</text><path d=\"M300 200 Q290 100 340 90 Q390 100 380 200\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"9\"></path><text x=\"340\" y=\"250\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">convecção</text><circle cx=\"490\" cy=\"90\" r=\"28\" fill=\"#E3B95B\" ></circle><line x1=\"515\" y1=\"108\" x2=\"575\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"519\" y1=\"118\" x2=\"579\" y2=\"160\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"523\" y1=\"128\" x2=\"583\" y2=\"170\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><text x=\"545\" y=\"230\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">irradiação</text></svg>",
+"Três caminhos",
+"De partícula em partícula, com o fluido, ou pela luz."
+],
+[
+"p",
+"**Mistura**: num recipiente isolado, o calor que um perde é o que o outro ganha. Junte 200 g de água a 80 °C com 300 g a 30 °C. O quente cai até T, o frio sobe até T: 200 × (80 − T) = 300 × (T − 30). Então 16 000 − 200T = 300T − 9 000, logo 25 000 = 500T e **T = 50 °C**. Mais perto do 30, porque há mais água fria."
+],
+[
+"cartoes",
+[
+[
+"Condução",
+"De partícula em partícula, sem a matéria sair do lugar. Colher na panela. Metais conduzem bem; ar, lã, isopor e madeira, mal.",
+"#5E1A20"
+],
+[
+"Convecção",
+"A própria matéria sobe e desce. Ar quente sobe. Por isso o ar-condicionado fica no **alto** e o aquecedor, embaixo.",
+"#14295F"
+],
+[
+"Irradiação",
+"Por ondas, até no vácuo. O sol, a brasa, o forno. Superfície escura absorve mais.",
+"#5A4312"
+]
+]
+],
+[
+"p",
+"A garrafa térmica combate as três: vácuo entre as paredes contra condução e convecção, e espelho contra irradiação."
+],
+[
+"chave",
+"Quem perde = quem ganha. E o calor sempre vai do quente para o frio."
+],
+[
+"pausa",
+"Um cobertor de lã e um de alumínio fino, desses de resgate, protegem do frio de maneiras diferentes. Quais?",
+"A lã prende **ar parado**, que conduz mal e não faz convecção. O alumínio **reflete** a irradiação do corpo de volta."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Calor para aquecer 300 g de água em 40 °C.",
+"Um corpo de 400 g recebe 1 600 cal e sobe 20 °C. Qual é o calor específico?",
+"Calor para derreter 250 g de gelo a 0 °C.",
+"Uma fonte de 200 cal/s aquece 1 kg de água de 25 °C a 85 °C, sem perdas. Quanto tempo leva?",
+"Misturam-se 100 g de água a 90 °C com 200 g a 30 °C. Qual é a temperatura final?",
+"Que forma de transmissão explica: (a) colher que esquenta no café; (b) fumaça que sobe; (c) calor do sol?",
+"50 g de gelo a 0 °C são jogados em 200 g de água a 50 °C. Sobra gelo? Qual é a temperatura final?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 12 000 cal. 2) 1 600 ÷ (400 × 20) = 0,2 cal/g·°C. 3) 20 000 cal. 4) 60 000 ÷ 200 = 300 s, 5 min. 5) 100(90 − T) = 200(T − 30); 15 000 = 300T; 50 °C. 6) Condução, convecção, irradiação. 7) Derreter gasta 4 000; a água pode ceder até 10 000: não sobra. 200(50 − T) = 4 000 + 50T; 6 000 = 250T; 24 °C."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O aquecedor solar deixa a água a **70 °C**. Para o banho, o ideal é **30 °C**. Mistura-se com água da caixa, a **25 °C**. A questão pede a razão entre a **massa de água quente** e a **massa de água fria**. Quem perde, perde quanto por grama? E quem ganha?"
+],
+[
+"p",
+"ENEM 2013. Qual a razão entre a massa de água quente e a massa de água fria na mistura para um banho à temperatura ideal?"
+],
+[
+"questao",
+[
+[
+"A",
+"0,111."
+],
+[
+"B",
+"0,125."
+],
+[
+"C",
+"0,357."
+],
+[
+"D",
+"0,428."
+],
+[
+"E",
+"0,833."
+]
+],
+"B",
+[
+"Letra B. Cada grama quente desce de 70 a 30: cede **40** cal. Cada grama frio sobe de 25 a 30: recebe **5** cal. Para empatar, quente × 40 = frio × 5. A razão é 5 ÷ 40 = **0,125**.",
+"Em palavras: 1 litro de água quente para 8 de água fria. A letra C divide 25 por 70, sem pensar em troca de calor."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Termometria|Termometria]]."
+],
+[
+"p",
+"**Próxima:** [[c:Dilatometria|Dilatometria]]: o que mais acontece quando algo esquenta. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Clima, vegetação e relevo do Brasil|Clima do Brasil]], com o efeito do mar, e em [[c:Matéria e suas transformações|Matéria e suas transformações]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os calores específicos e latentes são os valores arredondados usuais nos livros de Física. As temperaturas da praia são um exemplo. A questão é da prova oficial do ENEM de 2013."
+]
+]
+}
+]
+},
+"Dilatometria": {
+"t": "A ponte que cresce no verão",
+"min": 23,
+"partes": [
+{
+"n": "Um espaço deixado de propósito",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma ponte com uma fresta dentada entre as partes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"120\" width=\"320\" height=\"40\" fill=\"#8C8A85\" ></rect><rect x=\"360\" y=\"120\" width=\"320\" height=\"40\" fill=\"#8C8A85\" ></rect><rect x=\"120\" y=\"160\" width=\"40\" height=\"120\" fill=\"#5B5751\" ></rect><rect x=\"520\" y=\"160\" width=\"40\" height=\"120\" fill=\"#5B5751\" ></rect><path d=\"M320 120 l14 10 l-14 10 l14 10 l-14 10\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M360 120 l-14 10 l14 10 l-14 10 l14 10\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><text x=\"340\" y=\"90\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">junta</text></svg>",
+"Tlec-tlec no viaduto",
+"Aquele barulho sob o pneu é uma fresta. Não é defeito."
+],
+[
+"p",
+"Uma ponte de 100 metros de aço, num dia que vai de 10 °C para 40 °C, cresce mais de **3 centímetros**. Parece pouco. Mas, se não houver espaço, o aço empurra com força suficiente para rachar concreto e entortar trilho. O engenheiro deixa a **junta de dilatação**: um vão que fecha no calor e abre no frio."
+],
+[
+"p",
+"Por que cresce? Partículas mais agitadas se afastam um pouco umas das outras. Cada distância aumenta quase nada. Mas são muitas distâncias somadas."
+],
+[
+"chave",
+"Esquentou, as partículas se afastam, e o corpo cresce em todas as direções."
+],
+[
+"p",
+"É por isso também que os fios da rua ficam mais frouxos no verão, que a calçada é feita em quadros e que se passa água quente na tampa do vidro emperrado: o metal cresce mais que o vidro e solta."
+],
+[
+"pausa",
+"O fio de luz é instalado num dia frio, bem esticado, ou num dia quente, com folga? O que acontece se errarem?",
+"Precisa ficar com **folga**. Se for esticado num dia quente, no inverno ele encolhe e pode arrebentar."
+]
+]
+},
+{
+"n": "A conta: três fatores",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma barra que aumenta um pedaço\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"100\" y=\"120\" width=\"400\" height=\"50\" fill=\"#8A6A2A\" ></rect><rect x=\"500\" y=\"120\" width=\"46\" height=\"50\" fill=\"#E3B95B\" ></rect><line x1=\"100\" y1=\"200\" x2=\"500\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"500\" y1=\"200\" x2=\"546\" y2=\"200\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><text x=\"300\" y=\"238\" fill=\"#E9DFC4\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">L₀</text><text x=\"523\" y=\"238\" fill=\"#E3B95B\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">ΔL</text></svg>",
+"Quanto ela cresce?",
+"Depende do tamanho, do material e dos graus."
+],
+[
+"p",
+"**ΔL = L₀ · α · ΔT**. O **L₀** é o comprimento inicial: barra maior cresce mais. O **ΔT** é a variação de temperatura. O **α** (alfa) é o coeficiente de dilatação linear, próprio de cada material: do aço, cerca de 0,000012 por °C, que se escreve 1,2 × 10⁻⁵."
+],
+[
+"fluxo",
+[
+"Ponte de 100 m, de 10 °C a 40 °C",
+"ΔL = 100 × 1,2 × 10⁻⁵ × 30",
+"ΔL = 0,036 m = 3,6 cm"
+]
+],
+[
+"p",
+"O que significa esse alfa? Que cada **metro** de aço cresce **0,012 milímetro** a cada grau. Alumínio cresce cerca do dobro. O vidro comum, um pouco menos que o aço. Vidro de laboratório, bem menos: por isso não trinca ao sair do fogo."
+],
+[
+"h",
+"Duas lâminas coladas"
+],
+[
+"p",
+"Cole uma tira de latão numa de ferro. Ao esquentar, o latão cresce mais e a dupla **entorta** para o lado do ferro. É a lâmina bimetálica, que liga e desliga ferro de passar e disjuntor sem nenhum computador."
+],
+[
+"chave",
+"ΔL = L₀ · α · ΔT. O comprimento final é L₀ + ΔL."
+],
+[
+"pausa",
+"Um trilho de 20 m vai de 0 °C a 50 °C. Quanto cresce?",
+"20 × 1,2 × 10⁻⁵ × 50 = 0,012 m = **1,2 cm**."
+]
+]
+},
+{
+"n": "Área, volume e o buraco",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma chapa com um furo antes e depois\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"80\" width=\"190\" height=\"140\" fill=\"#5AA18B\" ></rect><circle cx=\"185\" cy=\"150\" r=\"36\" fill=\"#1F4A3A\" ></circle><line x1=\"300\" y1=\"150\" x2=\"366\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><path d=\"M380 150 L358 163 L358 137 Z\" fill=\"#E3B95B\" ></path><rect x=\"400\" y=\"66\" width=\"216\" height=\"164\" fill=\"#7CC49A\" ></rect><circle cx=\"508\" cy=\"148\" r=\"44\" fill=\"#1F4A3A\" ></circle></svg>",
+"O furo também cresce",
+"Quase todo mundo responde que ele fecha."
+],
+[
+"p",
+"Aqueça uma chapa furada. O furo aumenta ou diminui? **Aumenta**, como se fosse feito do mesmo material. Pense na chapa como uma foto ampliada: tudo cresce junto, inclusive o vazio. É assim que se encaixa um anel num eixo: aquece o anel, ele abre, entra, esfria e aperta."
+],
+[
+"p",
+"Uma chapa cresce em duas direções, e o coeficiente dobra: **β = 2α**. Um bloco cresce em três: **γ = 3α**. A fórmula é a mesma, com área ou volume no lugar do comprimento: ΔV = V₀ · γ · ΔT."
+],
+[
+"h",
+"Líquidos"
+],
+[
+"p",
+"Líquido não tem forma própria, então só se fala em **volume**, e ele cresce bem mais que sólido. Um tanque de 50 litros de gasolina, cheio até a boca de manhã, a 15 °C, transborda ao sol, a 35 °C. Com γ perto de 10⁻³: 50 × 10⁻³ × 20 = **1 litro** a mais. O tanque também cresce, mas muito menos."
+],
+[
+"p",
+"Repare no que **não** muda: a **massa**. O mesmo combustível ocupa mais espaço. Logo, fica menos denso. Quem compra por litro no calor leva um pouco menos de combustível."
+],
+[
+"chave",
+"Volume sobe, massa fica, densidade cai."
+],
+[
+"pausa",
+"Uma esfera de aço passa justa por um anel de aço. Aquecendo só a esfera, ela passa? E aquecendo os dois igualmente?",
+"Só a esfera: **não passa**. Os dois: **passa**, porque o furo cresce na mesma proporção."
+]
+]
+},
+{
+"n": "A água faz diferente",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um lago com gelo em cima e um peixe embaixo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"90\" width=\"680\" height=\"34\" fill=\"#E9F1F7\" ></rect><rect x=\"0\" y=\"124\" width=\"680\" height=\"176\" fill=\"#3E6FA3\" ></rect><path d=\"M250 220 q40 -34 90 0 q-50 34 -90 0 Z\" fill=\"#E8804A\" ></path><path d=\"M250 220 l-28 -18 v36 Z\" fill=\"#E8804A\" ></path><circle cx=\"318\" cy=\"212\" r=\"4\" fill=\"#0B1838\" ></circle><text x=\"560\" y=\"114\" fill=\"#14295F\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">0 °C</text><text x=\"560\" y=\"270\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">4 °C</text></svg>",
+"O peixe que não congela",
+"O lago congela por cima. Embaixo, a água fica a 4 °C."
+],
+[
+"p",
+"Quase tudo encolhe ao esfriar. A água também, até chegar a **4 °C**. Dali para baixo ela faz o contrário: **cresce**. É a dilatação **anômala**. A água é mais densa a 4 °C do que em qualquer outra temperatura."
+],
+[
+"p",
+"O motivo está nas moléculas. Ao congelar, elas se arrumam em anéis com espaço vazio no meio, seguras por ligações de hidrogênio. O gelo ocupa cerca de 9% a mais de espaço que a água, e por isso **flutua** e arrebenta garrafa no congelador."
+],
+[
+"h",
+"Por que isso salva a vida no lago"
+],
+[
+"p",
+"No inverno, a água da superfície esfria e desce, até o lago todo chegar a 4 °C. Daí em diante, a água mais fria é mais **leve** e fica em cima. Congela por cima, e o gelo, que conduz mal o calor, protege o que está embaixo. Se a água fosse \"normal\", o lago congelaria do fundo para o alto, com os peixes dentro."
+],
+[
+"chave",
+"A água tem o menor volume a 4 °C. Mais fria que isso, ela cresce."
+],
+[
+"pausa",
+"Uma garrafa de vidro cheia de água, no congelador, quebra. O vidro encolheu?",
+"Encolheu um pouco. Mas o que quebra é a água, que **cresce** ao congelar e não tem para onde ir."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Uma barra de alumínio (α = 2,4 × 10⁻⁵) de 5 m sobe 100 °C. Quanto cresce?",
+"Um fio de 10 m cresceu 1 cm ao subir 50 °C. Qual é o α?",
+"Se α = 1,2 × 10⁻⁵, quanto vale γ?",
+"Uma chapa de 2 m² com β = 4 × 10⁻⁵ sobe 50 °C. Quanto aumenta a área?",
+"Por que o termômetro de líquido funciona, se o vidro também dilata?",
+"Para tirar um parafuso de aço preso numa placa de alumínio, é melhor aquecer ou esfriar o conjunto?",
+"Um tanque de aço de 1 000 L (γ = 3,6 × 10⁻⁵) está cheio de um líquido com γ = 1,0 × 10⁻³. Subindo 20 °C, quanto transborda?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 5 × 2,4 × 10⁻⁵ × 100 = 0,012 m = 1,2 cm. 2) 0,01 ÷ 500 = 2 × 10⁻⁵. 3) 3,6 × 10⁻⁵. 4) 2 × 4 × 10⁻⁵ × 50 = 0,004 m² = 40 cm². 5) O líquido dilata muito mais que o vidro. 6) Aquecer: o furo no alumínio cresce mais que o parafuso. 7) Líquido: 20 L; tanque: 0,72 L; transbordam 19,28 L."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Um posto compra álcool a **5 °C** e o aquece na bomba até **35 °C** antes de vender, a **R$ 1,60** o litro. Compra **20 mil litros por dia**. O coeficiente volumétrico do álcool é **1 × 10⁻³ por °C**. A pergunta é quanto ele ganha a mais, **em uma semana**, só pelo aquecimento."
+],
+[
+"p",
+"ENEM 2009. Com relação à situação hipotética descrita no texto e dado que o coeficiente de dilatação volumétrica do álcool é de 1×10-3 ºC-1, desprezando-se o custo da energia gasta no aquecimento do combustível, o ganho financeiro que o dono do posto teria obtido devido ao aquecimento do álcool após uma semana de vendas estaria entre"
+],
+[
+"questao",
+[
+[
+"A",
+"R$ 500,00 e R$ 1.000,00."
+],
+[
+"B",
+"R$ 1.050,00 e R$ 1.250,00."
+],
+[
+"C",
+"R$ 4.000,00 e R$ 5.000,00."
+],
+[
+"D",
+"R$ 6.000,00 e R$ 6.900,00."
+],
+[
+"E",
+"R$ 7.000,00 e R$ 7.950,00."
+]
+],
+"D",
+[
+"Letra D. Aumento por dia: 20 000 × 10⁻³ × 30 = **600 litros**. Em 7 dias, 4 200 litros. A R$ 1,60: **R$ 6 720,00**, entre 6 000 e 6 900.",
+"Conta de cabeça: cada grau aumenta 0,1%; 30 graus, 3%; e 3% de 20 mil são 600. O cliente paga por litros que são só álcool mais espalhado: a massa é a mesma. A letra A é o ganho de um dia só, R$ 960."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Calorimetria|Calorimetria]]."
+],
+[
+"p",
+"**Próxima:** [[c:Termodinâmica|Termodinâmica]]: o gás que esquenta, cresce e empurra. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Água e sais minerais|Água e sais minerais]], com as ligações de hidrogênio."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os coeficientes são valores arredondados usuais nos livros de Física. A questão é da prova oficial do ENEM de 2009."
+]
+]
+}
+]
+},
+"Termodinâmica": {
+"t": "Calor que trabalha",
+"min": 27,
+"partes": [
+{
+"n": "A tampa que dança",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma chaleira com vapor empurrando a tampa\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M230 240 Q210 140 280 130 H400 Q470 140 450 240 Z\" fill=\"#8C8A85\" ></path><rect x=\"290\" y=\"104\" width=\"100\" height=\"16\" fill=\"#5B5751\" rx=\"6\" transform=\"rotate(-8 340 112)\"></rect><circle cx=\"340\" cy=\"92\" r=\"9\" fill=\"#5B5751\" ></circle><path d=\"M450 170 L520 130 L528 144 L456 196 Z\" fill=\"#8C8A85\" ></path><path d=\"M540 120 q-14 -22 0 -40 q14 -18 0 -38\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"6\"></path><path d=\"M566 120 q-14 -22 0 -40 q14 -18 0 -38\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"6\"></path><path d=\"M592 120 q-14 -22 0 -40 q14 -18 0 -38\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"6\"></path></svg>",
+"O vapor levanta a tampa",
+"Uma coisa quente fez uma coisa se mover. Isso mudou o mundo."
+],
+[
+"p",
+"A água ferve, o vapor empurra a tampa, a tampa sobe. Calor virou **movimento**. Troque a tampa por um pistão, e você tem a máquina a vapor, o motor do carro e a usina termelétrica."
+],
+[
+"p",
+"Um gás tem três grandezas: **pressão**, **volume** e **temperatura**. Elas andam amarradas: **P · V ÷ T** fica constante se ninguém põe nem tira gás. E T é sempre em **kelvin**."
+],
+[
+"cartoes",
+[
+[
+"Temperatura parada (isotérmica)",
+"Apertou para metade do volume, a pressão **dobra**. A seringa tampada.",
+"#14295F"
+],
+[
+"Pressão parada (isobárica)",
+"Esquentou, o volume **cresce**. A bexiga ao sol.",
+"#1F4A3A"
+],
+[
+"Volume parado (isovolumétrica)",
+"Esquentou, a pressão **sobe**. O pneu na estrada, a lata no fogo.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Esquentar um gás: ou ele cresce, ou ele aperta."
+],
+[
+"pausa",
+"Um pneu a 27 °C tem pressão 2. Na estrada, chega a 57 °C, sem mudar de volume. Qual é a nova pressão?",
+"Em kelvin: 300 e 330. 2 × 330 ÷ 300 = **2,2**. Quem usa Celsius acha 4,2 e explode o pneu na conta."
+]
+]
+},
+{
+"n": "A primeira lei é uma conta de banco",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um cofre com uma entrada e uma saída\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"250\" y=\"80\" width=\"180\" height=\"150\" fill=\"#3B7F66\" rx=\"16\"></rect><text x=\"340\" y=\"170\" fill=\"#E9DFC4\" font-size=\"46\" text-anchor=\"middle\" font-family=\"sans-serif\">ΔU</text><line x1=\"110\" y1=\"155\" x2=\"221\" y2=\"155\" stroke=\"#E3B95B\" stroke-width=\"10\"></line><path d=\"M235 155 L213 168 L213 142 Z\" fill=\"#E3B95B\" ></path><line x1=\"445\" y1=\"155\" x2=\"556\" y2=\"155\" stroke=\"#8FC0DE\" stroke-width=\"10\"></line><path d=\"M570 155 L548 168 L548 142 Z\" fill=\"#8FC0DE\" ></path><text x=\"170\" y=\"125\" fill=\"#E3B95B\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">Q</text><text x=\"510\" y=\"125\" fill=\"#8FC0DE\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">W</text><text x=\"170\" y=\"205\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">entra calor</text><text x=\"515\" y=\"205\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">sai trabalho</text></svg>",
+"ΔU = Q − W",
+"Entrou, saiu, sobrou."
+],
+[
+"p",
+"Pense no gás como uma conta. Entra **calor (Q)**. Sai **trabalho (W)**, a energia que ele gasta empurrando algo. O que sobra fica guardado como agitação das partículas: a **energia interna (U)**. **ΔU = Q − W**. É a conservação da energia, com o calor dentro dela."
+],
+[
+"fluxo",
+[
+"O gás recebe 500 J de calor",
+"Empurra o pistão e gasta 200 J",
+"ΔU = 500 − 200 = 300 J: o gás esquentou"
+]
+],
+[
+"p",
+"Os sinais: **Q** é positivo se o gás recebe calor. **W** é positivo se ele **se expande**. Comprimir o gás é depositar energia nele: W negativo. Por isso a bomba de encher pneu esquenta na ponta."
+],
+[
+"h",
+"Expansão sem tempo de trocar calor"
+],
+[
+"p",
+"Quando tudo acontece rápido demais, não dá tempo de entrar calor: Q = 0. É a transformação **adiabática**. O gás que se expande paga o trabalho com a própria energia e **esfria**. É o jato gelado do desodorante em spray, e é a nuvem que se forma quando o ar sobe a montanha."
+],
+[
+"chave",
+"Expandiu depressa, esfriou. Comprimiu depressa, esquentou."
+],
+[
+"pausa",
+"Um gás recebe 800 J e sua temperatura não muda. Quanto trabalho ele fez?",
+"Temperatura igual, energia interna igual: ΔU = 0. Então W = Q = **800 J**."
+]
+]
+},
+{
+"n": "Máquinas e o imposto do calor",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma fonte quente, uma máquina e uma fonte fria\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"230\" y=\"24\" width=\"220\" height=\"52\" fill=\"#C9736E\" rx=\"10\"></rect><rect x=\"230\" y=\"226\" width=\"220\" height=\"52\" fill=\"#8FC0DE\" rx=\"10\"></rect><circle cx=\"340\" cy=\"150\" r=\"44\" fill=\"#5B5751\" ></circle><line x1=\"340\" y1=\"76\" x2=\"340\" y2=\"106\" stroke=\"#E3B95B\" stroke-width=\"14\"></line><line x1=\"340\" y1=\"194\" x2=\"340\" y2=\"226\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><line x1=\"388\" y1=\"150\" x2=\"506\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"9\"></line><path d=\"M520 150 L498 163 L498 137 Z\" fill=\"#E3B95B\" ></path><text x=\"340\" y=\"58\" fill=\"#0B1838\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">quente: 1 000 J</text><text x=\"340\" y=\"260\" fill=\"#0B1838\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">fria: 700 J</text><text x=\"585\" y=\"158\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">300 J</text></svg>",
+"Entram 1 000, trabalham 300",
+"E o resto? Vai embora como calor, sempre."
+],
+[
+"p",
+"Uma **máquina térmica** pega calor de um lugar quente, transforma parte em trabalho e joga o resto num lugar frio. O motor do carro joga no radiador e no escapamento. O **rendimento** diz quanto virou trabalho: **η = W ÷ Q quente**. No desenho, 300 ÷ 1 000 = **30%**."
+],
+[
+"p",
+"Dá para chegar a 100%? **Não.** É a **segunda lei da termodinâmica**: nenhuma máquina que funciona em ciclos transforma **todo** o calor em trabalho. Não é falta de tecnologia. É como a natureza funciona: o calor vai sozinho do quente para o frio, nunca ao contrário."
+],
+[
+"h",
+"O teto de Carnot"
+],
+[
+"p",
+"O francês Sadi Carnot calculou o máximo possível, que só depende das duas temperaturas, em kelvin: **η = 1 − T fria ÷ T quente**. Entre 300 K e 600 K, o teto é 1 − 0,5 = **50%**. Uma propaganda de motor com 60% nessas condições está mentindo."
+],
+[
+"chave",
+"Primeira lei: não se cria energia. Segunda lei: não se aproveita toda."
+],
+[
+"pausa",
+"Uma máquina recebe 2 000 J e rejeita 1 500 J. Qual é o trabalho e o rendimento?",
+"W = 2 000 − 1 500 = **500 J**. η = 500 ÷ 2 000 = **25%**."
+]
+]
+},
+{
+"n": "A geladeira não fabrica frio",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma geladeira com setas de calor saindo por trás\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"250\" y=\"30\" width=\"170\" height=\"240\" fill=\"#E9DFC4\" rx=\"14\"></rect><line x1=\"250\" y1=\"110\" x2=\"420\" y2=\"110\" stroke=\"#8C8A85\" stroke-width=\"4\"></line><rect x=\"268\" y=\"60\" width=\"8\" height=\"34\" fill=\"#8C8A85\" ></rect><rect x=\"268\" y=\"130\" width=\"8\" height=\"50\" fill=\"#8C8A85\" ></rect><line x1=\"434\" y1=\"60\" x2=\"470\" y2=\"60\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"434\" y1=\"90\" x2=\"470\" y2=\"90\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"434\" y1=\"120\" x2=\"470\" y2=\"120\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"434\" y1=\"150\" x2=\"470\" y2=\"150\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"434\" y1=\"180\" x2=\"470\" y2=\"180\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"434\" y1=\"210\" x2=\"470\" y2=\"210\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"434\" y1=\"240\" x2=\"470\" y2=\"240\" stroke=\"#C9736E\" stroke-width=\"7\"></line><line x1=\"490\" y1=\"150\" x2=\"576\" y2=\"150\" stroke=\"#E8804A\" stroke-width=\"9\"></line><path d=\"M590 150 L568 163 L568 137 Z\" fill=\"#E8804A\" ></path><text x=\"545\" y=\"120\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">calor</text></svg>",
+"Ela tira o calor de dentro",
+"E joga atrás, na cozinha. Ponha a mão lá: é quente."
+],
+[
+"p",
+"Na geladeira, o calor vai do frio para o quente, contra a vontade dele. Isso só acontece porque o **compressor trabalha** e gasta energia elétrica. Um fluido circula: dentro, **evapora** e absorve calor; atrás, na grade, é comprimido, **condensa** e solta esse calor."
+],
+[
+"lista",
+[
+"**Encostada na parede ou ao lado do fogão**, a grade não consegue soltar o calor. O compressor trabalha mais, e a conta de luz sobe.",
+"**Porta aberta não refresca a cozinha.** O calor tirado de dentro sai atrás, com o do motor junto. A cozinha esquenta.",
+"**Congelador em cima**: o ar frio é mais denso e desce sozinho, por convecção."
+]
+],
+[
+"h",
+"Por que a bagunça aumenta"
+],
+[
+"p",
+"Um ovo quebra, e nunca vimos um se desquebrar. O perfume se espalha e não volta ao frasco. A segunda lei tem outra forma: sozinhas, as coisas vão para o estado mais **espalhado**. A medida disso é a **entropia**. Arrumar é possível, mas custa energia, como na geladeira."
+],
+[
+"chave",
+"Para o calor subir a ladeira, alguém paga em trabalho."
+],
+[
+"pausa",
+"Um ar-condicionado portátil sem saída para fora, ligado num quarto fechado, esfria o quarto?",
+"Não. Ele solta o calor no **mesmo** quarto, mais o da energia que gastou. No fim, o quarto fica mais quente."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Um gás a 300 K ocupa 2 L. A pressão não muda, e ele vai a 450 K. Qual é o volume?",
+"Um gás em temperatura constante passa de 6 L para 2 L. O que ocorre com a pressão?",
+"Um gás recebe 900 J e realiza 350 J de trabalho. Quanto varia a energia interna?",
+"Um gás é comprimido com trabalho de 200 J e perde 50 J de calor. ΔU?",
+"Uma máquina com rendimento de 40% recebe 5 000 J. Quanto calor ela rejeita?",
+"Qual é o rendimento máximo entre 27 °C e 327 °C?",
+"Um inventor diz ter um motor que recebe 1 000 J de uma fonte a 500 K, rejeita 500 J a 300 K e gera 500 J. É possível?"
+]
+],
+[
+"pausa",
+"Faça as sete. Kelvin sempre.",
+"1) 3 L. 2) Triplica. 3) 550 J. 4) Q = −50, W = −200; ΔU = 150 J. 5) Trabalho 2 000; rejeita 3 000 J. 6) 1 − 300/600 = 50%. 7) A energia fecha, mas o rendimento seria 50% e o teto é 1 − 300/500 = 40%. **Impossível** pela segunda lei."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O manual manda manter a geladeira **longe do fogão e do sol**. Num lugar quente, ela funciona pior e gasta mais. A questão quer o **porquê**. Lembre onde o fluido solta o calor: na grade de trás, o **condensador**, em que ele precisa voltar a ser líquido."
+],
+[
+"p",
+"ENEM 2020. O não atendimento dessa recomendação resulta em aumento do consumo de energia porque"
+],
+[
+"questao",
+[
+[
+"A",
+"O fluxo de calor por condução no condensador sofre considerável redução."
+],
+[
+"B",
+"A temperatura da substância refrigerante no condensador diminui mais rapidamente."
+],
+[
+"C",
+"O fluxo de calor promove significativa elevação da temperatura no interior do refrigerador."
+],
+[
+"D",
+"A liquefação da substância refrigerante no condensador exige mais trabalho do compressor."
+],
+[
+"E",
+"As correntes de convecção nas proximidades do condensador ocorrem com maior dificuldade."
+]
+],
+"D",
+[
+"Letra D. Com o ar em volta mais quente, o fluido tem dificuldade de soltar calor e se **liquefazer**. O compressor precisa comprimir mais, isto é, realizar mais trabalho. Mais trabalho, mais energia elétrica.",
+"A letra C parece boa, mas põe o problema dentro da geladeira. O isolamento cuida disso. Quem sofre é o condensador, que está do lado de fora."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Dilatometria|Dilatometria]] e [[c:Calorimetria|Calorimetria]]."
+],
+[
+"p",
+"**Próxima:** [[c:Óptica (espelhos, lentes)|Óptica]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Industrialização e revoluções industriais|Revoluções industriais]]: a máquina a vapor é esta aula virando história."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. Os números das máquinas são exemplos. A questão é da prova oficial do ENEM de 2020."
+]
+]
+}
+]
+},
+"Energia, trabalho e potência": {
+"t": "A moeda da natureza",
+"min": 28,
+"partes": [
+{
+"n": "Ela só muda de roupa",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma pista de skate com três posições\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M80 60 Q90 250 340 250 Q590 250 600 60\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"10\"></path><circle cx=\"94\" cy=\"110\" r=\"17\" fill=\"#E8804A\" ></circle><circle cx=\"340\" cy=\"228\" r=\"17\" fill=\"#E8804A\" ></circle><circle cx=\"586\" cy=\"110\" r=\"17\" fill=\"#E8804A\" ></circle><text x=\"180\" y=\"90\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">alta e parada</text><text x=\"340\" y=\"195\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">baixa e rápida</text><text x=\"500\" y=\"90\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">alta e parada</text></svg>",
+"O skatista não inventa nada",
+"Troca altura por velocidade. E velocidade por altura."
+],
+[
+"p",
+"No alto da pista, o skatista está quase parado. No fundo, está no máximo da velocidade. Do outro lado, sobe e para de novo. Alguma coisa foi trocada e destrocada, sem sumir. Essa coisa é a **energia**."
+],
+[
+"p",
+"Ela aparece com muitas roupas: do movimento, da altura, da mola, do calor, da luz, da comida, da bateria. A regra que nunca falhou é: **energia não se cria nem se destrói, só se transforma**. Quando parece que sumiu, virou calor."
+],
+[
+"cartoes",
+[
+[
+"Cinética",
+"De quem **se move**. Ec = m · v² ÷ 2.",
+"#14295F"
+],
+[
+"Potencial gravitacional",
+"De quem está **no alto**. Ep = m · g · h.",
+"#5A4312"
+],
+[
+"Potencial elástica",
+"De quem está **esticado ou comprimido**. E = k · x² ÷ 2.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Olhe o quadrado na velocidade. Um carro de 1 000 kg a 10 m/s tem 50 000 J. A 20 m/s, tem 200 000 J: o **dobro** da velocidade, **quatro** vezes a energia. É ela que o freio precisa gastar. Por isso a 100 km/h a freada é muito mais que o dobro da de 50."
+],
+[
+"chave",
+"Tudo em quilo, metro e segundo. A resposta sai em joule."
+],
+[
+"pausa",
+"Qual é a energia de um tijolo de 2 kg no alto de um andaime de 6 m? Use g = 10.",
+"2 × 10 × 6 = **120 J**."
+]
+]
+},
+{
+"n": "A conta que fecha",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma montanha-russa com alturas marcadas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M60 60 Q130 40 180 150 Q230 270 300 240 Q370 200 410 130 Q460 90 510 170 Q550 240 630 240\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"9\"></path><circle cx=\"80\" cy=\"42\" r=\"14\" fill=\"#E8804A\" ></circle><line x1=\"80\" y1=\"70\" x2=\"80\" y2=\"250\" stroke=\"#8FA9E0\" stroke-width=\"3\"></line><text x=\"124\" y=\"180\" fill=\"#8FA9E0\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">20 m</text><text x=\"300\" y=\"220\" fill=\"#E3B95B\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">?</text></svg>",
+"Sem motor depois da primeira subida",
+"A altura de lá paga toda a viagem."
+],
+[
+"p",
+"Sem atrito, a soma da cinética com a potencial é a mesma do começo ao fim: é a **conservação da energia mecânica**. O carrinho parte parado de 20 m. A que velocidade chega ao chão?"
+],
+[
+"fluxo",
+[
+"No alto: m · g · h. Embaixo: m · v² ÷ 2",
+"m · 10 · 20 = m · v² ÷ 2",
+"A massa corta dos dois lados",
+"v² = 400, então v = 20 m/s"
+]
+],
+[
+"p",
+"A massa **sumiu**. Carrinho cheio ou vazio chega na mesma velocidade. O formato da pista também não importa, só a altura. É a grande vantagem da energia sobre as fórmulas de movimento: você compara o começo e o fim e ignora o meio."
+],
+[
+"h",
+"E quando há atrito?"
+],
+[
+"p",
+"A mecânica diminui, e a diferença virou calor. Lá em cima, o carrinho tinha 10 × 20 = 200 J por quilo. Se chega embaixo com 180, perdeu 20 J por quilo, ou **10%**. A energia total continua fechando."
+],
+[
+"chave",
+"Compare antes e depois. O que faltar virou calor."
+],
+[
+"pausa",
+"Uma bola é jogada para cima a 10 m/s. Sem ar, até que altura vai?",
+"v² ÷ 2 = g · h, então 50 = 10h: **5 m**."
+]
+]
+},
+{
+"n": "Trabalho e potência",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas pessoas subindo escadas em tempos diferentes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"250\" width=\"42\" height=\"26\" fill=\"#8A6A2A\" ></rect><rect x=\"390\" y=\"250\" width=\"42\" height=\"26\" fill=\"#8A6A2A\" ></rect><rect x=\"122\" y=\"224\" width=\"42\" height=\"52\" fill=\"#8A6A2A\" ></rect><rect x=\"432\" y=\"224\" width=\"42\" height=\"52\" fill=\"#8A6A2A\" ></rect><rect x=\"164\" y=\"198\" width=\"42\" height=\"78\" fill=\"#8A6A2A\" ></rect><rect x=\"474\" y=\"198\" width=\"42\" height=\"78\" fill=\"#8A6A2A\" ></rect><rect x=\"206\" y=\"172\" width=\"42\" height=\"104\" fill=\"#8A6A2A\" ></rect><rect x=\"516\" y=\"172\" width=\"42\" height=\"104\" fill=\"#8A6A2A\" ></rect><rect x=\"248\" y=\"146\" width=\"42\" height=\"130\" fill=\"#8A6A2A\" ></rect><rect x=\"558\" y=\"146\" width=\"42\" height=\"130\" fill=\"#8A6A2A\" ></rect><circle cx=\"268\" cy=\"96\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"420\" cy=\"200\" r=\"15\" fill=\"#8FC0DE\" ></circle><text x=\"170\" y=\"60\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">10 s</text><text x=\"480\" y=\"60\" fill=\"#8FC0DE\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">40 s</text></svg>",
+"A mesma escada",
+"O mesmo trabalho. Potências diferentes."
+],
+[
+"p",
+"**Trabalho** é energia passada por uma força que faz algo andar: **W = F · d**, com a força na direção do movimento. Empurrar uma parede cansa, mas o trabalho sobre ela é **zero**: ela não andou. Segurar uma sacola parado, também."
+],
+[
+"p",
+"**Potência** é a pressa: **P = energia ÷ tempo**. Uma pessoa de 60 kg sobe 5 m de escada: 60 × 10 × 5 = 3 000 J. Em 10 s, são **300 W**. Em 40 s, **75 W**. O trabalho é o mesmo."
+],
+[
+"lista",
+[
+"1 watt = 1 joule por segundo.",
+"O trabalho total muda a energia cinética: **W = Ec final − Ec inicial**.",
+"Força contra o movimento, como o atrito, faz trabalho **negativo**: tira energia.",
+"Força de lado, em ângulo reto, não faz trabalho nenhum."
+]
+],
+[
+"h",
+"Rendimento"
+],
+[
+"p",
+"Nenhuma máquina aproveita tudo. **Rendimento = útil ÷ total**. Uma lâmpada antiga de 60 W dava uns 5% em luz, e o resto em calor. A de LED faz a mesma luz com cerca de 9 W. O dinheiro economizado era calor."
+],
+[
+"chave",
+"Trabalho é quanto. Potência é em quanto tempo."
+],
+[
+"pausa",
+"Um elevador de 600 kg, com carga, sobe 20 m em 15 s. Qual é a potência mínima do motor?",
+"600 × 10 × 20 = 120 000 J. ÷ 15 = **8 000 W**."
+]
+]
+},
+{
+"n": "A conta de luz",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um medidor de energia e um chuveiro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"200\" cy=\"150\" r=\"92\" fill=\"#E9DFC4\" ></circle><circle cx=\"200\" cy=\"150\" r=\"78\" fill=\"#33302C\" ></circle><rect x=\"150\" y=\"116\" width=\"100\" height=\"38\" fill=\"#E9DFC4\" rx=\"4\"></rect><text x=\"200\" y=\"145\" fill=\"#33302C\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">0247</text><text x=\"200\" y=\"196\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">kWh</text><rect x=\"430\" y=\"60\" width=\"110\" height=\"40\" fill=\"#E9DFC4\" rx=\"12\"></rect><line x1=\"445\" y1=\"112\" x2=\"438\" y2=\"200\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><line x1=\"461\" y1=\"112\" x2=\"456\" y2=\"200\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><line x1=\"477\" y1=\"112\" x2=\"474\" y2=\"200\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><line x1=\"493\" y1=\"112\" x2=\"492\" y2=\"200\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><line x1=\"509\" y1=\"112\" x2=\"510\" y2=\"200\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><line x1=\"525\" y1=\"112\" x2=\"528\" y2=\"200\" stroke=\"#8FC0DE\" stroke-width=\"4\"></line><text x=\"485\" y=\"250\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">5 500 W</text></svg>",
+"Quem gasta é o tempo ligado",
+"Potência vezes horas."
+],
+[
+"p",
+"A conta vem em **quilowatt-hora (kWh)**. Apesar do nome, é energia, não potência: 1 kWh é um aparelho de 1 000 W ligado por 1 hora, ou 1 000 × 3 600 = **3,6 milhões de joules**."
+],
+[
+"fluxo",
+[
+"Chuveiro de 5 500 W, 15 minutos por dia",
+"5,5 kW × 0,25 h = 1,375 kWh por dia",
+"30 dias: 41,25 kWh",
+"A R$ 0,90 cada: R$ 37,13 por mês"
+]
+],
+[
+"p",
+"Compare com uma lâmpada de LED de 9 W, ligada 5 horas por dia: 0,009 × 5 × 30 = 1,35 kWh, pouco mais de R$ 1. O que pesa é o que **esquenta ou gela**: chuveiro, ferro, forno, ar-condicionado e geladeira."
+],
+[
+"p",
+"Duas armadilhas: passe watts para **quilowatts** (÷ 1 000) e minutos para **horas** (÷ 60) antes de multiplicar."
+],
+[
+"h",
+"De onde ela vem"
+],
+[
+"p",
+"Na hidrelétrica, a altura da água vira movimento, que gira a turbina, que vira eletricidade. Na eólica, o vento gira. Na termelétrica, o calor faz vapor, e o vapor gira. Quase todas terminam em **algo girando**. A solar fotovoltaica é a exceção: a luz vira corrente direto."
+],
+[
+"chave",
+"kWh = quilowatts × horas."
+],
+[
+"pausa",
+"Um ar-condicionado de 1 200 W fica ligado 8 horas por noite, 30 noites. Quantos kWh?",
+"1,2 × 8 × 30 = **288 kWh**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Energia cinética de uma bola de 0,4 kg a 20 m/s.",
+"Um corpo cai de 45 m, sem ar. Com que velocidade chega? g = 10.",
+"Uma força de 50 N empurra uma caixa por 8 m. Qual é o trabalho?",
+"Uma mola com k = 200 N/m é comprimida 10 cm. Quanta energia guarda?",
+"Um motor de 2 000 W, com rendimento de 80%, ergue 400 kg a 10 m. Em quanto tempo?",
+"Um chuveiro de 6 000 W fica ligado 10 minutos a menos por dia. Quantos kWh se economizam em 30 dias?",
+"Um carro de 1 000 kg a 20 m/s freia em 40 m. Qual é a força média do freio?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 0,4 × 400 ÷ 2 = 80 J. 2) v² = 900, 30 m/s. 3) 400 J. 4) 200 × 0,01 ÷ 2 = 1 J. 5) Útil: 1 600 W; 40 000 J; 25 s. 6) 6 × (1/6) × 30 = 30 kWh. 7) 200 000 J ÷ 40 m = 5 000 N."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Na quebra do recorde mundial dos 100 m, **Usain Bolt** saiu parado e, nos primeiros 30 metros, em **13 passadas**, chegou a **12 m/s**. A questão dá a massa, **90 kg**, e pede o **trabalho total** nesse trecho. Há dados sobrando de propósito: distância, tempo e número de passadas."
+],
+[
+"p",
+"ENEM 2015. Supondo que a massa desse corredor seja igual a 90 kg, o trabalho total realizado nas 13 primeiras passadas é mais próximo de:"
+],
+[
+"questao",
+[
+[
+"A",
+"5,4 x 10² J."
+],
+[
+"B",
+"6,5 x 10³ J."
+],
+[
+"C",
+"8,6 x 10³ J."
+],
+[
+"D",
+"1,3 x 104 J."
+],
+[
+"E",
+"3,2 x 104 J."
+]
+],
+"B",
+[
+"Letra B. O trabalho total é a mudança da energia cinética: 90 × 12² ÷ 2 = 90 × 144 ÷ 2 = **6 480 J**, cerca de 6,5 × 10³. Antes era zero, porque ele estava parado.",
+"A letra D é 90 × 144 sem dividir por 2: 1,3 × 10⁴. E a A usa 12 no lugar de 12²: 540 J. As duas estão ali esperando a pressa."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Dinâmica (leis de Newton)|Dinâmica]]."
+],
+[
+"p",
+"**Próxima:** [[c:Termometria|Termometria]]: o calor, para onde vai a energia \"perdida\". Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Eletricidade e eletromagnetismo|Eletricidade]] e em [[c:Energia, transportes e economia global|Energia, transportes e economia global]], na Geografia."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. O preço do kWh é um exemplo: o seu está na conta. Os dados de Bolt são os do enunciado, da prova oficial do ENEM de 2015."
+]
+]
+}
+]
+},
+"Óptica (espelhos, lentes)": {
+"t": "A luz que dobra a esquina",
+"min": 28,
+"partes": [
+{
+"n": "Ver é receber",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma lâmpada, uma maçã e um olho ligados por raios\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"110\" cy=\"80\" r=\"30\" fill=\"#E3B95B\" ></circle><circle cx=\"330\" cy=\"200\" r=\"44\" fill=\"#C9736E\" ></circle><path d=\"M330 156 q6 -22 22 -26\" fill=\"none\" stroke=\"#7CC49A\" stroke-width=\"7\"></path><path d=\"M500 120 Q560 70 620 120 Q560 170 500 120 Z\" fill=\"#E9DFC4\" ></path><circle cx=\"560\" cy=\"120\" r=\"20\" fill=\"#14295F\" ></circle><line x1=\"136\" y1=\"98\" x2=\"300\" y2=\"172\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"364\" y1=\"176\" x2=\"510\" y2=\"126\" stroke=\"#E8804A\" stroke-width=\"5\"></line></svg>",
+"O olho não lança nada",
+"A luz sai da lâmpada, bate na maçã e entra em você."
+],
+[
+"p",
+"Muitos filósofos gregos achavam que o olho lançava raios sobre as coisas. É o contrário: vemos porque a luz **chega**. No quarto fechado e totalmente escuro, não se vê nada, e esperar não adianta."
+],
+[
+"p",
+"A maçã é vermelha porque a luz branca traz todas as cores, e a casca **devolve** o vermelho e absorve as outras. Sob uma luz só verde, ela pareceria escura. Preto absorve quase tudo e, por isso, esquenta mais ao sol."
+],
+[
+"h",
+"A luz é uma coisa que se atira?"
+],
+[
+"p",
+"No século XVII, a pergunta era se a luz seria feita de grãos, como pensava Newton, ou de ondas. O holandês Huygens defendia as ondas, com um argumento que qualquer um pode testar: dois feixes se cruzam e nenhum atrapalha o outro."
+],
+[
+"legenda"
+],
+[
+"fala",
+"Christiaan Huygens, físico holandês",
+"[…] quando vemos um objeto luminoso, isso não poderia ocorrer pelo transporte de uma matéria que venha do objeto até nós, como uma flecha ou bala atravessa o ar […]",
+"Tratado sobre a luz, 1690. Tradução de R. A. Martins, Caderno de História e Filosofia da Ciência, 1986. Trecho usado no ENEM 2019."
+],
+[
+"p",
+"Leia \"como uma flecha ou bala\". Flechas que se cruzam batem. A luz de duas lanternas passa uma pela outra. Hoje sabemos que a luz se comporta dos dois jeitos, conforme a experiência. Isso volta na Física moderna."
+],
+[
+"chave",
+"A luz anda em linha reta, os raios se cruzam sem se atrapalhar e o caminho de ida serve para a volta."
+],
+[
+"pausa",
+"Se você vê os olhos de alguém pelo espelho, a pessoa consegue ver os seus?",
+"Sim. A luz percorre o **mesmo caminho** nos dois sentidos."
+]
+]
+},
+{
+"n": "Espelhos",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um raio batendo num espelho plano com ângulos iguais\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"230\" width=\"500\" height=\"16\" fill=\"#E9DFC4\" ></rect><line x1=\"340\" y1=\"70\" x2=\"340\" y2=\"230\" stroke=\"#8FA9E0\" stroke-width=\"3\"></line><line x1=\"180\" y1=\"90\" x2=\"340\" y2=\"230\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><line x1=\"340\" y1=\"230\" x2=\"500\" y2=\"90\" stroke=\"#E8804A\" stroke-width=\"7\"></line><text x=\"296\" y=\"140\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">i</text><text x=\"384\" y=\"140\" fill=\"#E8804A\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">r</text></svg>",
+"Entrou com 40°, saiu com 40°",
+"O ângulo de chegada é igual ao de saída."
+],
+[
+"p",
+"**Reflexão**: a luz bate e volta. O ângulo se mede a partir da linha em pé, a **normal**, e os dois são iguais. No espelho **plano**, a imagem parece estar **atrás**, à mesma distância, do mesmo tamanho, e com direita e esquerda trocadas. Por isso a palavra na frente da ambulância é escrita ao contrário."
+],
+[
+"cartoes",
+[
+[
+"Côncavo",
+"A parte de dentro da colher. **Concentra** a luz. De perto, aumenta: espelho de maquiagem e de dentista. De longe, inverte. Também é o forno solar e a antena parabólica.",
+"#1F4A3A"
+],
+[
+"Convexo",
+"As costas da colher. **Espalha** a luz. A imagem é sempre menor e direita, mas cabe **mais coisa**: retrovisor de moto, espelho de loja e de garagem.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Pegue uma colher e olhe os dois lados. É a aula inteira na mão. O preço do convexo é que tudo parece mais longe do que está. Por isso alguns retrovisores trazem um aviso."
+],
+[
+"h",
+"Real e virtual"
+],
+[
+"p",
+"Imagem **real**: os raios se encontram de verdade. Dá para projetar numa parede, e ela sai invertida. Imagem **virtual**: os raios só **parecem** sair dali. É a do espelho plano. Não se projeta."
+],
+[
+"chave",
+"Côncavo concentra. Convexo espalha e mostra mais."
+],
+[
+"pausa",
+"Que espelho você poria na saída de uma garagem sem visão? E para o dentista ver uma cárie?",
+"Garagem: **convexo**, campo de visão maior. Dentista: **côncavo**, com o dente bem perto, para aumentar."
+]
+]
+},
+{
+"n": "A luz entorta ao mudar de meio",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um peixe na água visto mais alto do que está\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"140\" width=\"680\" height=\"160\" fill=\"#3E6FA3\" ></rect><circle cx=\"120\" cy=\"70\" r=\"14\" fill=\"#E9DFC4\" ></circle><path d=\"M96 140 V104 Q96 90 120 90 Q144 90 144 104 V140 Z\" fill=\"#E9DFC4\" ></path><line x1=\"132\" y1=\"72\" x2=\"330\" y2=\"140\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"330\" y1=\"140\" x2=\"430\" y2=\"250\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><path d=\"M330 140 L470 188\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"4\" stroke-dasharray=\"9 9\"></path><path d=\"M420 250 q36 -28 76 0 q-40 28 -76 0 Z\" fill=\"#E8804A\" ></path><path d=\"M470 188 q30 -22 62 0 q-32 22 -62 0 Z\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"3\" stroke-dasharray=\"6 6\"></path><text x=\"590\" y=\"196\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">aparente</text><text x=\"560\" y=\"262\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">real</text></svg>",
+"O peixe não está ali",
+"Ele está mais embaixo."
+],
+[
+"p",
+"**Refração** é a mudança de velocidade da luz quando ela troca de meio. Se entra inclinada, a mudança a **entorta**. Na água, a luz anda mais devagar que no ar. Ao sair, ela se afasta da normal, e o olho, que acredita em linha reta, enxerga o peixe **mais raso** do que está. A piscina parece mais rasa, e o canudo parece quebrado, pelo mesmo motivo."
+],
+[
+"p",
+"O **índice de refração**, n = c ÷ v, diz quantas vezes a luz é mais lenta ali que no vácuo. Água: 1,33. Vidro: cerca de 1,5. Diamante: 2,4. Quanto maior, mais entorta."
+],
+[
+"h",
+"Presa por dentro"
+],
+[
+"p",
+"Saindo de um meio mais lento para um mais rápido com muita inclinação, a luz não consegue sair: volta toda. É a **reflexão total**. É ela que prende a luz dentro da **fibra óptica** da sua internet e que faz o diamante brilhar."
+],
+[
+"p",
+"A miragem na estrada é parecida. O ar junto do asfalto é quente e entorta a luz do céu para o seu olho. Você vê um pedaço de céu no chão, e o cérebro diz \"água\"."
+],
+[
+"chave",
+"Mais lento, mais perto da normal. Mais rápido, mais longe."
+],
+[
+"pausa",
+"E se a luz entra na água exatamente em pé, a 0° da normal, ela entorta?",
+"Não. Ela muda de **velocidade**, mas segue reto."
+]
+]
+},
+{
+"n": "Lentes e óculos",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um olho com a imagem se formando antes do fundo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"400\" cy=\"150\" r=\"112\" fill=\"#E9DFC4\" ></circle><path d=\"M296 108 Q264 150 296 192 Q322 150 296 108 Z\" fill=\"#8FC0DE\" ></path><line x1=\"60\" y1=\"100\" x2=\"300\" y2=\"122\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"60\" y1=\"200\" x2=\"300\" y2=\"178\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"300\" y1=\"122\" x2=\"440\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"300\" y1=\"178\" x2=\"440\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"440\" y1=\"150\" x2=\"508\" y2=\"164\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"440\" y1=\"150\" x2=\"508\" y2=\"136\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><circle cx=\"440\" cy=\"150\" r=\"8\" fill=\"#C9736E\" ></circle><path d=\"M500 100 A112 112 0 0 1 500 200\" fill=\"none\" stroke=\"#C9736E\" stroke-width=\"9\"></path><text x=\"590\" y=\"156\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">retina</text></svg>",
+"O foco caiu antes",
+"Quem é míope tem o encontro dos raios cedo demais."
+],
+[
+"p",
+"Lente **convergente** é mais grossa no meio e junta os raios: lupa, projetor, o cristalino do seu olho. Lente **divergente** é mais fina no meio e abre os raios."
+],
+[
+"p",
+"O olho saudável junta os raios exatamente na **retina**, no fundo. Quando erra, usa-se uma lente para corrigir a conta."
+],
+[
+"cartoes",
+[
+[
+"Miopia",
+"Vê mal de **longe**. O olho é comprido demais, e a imagem se forma **antes** da retina. Lente **divergente**.",
+"#14295F"
+],
+[
+"Hipermetropia",
+"Vê mal de **perto**. O olho é curto, e a imagem se formaria **depois**. Lente **convergente**.",
+"#1F4A3A"
+],
+[
+"Presbiopia",
+"A vista cansada. O cristalino endurece com a idade. **Convergente**, para ler.",
+"#5E1A20"
+],
+[
+"Astigmatismo",
+"A córnea é irregular e borra em uma direção. Lente **cilíndrica**.",
+"#33302C"
+]
+]
+],
+[
+"p",
+"O **grau** é a potência da lente em **dioptrias**: 1 dividido pela distância do foco em metros. Uma lente de +2 junta a luz do sol a 1 ÷ 2 = 0,5 m. Sinal de menos é divergente: quem tem −3 é míope."
+],
+[
+"chave",
+"Míope: divergente. Hipermétrope: convergente."
+],
+[
+"pausa",
+"Os óculos de uma pessoa queimam papel ao sol, como uma lupa. Ela é míope ou hipermétrope?",
+"**Hipermétrope** (ou tem vista cansada). Só a lente convergente concentra a luz. Nunca teste isso sem cuidado com fogo."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Você está a 2 m de um espelho plano. A que distância está da sua imagem?",
+"Um raio faz 30° com a **superfície** do espelho. Qual é o ângulo de reflexão, medido da normal?",
+"A luz anda a 200 000 km/s num vidro. Qual é o índice? (c = 300 000 km/s)",
+"Que lente tem foco a 25 cm, e de quantos graus?",
+"Por que se vê a luz do relâmpago antes do som do trovão?",
+"Uma camiseta azul sob luz vermelha parece de que cor?",
+"Por que os olhos embaçam debaixo d'água e voltam ao normal com máscara de mergulho?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 4 m. 2) 90 − 30 = 60°. 3) 1,5. 4) Convergente de 1 ÷ 0,25 = +4. 5) A luz é quase um milhão de vezes mais rápida. 6) Quase preta: absorve o vermelho e não há azul para devolver. 7) A córnea entorta a luz porque separa ar e olho; com água na frente, quase não entorta. A máscara devolve a camada de ar."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Povos indígenas pescam com lança em águas tranquilas. Para acertar, o pescador mira **abaixo** do ponto em que vê o peixe. Volte ao desenho da terceira parte e pergunte: de onde sai a luz, para onde vai, e em que ponto ela entorta?"
+],
+[
+"p",
+"ENEM 2012. Ele deve proceder dessa forma porque os raios de luz"
+],
+[
+"questao",
+[
+[
+"A",
+"Refletidos pelo peixe não descrevem uma trajetória retilínea no interior da água."
+],
+[
+"B",
+"Emitidos pelos olhos do índio desviam sua trajetória quando passam do ar para a água."
+],
+[
+"C",
+"Espalhados pelo peixe são refletidos pela superfície da água."
+],
+[
+"D",
+"Emitidos pelos olhos do índio são espalhados pela superfície da água."
+],
+[
+"E",
+"Refletidos pelo peixe desviam sua trajetória quando passam da água para o ar."
+]
+],
+"E",
+[
+"Letra E. A luz do sol bate no peixe, é **refletida** por ele e desvia ao passar da **água para o ar**. O olho prolonga o raio em linha reta e vê o peixe mais alto.",
+"As letras B e D repetem a ideia antiga de que o olho emite raios. A A erra porque, dentro da água, a luz anda em linha reta: ela só entorta na superfície."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Introdução à Geometria Plana|Ângulos]], na Geometria."
+],
+[
+"p",
+"**Próxima:** [[c:Ondas e acústica|Ondas e acústica]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Fisiologia humana|Fisiologia humana]], no olho, e em [[c:Física moderna (relatividade, radioatividade)|Física moderna]], quando a luz volta a parecer feita de grãos."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"**Palavras reais:** a frase de Huygens foi copiada da prova do ENEM de 2019, com a referência que ela traz. O resto é explicação nossa. A questão é da prova oficial do ENEM de 2012."
+]
+]
+}
+]
+},
+"Ondas e acústica": {
+"t": "O som não leva nada, só avisa",
+"min": 27,
+"partes": [
+{
+"n": "A rolha não anda",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Ondas passando por uma rolha que sobe e desce\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M0 170.0 L5 163.8 L10 157.7 L15 152.1 L20 147.1 L25 142.9 L30 139.6 L35 137.3 L40 136.1 L45 136.1 L50 137.3 L55 139.6 L60 142.9 L65 147.1 L70 152.1 L75 157.7 L80 163.8 L85 170.0 L90 176.2 L95 182.3 L100 187.9 L105 192.9 L110 197.1 L115 200.4 L120 202.7 L125 203.9 L130 203.9 L135 202.7 L140 200.4 L145 197.1 L150 192.9 L155 187.9 L160 182.3 L165 176.2 L170 170.0 L175 163.8 L180 157.7 L185 152.1 L190 147.1 L195 142.9 L200 139.6 L205 137.3 L210 136.1 L215 136.1 L220 137.3 L225 139.6 L230 142.9 L235 147.1 L240 152.1 L245 157.7 L250 163.8 L255 170.0 L260 176.2 L265 182.3 L270 187.9 L275 192.9 L280 197.1 L285 200.4 L290 202.7 L295 203.9 L300 203.9 L305 202.7 L310 200.4 L315 197.1 L320 192.9 L325 187.9 L330 182.3 L335 176.2 L340 170.0 L345 163.8 L350 157.7 L355 152.1 L360 147.1 L365 142.9 L370 139.6 L375 137.3 L380 136.1 L385 136.1 L390 137.3 L395 139.6 L400 142.9 L405 147.1 L410 152.1 L415 157.7 L420 163.8 L425 170.0 L430 176.2 L435 182.3 L440 187.9 L445 192.9 L450 197.1 L455 200.4 L460 202.7 L465 203.9 L470 203.9 L475 202.7 L480 200.4 L485 197.1 L490 192.9 L495 187.9 L500 182.3 L505 176.2 L510 170.0 L515 163.8 L520 157.7 L525 152.1 L530 147.1 L535 142.9 L540 139.6 L545 137.3 L550 136.1 L555 136.1 L560 137.3 L565 139.6 L570 142.9 L575 147.1 L580 152.1 L585 157.7 L590 163.8 L595 170.0 L600 176.2 L605 182.3 L610 187.9 L615 192.9 L620 197.1 L625 200.4 L630 202.7 L635 203.9 L640 203.9 L645 202.7 L650 200.4 L655 197.1 L660 192.9 L665 187.9 L670 182.3 L675 176.2 L680 170.0\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"9\" stroke-linejoin=\"round\"></path><rect x=\"196\" y=\"118\" width=\"28\" height=\"34\" fill=\"#C9A86A\" rx=\"5\"></rect><line x1=\"210\" y1=\"104\" x2=\"210\" y2=\"72\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><path d=\"M210 58 L223 80 L197 80 Z\" fill=\"#E9DFC4\" ></path><line x1=\"500\" y1=\"70\" x2=\"596\" y2=\"70\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><path d=\"M610 70 L588 83 L588 57 Z\" fill=\"#E3B95B\" ></path><text x=\"550\" y=\"50\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">a onda vai</text><text x=\"210\" y=\"40\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">a rolha só sobe e desce</text></svg>",
+"A onda passa. A rolha fica",
+"Jogue uma pedra no lago e observe a rolha."
+],
+[
+"p",
+"A onda chega à margem, mas a água do meio do lago não. A rolha sobe, desce e continua no lugar. **Onda** é energia que viaja sem levar a matéria junto. Numa torcida que faz \"ola\", ninguém sai da cadeira, e a ola dá a volta no estádio."
+],
+[
+"cartoes",
+[
+[
+"Mecânicas",
+"Precisam de um **meio** para vibrar: som, corda, mar, terremoto. No vácuo não há som. Explosão no espaço é silenciosa.",
+"#5E1A20"
+],
+[
+"Eletromagnéticas",
+"Não precisam de nada: luz, rádio, micro-ondas, wi-fi, raios X. No vácuo, todas andam a **300 000 km/s**.",
+"#1F4A3A"
+]
+]
+],
+[
+"h",
+"As quatro medidas"
+],
+[
+"lista",
+[
+"**Comprimento de onda (λ)**: a distância entre duas cristas.",
+"**Amplitude**: a altura. É a energia que ela traz.",
+"**Frequência (f)**: quantas passam por segundo, em **hertz**.",
+"**Período (T)**: quanto tempo uma demora. T = 1 ÷ f."
+]
+],
+[
+"chave",
+"Onda transporta energia. Não transporta matéria."
+],
+[
+"pausa",
+"Você ouve um amigo do outro lado da sala. O ar que saiu da boca dele chegou ao seu ouvido?",
+"Não. O ar perto dele empurrou o vizinho, que empurrou o vizinho. Chegou o **empurrão**, não o ar. Ainda bem."
+]
+]
+},
+{
+"n": "Uma fórmula para todas",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma onda longa e outra curta\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M60 95.0 L65 90.7 L70 86.5 L75 82.4 L80 78.5 L85 74.8 L90 71.3 L95 68.1 L100 65.3 L105 62.8 L110 60.8 L115 59.1 L120 58.0 L125 57.2 L130 57.0 L135 57.2 L140 58.0 L145 59.1 L150 60.8 L155 62.8 L160 65.3 L165 68.1 L170 71.3 L175 74.8 L180 78.5 L185 82.4 L190 86.5 L195 90.7 L200 95.0 L205 99.3 L210 103.5 L215 107.6 L220 111.5 L225 115.2 L230 118.7 L235 121.9 L240 124.7 L245 127.2 L250 129.2 L255 130.9 L260 132.0 L265 132.8 L270 133.0 L275 132.8 L280 132.0 L285 130.9 L290 129.2 L295 127.2 L300 124.7 L305 121.9 L310 118.7 L315 115.2 L320 111.5 L325 107.6 L330 103.5 L335 99.3 L340 95.0 L345 90.7 L350 86.5 L355 82.4 L360 78.5 L365 74.8 L370 71.3 L375 68.1 L380 65.3 L385 62.8 L390 60.8 L395 59.1 L400 58.0 L405 57.2 L410 57.0 L415 57.2 L420 58.0 L425 59.1 L430 60.8 L435 62.8 L440 65.3 L445 68.1 L450 71.3 L455 74.8 L460 78.5 L465 82.4 L470 86.5 L475 90.7 L480 95.0 L485 99.3 L490 103.5 L495 107.6 L500 111.5 L505 115.2 L510 118.7 L515 121.9 L520 124.7 L525 127.2 L530 129.2 L535 130.9 L540 132.0 L545 132.8 L550 133.0 L555 132.8 L560 132.0 L565 130.9 L570 129.2 L575 127.2 L580 124.7 L585 121.9 L590 118.7 L595 115.2 L600 111.5 L605 107.6 L610 103.5 L615 99.3 L620 95.0\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\" stroke-linejoin=\"round\"></path><path d=\"M60 215.0 L65 202.4 L70 191.2 L75 182.8 L80 177.9 L85 177.3 L90 180.9 L95 188.4 L100 198.8 L105 211.2 L110 223.9 L115 235.6 L120 245.0 L125 251.1 L130 253.0 L135 250.6 L140 244.2 L145 234.6 L150 222.6 L155 209.9 L160 197.7 L165 187.5 L170 180.3 L175 177.1 L180 178.2 L185 183.4 L190 192.3 L195 203.6 L200 216.3 L205 228.8 L210 239.8 L215 247.9 L220 252.3 L225 252.6 L230 248.5 L235 240.7 L240 230.0 L245 217.6 L250 204.9 L255 193.3 L260 184.2 L265 178.6 L270 177.0 L275 179.8 L280 186.6 L285 196.6 L290 208.6 L295 221.4 L300 233.4 L305 243.4 L310 250.2 L315 253.0 L320 251.4 L325 245.8 L330 236.7 L335 225.1 L340 212.4 L345 200.0 L350 189.3 L355 181.5 L360 177.4 L365 177.7 L370 182.1 L375 190.2 L380 201.2 L385 213.7 L390 226.4 L395 237.7 L400 246.6 L405 251.8 L410 252.9 L415 249.7 L420 242.5 L425 232.3 L430 220.1 L435 207.4 L440 195.4 L445 185.8 L450 179.4 L455 177.0 L460 178.9 L465 185.0 L470 194.4 L475 206.1 L480 218.8 L485 231.2 L490 241.6 L495 249.1 L500 252.7 L505 252.1 L510 247.2 L515 238.8 L520 227.6 L525 215.0 L530 202.4 L535 191.2 L540 182.8 L545 177.9 L550 177.3 L555 180.9 L560 188.4 L565 198.8 L570 211.2 L575 223.9 L580 235.6 L585 245.0 L590 251.1 L595 253.0 L600 250.6 L605 244.2 L610 234.6 L615 222.6 L620 209.9\" fill=\"none\" stroke=\"#E8804A\" stroke-width=\"6\" stroke-linejoin=\"round\"></path><line x1=\"130\" y1=\"40\" x2=\"410\" y2=\"40\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><text x=\"270\" y=\"30\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">λ</text><text x=\"340\" y=\"285\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">mais curta, mais frequente</text></svg>",
+"v = λ · f",
+"Quem dá passos curtos precisa dar mais passos."
+],
+[
+"p",
+"Em cada segundo passam **f** ondas, cada uma com comprimento **λ**. Em um segundo, então, a onda andou λ × f. É só isso: **v = λ · f**."
+],
+[
+"fluxo",
+[
+"Uma rádio FM transmite em 100 MHz: 100 milhões por segundo",
+"v = 300 milhões de metros por segundo",
+"λ = 300 ÷ 100 = 3 metros"
+]
+],
+[
+"p",
+"Quem manda em cada coisa? A **fonte** decide a frequência. O **meio** decide a velocidade. O comprimento de onda se ajusta. Quando o som passa do ar para a água, a frequência fica igual, a velocidade cresce mais de quatro vezes, e o λ cresce junto."
+],
+[
+"h",
+"O espectro"
+],
+[
+"p",
+"Rádio, micro-ondas, infravermelho, luz visível, ultravioleta, raios X e gama são **a mesma coisa** com frequências diferentes. Da esquerda para a direita, a frequência sobe, o comprimento cai e a energia de cada pacote cresce. Por isso raio X e ultravioleta fazem mal à célula, e rádio não."
+],
+[
+"chave",
+"Mudou de meio? A frequência fica. Velocidade e comprimento mudam."
+],
+[
+"pausa",
+"O som anda a 340 m/s no ar. Qual é o comprimento de onda de uma nota de 170 Hz?",
+"340 ÷ 170 = **2 metros**."
+]
+]
+},
+{
+"n": "Altura não é volume",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Quatro ondas comparando grave, agudo, forte e fraco\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M50 80.0 L55 72.8 L60 66.1 L65 60.1 L70 55.3 L75 51.9 L80 50.2 L85 50.2 L90 51.9 L95 55.3 L100 60.1 L105 66.1 L110 72.8 L115 80.0 L120 87.2 L125 93.9 L130 99.9 L135 104.7 L140 108.1 L145 109.8 L150 109.8 L155 108.1 L160 104.7 L165 99.9 L170 93.9 L175 87.2 L180 80.0 L185 72.8 L190 66.1 L195 60.1 L200 55.3 L205 51.9 L210 50.2 L215 50.2 L220 51.9 L225 55.3 L230 60.1 L235 66.1 L240 72.8 L245 80.0 L250 87.2 L255 93.9 L260 99.9 L265 104.7 L270 108.1 L275 109.8 L280 109.8 L285 108.1 L290 104.7 L295 99.9 L300 93.9 L305 87.2 L310 80.0\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\" stroke-linejoin=\"round\"></path><path d=\"M370 80.0 L375 60.0 L380 50.2 L385 55.6 L390 73.5 L395 94.7 L400 108.4 L405 107.6 L410 92.7 L415 71.4 L420 54.4 L425 50.5 L430 61.7 L435 82.2 L440 101.6 L445 110.0 L450 103.1 L455 84.4 L460 63.4 L465 51.0 L470 53.3 L475 69.3 L480 90.7 L485 106.7 L490 109.0 L495 96.6 L500 75.6 L505 56.9 L510 50.0 L515 58.4 L520 77.8 L525 98.3 L530 109.5 L535 105.6 L540 88.6 L545 67.3 L550 52.4 L555 51.6 L560 65.3 L565 86.5 L570 104.4 L575 109.8 L580 100.0 L585 80.0 L590 60.0 L595 50.2 L600 55.6 L605 73.5 L610 94.7 L615 108.4 L620 107.6 L625 92.7 L630 71.4\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"6\" stroke-linejoin=\"round\"></path><path d=\"M50 215.0 L55 198.6 L60 184.3 L65 174.1 L70 169.3 L75 170.5 L80 177.6 L85 189.6 L90 205.0 L95 221.7 L100 237.5 L105 250.4 L110 258.5 L115 261.0 L120 257.3 L125 248.1 L130 234.5 L135 218.4 L140 201.7 L145 186.9 L150 175.7 L155 169.8 L160 169.8 L165 175.7 L170 186.9 L175 201.7 L180 218.4 L185 234.5 L190 248.1 L195 257.3 L200 261.0 L205 258.5 L210 250.4 L215 237.5 L220 221.7 L225 205.0 L230 189.6 L235 177.6 L240 170.5 L245 169.3 L250 174.1 L255 184.3 L260 198.6 L265 215.0 L270 231.4 L275 245.7 L280 255.9 L285 260.7 L290 259.5 L295 252.4 L300 240.4 L305 225.0 L310 208.3\" fill=\"none\" stroke=\"#E8804A\" stroke-width=\"6\" stroke-linejoin=\"round\"></path><path d=\"M370 215.0 L375 210.7 L380 207.0 L385 204.3 L390 203.1 L395 203.4 L400 205.2 L405 208.4 L410 212.4 L415 216.7 L420 220.9 L425 224.2 L430 226.4 L435 227.0 L440 226.0 L445 223.6 L450 220.1 L455 215.9 L460 211.5 L465 207.7 L470 204.8 L475 203.2 L480 203.2 L485 204.8 L490 207.7 L495 211.5 L500 215.9 L505 220.1 L510 223.6 L515 226.0 L520 227.0 L525 226.4 L530 224.2 L535 220.9 L540 216.7 L545 212.4 L550 208.4 L555 205.2 L560 203.4 L565 203.1 L570 204.3 L575 207.0 L580 210.7 L585 215.0 L590 219.3 L595 223.0 L600 225.7 L605 226.9 L610 226.6 L615 224.8 L620 221.6 L625 217.6 L630 213.3\" fill=\"none\" stroke=\"#E8804A\" stroke-width=\"6\" stroke-linejoin=\"round\"></path><text x=\"180\" y=\"140\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">grave</text><text x=\"500\" y=\"140\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">agudo</text><text x=\"180\" y=\"288\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">forte</text><text x=\"500\" y=\"288\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">fraco</text></svg>",
+"Três qualidades do som",
+"Altura, intensidade e timbre. A prova mistura de propósito."
+],
+[
+"cartoes",
+[
+[
+"Altura",
+"É a **frequência**. Som **alto** é **agudo**, som **baixo** é **grave**. Nada a ver com volume.",
+"#14295F"
+],
+[
+"Intensidade",
+"É a **amplitude**, o volume. Som forte ou fraco. Mede-se em decibéis (dB).",
+"#5E1A20"
+],
+[
+"Timbre",
+"É a **forma** da onda. O que faz a mesma nota soar como flauta, violão ou a voz da sua mãe.",
+"#1F4A3A"
+]
+]
+],
+[
+"p",
+"Quando você pede \"fala mais baixo\", quer dizer **mais fraco**. Na Física, \"mais baixo\" seria mais grave. Essa troca rende questão até hoje."
+],
+[
+"p",
+"O ouvido humano escuta de cerca de **20 Hz a 20 000 Hz**. Abaixo, infrassom, que o elefante ouve. Acima, **ultrassom**, que o cão ouve e o morcego usa. O exame de ultrassom usa milhões de hertz e o eco deles."
+],
+[
+"h",
+"O decibel engana"
+],
+[
+"p",
+"A escala é em **potências de 10**: a cada 10 dB, a intensidade do som é multiplicada por 10. De 60 para 80 dB não é \"um terço a mais\": são **100 vezes**. Por isso a exposição longa acima de 85 dB já ameaça a audição."
+],
+[
+"chave",
+"Alto é agudo. Forte é volume. Timbre é a assinatura."
+],
+[
+"pausa",
+"Duas pessoas cantam a mesma nota, com o mesmo volume. O que as diferencia? E um homem e uma criança, falando normalmente?",
+"Na mesma nota, só o **timbre**. No segundo caso, também a **altura**: a voz da criança é mais aguda."
+]
+]
+},
+{
+"n": "O que as ondas fazem",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma ambulância com ondas apertadas na frente e largas atrás\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"270\" y=\"130\" width=\"140\" height=\"70\" fill=\"#E9DFC4\" rx=\"10\"></rect><circle cx=\"300\" cy=\"206\" r=\"17\" fill=\"#33302C\" ></circle><circle cx=\"380\" cy=\"206\" r=\"17\" fill=\"#33302C\" ></circle><rect x=\"322\" y=\"116\" width=\"34\" height=\"14\" fill=\"#8FC0DE\" ></rect><rect x=\"332\" y=\"146\" width=\"10\" height=\"36\" fill=\"#C9736E\" ></rect><rect x=\"319\" y=\"159\" width=\"36\" height=\"10\" fill=\"#C9736E\" ></rect><path d=\"M430 100 Q458 160 430 220\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M452 100 Q480 160 452 220\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M474 100 Q502 160 474 220\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M496 100 Q524 160 496 220\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M518 100 Q546 160 518 220\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M540 100 Q568 160 540 220\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"5\"></path><path d=\"M250 100 Q222 160 250 220\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"5\"></path><path d=\"M192 100 Q164 160 192 220\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"5\"></path><path d=\"M134 100 Q106 160 134 220\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"5\"></path><path d=\"M76 100 Q48 160 76 220\" fill=\"none\" stroke=\"#8FC0DE\" stroke-width=\"5\"></path><text x=\"500\" y=\"268\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">agudo</text><text x=\"140\" y=\"268\" fill=\"#8FC0DE\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">grave</text></svg>",
+"A sirene muda quando passa",
+"Ela não mudou. A sua distância, sim."
+],
+[
+"lista",
+[
+"**Reflexão**: bate e volta. É o **eco**, o sonar e o radar. Para ouvir eco separado da voz, a parede precisa estar a pelo menos **17 metros**.",
+"**Refração**: muda de meio e de velocidade.",
+"**Difração**: contorna obstáculos. Você ouve alguém atrás da porta sem ver, porque o som tem comprimento de onda grande, e a luz, minúsculo.",
+"**Interferência**: duas ondas se somam ou se anulam. O fone com cancelamento de ruído cria a onda contrária."
+]
+],
+[
+"h",
+"Ressonância"
+],
+[
+"p",
+"Empurre um balanço no ritmo dele e ele vai longe com pouca força. Todo corpo tem um ritmo próprio. Se alguém o sacode **nessa frequência**, a vibração cresce. É assim que o rádio escolhe **uma** estação entre todas que chegam, que a caixa do violão aumenta o som e que um cantor quebra uma taça."
+],
+[
+"h",
+"Efeito Doppler"
+],
+[
+"p",
+"A ambulância que se aproxima aperta as ondas à frente dela: chegam mais por segundo, e o som fica mais **agudo**. Quando se afasta, mais **grave**. O radar de velocidade usa isso. E a luz das galáxias distantes chega mais avermelhada, sinal de que se afastam."
+],
+[
+"chave",
+"Ressonância: empurrar no ritmo certo. Doppler: aproximar agudiza, afastar engrossa."
+],
+[
+"pausa",
+"De onde saem os 17 metros do eco?",
+"O ouvido só separa dois sons com cerca de 0,1 s entre eles. Em 0,1 s, o som anda 34 m: ida e volta. A parede está na **metade**: 17 m."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Uma onda tem 5 Hz e λ = 2 m. Qual é a velocidade?",
+"Um relâmpago é visto, e o trovão chega 6 s depois. A que distância caiu? (som: 340 m/s)",
+"O wi-fi usa 2,4 GHz. Qual é o comprimento de onda?",
+"Uma onda tem período de 0,02 s. Qual é a frequência?",
+"Um navio manda ultrassom ao fundo e recebe o eco em 0,4 s. O som na água vai a 1 500 m/s. Qual é a profundidade?",
+"De 50 para 90 dB, a intensidade ficou quantas vezes maior?",
+"Um som passa do ar (340 m/s) para a água (1 500 m/s). O que muda: frequência, velocidade, comprimento?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) 10 m/s. 2) 2 040 m, uns 2 km. 3) 0,3 ÷ 2,4 = 0,125 m = 12,5 cm. 4) 50 Hz. 5) 1 500 × 0,4 ÷ 2 = 300 m. 6) 10⁴ = 10 000 vezes. 7) Mudam a velocidade e o comprimento. A frequência fica."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Uma flauta e um piano tocam a **mesma nota musical**. Mesmo de olhos fechados, você sabe qual é qual. Antes de olhar as alternativas, risque o que é **igual** nos dois: se a nota é a mesma, a frequência é a mesma. O que sobra?"
+],
+[
+"p",
+"ENEM 2015. Essa diferenciação se deve principalmente ao(à)"
+],
+[
+"questao",
+[
+[
+"A",
+"Intensidade sonora do som de cada instrumento musical."
+],
+[
+"B",
+"Potência sonora do som emitido pelos diferentes instrumentos musicais."
+],
+[
+"C",
+"Diferente velocidade de propagação do som emitido por cada instrumento musical."
+],
+[
+"D",
+"Timbre do som, que faz com que os formatos das ondas de cada instrumento sejam diferentes."
+],
+[
+"E",
+"Altura do som, que possui diferentes frequências para diferentes instrumentos musicais."
+]
+],
+"D",
+[
+"Letra D. O que resta é o **timbre**, o formato da onda. Cada instrumento mistura, com a nota principal, outras vibrações mais fracas, na sua própria receita.",
+"A letra E é a armadilha: altura é frequência, e o enunciado disse que a nota é a mesma. A C também cai: no mesmo ar, todo som viaja na mesma velocidade."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Óptica (espelhos, lentes)|Óptica]]: reflexão e refração são as mesmas aqui."
+],
+[
+"p",
+"**Próxima:** [[c:Eletricidade e eletromagnetismo|Eletricidade e eletromagnetismo]]. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Trigonometria básica|Trigonometria]], em que a onda é um seno, e em [[c:Física moderna (relatividade, radioatividade)|Física moderna]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As velocidades e o limite de 85 dB são os valores usuais nos livros didáticos. A questão é da prova oficial do ENEM de 2015."
+]
+]
+}
+]
+},
+"Física moderna (relatividade, radioatividade)": {
+"t": "O século que quebrou o senso comum",
+"min": 28,
+"partes": [
+{
+"n": "O filme que se queimou no escuro",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um átomo soltando três tipos de partículas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"176\" cy=\"150\" r=\"15\" fill=\"#8FA9E0\" ></circle><circle cx=\"164\" cy=\"176\" r=\"15\" fill=\"#C9736E\" ></circle><circle cx=\"139\" cy=\"143\" r=\"15\" fill=\"#8FA9E0\" ></circle><circle cx=\"124\" cy=\"126\" r=\"15\" fill=\"#C9736E\" ></circle><circle cx=\"133\" cy=\"163\" r=\"15\" fill=\"#8FA9E0\" ></circle><circle cx=\"157\" cy=\"171\" r=\"15\" fill=\"#C9736E\" ></circle><circle cx=\"175\" cy=\"132\" r=\"15\" fill=\"#8FA9E0\" ></circle><circle cx=\"170\" cy=\"134\" r=\"15\" fill=\"#C9736E\" ></circle><circle cx=\"146\" cy=\"172\" r=\"15\" fill=\"#8FA9E0\" ></circle><line x1=\"190\" y1=\"120\" x2=\"287\" y2=\"76\" stroke=\"#E3B95B\" stroke-width=\"9\"></line><path d=\"M300 70 L285 91 L274 67 Z\" fill=\"#E3B95B\" ></path><line x1=\"202\" y1=\"150\" x2=\"416\" y2=\"150\" stroke=\"#8FC0DE\" stroke-width=\"6\"></line><path d=\"M430 150 L408 163 L408 137 Z\" fill=\"#8FC0DE\" ></path><line x1=\"190\" y1=\"182\" x2=\"586\" y2=\"238\" stroke=\"#E8804A\" stroke-width=\"4\"></line><path d=\"M600 240 L576 250 L580 224 Z\" fill=\"#E8804A\" ></path><text x=\"330\" y=\"66\" fill=\"#E3B95B\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">α</text><text x=\"456\" y=\"160\" fill=\"#8FC0DE\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">β</text><text x=\"625\" y=\"256\" fill=\"#E8804A\" font-size=\"38\" text-anchor=\"middle\" font-family=\"sans-serif\">γ</text></svg>",
+"Paris, 1896",
+"Uma pedra guardada na gaveta marcou o filme fotográfico. Sem luz nenhuma."
+],
+[
+"p",
+"O físico Henri **Becquerel** guardou um sal de urânio na gaveta, junto de uma chapa fotográfica embrulhada em papel preto. A chapa saiu marcada. A pedra soltava algo sozinha, sem sol e sem pilha. **Marie Curie** chamou aquilo de **radioatividade** e descobriu, com Pierre Curie, dois elementos novos: o polônio e o rádio."
+],
+[
+"p",
+"O que acontece: alguns núcleos são **instáveis**. Eles se arrumam soltando pedaços ou energia. É no **núcleo**, não nos elétrons. Por isso não adianta esquentar, congelar ou misturar com ácido: nada muda o ritmo."
+],
+[
+"cartoes",
+[
+[
+"Alfa (α)",
+"2 prótons e 2 nêutrons. Pesada e lenta. **Uma folha de papel** segura. Perigosa se engolida ou respirada.",
+"#5A4312"
+],
+[
+"Beta (β)",
+"Um elétron que sai do núcleo. **Uma chapa fina de alumínio** segura.",
+"#14295F"
+],
+[
+"Gama (γ)",
+"Onda eletromagnética, sem massa. Só **chumbo grosso ou concreto** segura.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Ao soltar α ou β, o núcleo muda, e o átomo vira **outro elemento**."
+],
+[
+"pausa",
+"O urânio-238 (92 prótons) solta uma partícula alfa. Que massa e quantos prótons sobram?",
+"Perde 4 de massa e 2 prótons: massa **234**, **90** prótons. É o tório."
+]
+]
+},
+{
+"n": "Meia-vida",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Barras que caem pela metade a cada passo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"60\" width=\"76\" height=\"190\" fill=\"#E3B95B\" ></rect><rect x=\"190\" y=\"155\" width=\"76\" height=\"95\" fill=\"#E3B95B\" ></rect><rect x=\"300\" y=\"202\" width=\"76\" height=\"48\" fill=\"#E3B95B\" ></rect><rect x=\"410\" y=\"226\" width=\"76\" height=\"24\" fill=\"#E3B95B\" ></rect><rect x=\"520\" y=\"238\" width=\"76\" height=\"12\" fill=\"#E3B95B\" ></rect><text x=\"118\" y=\"282\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">0</text><text x=\"228\" y=\"282\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">1 mv</text><text x=\"338\" y=\"282\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">2 mv</text><text x=\"448\" y=\"282\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">3 mv</text><text x=\"558\" y=\"282\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">4 mv</text><text x=\"118\" y=\"50\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">100%</text><text x=\"228\" y=\"145\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">50%</text><text x=\"338\" y=\"192\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">25%</text><text x=\"448\" y=\"216\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">12,5%</text><text x=\"558\" y=\"228\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">6,25%</text></svg>",
+"Metade, metade da metade",
+"Nunca chega a zero de uma vez."
+],
+[
+"p",
+"Ninguém sabe **qual** átomo vai se desfazer agora. Mas, em um grupo enorme, sabe-se em quanto tempo **metade** terá se desfeito. É a **meia-vida**. Do iodo-131, 8 dias. Do césio-137, uns 30 anos. Do carbono-14, 5 730 anos. Do urânio-238, 4,5 bilhões de anos."
+],
+[
+"fluxo",
+[
+"80 g de iodo-131, meia-vida de 8 dias",
+"Depois de 24 dias: 24 ÷ 8 = 3 meias-vidas",
+"80 → 40 → 20 → 10 g"
+]
+],
+[
+"h",
+"O relógio do carbono"
+],
+[
+"p",
+"Todo ser vivo troca carbono com o ar e mantém a mesma proporção de carbono-14. Quando morre, a troca para, e o carbono-14 vai sumindo sem reposição. Medindo quanto resta, calcula-se a idade. Se um osso tem um quarto do normal, passaram duas meias-vidas: 2 × 5 730 = **11 460 anos**. Depois de uns 50 mil anos sobra tão pouco que não serve mais. Por isso não se data dinossauro com carbono-14."
+],
+[
+"chave",
+"Conte quantas meias-vidas cabem no tempo. Divida por 2 esse número de vezes."
+],
+[
+"pausa",
+"Uma amostra caiu para 1/16 do que era em 20 dias. Qual é a meia-vida?",
+"1/16 são 4 metades. 20 ÷ 4 = **5 dias**."
+]
+]
+},
+{
+"n": "Quebrar e juntar",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um núcleo se partindo e soltando nêutrons que atingem outros\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"90\" cy=\"150\" r=\"9\" fill=\"#E9DFC4\" ></circle><line x1=\"105\" y1=\"150\" x2=\"156\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><path d=\"M170 150 L148 163 L148 137 Z\" fill=\"#E9DFC4\" ></path><circle cx=\"220\" cy=\"150\" r=\"38\" fill=\"#C9736E\" ></circle><circle cx=\"330\" cy=\"80\" r=\"26\" fill=\"#A3524E\" ></circle><circle cx=\"330\" cy=\"220\" r=\"26\" fill=\"#A3524E\" ></circle><line x1=\"262\" y1=\"150\" x2=\"386\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><path d=\"M400 150 L378 163 L378 137 Z\" fill=\"#E3B95B\" ></path><line x1=\"262\" y1=\"140\" x2=\"388\" y2=\"76\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><path d=\"M400 70 L386 92 L374 68 Z\" fill=\"#E3B95B\" ></path><line x1=\"262\" y1=\"160\" x2=\"388\" y2=\"224\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><path d=\"M400 230 L374 232 L386 208 Z\" fill=\"#E3B95B\" ></path><circle cx=\"440\" cy=\"62\" r=\"30\" fill=\"#C9736E\" ></circle><circle cx=\"440\" cy=\"150\" r=\"30\" fill=\"#C9736E\" ></circle><circle cx=\"440\" cy=\"238\" r=\"30\" fill=\"#C9736E\" ></circle><line x1=\"474\" y1=\"62\" x2=\"560\" y2=\"38\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"62\" x2=\"570\" y2=\"62\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"62\" x2=\"560\" y2=\"86\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"150\" x2=\"560\" y2=\"126\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"150\" x2=\"570\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"150\" x2=\"560\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"238\" x2=\"560\" y2=\"214\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"238\" x2=\"570\" y2=\"238\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"474\" y1=\"238\" x2=\"560\" y2=\"262\" stroke=\"#E3B95B\" stroke-width=\"4\"></line></svg>",
+"Um nêutron vira três",
+"Três viram nove. Nove viram vinte e sete."
+],
+[
+"p",
+"**Fissão**: um nêutron acerta um núcleo grande, como o urânio-235, que se parte em dois e solta energia e mais **nêutrons**. Eles acertam outros núcleos, e assim por diante: é a **reação em cadeia**. Na usina, barras de controle engolem nêutrons e seguram o ritmo. Na bomba, nada segura."
+],
+[
+"p",
+"**Fusão**: núcleos leves, como os do hidrogênio, se **juntam** e formam hélio. É o que acende o Sol. Libera ainda mais energia por quilo e quase não deixa lixo de longa duração, mas exige milhões de graus. Ainda não temos usinas de fusão."
+],
+[
+"h",
+"De onde vem tanta energia"
+],
+[
+"p",
+"Os pedaços, somados, pesam um pouquinho **menos** que o núcleo inteiro. A massa que falta virou energia, na conta de Einstein: **E = m · c²**. Como c é enorme, e ao quadrado, um grama de massa equivale a 9 × 10¹³ joules: 25 milhões de kWh."
+],
+[
+"chave",
+"Fissão parte os grandes. Fusão junta os pequenos. Nas duas, um pouco de massa vira energia."
+],
+[
+"pausa",
+"A usina de Angra solta fumaça que esquenta o planeta?",
+"Não. A fissão não queima nada, então não solta CO₂ ao gerar. A nuvem das torres de usinas nucleares é vapor de água. O problema dela é outro: o **lixo radioativo** e o risco de acidente."
+]
+]
+},
+{
+"n": "A luz em grãos e o tempo que estica",
+"b": [
+[
+"capa",
+"#0B1838",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Luz batendo num metal e soltando elétrons\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"220\" width=\"520\" height=\"40\" fill=\"#8C8A85\" ></rect><line x1=\"150\" y1=\"60\" x2=\"210\" y2=\"206\" stroke=\"#8FA9E0\" stroke-width=\"5\"></line><line x1=\"210\" y1=\"60\" x2=\"270\" y2=\"206\" stroke=\"#8FA9E0\" stroke-width=\"5\"></line><line x1=\"270\" y1=\"60\" x2=\"330\" y2=\"206\" stroke=\"#8FA9E0\" stroke-width=\"5\"></line><circle cx=\"360\" cy=\"150\" r=\"12\" fill=\"#E3B95B\" ></circle><circle cx=\"430\" cy=\"122\" r=\"12\" fill=\"#E3B95B\" ></circle><circle cx=\"500\" cy=\"94\" r=\"12\" fill=\"#E3B95B\" ></circle><line x1=\"330\" y1=\"205\" x2=\"488\" y2=\"98\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><path d=\"M500 90 L489 114 L474 91 Z\" fill=\"#E3B95B\" ></path><text x=\"170\" y=\"46\" fill=\"#8FA9E0\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">ultravioleta</text><text x=\"560\" y=\"70\" fill=\"#E3B95B\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">elétrons</text></svg>",
+"A luz arranca elétrons",
+"Mas só se for da cor certa."
+],
+[
+"p",
+"Uma luz vermelha fortíssima não arranca **nenhum** elétron de uma placa de zinco. Uma ultravioleta bem fraca arranca. Se a luz fosse só onda, a forte deveria ganhar. Em 1905, **Einstein** explicou: a luz chega em pacotes, os **fótons**, e a energia de cada um depende da **frequência**, não da quantidade. Mil fótons fracos não valem um forte. É o **efeito fotoelétrico**, e foi por ele, não pela relatividade, que Einstein ganhou o Nobel."
+],
+[
+"p",
+"É o princípio por trás dos sensores de luz: a porta que se abre sozinha, o poste que acende à noite, a câmera do celular."
+],
+[
+"h",
+"Relatividade, sem susto"
+],
+[
+"p",
+"Einstein partiu de uma teimosia da natureza: a velocidade da luz no vácuo é a **mesma** para qualquer um, parado ou correndo. Para isso ser verdade, quem precisa ceder é o tempo. **Relógio em movimento anda mais devagar.** No dia a dia a diferença é minúscula. Nos satélites do GPS, ela precisa ser corrigida, ou o mapa erraria quilômetros por dia."
+],
+[
+"chave",
+"Fóton: energia depende da frequência. Relatividade: a luz não cede, o tempo cede."
+],
+[
+"pausa",
+"Por que ficar perto do rádio não queima a pele, e ficar ao sol queima?",
+"Cada fóton de rádio tem energia baixíssima. Os de **ultravioleta** têm energia para danificar moléculas da célula, mesmo em pouca quantidade."
+]
+]
+},
+{
+"n": "Irradiado não é contaminado",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma caixa de morangos sob radiação e um símbolo de proibido\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"120\" y=\"150\" width=\"180\" height=\"90\" fill=\"#C9A86A\" rx=\"8\"></rect><circle cx=\"150\" cy=\"150\" r=\"20\" fill=\"#C9736E\" ></circle><circle cx=\"190\" cy=\"150\" r=\"20\" fill=\"#C9736E\" ></circle><circle cx=\"230\" cy=\"150\" r=\"20\" fill=\"#C9736E\" ></circle><circle cx=\"270\" cy=\"150\" r=\"20\" fill=\"#C9736E\" ></circle><line x1=\"140\" y1=\"50\" x2=\"140\" y2=\"118\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"188\" y1=\"50\" x2=\"188\" y2=\"118\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"236\" y1=\"50\" x2=\"236\" y2=\"118\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><line x1=\"284\" y1=\"50\" x2=\"284\" y2=\"118\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><text x=\"210\" y=\"275\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">irradiado</text><rect x=\"420\" y=\"110\" width=\"130\" height=\"130\" fill=\"#33302C\" rx=\"12\"></rect><circle cx=\"485\" cy=\"175\" r=\"40\" fill=\"#E3B95B\" ></circle><circle cx=\"485\" cy=\"175\" r=\"12\" fill=\"#33302C\" ></circle><text x=\"485\" y=\"275\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">contaminado</text></svg>",
+"A luz não fica na maçã",
+"Apagou a lâmpada, a maçã não continua acesa."
+],
+[
+"p",
+"**Irradiar** é passar radiação por algo. Acabou a fonte, acabou. O alimento irradiado dura mais, porque os micróbios morreram, e **não** fica radioativo. O mesmo vale para seringas esterilizadas e para você, depois da radiografia. **Contaminar** é outra coisa: é o material radioativo **grudar** ou entrar no corpo e continuar emitindo lá."
+],
+[
+"p",
+"Em **Goiânia, em 1987**, catadores abriram um aparelho de radioterapia abandonado. Dentro havia césio-137, um pó que brilhava azul no escuro. Encantadas, as pessoas passaram na pele e deram de presente. Quatro morreram em poucas semanas, e centenas foram contaminadas. A radiação não tem cheiro nem gosto. O perigo foi não saber."
+],
+[
+"lista",
+[
+"Na medicina, ela **enxerga** (raio X, contraste radioativo) e **trata** (radioterapia, que mira as células do tumor).",
+"Proteção em três palavras: **tempo** (menos), **distância** (mais) e **blindagem** (chumbo).",
+"Raio X não vem do núcleo: vem dos elétrons. Mas também é ionizante."
+]
+],
+[
+"chave",
+"Irradiado recebeu. Contaminado carrega."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Qual das três radiações atravessa o corpo com mais facilidade?",
+"160 g de um material com meia-vida de 6 horas. Quanto resta em 1 dia?",
+"O carbono-14 (6 prótons) solta uma partícula beta: um nêutron vira próton. Que elemento aparece?",
+"Qual é a diferença entre fissão e fusão?",
+"Por que o Sol perde massa?",
+"Uma luz verde não arranca elétrons de um metal. Adianta usar duas lâmpadas verdes?",
+"Um lote de seringas foi esterilizado com raios gama. Uma empresa aérea recusa o transporte, com medo. Ela tem razão?"
+]
+],
+[
+"pausa",
+"Faça as sete.",
+"1) Gama. 2) 4 meias-vidas: 10 g. 3) 7 prótons: nitrogênio-14. 4) Fissão parte núcleos grandes; fusão junta pequenos. 5) Na fusão, parte da massa vira energia. 6) Não: aumenta o número de fótons, não a energia de cada um. 7) Não: irradiado não fica radioativo. O ENEM de 2012 cobrou isso."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O poeta Carlos Drummond de Andrade escreveu sobre a bomba atômica com vocabulário de física. Leia o trecho que a prova escolheu:"
+],
+[
+"legenda"
+],
+[
+"fala",
+"Carlos Drummond de Andrade",
+"A bomba reduz neutros e neutrinos, e abana-se com o leque da reação em cadeia […]",
+"Poesia completa e prosa. Rio de Janeiro: Aguilar, 1973. Trecho usado no ENEM 2015."
+],
+[
+"p",
+"\"Abana-se com o leque\": o leque abre, um ponto vira muitos. É o desenho da terceira parte."
+],
+[
+"p",
+"ENEM 2015. Nesse fragmento de poema, o autor refere-se à bomba atômica de urânio. Essa reação é dita “em cadeia” porque na"
+],
+[
+"questao",
+[
+[
+"A",
+"Fissão do 235U ocorre liberação de grande quantidade de calor, que dá continuidade à reação."
+],
+[
+"B",
+"Fissão do 235U ocorre liberação de energia, que vai desintegrando o isótopo 238U, enriquecendo-o em mais 235U."
+],
+[
+"C",
+"Fissão do 235U ocorre uma liberação de nêutrons, que bombardearão outros núcleos."
+],
+[
+"D",
+"Fusão do 235U com 238U ocorre formação de neutrino, que bombardeará outros núcleos radioativos."
+],
+[
+"E",
+"Fusão do 235U com 238U ocorre formação de outros elementos radioativos mais pesados, que desencadeiam novos processos de fusão."
+]
+],
+"C",
+[
+"Letra C. Cada **fissão** do urânio-235 solta **nêutrons**, que atingem outros núcleos, que soltam mais nêutrons.",
+"A letra A troca nêutron por calor: calor não quebra núcleo. As letras D e E falam em **fusão** de urânio, que não é o que acontece: núcleo grande se parte, não se junta."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Eletricidade e eletromagnetismo|Eletricidade e eletromagnetismo]] e [[c:Atomística|Atomística]], na Química."
+],
+[
+"p",
+"**Próxima:** é a última de Física. Agora, faça o treino."
+],
+[
+"p",
+"**Volta em:** [[c:Primeira e Segunda Guerra Mundial|Guerras Mundiais]], com Hiroshima e Nagasaki, e em [[c:Energia, transportes e economia global|Energia]], na Geografia."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"**Palavras reais:** os versos de Drummond foram copiados da prova do ENEM de 2015, com a referência que ela traz. O resto é explicação nossa. As meias-vidas são os valores arredondados usuais. O acidente de Goiânia está contado de forma resumida, com os números mais divulgados. A questão é da mesma prova."
+]
+]
+}
+]
 }
 }
