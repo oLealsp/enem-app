@@ -55,10 +55,10 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   ok(comTexto.length + " com texto-base: toda parte tem título e conteúdo " + txt, !txt.length);
 
   /* ---------- 2. Já li, abrir e fechar, reabrir ---------- */
-  const BIO = "Ecologia (cadeias, ciclos, impactos)";
+  const BIO = "Ecologia (cadeias, ciclos, impactos)", MAT = "Triângulos";
   // daqui em diante se testam as etapas do texto-base: o app abre sem a aula completa destes conteúdos, mesmo depois de eles ganharem uma
   const semAula = Object.values(ORDEM["Ciências Humanas"]).flat().map(x => x[0]).filter(c => VID[c] && VID[c].videos.length > 1);
-  await p.context().close(); p = await abreApp("#trilha", [BIO, ...semAula]);
+  await p.context().close(); p = await abreApp("#trilha", [BIO, MAT, ...semAula]);
   await conteudo(p, BIO); ok("Biologia começa no texto", await abertas(p) === "texto");
   await p.click(et("texto") + " [data-act=tx-tudo]"); ok("Abrir o texto todo abre todas as partes", await p.evaluate(() => [...document.querySelectorAll(".vez .txt-c > details")].every(d => d.open)) && /Fechar as partes/.test(await p.textContent(".vez [data-act=tx-tudo]")));
   await render(p); ok("as partes seguem abertas depois de a tela redesenhar", await p.evaluate(() => [...document.querySelectorAll(".vez .txt-c > details")].every(d => d.open)));
@@ -174,7 +174,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   await p.context().unroute("**/aulas/*.js*"); await p.click("[data-act=au-tenta]"); ok("internet de volta: Tentar de novo abre a aula", await p.waitForSelector("#app .au").then(() => true, () => false));
 
   /* ---------- 4. finalizar, finalizado e revisão vencida ---------- */
-  await p.context().close(); p = await abreApp("#trilha", [BIO, ...semAula]);
+  await p.context().close(); p = await abreApp("#trilha", [BIO, MAT, ...semAula]);
   const pronta = { status: "Em estudo", etapas: { video: true, texto: true }, resumo: LONGO };
   await conteudo(p, HUM, pronta); ok("faltando questões, Finalizar está desligada e diz o que falta", await abertas(p) === "q" && await p.locator("[data-act=cont-fim]").isDisabled() && /Falta: questões/.test(await p.textContent(et("fim"))));
   if (await p.locator("[data-act=cont-q]").count()) { await p.click("[data-act=cont-q]"); await w(p); const nq = await p.evaluate(() => __t.ses().ids.length); for (let i = 0; i < nq; i++) { await p.click(`[data-act=pick][data-v=${await p.evaluate(() => __t.q(__t.ses().ids[__t.ses().i]).gabarito)}]`); await p.click("[data-act=conf][data-v=confiante]"); if (i < nq - 1) await p.click("[data-act=next]"); }
