@@ -46236,5 +46236,4029 @@
 ]
 }
 ]
+},
+"Dilatometria": {
+"t": "O trilho que cresce no verão",
+"min": 34,
+"partes": [
+{
+"n": "O vão de propósito",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Dois trilhos com um vão entre eles sob o sol\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"580\" cy=\"60\" r=\"34\" fill=\"#E3B95B\" ></circle><rect x=\"40\" y=\"170\" width=\"280\" height=\"26\" fill=\"#8C857A\" ></rect><rect x=\"344\" y=\"170\" width=\"300\" height=\"26\" fill=\"#8C857A\" ></rect><rect x=\"60\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"134\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"208\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"282\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"356\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"430\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"504\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><rect x=\"578\" y=\"196\" width=\"34\" height=\"40\" fill=\"#8C6A4A\" ></rect><line x1=\"220\" y1=\"146\" x2=\"302\" y2=\"146\" stroke=\"#E0837E\" stroke-width=\"8\"></line><path d=\"M316 146 L294 159 L294 133 Z\" fill=\"#E0837E\" ></path><line x1=\"444\" y1=\"146\" x2=\"362\" y2=\"146\" stroke=\"#E0837E\" stroke-width=\"8\"></line><path d=\"M348 146 L370 133 L370 159 Z\" fill=\"#E0837E\" ></path></svg>",
+"Este buraco salva o trem",
+"No calor, ele some."
+],
+[
+"p",
+"Passe por uma ponte de carro e escute: *tum, tum*. São **vãos** entre os pedaços, com uma peça de metal ou borracha no meio. Parece defeito. É projeto. Se o engenheiro colasse tudo, no primeiro verão a ponte **empurraria** a si mesma até rachar."
+],
+[
+"p",
+"Quase tudo **cresce** quando esquenta. Você já sabe o motivo de [[c:Termometria|Termometria]]: temperatura é agitação. Partículas mais agitadas pedem mais espaço, e a **distância média** entre elas aumenta. As partículas **não crescem**. Elas se afastam. O ENEM de 2018 mostrou isso num gráfico de átomos, e a resposta era essa palavra: **dilatação**."
+],
+[
+"p",
+"Esfriou, encolhe: é a **contração**. Por isso o fio de luz é instalado com barriga. No inverno ele encurta; se estivesse esticado, arrebentaria."
+],
+[
+"cartoes",
+[
+[
+"Trilhos e pontes",
+"Juntas de dilatação: um vão para crescer.",
+"#33302C"
+],
+[
+"Tampa de vidro emperrada",
+"Água quente na **tampa**: o metal cresce mais que o vidro e solta.",
+"#14295F"
+],
+[
+"Copo que trinca",
+"Água fervendo num copo grosso: o lado de dentro cresce, e o de fora ainda não.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Esquentou: as partículas se afastam, e o corpo cresce. Elas não engordam."
+],
+[
+"pausa",
+"Por que um copo de vidro **fino** resiste melhor à água fervendo que um grosso?",
+"Porque o calor atravessa a parede fina **depressa**, e os dois lados crescem quase juntos. No grosso, o de dentro cresce e o de fora segura: a briga acaba em trinca. Uma colher de metal dentro ajuda, porque rouba parte do calor."
+]
+]
+},
+{
+"n": "Três coisas decidem",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três barras de tamanhos diferentes crescendo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"100\" y=\"60\" width=\"180\" height=\"26\" fill=\"#E9DFC4\" ></rect><rect x=\"280\" y=\"60\" width=\"14\" height=\"26\" fill=\"#E0837E\" ></rect><rect x=\"100\" y=\"130\" width=\"360\" height=\"26\" fill=\"#E9DFC4\" ></rect><rect x=\"460\" y=\"130\" width=\"28\" height=\"26\" fill=\"#E0837E\" ></rect><rect x=\"100\" y=\"200\" width=\"360\" height=\"26\" fill=\"#E9DFC4\" ></rect><rect x=\"460\" y=\"200\" width=\"60\" height=\"26\" fill=\"#E0837E\" ></rect><text x=\"560\" y=\"82\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">curta</text><text x=\"560\" y=\"152\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">longa</text><text x=\"594\" y=\"222\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">outra liga</text></svg>",
+"Quanto ela cresce?",
+"Pergunte o tamanho, o calor e o material."
+],
+[
+"p",
+"De que depende **quanto** uma barra cresce? Pense antes de ler. São três coisas:"
+],
+[
+"lista",
+[
+"O **tamanho inicial**, L₀: uma ponte cresce mais que um prego. Cada metro dá a sua parte.",
+"A **variação de temperatura**, ΔT: mais calor, mais crescimento.",
+"O **material**: alumínio cresce o dobro do aço, na mesma situação."
+]
+],
+[
+"p",
+"O material entra por um número, o **coeficiente de dilatação**, α (alfa). Ele diz quanto **cada metro** cresce a **cada grau**. É minúsculo: no aço, 12 milionésimos, 12 × 10⁻⁶ por °C. Junte as três e multiplique:"
+],
+[
+"fluxo",
+[
+"ΔL = L₀ · α · ΔT",
+"Trilho de aço de 20 m, de 10 °C a 50 °C",
+"20 × 0,000012 × 40",
+"ΔL = 0,0096 m, quase 1 cm"
+]
+],
+[
+"p",
+"**ΔL** é o quanto **aumentou**, e não o tamanho final. O final é L₀ + ΔL = 20,0096 m. Leia a pergunta: ela quer o aumento ou o total?"
+],
+[
+"p",
+"Um centímetro em vinte metros parece nada. Num quilômetro de trilho, são **48 cm**. Se não houver para onde ir, o trilho entorta como macarrão. E a força é enorme: um corpo impedido de dilatar empurra com toneladas."
+],
+[
+"h",
+"A unidade"
+],
+[
+"p",
+"O α vem em °C⁻¹, que se lê \"por grau\". Como o degrau do kelvin é igual ao do Celsius, tanto faz usar um ou outro: aqui só importa a **variação**."
+],
+[
+"chave",
+"ΔL = L₀ · α · ΔT. É o aumento, e não o tamanho final."
+],
+[
+"pausa",
+"Um fio de cobre de 100 m (α = 17 × 10⁻⁶ por °C) vai de 15 °C a 35 °C. Quanto cresce?",
+"100 × 0,000017 × 20 = **0,034 m**, ou 3,4 cm. No poste, isso aparece como uma barriga maior no verão."
+]
+]
+},
+{
+"n": "Dois metais que brigam",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma lâmina de dois metais que se curva com o calor\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"110\" y=\"80\" width=\"360\" height=\"16\" fill=\"#8C857A\" ></rect><rect x=\"110\" y=\"96\" width=\"360\" height=\"16\" fill=\"#C98A4B\" ></rect><path d=\"M110 190 Q330 190 460 266\" fill=\"none\" stroke=\"#C98A4B\" stroke-width=\"16\"></path><path d=\"M110 206 Q320 206 448 278\" fill=\"none\" stroke=\"#8C857A\" stroke-width=\"16\"></path><rect x=\"84\" y=\"66\" width=\"28\" height=\"60\" fill=\"#E9DFC4\" ></rect><rect x=\"84\" y=\"172\" width=\"28\" height=\"60\" fill=\"#E9DFC4\" ></rect><text x=\"560\" y=\"104\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">fria</text><text x=\"560\" y=\"220\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">quente</text></svg>",
+"Colados, eles entortam",
+"Quem cresce mais fica do lado de fora da curva."
+],
+[
+"p",
+"Cole duas tiras, uma de aço e outra de latão, que dilata mais. Esquente. O latão quer crescer, o aço segura. A saída é **entortar**, com o latão por **fora** da curva, que é o caminho mais comprido. Chama-se **lâmina bimetálica**."
+],
+[
+"p",
+"Para que serve? É um interruptor que se liga sozinho. No **ferro de passar**: chegou à temperatura, a lâmina entorta e abre o circuito; esfriou, volta e fecha. É aquele *clique*. Está também no disjuntor antigo, no pisca-pisca de lâmpada e no forno."
+],
+[
+"h",
+"E o buraco?"
+],
+[
+"p",
+"Uma chapa com um **furo** no meio. Esquentou. O furo aumenta ou diminui? A maioria diz que diminui, porque a chapa \"cresce para dentro\". Não: ele **aumenta**, como se fosse feito do mesmo metal. Pense no contorno do furo como um anel: um anel quente fica **maior**."
+],
+[
+"p",
+"É assim que se encaixa uma roda de trem no eixo. O aro é feito um pouquinho **menor** que o necessário. Aquecem, ele cresce, entra. Esfria e agarra para sempre, sem parafuso. E é por isso que se esquenta a **tampa**, e não o pote."
+],
+[
+"h",
+"Na boca"
+],
+[
+"p",
+"O dente também dilata, com café quente e sorvete em seguida. O material da restauração precisa crescer **parecido** com o dente. Se crescer mais, racha o dente; se menos, abre uma fresta para a cárie."
+],
+[
+"chave",
+"O furo cresce junto com a chapa. O metal que dilata mais fica por fora da curva."
+],
+[
+"pausa",
+"Um anel não sai do dedo. Alguém sugere água quente; outra pessoa, água fria. Quem tem razão?",
+"Depende de quem muda mais. A água **quente** dilata o anel um nada, e o dedo incha. A **fria** desincha o dedo, bem mais do que o anel encolhe. Vá de fria, com sabão. A física do anel está certa; a do dedo ganha."
+]
+]
+},
+{
+"n": "Área, volume e o posto",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma bomba de combustível e um termômetro\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"120\" y=\"60\" width=\"150\" height=\"200\" fill=\"#E9DFC4\" rx=\"12\"></rect><rect x=\"142\" y=\"84\" width=\"106\" height=\"50\" fill=\"#1B1917\" rx=\"6\"></rect><text x=\"195\" y=\"120\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">600 L</text><path d=\"M270 110 H310 Q330 110 330 140 V200 Q330 222 350 222 Q370 222 370 200 V130 L350 100\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"10\"></path><rect x=\"484\" y=\"50\" width=\"26\" height=\"160\" fill=\"none\" rx=\"13\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><rect x=\"491\" y=\"100\" width=\"12\" height=\"120\" fill=\"#E0837E\" ></rect><circle cx=\"497\" cy=\"226\" r=\"24\" fill=\"#E0837E\" ></circle><line x1=\"560\" y1=\"210\" x2=\"560\" y2=\"104\" stroke=\"#E3B95B\" stroke-width=\"9\"></line><path d=\"M560 90 L573 112 L547 112 Z\" fill=\"#E3B95B\" ></path></svg>",
+"Mais litros, o mesmo álcool",
+"Quem paga por litro paga pelo calor."
+],
+[
+"p",
+"A barra cresce num comprimento. A chapa, em **dois**. O bloco e o líquido, em **três**. Para cada caso, um coeficiente:"
+],
+[
+"cartoes",
+[
+[
+"Linear, α",
+"ΔL = L₀ · α · ΔT",
+"#14295F"
+],
+[
+"Superficial, β",
+"ΔA = A₀ · β · ΔT, com β = 2α",
+"#1F4A3A"
+],
+[
+"Volumétrica, γ",
+"ΔV = V₀ · γ · ΔT, com γ = 3α",
+"#5A4312"
+]
+]
+],
+[
+"p",
+"Por que 2 e 3? Porque cresceu para dois lados, ou para três. Não precisa decorar três fórmulas: é uma só, trocando o que se mede."
+],
+[
+"h",
+"Líquidos crescem muito mais"
+],
+[
+"p",
+"O álcool dilata umas **trinta vezes** mais que o aço, em volume. Por isso não se enche o tanque até a boca num dia quente. A gasolina sai fria do reservatório debaixo da terra, esquenta, cresce e **vaza**. E como líquido sempre está num recipiente, o que transborda é a **diferença**: o que o líquido cresceu menos o que o frasco cresceu."
+],
+[
+"p",
+"E a massa? **Não muda**. São as mesmas partículas, mais espalhadas. Então a **densidade diminui**. Aí está o golpe que o ENEM usou: esquentar o combustível para vender mais **litros** da mesma quantidade de álcool. É também a razão da tabela de correção do **alcoolômetro**, cobrada em 2021: o aparelho foi marcado a 20 °C, e em outra temperatura o volume muda."
+],
+[
+"escolha",
+"O que acontece quando esquenta?",
+[
+[
+"A massa da barra",
+"de ferro",
+"Fica igual",
+"Nenhuma partícula entrou."
+],
+[
+"A densidade do óleo",
+"na frigideira",
+"Diminui",
+"Mesma massa, mais volume."
+],
+[
+"O furo da arruela",
+"de aço",
+"Aumenta",
+"Cresce como se fosse metal."
+],
+[
+"O pêndulo de um relógio antigo",
+"no verão",
+"Fica mais comprido",
+"E o relógio atrasa."
+],
+[
+"O tanque cheio de gasolina",
+"ao sol",
+"Transborda",
+"O líquido cresce mais que o metal."
+]
+]
+],
+[
+"chave",
+"Volume cresce, massa fica, densidade cai."
+],
+[
+"pausa",
+"É melhor abastecer de manhã cedo?",
+"Em tese, o litro frio tem mais combustível. Na prática, os tanques ficam **enterrados**, e a temperatura lá quase não muda ao longo do dia. A diferença é de centavos. Boa física, economia pequena."
+]
+]
+},
+{
+"n": "A água é do contra",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um lago congelado por cima com peixes embaixo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"120\" width=\"680\" height=\"180\" fill=\"#5F7FC0\" ></rect><rect x=\"0\" y=\"96\" width=\"680\" height=\"40\" fill=\"#E9DFC4\" ></rect><path d=\"M150 200 q26 -22 48 0 q-22 22 -48 0 Z M150 200 l-15 -11 v22 Z\" fill=\"#E3B95B\" ></path><path d=\"M330 232 q26 -22 48 0 q-22 22 -48 0 Z M330 232 l-15 -11 v22 Z\" fill=\"#E0837E\" ></path><path d=\"M480 190 q26 -22 48 0 q-22 22 -48 0 Z M480 190 l-15 -11 v22 Z\" fill=\"#8FBF8A\" ></path><text x=\"620\" y=\"124\" fill=\"#1B1917\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">0 °C</text><text x=\"610\" y=\"284\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">4 °C</text><circle cx=\"60\" cy=\"30\" r=\"4\" fill=\"#E9DFC4\" ></circle><circle cx=\"160\" cy=\"56\" r=\"4\" fill=\"#E9DFC4\" ></circle><circle cx=\"260\" cy=\"24\" r=\"4\" fill=\"#E9DFC4\" ></circle><circle cx=\"370\" cy=\"60\" r=\"4\" fill=\"#E9DFC4\" ></circle><circle cx=\"480\" cy=\"30\" r=\"4\" fill=\"#E9DFC4\" ></circle><circle cx=\"600\" cy=\"56\" r=\"4\" fill=\"#E9DFC4\" ></circle></svg>",
+"Gelo em cima, vida embaixo",
+"Se a água fosse como os outros, o lago morreria."
+],
+[
+"p",
+"Quase tudo encolhe ao esfriar. A **água** também, até **4 °C**. Dali até 0 °C, ela faz o contrário: esfria e **cresce**. E, ao congelar, cresce de uma vez cerca de **9%**. É por isso que a garrafa cheia estoura no congelador."
+],
+[
+"p",
+"O motivo está na forma da molécula e nas ligações de hidrogênio. No gelo, elas se arrumam numa rede com **vãos**, como uma sala com as carteiras em círculo: cabe menos gente. Mesma massa, mais espaço, densidade menor. O gelo **boia**. Você viu essa molécula em [[c:Água e sais minerais|Água e sais minerais]]."
+],
+[
+"h",
+"Um lago no inverno"
+],
+[
+"fluxo",
+[
+"O ar esfria a superfície",
+"Até 4 °C, a água fria é mais densa e desce",
+"Abaixo de 4 °C, ela fica mais leve e para em cima",
+"A superfície congela e vira tampa",
+"Embaixo, água a 4 °C, com peixes vivos"
+]
+],
+[
+"p",
+"O gelo é bom isolante e protege o resto. Se a água fosse normal, congelaria **do fundo para cima**, até o lago virar pedra. A vida em lugares frios deve muito a essa teimosia."
+],
+[
+"p",
+"E o **mar**? Quando o oceano esquenta, a água dilata e o nível **sobe**, mesmo sem nenhum gelo derreter. É uma parte importante da subida que os cientistas medem hoje. A outra vem das geleiras que estão **sobre a terra**. O gelo que já boia, ao derreter, quase não muda o nível: ele só ocupa o lugar que já ocupava."
+],
+[
+"chave",
+"De 4 °C a 0 °C, a água cresce ao esfriar. Por isso o gelo boia."
+],
+[
+"pausa",
+"Por que o asfalto de estradas em lugares muito frios se enche de buracos?",
+"A água entra nas rachinhas, congela e **cresce 9%**, abrindo a fenda. Derrete, entra mais, congela de novo. É uma cunha paciente. Ela também quebra montanhas, e ajuda a fazer solo."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Uma barra de 2 m com α = 25 × 10⁻⁶ por °C esquenta 40 °C. Quanto cresce, em milímetros?",
+"Qual é o comprimento final dela?",
+"Uma ponte de aço de 500 m (α = 12 × 10⁻⁶) vai de 5 °C a 35 °C. Quanto cresce?",
+"Se α = 10 × 10⁻⁶, quanto valem β e γ?",
+"Uma barra de 10 m cresceu 6 mm ao esquentar 50 °C. Qual é o α dela?",
+"Um frasco de 1 000 mL está cheio de um líquido com γ = 5 × 10⁻⁴. Esquenta 20 °C. Quanto transborda, se o vidro quase não dilata?",
+"O pêndulo de um relógio de parede se alonga no verão. O relógio adianta ou atrasa?"
+]
+],
+[
+"pausa",
+"Faça as sete antes de olhar.",
+"1) 2 × 0,000025 × 40 = 0,002 m = 2 mm. 2) 2,002 m. 3) 500 × 0,000012 × 30 = 0,18 m, 18 cm. 4) 20 × 10⁻⁶ e 30 × 10⁻⁶. 5) 0,006 ÷ (10 × 50) = 12 × 10⁻⁶: é aço. 6) 1 000 × 0,0005 × 20 = 10 mL. 7) Atrasa: pêndulo comprido balança mais devagar."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O dono de um posto compra **20 mil litros** de álcool por dia a **5 °C** e vende a **35 °C**, por **R$ 1,60** o litro. O coeficiente é **1 × 10⁻³ por °C**. Quanto ele ganha **a mais** em uma semana, só com o calor? Ache primeiro os litros que apareceram do nada."
+],
+[
+"p",
+"ENEM 2009. Com relação à situação hipotética descrita no texto e dado que o coeficiente de dilatação volumétrica do álcool é de 1×10-3 ºC-1, desprezando-se o custo da energia gasta no aquecimento do combustível, o ganho financeiro que o dono do posto teria obtido devido ao aquecimento do álcool após uma semana de vendas estaria entre"
+],
+[
+"questao",
+[
+[
+"A",
+"R$ 500,00 e R$ 1.000,00."
+],
+[
+"B",
+"R$ 1.050,00 e R$ 1.250,00."
+],
+[
+"C",
+"R$ 4.000,00 e R$ 5.000,00."
+],
+[
+"D",
+"R$ 6.000,00 e R$ 6.900,00."
+],
+[
+"E",
+"R$ 7.000,00 e R$ 7.950,00."
+]
+],
+"D",
+[
+"Letra D. ΔV = 20 000 × 0,001 × 30 = **600 litros** por dia. Vendidos a R$ 1,60: R$ 960 por dia. Em sete dias: **R$ 6 720**, entre 6 000 e 6 900.",
+"A letra A é de quem parou em **um dia**, R$ 960. O preço de compra, R$ 0,50, é uma distração: os 600 litros a mais não foram comprados de ninguém. Se você descontou 0,50 de cada um, achou R$ 4 620 e caiu na letra C."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Calorimetria|Calorimetria]] e [[c:Termometria|Termometria]]."
+],
+[
+"p",
+"**Próxima:** [[c:Termodinâmica|Termodinâmica]], com os gases, que crescem ainda mais."
+],
+[
+"p",
+"**Volta em:** [[c:Água e sais minerais|Água e sais minerais]] e [[c:Química ambiental (poluentes, água, solo)|Química ambiental]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As questões são das provas oficiais do ENEM de 2009, 2018 e 2021. Os coeficientes do aço, do cobre e do alumínio são valores aproximados de livros didáticos. As barras, o frasco e o anel são exemplos."
+]
+]
+}
+]
+},
+"Expressões numéricas": {
+"t": "Quem vem primeiro?",
+"min": 28,
+"partes": [
+{
+"n": "Duas respostas para a mesma conta",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma conta que leva a dois resultados diferentes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"340\" y=\"80\" fill=\"#E9DFC4\" font-size=\"52\" text-anchor=\"middle\" font-family=\"sans-serif\">2 + 3 × 4</text><line x1=\"270\" y1=\"110\" x2=\"201\" y2=\"162\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><path d=\"M190 170 L200 146 L216 167 Z\" fill=\"#E3B95B\" ></path><line x1=\"410\" y1=\"110\" x2=\"479\" y2=\"162\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><path d=\"M490 170 L464 167 L480 146 Z\" fill=\"#E3B95B\" ></path><rect x=\"110\" y=\"184\" width=\"140\" height=\"72\" fill=\"#8C857A\" rx=\"10\"></rect><text x=\"180\" y=\"234\" fill=\"#1B1917\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">20</text><rect x=\"430\" y=\"184\" width=\"140\" height=\"72\" fill=\"#8FBF8A\" rx=\"10\"></rect><text x=\"500\" y=\"234\" fill=\"#1B1917\" font-size=\"44\" text-anchor=\"middle\" font-family=\"sans-serif\">14</text></svg>",
+"Vinte ou quatorze?",
+"Só uma está certa. E há um motivo."
+],
+[
+"p",
+"Você compra um suco de R$ 2 e **três** pastéis de R$ 4. Quanto paga? 2 + 3 × 4. Quem lê da esquerda para a direita faz 5 × 4 e cobra 20. Você paga 2 + 12 = **14**. O suco não vale quatro."
+],
+[
+"p",
+"É por isso que a **multiplicação vem antes da soma**. Não é capricho de professor. \"3 × 4\" é um pacote só: três pastéis de quatro. Não dá para abrir o pacote e enfiar o suco dentro."
+],
+[
+"fluxo",
+[
+"Primeiro: parênteses",
+"Depois: potências e raízes",
+"Depois: vezes e dividido, na ordem em que aparecem",
+"Por último: mais e menos, na ordem em que aparecem"
+]
+],
+[
+"p",
+"Atenção à terceira linha: vezes **não** ganha de dividido. Têm a mesma força, e vale a **ordem da leitura**. 24 ÷ 4 × 2 é 6 × 2 = **12**, e não 24 ÷ 8 = 3. O mesmo com mais e menos: 10 − 4 + 3 = 6 + 3 = **9**, e não 10 − 7."
+],
+[
+"chave",
+"Vezes e dividido são pacotes. Resolva os pacotes antes de juntar."
+],
+[
+"pausa",
+"Calcule: (1) 20 − 2 × 6. (2) 18 ÷ 3 + 3 × 5. (3) 30 − 12 − 8.",
+"(1) 20 − 12 = **8**. (2) 6 + 15 = **21**. (3) 18 − 8 = **10**. Se deu 26 na terceira, você fez 12 − 8 primeiro: na mesma força, da esquerda para a direita."
+]
+]
+},
+{
+"n": "Para que servem os parênteses",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Caixas uma dentro da outra\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"120\" y=\"40\" width=\"440\" height=\"210\" fill=\"none\" rx=\"14\" stroke=\"#E9DFC4\" stroke-width=\"6\"></rect><rect x=\"180\" y=\"80\" width=\"320\" height=\"130\" fill=\"none\" rx=\"12\" stroke=\"#8FA9E0\" stroke-width=\"6\"></rect><rect x=\"240\" y=\"112\" width=\"200\" height=\"66\" fill=\"#E3B95B\" rx=\"10\"></rect><text x=\"340\" y=\"156\" fill=\"#1B1917\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">8 − 5</text><text x=\"150\" y=\"154\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">{</text><text x=\"210\" y=\"154\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">[</text><text x=\"530\" y=\"154\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">}</text><text x=\"470\" y=\"154\" fill=\"#E9DFC4\" font-size=\"54\" text-anchor=\"middle\" font-family=\"sans-serif\">]</text></svg>",
+"De dentro para fora",
+"Abra a caixa menor antes da maior."
+],
+[
+"p",
+"E se você quiser mesmo que a soma venha antes? Quatro amigos, cada um com um suco de 2 e um pastel de 3. A conta é 4 × **(2 + 3)** = 20. Os **parênteses** dizem: isto aqui é uma coisa só, resolva primeiro."
+],
+[
+"p",
+"Quando há parênteses dentro de parênteses, usam-se colchetes [ ] e chaves { }, só para o olho não se perder. Vá **de dentro para fora**."
+],
+[
+"fluxo",
+[
+"{20 − [3 × (8 − 5) + 1]} ÷ 2",
+"{20 − [3 × 3 + 1]} ÷ 2",
+"{20 − 10} ÷ 2",
+"5"
+]
+],
+[
+"p",
+"Copie a linha inteira a cada passo e resolva **uma coisa por linha**. Parece perda de tempo. É o que evita o erro bobo, aquele que dói mais."
+],
+[
+"h",
+"O menos antes do parêntese"
+],
+[
+"p",
+"50 − (20 + 5) = 25. Sem parênteses: 50 − 20 − 5 = 25 também. Repare: o **menos** vale para **os dois** de dentro. E 50 − (20 − 5) = 50 − 15 = 35, que é 50 − 20 **+** 5. Tirar uma dívida é devolver. O sinal de dentro se inverte."
+],
+[
+"p",
+"O traço de **fração** também é um parêntese disfarçado. Em (12 + 8)/4, tudo o que está em cima se junta antes: 20 ÷ 4 = 5. Na calculadora do celular, escreva os parênteses, ou ela fará 12 + 2 = 14."
+],
+[
+"chave",
+"Parênteses mandam. O traço da fração também é parêntese."
+],
+[
+"pausa",
+"Ponha parênteses em 6 + 4 × 3 − 1 para dar (a) 29 e (b) 14.",
+"(a) (6 + 4) × 3 − 1 = 30 − 1 = **29**. (b) 6 + 4 × (3 − 1) = 6 + 8 = **14**. Sem nenhum, dá 17. A mesma fila de números, três histórias."
+]
+]
+},
+{
+"n": "Do texto para a conta",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um balão de fala que vira uma linha de números\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"70\" y=\"60\" width=\"220\" height=\"120\" fill=\"#E9DFC4\" rx=\"22\"></rect><path d=\"M130 178 L120 220 L170 180 Z\" fill=\"#E9DFC4\" ></path><line x1=\"98\" y1=\"92\" x2=\"258\" y2=\"92\" stroke=\"#1B1917\" stroke-width=\"7\"></line><line x1=\"98\" y1=\"120\" x2=\"240\" y2=\"120\" stroke=\"#1B1917\" stroke-width=\"7\"></line><line x1=\"98\" y1=\"148\" x2=\"200\" y2=\"148\" stroke=\"#1B1917\" stroke-width=\"7\"></line><line x1=\"310\" y1=\"130\" x2=\"362\" y2=\"130\" stroke=\"#E3B95B\" stroke-width=\"9\"></line><path d=\"M376 130 L354 143 L354 117 Z\" fill=\"#E3B95B\" ></path><rect x=\"396\" y=\"92\" width=\"220\" height=\"74\" fill=\"none\" rx=\"12\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><text x=\"506\" y=\"140\" fill=\"#E3B95B\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">0,6 × (…)</text></svg>",
+"Traduza, frase por frase",
+"A prova não dá a conta pronta."
+],
+[
+"p",
+"No ENEM, quase nunca aparece \"calcule a expressão\". Aparece uma **história**, e a expressão é sua. O segredo é traduzir pedaço por pedaço."
+],
+[
+"p",
+"ENEM de 2010: **40%** dos pacientes se curam com o tratamento antigo. Os outros são divididos em **duas metades iguais**. Na primeira, um tratamento novo cura **35%**; na segunda, outro cura **45%**. Que porcentagem do total os novos curaram?"
+],
+[
+"fluxo",
+[
+"Sobraram: 100 − 40 = 60",
+"Cada metade: 60 ÷ 2 = 30",
+"Curados: 0,35 × 30 + 0,45 × 30",
+"10,5 + 13,5 = 24%"
+]
+],
+[
+"p",
+"Tudo numa linha: (100 − 40) ÷ 2 × 0,35 + (100 − 40) ÷ 2 × 0,45. Veja que o 30 aparece **nas duas** parcelas. Ponha em evidência: 30 × (0,35 + 0,45) = 30 × 0,8 = 24. Isso é a **distributiva**: o que multiplica os dois pode multiplicar a soma."
+],
+[
+"h",
+"A distributiva na feira"
+],
+[
+"p",
+"Ela serve para fazer de cabeça. 7 × 98? É 7 × (100 − 2) = 700 − 14 = **686**. 25 × 12? É 25 × (10 + 2) = 250 + 50 = **300**. Você já usava em [[c:Multiplicação e tabuada|Multiplicação]] sem saber o nome."
+],
+[
+"escolha",
+"Que expressão conta a história?",
+[
+[
+"Três caixas de 12 ovos, e 5 quebraram",
+"quantos sobram",
+"3 × 12 − 5",
+"31 ovos."
+],
+[
+"Três caixas de 12, com 5 quebrados em cada",
+"quantos sobram",
+"3 × (12 − 5)",
+"21 ovos."
+],
+[
+"R$ 50, menos dois livros de R$ 18",
+"quanto fica",
+"50 − 2 × 18",
+"R$ 14."
+],
+[
+"Conta de R$ 80 mais 10%, por 4 amigos",
+"cada um paga",
+"(80 + 8) ÷ 4",
+"R$ 22."
+]
+]
+],
+[
+"chave",
+"Uma frase, um pedaço da conta. Depois junte."
+],
+[
+"pausa",
+"Um táxi cobra R$ 6 de saída e R$ 3 por quilômetro. Três amigos racham 12 km. Escreva a conta numa linha e resolva.",
+"(6 + 3 × 12) ÷ 3 = (6 + 36) ÷ 3 = 42 ÷ 3 = **R$ 14** para cada. Sem os parênteses, só o 36 seria dividido."
+]
+]
+},
+{
+"n": "Estime antes, confira depois",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma linha de números com um intervalo marcado e um ponto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"80\" y1=\"160\" x2=\"600\" y2=\"160\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><line x1=\"100\" y1=\"146\" x2=\"100\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"160\" y1=\"146\" x2=\"160\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"220\" y1=\"146\" x2=\"220\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"280\" y1=\"146\" x2=\"280\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"340\" y1=\"146\" x2=\"340\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"400\" y1=\"146\" x2=\"400\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"460\" y1=\"146\" x2=\"460\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"146\" x2=\"520\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"580\" y1=\"146\" x2=\"580\" y2=\"174\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"270\" y=\"134\" width=\"150\" height=\"52\" fill=\"#E3B95B\" opacity=\"0.55\" rx=\"8\"></rect><circle cx=\"342\" cy=\"160\" r=\"13\" fill=\"#5E1A20\" ></circle><text x=\"340\" y=\"226\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">deve cair por aqui</text></svg>",
+"Um palpite honesto",
+"Se a conta cair fora, volte."
+],
+[
+"p",
+"Antes de calcular 4,9 × 21 + 198 ÷ 9,8, chute com números redondos: 5 × 20 = 100, mais 200 ÷ 10 = 20. Perto de **120**. A conta exata dá 123,1. Se a sua desse 1 231 ou 12, você saberia na hora que a vírgula fugiu."
+],
+[
+"p",
+"**Estimar** é uma habilidade de prova. Em muita questão, só uma alternativa tem o tamanho certo. Quem estima ganha tempo e tira o susto."
+],
+[
+"h",
+"Três conferências baratas"
+],
+[
+"lista",
+[
+"**O último algarismo**: 37 × 43 termina em 1, porque 7 × 3 = 21. Se a alternativa termina em 6, está fora.",
+"**O tamanho**: dividir por menos de 1 aumenta; multiplicar por menos de 1 diminui, como em [[c:Números decimais|Decimais]].",
+"**A conta de volta**: 156 ÷ 12 = 13? Faça 13 × 12."
+]
+],
+[
+"h",
+"Potências na fila"
+],
+[
+"p",
+"A potência vem antes do vezes: 2 × 3² é 2 × 9 = **18**, e não 6² = 36. Se quisessem o 36, escreveriam (2 × 3)². E cuidado com o sinal: −3² é −9, porque o quadrado é só do 3; (−3)² é **9**. Mais disso em [[c:Potenciação, radiciação e propriedades|Potenciação]]."
+],
+[
+"chave",
+"Chute com números redondos, calcule, compare."
+],
+[
+"pausa",
+"Estime e depois calcule: 3 × 5² − 48 ÷ (2 + 4).",
+"Estimativa: 3 × 25 = 75, menos uns 8. Conta: 75 − 48 ÷ 6 = 75 − 8 = **67**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Quanto é 5 + 2 × 6?",
+"Quanto é (5 + 2) × 6?",
+"Quanto é 36 ÷ 6 × 2?",
+"Quanto é 40 − [3 × (9 − 4) + 5]?",
+"Quanto é 2 × 4² − 10 ÷ 5?",
+"Uma loja vende 4 camisetas de R$ 25 e dá R$ 10 de desconto no total. O frete é R$ 15. Quanto se paga? Escreva numa linha.",
+"Uma turma de 30 junta R$ 12 por pessoa, gasta R$ 150 em comida e divide o resto igualmente entre 6 brincadeiras. Quanto para cada uma?"
+]
+],
+[
+"pausa",
+"Faça as sete antes de olhar.",
+"1) 17. 2) 42. 3) 12. 4) 40 − [15 + 5] = 20. 5) 32 − 2 = 30. 6) 4 × 25 − 10 + 15 = R$ 105. 7) (30 × 12 − 150) ÷ 6 = 210 ÷ 6 = R$ 35."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Num planeta **Z**, um dia dura **73 dias da Terra**, e **2 anos** dele cabem em **1 ano** nosso, de **365 dias**. A pergunta: quantos dias **de lá** tem um ano **de lá**? Traduza: quanto dura um ano de Z em dias nossos? Quantos dias de Z cabem nisso?"
+],
+[
+"p",
+"ENEM 2022. No planeta Z, seu ano corresponderia a quantos de seus dias?"
+],
+[
+"questao",
+[
+[
+"A",
+"2,5"
+],
+[
+"B",
+"10,0"
+],
+[
+"C",
+"730,0"
+],
+[
+"D",
+"13 322,5"
+],
+[
+"E",
+"53 290,0"
+]
+],
+"A",
+[
+"Letra A. Um ano de Z dura metade do nosso: 365 ÷ 2 = 182,5 dias da Terra. Cada dia de Z gasta 73 deles. Numa linha: (365 ÷ 2) ÷ 73 = 182,5 ÷ 73 = **2,5**.",
+"Estime antes: 73 × 2 = 146 e 73 × 3 = 219. O 182,5 está no meio. Só a letra A tem esse tamanho. A letra B, 10, vem de multiplicar por 2 em vez de dividir: 365 × 2 ÷ 73. E 53 290 é o produto de tudo, 365 × 2 × 73. As alternativas grandes são contas feitas sem perguntar **o que** cada número mede."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Divisão|Divisão]]."
+],
+[
+"p",
+"**Próxima:** [[c:Números primos, MMC e MDC|Números primos, MMC e MDC]]."
+],
+[
+"p",
+"**Volta em:** [[c:Equações do 1º grau e manipulação algébrica|Equações]], que são expressões com um número escondido, e [[c:Porcentagem e juros simples|Porcentagem]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As questões são das provas oficiais do ENEM de 2010 e 2022. Os pastéis, o táxi, a loja e a turma são exemplos inventados."
+]
+]
+}
+]
+},
+"Industrialização e revoluções industriais": {
+"t": "Por que a fábrica fica ali?",
+"min": 45,
+"partes": [
+{
+"n": "Quatro vezes o mundo mudou",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Quatro figuras em sequência: máquina a vapor, lâmpada, chip e nuvem\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"175\" y1=\"150\" x2=\"225\" y2=\"150\" stroke=\"#8C857A\" stroke-width=\"5\"></line><line x1=\"325\" y1=\"150\" x2=\"375\" y2=\"150\" stroke=\"#8C857A\" stroke-width=\"5\"></line><line x1=\"475\" y1=\"150\" x2=\"525\" y2=\"150\" stroke=\"#8C857A\" stroke-width=\"5\"></line><circle cx=\"110\" cy=\"150\" r=\"48\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"9\"></circle><line x1=\"110\" y1=\"150\" x2=\"154\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><line x1=\"110\" y1=\"150\" x2=\"66\" y2=\"150\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><line x1=\"110\" y1=\"150\" x2=\"110\" y2=\"194\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><line x1=\"110\" y1=\"150\" x2=\"110\" y2=\"106\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><line x1=\"110\" y1=\"150\" x2=\"141\" y2=\"181\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><line x1=\"110\" y1=\"150\" x2=\"79\" y2=\"119\" stroke=\"#E3B95B\" stroke-width=\"6\"></line><circle cx=\"275\" cy=\"136\" r=\"34\" fill=\"#E3B95B\" ></circle><rect x=\"260\" y=\"168\" width=\"30\" height=\"26\" fill=\"#E9DFC4\" ></rect><rect x=\"386\" y=\"112\" width=\"76\" height=\"76\" fill=\"#8FBF8A\" rx=\"8\"></rect><line x1=\"398\" y1=\"112\" x2=\"398\" y2=\"96\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"398\" y1=\"188\" x2=\"398\" y2=\"204\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"415\" y1=\"112\" x2=\"415\" y2=\"96\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"415\" y1=\"188\" x2=\"415\" y2=\"204\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"432\" y1=\"112\" x2=\"432\" y2=\"96\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"432\" y1=\"188\" x2=\"432\" y2=\"204\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"449\" y1=\"112\" x2=\"449\" y2=\"96\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><line x1=\"449\" y1=\"188\" x2=\"449\" y2=\"204\" stroke=\"#8FBF8A\" stroke-width=\"5\"></line><circle cx=\"560\" cy=\"156\" r=\"28\" fill=\"#8FA9E0\" ></circle><circle cx=\"594\" cy=\"146\" r=\"34\" fill=\"#8FA9E0\" ></circle><circle cx=\"622\" cy=\"160\" r=\"24\" fill=\"#8FA9E0\" ></circle><rect x=\"556\" y=\"156\" width=\"70\" height=\"28\" fill=\"#8FA9E0\" ></rect><text x=\"110\" y=\"250\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">1760</text><text x=\"275\" y=\"250\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">1870</text><text x=\"424\" y=\"250\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">1970</text><text x=\"592\" y=\"250\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">hoje</text></svg>",
+"Vapor, luz, chip, nuvem",
+"Cada uma mudou a máquina, o mapa e o emprego."
+],
+[
+"p",
+"Olhe a etiqueta da sua roupa. \"Feito no Vietnã\", \"Made in Bangladesh\". Procure a do celular: desenhado num país, montado em outro, com peças de dez. **Quem decidiu onde cada coisa é feita?** Essa é a pergunta desta aula. O nascimento da fábrica e a vida do operário você já viu em [[c:Revolução Francesa e Industrial|Revolução Industrial]]. Aqui, o olhar é o da **Geografia**: o mapa."
+],
+[
+"p",
+"A indústria não mudou uma vez. Mudou quatro, e a cada vez o mapa se redesenhou:"
+],
+[
+"cartoes",
+[
+[
+"1ª, desde 1760",
+"**Vapor e carvão**. Tecido e ferro. A fábrica gruda na **mina de carvão**. Inglaterra.",
+"#5E1A20"
+],
+[
+"2ª, desde 1870",
+"**Petróleo e eletricidade**. Aço, carro, química. Linha de montagem. Alemanha, Estados Unidos, Japão.",
+"#5A4312"
+],
+[
+"3ª, desde 1970",
+"**Eletrônica e informática**. Robôs, satélites. A fábrica se divide pelo mundo.",
+"#1F4A3A"
+],
+[
+"4ª, hoje",
+"**Dados, inteligência artificial, internet das coisas**. A máquina conversa com a máquina.",
+"#14295F"
+]
+]
+],
+[
+"p",
+"Leia os quatro quadros, em ordem, como uma história de **liberdade de lugar**. O vapor prendia a fábrica ao carvão. O fio elétrico a soltou. O satélite e o contêiner a espalharam pelo planeta. Cada energia nova dá à empresa mais mapa para escolher."
+],
+[
+"p",
+"E as datas não valem para todos. Um país pode ter robôs numa cidade e máquina de costura a pedal em outra. As revoluções **não se substituem**: empilham-se. O Brasil vive as quatro ao mesmo tempo."
+],
+[
+"chave",
+"Cada revolução industrial solta a fábrica um pouco mais do lugar."
+],
+[
+"pausa",
+"Por que as primeiras cidades industriais inglesas cresceram em cima das minas de carvão, e uma fábrica de roupas de hoje pode ficar em qualquer lugar?",
+"Porque o carvão era pesado e caro de **transportar**: compensava levar a fábrica até ele. Hoje a energia chega por **fio**, e a roupa viaja barato de **navio**. O que pesa agora é outra coisa: o salário."
+]
+]
+},
+{
+"n": "Onde pôr a fábrica",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um alfinete de mapa ligado a cinco símbolos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M340 220 Q290 150 290 116 Q290 66 340 66 Q390 66 390 116 Q390 150 340 220 Z\" fill=\"#E0837E\" ></path><circle cx=\"340\" cy=\"114\" r=\"20\" fill=\"#E9DFC4\" ></circle><line x1=\"340\" y1=\"220\" x2=\"110\" y2=\"90\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><circle cx=\"110\" cy=\"90\" r=\"46\" fill=\"#4A2616\" ></circle><text x=\"110\" y=\"97\" fill=\"#E9DFC4\" font-size=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\">matéria</text><line x1=\"340\" y1=\"220\" x2=\"130\" y2=\"220\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><circle cx=\"130\" cy=\"220\" r=\"46\" fill=\"#1F4A3A\" ></circle><text x=\"130\" y=\"227\" fill=\"#E9DFC4\" font-size=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\">energia</text><line x1=\"340\" y1=\"220\" x2=\"550\" y2=\"90\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><circle cx=\"550\" cy=\"90\" r=\"46\" fill=\"#14295F\" ></circle><text x=\"550\" y=\"97\" fill=\"#E9DFC4\" font-size=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\">gente</text><line x1=\"340\" y1=\"220\" x2=\"570\" y2=\"220\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><circle cx=\"570\" cy=\"220\" r=\"46\" fill=\"#5E1A20\" ></circle><text x=\"570\" y=\"227\" fill=\"#E9DFC4\" font-size=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\">estrada</text><text x=\"340\" y=\"278\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">comprador</text></svg>",
+"Cinco cabos de guerra",
+"A fábrica para onde a soma puxa mais."
+],
+[
+"p",
+"Imagine que o dinheiro é seu. Onde você põe uma fábrica de cimento? E uma de *software*? Os **fatores locacionais** são o que puxa a indústria para um lugar:"
+],
+[
+"lista",
+[
+"**Matéria-prima**: se é pesada e perde peso no processo, a fábrica vai até ela. Cimento, papel, açúcar.",
+"**Energia**: alumínio gasta tanta eletricidade que procura hidrelétrica.",
+"**Mão de obra**: barata, ou muito qualificada. São mapas diferentes.",
+"**Mercado**: pão e refrigerante ficam perto de quem compra.",
+"**Transporte e comunicação**: porto, rodovia, internet.",
+"**Governo**: imposto menor, terreno de graça, lei ambiental frouxa."
+]
+],
+[
+"p",
+"Agora um caso de prova. Uma refinaria de petróleo:"
+],
+[
+"fala",
+"Murta",
+"Um dos mais importantes é a localização, que deve ser próxima tanto dos centros de consumo como das áreas de produção.",
+"Energia: o vício da civilização. Rio de Janeiro: Garamond, 2011. Trecho usado no ENEM 2017."
+],
+[
+"legenda"
+],
+[
+"p",
+"Perto de quem consome **e** perto de quem produz. Raramente dá para ter os dois. O que resolve? **Dutos, portos, estradas**. Guarde: essa é a questão do fim."
+],
+[
+"h",
+"Tipos de indústria"
+],
+[
+"cartoes",
+[
+[
+"De base",
+"Transforma o bruto para **outras fábricas**: aço, cimento, petroquímica. Grande, cara, pesada.",
+"#5E1A20"
+],
+[
+"De bens de capital",
+"Faz **máquinas** para outras indústrias.",
+"#5A4312"
+],
+[
+"De bens de consumo",
+"Vai para **você**. Duráveis: geladeira, carro. Não duráveis: comida, roupa.",
+"#1F4A3A"
+]
+]
+],
+[
+"p",
+"Um país que só faz bens de consumo compra de fora as máquinas que os fazem. Por isso a **indústria de base** foi briga de presidente no Brasil, com a CSN e a Petrobras, em [[c:Era Vargas|Era Vargas]]."
+],
+[
+"h",
+"Juntar ou espalhar?"
+],
+[
+"p",
+"Fábricas atraem fábricas: fornecedor perto, gente treinada, estrada pronta. São as **economias de aglomeração**. Cresceu demais, vira o contrário: trânsito, aluguel caro, poluição. É a **deseconomia**, e a fábrica procura ar."
+],
+[
+"chave",
+"Pergunte o que mais pesa: a matéria, a energia, a gente, o comprador ou o caminho."
+],
+[
+"pausa",
+"Onde você poria: (1) uma usina de açúcar; (2) uma fábrica de sorvete; (3) um laboratório de *chips*? Justifique com um fator cada.",
+"(1) Junto do **canavial**: a cana é pesada e estraga em poucas horas. (2) Perto da **cidade**: transportar congelado é caro. (3) Perto de **universidades**: precisa de gente muito qualificada, e o produto é leve e valioso, viaja de avião."
+]
+]
+},
+{
+"n": "Quem chegou primeiro, quem chegou depois",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Quatro corredores em raias diferentes, em posições distintas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"50\" width=\"680\" height=\"50\" fill=\"#4A2616\" ></rect><rect x=\"0\" y=\"106\" width=\"680\" height=\"50\" fill=\"#33302C\" ></rect><rect x=\"0\" y=\"162\" width=\"680\" height=\"50\" fill=\"#4A2616\" ></rect><rect x=\"0\" y=\"218\" width=\"680\" height=\"50\" fill=\"#33302C\" ></rect><circle cx=\"590\" cy=\"64\" r=\"11\" fill=\"#E9DFC4\" ></circle><path d=\"M584 76 L600 76 L594 90 L578 90 Z\" fill=\"#E0837E\" ></path><line x1=\"592\" y1=\"90\" x2=\"608\" y2=\"98\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"584\" y1=\"90\" x2=\"566\" y2=\"96\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><circle cx=\"440\" cy=\"120\" r=\"11\" fill=\"#E9DFC4\" ></circle><path d=\"M434 132 L450 132 L444 146 L428 146 Z\" fill=\"#E3B95B\" ></path><line x1=\"442\" y1=\"146\" x2=\"458\" y2=\"154\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"434\" y1=\"146\" x2=\"416\" y2=\"152\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><circle cx=\"330\" cy=\"176\" r=\"11\" fill=\"#E9DFC4\" ></circle><path d=\"M324 188 L340 188 L334 202 L318 202 Z\" fill=\"#8FA9E0\" ></path><line x1=\"332\" y1=\"202\" x2=\"348\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"324\" y1=\"202\" x2=\"306\" y2=\"208\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><circle cx=\"250\" cy=\"232\" r=\"11\" fill=\"#E9DFC4\" ></circle><path d=\"M244 244 L260 244 L254 258 L238 258 Z\" fill=\"#8FBF8A\" ></path><line x1=\"252\" y1=\"258\" x2=\"268\" y2=\"266\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"244\" y1=\"258\" x2=\"226\" y2=\"264\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"640\" y1=\"46\" x2=\"640\" y2=\"274\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line></svg>",
+"Não largaram juntos",
+"E quem chegou antes escreveu o regulamento."
+],
+[
+"p",
+"Nem todo país se industrializou do mesmo jeito. A Geografia separa quatro caminhos:"
+],
+[
+"cartoes",
+[
+[
+"Clássica",
+"Inglaterra, França, Estados Unidos, Alemanha, Japão. Capital próprio, tecnologia própria, e muitas vezes **colônias** para fornecer e comprar.",
+"#5E1A20"
+],
+[
+"Planificada",
+"União Soviética, desde 1928; China, desde 1949. O **Estado** decide tudo e começa pela indústria de base.",
+"#5A4312"
+],
+[
+"Tardia, por substituição",
+"Brasil, México, Argentina, desde 1930. Fabricar aqui o que se importava. Com o tempo, muito **capital de fora**.",
+"#14295F"
+],
+[
+"Plataforma de exportação",
+"Coreia do Sul, Taiwan, Singapura, desde os anos 1960. Fabricar para **vender ao mundo**, com investimento pesado em escola.",
+"#1F4A3A"
+]
+]
+],
+[
+"p",
+"Compare as duas últimas, porque a prova compara. Em 1960, a Coreia do Sul era mais pobre que o Brasil. As duas usaram o Estado e protegeram as empresas. A Coreia cobrou **exportação e tecnologia** em troca da proteção, e pôs todas as crianças na escola. O Brasil protegeu o mercado interno, deixou a tecnologia vir de fora e a escola para depois. Um texto resume o resultado:"
+],
+[
+"fala",
+"F. Sarti e C. Hiratuka",
+"[…] o aumento da participação dos países em desenvolvimento no produto global deu-se de forma bastante assimétrica quando se compara o dinamismo dos países do leste asiático com o dos demais países, sobretudo os latino-americanos […]",
+"Indústria mundial: mudanças e tendências recentes. Campinas: Unicamp, 2010. Trecho usado no ENEM 2019."
+],
+[
+"p",
+"**Assimétrica** é a palavra: a indústria se espalhou, e o ganho ficou **concentrado**. O leste asiático subiu; a América Latina, bem menos. A resposta do ENEM: dispersão das fábricas **e** concentração econômica, ao mesmo tempo. As fábricas mudam de endereço. Os donos, quase nunca."
+],
+[
+"p",
+"Não é um conto de heróis. A Coreia cresceu sob **ditadura**, com jornadas brutais e greves reprimidas. O caminho clássico, com escravidão e colônia. Perguntar \"quem pagou\" cabe em todos."
+],
+[
+"chave",
+"Chegar tarde não condena. Chegar sem tecnologia própria, prende."
+],
+[
+"pausa",
+"Por que o Brasil tem fábricas de carro há setenta anos e não tem uma grande marca nacional de carro?",
+"Porque elas vieram **prontas de fora**, no governo JK: a montagem é aqui; o projeto, a marca e o lucro têm dono em outro país. É a industrialização tardia com capital estrangeiro. A **Embraer**, de aviões, é o contraexemplo: nasceu com escola de engenharia e Estado por trás."
+]
+]
+},
+{
+"n": "A fábrica que se desmonta",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um navio de contêineres e setas entre continentes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M80 190 H560 L520 250 H130 Z\" fill=\"#5E1A20\" ></path><rect x=\"130\" y=\"160\" width=\"58\" height=\"27\" fill=\"#E0837E\" ></rect><rect x=\"192\" y=\"160\" width=\"58\" height=\"27\" fill=\"#E3B95B\" ></rect><rect x=\"254\" y=\"160\" width=\"58\" height=\"27\" fill=\"#8FBF8A\" ></rect><rect x=\"316\" y=\"160\" width=\"58\" height=\"27\" fill=\"#8FA9E0\" ></rect><rect x=\"378\" y=\"160\" width=\"58\" height=\"27\" fill=\"#E0837E\" ></rect><rect x=\"440\" y=\"160\" width=\"58\" height=\"27\" fill=\"#E3B95B\" ></rect><rect x=\"130\" y=\"130\" width=\"58\" height=\"27\" fill=\"#E3B95B\" ></rect><rect x=\"192\" y=\"130\" width=\"58\" height=\"27\" fill=\"#8FBF8A\" ></rect><rect x=\"254\" y=\"130\" width=\"58\" height=\"27\" fill=\"#8FA9E0\" ></rect><rect x=\"316\" y=\"130\" width=\"58\" height=\"27\" fill=\"#E0837E\" ></rect><rect x=\"378\" y=\"130\" width=\"58\" height=\"27\" fill=\"#E3B95B\" ></rect><rect x=\"130\" y=\"100\" width=\"58\" height=\"27\" fill=\"#8FBF8A\" ></rect><rect x=\"192\" y=\"100\" width=\"58\" height=\"27\" fill=\"#8FA9E0\" ></rect><rect x=\"254\" y=\"100\" width=\"58\" height=\"27\" fill=\"#E0837E\" ></rect><rect x=\"316\" y=\"100\" width=\"58\" height=\"27\" fill=\"#E3B95B\" ></rect><rect x=\"500\" y=\"120\" width=\"44\" height=\"70\" fill=\"#E9DFC4\" ></rect><path d=\"M0 250 Q50 236 100 250 T200 250 T300 250 T400 250 T500 250 T600 250 T700 250 V300 H0 Z\" fill=\"#5F7FC0\" ></path></svg>",
+"Uma camiseta com três passaportes",
+"Algodão, linha e costura vieram de lugares diferentes."
+],
+[
+"p",
+"Desde os anos 1970, com satélite, computador e **contêiner**, uma empresa pode separar as etapas: **criar** onde há cientista, **fabricar** onde o salário é baixo, **vender** onde há dinheiro. A fábrica grande, com tudo dentro, se desmontou. O modo de produzir mudou junto, do fordismo ao toyotismo, como você viu em [[c:Trabalho e produção|Trabalho e produção]]."
+],
+[
+"p",
+"Alguns países ricos quase não têm mais chaminé. Empobreceram? Uma geógrafa responde:"
+],
+[
+"fala",
+"G. Rio",
+"A diversidade de atividades relacionadas ao setor terciário reforça a tendência mais geral de desindustrialização de muitos dos países desenvolvidos sem que estes, contudo, percam o comando da economia.",
+"A espacialidade da economia. Em: Olhares geográficos. Rio de Janeiro: Bertrand Brasil, 2012 (adaptado). Trecho usado no ENEM 2017."
+],
+[
+"p",
+"**Desindustrialização** sem perder o comando: ficaram com a marca, o banco, a pesquisa. É a nova **divisão internacional do trabalho**: antes, uns vendiam matéria-prima e outros, indústria. Agora a divisão é entre quem **pensa** e quem **monta**. A resposta de 2017: consolidação do **domínio tecnológico**."
+],
+[
+"p",
+"Cuidado: no Brasil, a indústria também encolheu na economia, e **antes** de ficarmos ricos. Os estudiosos chamam de desindustrialização **precoce**. Nem toda chaminé que apaga é sinal de avanço."
+],
+[
+"h",
+"Tecnopolos"
+],
+[
+"p",
+"Se a máquina vai para longe, o cérebro se junta. **Tecnopolo** é a cidade com universidade, laboratório e empresa lado a lado: o **Vale do Silício**, na Califórnia; Bangalore, na Índia. No Brasil, **Campinas**, **São José dos Campos**, São Carlos, Florianópolis, Recife, com o Porto Digital. O fator locacional ali é um só: **gente que sabe**."
+],
+[
+"h",
+"Enclave"
+],
+[
+"p",
+"E há a fábrica que pousa num lugar sem se misturar com ele:"
+],
+[
+"fala",
+"F. Davidovich",
+"[…] plantas industriais que estabelecem relações escassas com o entorno, mas exercem grande influência na economia extralocal.",
+"Estado do Rio de Janeiro: o urbano metropolitano. GeoUERJ, n. 21, 2010. Trecho usado no ENEM 2021."
+],
+[
+"p",
+"Traz de fora a peça, a técnica e até o **trabalhador qualificado**, a resposta de 2021. Leva o produto pelo próprio porto. Ao lugar ficam o barulho, a poluição e poucos empregos. Quando um prefeito anuncia \"uma grande indústria\", a pergunta de geógrafo é: **quanto fica aqui?**"
+],
+[
+"chave",
+"Fabricar se espalha; mandar se concentra."
+],
+[
+"pausa",
+"Uma camiseta de marca custa R$ 150. Quem você acha que fica com a maior parte: quem plantou o algodão, quem costurou ou quem é dono da marca? Por que as costureiras não cobram mais?",
+"Quase sempre a **marca** e a loja. A costura fica com uma fatia muito pequena. Se um país aumenta o salário, a empresa pode **mudar** para outro: essa ameaça segura o pagamento. É o poder de quem se move contra quem não pode sair do lugar."
+]
+]
+},
+{
+"n": "O mapa da indústria no Brasil",
+"b": [
+[
+"capa",
+"#4A2616",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma mancha concentrada de pontos que se espalha por um país\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M302 12 L309 38 L331 33 L356 32 L363 21 L374 49 L386 56 L417 66 L446 69 L467 82 L480 85 L483 105 L467 126 L455 140 L453 171 L442 196 L431 210 L403 217 L385 231 L382 249 L370 264 L349 284 L319 260 L346 238 L341 227 L343 217 L332 205 L317 203 L318 175 L300 161 L298 144 L264 131 L264 117 L226 126 L202 100 L208 84 L230 79 L233 42 L252 40 L273 36 L269 21 Z\" fill=\"#8C6A4A\" ></path><circle cx=\"396\" cy=\"208\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"377\" cy=\"226\" r=\"8\" fill=\"#E0837E\" ></circle><circle cx=\"364\" cy=\"256\" r=\"8\" fill=\"#E0837E\" ></circle><circle cx=\"452\" cy=\"138\" r=\"8\" fill=\"#E0837E\" ></circle><circle cx=\"453\" cy=\"79\" r=\"8\" fill=\"#E0837E\" ></circle><circle cx=\"302\" cy=\"70\" r=\"8\" fill=\"#E0837E\" ></circle><circle cx=\"379\" cy=\"166\" r=\"8\" fill=\"#E0837E\" ></circle><line x1=\"410\" y1=\"190\" x2=\"431\" y2=\"163\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><path d=\"M440 152 L437 178 L416 161 Z\" fill=\"#E9DFC4\" ></path><line x1=\"406\" y1=\"184\" x2=\"440\" y2=\"107\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><path d=\"M446 94 L449 120 L425 109 Z\" fill=\"#E9DFC4\" ></path><line x1=\"379\" y1=\"183\" x2=\"319\" y2=\"95\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><path d=\"M311 83 L335 94 L312 109 Z\" fill=\"#E9DFC4\" ></path></svg>",
+"Primeiro juntou, depois soltou",
+"Mas os escritórios ficaram."
+],
+[
+"p",
+"Como a indústria chegou a São Paulo, com o dinheiro do café, está em [[c:Agropecuária e indústria no Brasil|Agropecuária e indústria]]. Olhe agora o movimento contrário, contado por dois geógrafos:"
+],
+[
+"fala",
+"M. Santos e M. L. Silveira",
+"A partir dos anos 70, impõe-se um movimento de desconcentração da produção industrial, uma das manifestações do desdobramento da divisão territorial do trabalho no Brasil.",
+"O Brasil: território e sociedade no início do século XXI. Rio de Janeiro: Record, 2002 (fragmento). Trecho usado no ENEM 2012."
+],
+[
+"p",
+"**Desconcentração**: montadoras no Paraná e na Bahia, calçados no Ceará, eletrônicos na **Zona Franca de Manaus**, criada em 1967 com isenção de impostos. O que permitiu? A prova respondeu: o desenvolvimento dos **meios de comunicação**. A ordem sai de São Paulo por fibra óptica, e a fábrica obedece em Camaçari."
+],
+[
+"p",
+"Por isso é desconcentração **industrial**, e não de **comando**. A fábrica saiu; a sede, o banco e o laboratório ficaram. É o mesmo desenho do mundo, em miniatura: espalha-se a produção, concentra-se a decisão."
+],
+[
+"p",
+"E a disputa entre estados por essas fábricas, com desconto de imposto, é a **guerra fiscal**. Quem ganha a fábrica perde arrecadação para escola e hospital, e outro estado pode oferecer mais no ano seguinte."
+],
+[
+"h",
+"A quarta revolução e o seu emprego"
+],
+[
+"p",
+"Sensores avisam a peça antes de ela quebrar. Um programa refaz o desenho sozinho. O que acontece com o emprego? Os estudos discordam no **quanto**, e concordam no **quem**: sofrem primeiro as tarefas **repetitivas**, de escritório também. Crescem as que pedem criar, cuidar e resolver o imprevisto. A cada revolução, prometeu-se menos trabalho. O que houve foi **outro** trabalho, e uma briga por quem fica com o ganho."
+],
+[
+"escolha",
+"Que ideia explica?",
+[
+[
+"Montadora deixa São Paulo e vai para o interior da Bahia",
+"anos 2000",
+"Desconcentração industrial",
+"Com incentivo fiscal e comunicação."
+],
+[
+"Empresas de software em volta de uma universidade",
+"Recife",
+"Tecnopolo",
+"O fator é gente qualificada."
+],
+[
+"Usina de açúcar no meio do canavial",
+"interior paulista",
+"Matéria-prima",
+"Pesada e perecível."
+],
+[
+"Refinaria ligada a porto e dutos",
+"litoral",
+"Transporte",
+"Infraestrutura de circulação."
+],
+[
+"Um porto que só serve a uma mina",
+"litoral norte",
+"Enclave",
+"Pouca ligação com o entorno."
+]
+]
+],
+[
+"chave",
+"A fábrica saiu de São Paulo. A decisão ficou."
+],
+[
+"pausa",
+"Sua cidade ganhou ou perdeu fábricas nos últimos trinta anos? Pergunte a alguém mais velho e explique com dois fatores desta aula.",
+"Não há resposta pronta. Confira se você usou **fatores**: terreno, imposto, estrada, energia, salário, mercado. E se disse **quem** ganhou e quem perdeu. Essa conversa é repertório de primeira para a redação: seu, verdadeiro e local."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Pare e escreva no caderno"
+],
+[
+"lista",
+[
+"Ligue cada revolução industrial à sua energia ou tecnologia.",
+"Escolha três fatores locacionais e dê uma indústria para cada.",
+"Compare a industrialização do Brasil e a da Coreia do Sul em duas frases.",
+"Por que um país pode perder fábricas e continuar mandando na economia?",
+"O que é um enclave industrial? Por que ele traz pouco para o lugar?"
+]
+],
+[
+"pausa",
+"Compare com o caminho da aula.",
+"1) Vapor e carvão; petróleo e eletricidade; eletrônica e informática; dados e inteligência artificial. 2) Matéria-prima: açúcar; energia: alumínio; mercado: pão. 3) As duas tiveram Estado e proteção; a Coreia exigiu exportação e tecnologia e investiu cedo em escola, e o Brasil dependeu de capital e técnica de fora. 4) Porque fica com a pesquisa, as marcas e o dinheiro. 5) É uma fábrica quase sem ligação com o entorno: importa peças e técnicos e exporta o produto."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Volte à refinaria. O texto diz que ela deve ficar perto do consumo **e** da produção, e que usa petróleo **nacional ou importado**. Se ela precisa receber de tão longe e distribuir para tanta gente, o que não pode faltar em volta?"
+],
+[
+"p",
+"ENEM 2017. A territorialização de uma unidade produtiva depende de diversos fatores locacionais. A partir da leitura do texto, o fator determinante para a instalação das refinarias de petróleo é a proximidade a"
+],
+[
+"questao",
+[
+[
+"A",
+"Sedes de empresas petroquímicas."
+],
+[
+"B",
+"Zonas de importação de derivados"
+],
+[
+"C",
+"Polos de desenvolvimento tecnológico."
+],
+[
+"D",
+"Áreas de aglomerações de mão de obra"
+],
+[
+"E",
+"Espaços com infraestrutura de circulação"
+]
+],
+"E",
+[
+"Letra E. Receber petróleo do mar ou do estrangeiro e mandar gasolina para as cidades exige porto, duto, ferrovia, estrada: **infraestrutura de circulação**. É ela que faz a ponte entre produção e consumo.",
+"A letra B pega um pedaço, a importação, e o texto fala também do petróleo nacional: importar é **uma** parte. A letra D, mão de obra, pesa pouco: refinaria é muito automatizada. A letra A fala em **sedes**, que são escritórios: refinaria não precisa deles por perto. O texto dava duas proximidades; a resposta é o que **liga** as duas."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Agropecuária e indústria no Brasil|Agropecuária e indústria no Brasil]]."
+],
+[
+"p",
+"**Próxima:** [[c:Energia, transportes e economia global|Energia, transportes e economia global]]."
+],
+[
+"p",
+"**Volta em:** [[c:Geopolítica e globalização|Geopolítica e globalização]], [[c:Urbanização e problemas urbanos|Urbanização]] e [[c:Trabalho e produção|Trabalho e produção]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"As falas em papel claro foram copiadas das provas oficiais do ENEM de 2012, 2017, 2019 e 2021, com a edição que cada prova indica. O resto é explicação nossa. A camiseta de R$ 150 é um exemplo. Ainda em conferência: a comparação de renda entre Brasil e Coreia do Sul em 1960, que muda conforme a fonte."
+]
+]
+}
+]
+},
+"Inferência textual (língua estrangeira)": {
+"t": "O que o texto não disse, mas contou",
+"min": 36,
+"partes": [
+{
+"n": "A pista e o salto",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Pegadas na neve que levam a uma porta\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"190\" width=\"680\" height=\"110\" fill=\"#E9DFC4\" ></rect><rect x=\"480\" y=\"60\" width=\"140\" height=\"130\" fill=\"#5E1A20\" ></rect><path d=\"M460 64 L550 14 L640 64 Z\" fill=\"#8C6A4A\" ></path><rect x=\"530\" y=\"110\" width=\"44\" height=\"80\" fill=\"#1B1917\" ></rect><circle cx=\"564\" cy=\"152\" r=\"4\" fill=\"#E3B95B\" ></circle><path d=\"M60 262 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M110 244 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M170 256 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M222 236 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M284 246 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M338 224 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M396 230 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path><path d=\"M448 208 q8 -12 18 0 q-2 12 -18 0 Z\" fill=\"#8C857A\" ></path></svg>",
+"Alguém entrou",
+"Ninguém contou. Você viu."
+],
+[
+"p",
+"Há pegadas na neve até a porta, e nenhuma de volta. Você **não viu** ninguém. Mesmo assim, sabe: alguém está lá dentro. Isso é **inferir**: juntar uma pista do texto com o que você já sabe e chegar ao que **não foi dito**."
+],
+[
+"p",
+"Você faz isso o dia inteiro em português. Mensagem: \"Tá. Faz o que você quiser.\" Quem lê ao pé da letra acha que ganhou permissão. Quem infere pede desculpas. Em inglês, é a **mesma** habilidade. Só muda a língua da pista."
+],
+[
+"fluxo",
+[
+"Pista: o que está escrito",
+"Mais: o que eu sei do mundo",
+"Igual: o que o texto deixa entender"
+]
+],
+[
+"p",
+"E aqui mora o perigo. Inferir não é **inventar**. Pegadas até a porta: há alguém dentro. \"É um ladrão\"? Isso o texto não sustenta. A alternativa errada do ENEM costuma ser um ladrão: possível, interessante e **sem pista**."
+],
+[
+"cartoes",
+[
+[
+"Está dito",
+"Dá para pôr o dedo em cima da linha.",
+"#1F4A3A"
+],
+[
+"Está implícito",
+"Não há a linha, mas há a pista que obriga.",
+"#14295F"
+],
+[
+"É invenção",
+"Pode ser verdade no mundo. O texto não garante.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Como a prova pede: *infere-se, conclui-se, sugere, revela, dá a entender, pressupõe*. Cada uma dessas palavras avisa: **não procure a frase pronta**. Procure a pista."
+],
+[
+"chave",
+"Inferir é ir até onde a pista leva, e parar."
+],
+[
+"pausa",
+"\"She looked at her watch again and sighed.\" O que se pode inferir? E o que seria invenção?",
+"Ela olhou o relógio **de novo** (*again*) e suspirou (*sighed*): está **esperando** e impaciente, ou entediada. Invenção: \"o namorado a abandonou\". O *again* é a pista de ouro. Uma palavrinha de cinco letras contou a cena."
+]
+]
+},
+{
+"n": "Dois caminhos no bosque",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma trilha que se divide em duas entre árvores\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M300 300 Q320 210 340 180 Q280 120 130 60 L170 40 Q310 110 350 160 Q390 110 520 40 L560 62 Q420 130 372 184 Q380 220 390 300 Z\" fill=\"#E9DFC4\" ></path><rect x=\"65\" y=\"150\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"70\" cy=\"136\" r=\"26\" fill=\"#8FBF8A\" ></circle><rect x=\"145\" y=\"190\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"150\" cy=\"176\" r=\"26\" fill=\"#8FBF8A\" ></circle><rect x=\"225\" y=\"220\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"230\" cy=\"206\" r=\"26\" fill=\"#8FBF8A\" ></circle><rect x=\"335\" y=\"70\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"340\" cy=\"56\" r=\"26\" fill=\"#8FBF8A\" ></circle><rect x=\"465\" y=\"200\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"470\" cy=\"186\" r=\"26\" fill=\"#8FBF8A\" ></circle><rect x=\"555\" y=\"170\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"560\" cy=\"156\" r=\"26\" fill=\"#8FBF8A\" ></circle><rect x=\"615\" y=\"120\" width=\"10\" height=\"34\" fill=\"#8C6A4A\" ></rect><circle cx=\"620\" cy=\"106\" r=\"26\" fill=\"#8FBF8A\" ></circle></svg>",
+"Two roads",
+"Não dá para seguir pelas duas."
+],
+[
+"p",
+"Leia em voz alta, mesmo tropeçando. São os versos finais de um poema americano que todo mundo por lá conhece:"
+],
+[
+"fala",
+"Robert Frost",
+"Two roads diverged in a wood, and I — I took the one less traveled by, And that has made all the difference.",
+"The Road Not Taken (fragmento). Em: poetryfoundation.org. Trecho usado no ENEM 2014."
+],
+[
+"legenda"
+],
+[
+"p",
+"Palavra por palavra: *Two roads* (duas estradas) *diverged* (parente de **divergir**: separaram-se) *in a wood* (num bosque). *I took* (eu peguei, passado de *take*) *the one less traveled by* (a **menos** percorrida). *And that has made all the difference*: e isso fez **toda a diferença**."
+],
+[
+"p",
+"Traduzido, é um passeio. Agora infira. Ninguém escreve um poema para contar um passeio. A estrada é a **vida**; a bifurcação, uma **escolha**; o caminho menos usado, o que **poucos** escolhem. O poema nunca diz isso. A pista está em *all the difference*: grande demais para uma trilha no mato."
+],
+[
+"p",
+"Repare no travessão e no **I** repetido: \"and I — / I took\". A voz para. Hesita. Quem decide a própria vida também para."
+],
+[
+"h",
+"Um nível a mais"
+],
+[
+"p",
+"No resto do poema, que a prova não mostrou, quem fala admite que os dois caminhos estavam gastos **quase por igual**. Muitos leitores veem ali uma ironia: contamos a nossa vida como se tivéssemos sido corajosos. É uma leitura bonita e discutida. Só que a questão mostra **três versos**, e a resposta tem de sair deles. Regra de ouro: responda com **o texto que está na prova**, e não com o que você sabe por fora."
+],
+[
+"chave",
+"Imagem grande demais para a cena? É metáfora. Procure do que ela fala."
+],
+[
+"pausa",
+"E se o poema dissesse \"and that has made **no** difference\"? O que você inferiria?",
+"Que a escolha **não mudou nada**: o tom viraria desilusão, ou humor. Uma palavra, *all* por *no*, e o sentido se inverte. É por isso que se leem as palavras pequenas, como em [[c:Compreensão de textos (língua estrangeira)|Compreensão de textos]]."
+]
+]
+},
+{
+"n": "O tom de quem fala",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um pássaro cantando numa janela e uma pessoa de braços abertos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"60\" y=\"50\" width=\"230\" height=\"190\" fill=\"#14295F\" ></rect><line x1=\"175\" y1=\"50\" x2=\"175\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><line x1=\"60\" y1=\"145\" x2=\"290\" y2=\"145\" stroke=\"#E9DFC4\" stroke-width=\"6\"></line><path d=\"M210 128 Q214 100 240 100 Q262 104 258 124 Q244 144 210 128 Z\" fill=\"#E3B95B\" ></path><path d=\"M258 112 l18 6 l-18 8 Z\" fill=\"#E0837E\" ></path><circle cx=\"248\" cy=\"112\" r=\"4\" fill=\"#1B1917\" ></circle><circle cx=\"470\" cy=\"110\" r=\"26\" fill=\"#E9DFC4\" ></circle><path d=\"M432 250 Q434 144 470 144 Q506 144 508 250 Z\" fill=\"#E9DFC4\" ></path><line x1=\"440\" y1=\"170\" x2=\"390\" y2=\"120\" stroke=\"#E9DFC4\" stroke-width=\"14\"></line><line x1=\"500\" y1=\"170\" x2=\"550\" y2=\"120\" stroke=\"#E9DFC4\" stroke-width=\"14\"></line></svg>",
+"Cale-se, passarinho",
+"E a culpa, de quem é?"
+],
+[
+"p",
+"Outro poema de Frost. Quem fala bate palmas para espantar um passarinho que canta o dia inteiro. Depois pensa:"
+],
+[
+"fala",
+"Robert Frost",
+"The fault must partly have been in me. The bird was not to blame for his keys. And of course there must be something wrong In waiting to silence any song.",
+"A Minor Bird. Em: West-running Brook. New York: Henry Holt and Company, 1928. Trecho usado no ENEM 2020."
+],
+[
+"p",
+"*Fault* é culpa, falha. *Must have been*: **deve** ter sido. *Partly*: em parte. *Was not to blame*: não tinha culpa. *Wrong*: errado. E o fim: deve haver algo de errado em querer *silence any song*, **calar qualquer canção**."
+],
+[
+"p",
+"O que se infere? No começo, irritação com o barulho. No fim, a pessoa **se volta contra si**: o errado era eu. Ela muda de **sensibilidade** diante do pássaro. O ENEM de 2020 deu como errada a opção da irritação, porque a pergunta era sobre *fault* e *blame*, as palavras da **virada**. Leia até o fim: o começo é a isca."
+],
+[
+"h",
+"Palavras que dão o tom"
+],
+[
+"lista",
+[
+"**Surprisingly, unfortunately, luckily**: a opinião de quem escreve, numa palavra só.",
+"**Only, just, merely**: \"só isso\". Diminui.",
+"**Even**: \"até mesmo\". Espanta-se.",
+"**Still, yet**: \"ainda assim\". Resiste.",
+"**Should, must**: conselho ou dedução forte. **May, might**: talvez.",
+"**However, but**: o que importa vem **depois**."
+]
+],
+[
+"p",
+"Um médico escreve a um jornal contra um artigo que chamava o açúcar de veneno. Ele fecha assim:"
+],
+[
+"fala",
+"J. M. Rippe",
+"We need to continue to study the obesity epidemic to see what more can be done, but demonizing one specific ingredient accomplishes nothing and raises unnecessary fears that get in the way of real solutions.",
+"Carta ao jornal The Washington Times, 25 jun. 2013 (adaptado). Trecho usado no ENEM 2019."
+],
+[
+"p",
+"*Demonizing one specific ingredient accomplishes nothing*: demonizar um só ingrediente **não resolve nada**. Dá para inferir que ele **defende o açúcar**? Não. Uma alternativa dizia \"defende o consumo liberado de açúcar\": é o ladrão das pegadas. O texto diz *we need to continue to study*: pede **mais pesquisa**. Essa era a resposta."
+],
+[
+"chave",
+"O tom mora nas palavrinhas. E a última frase costuma pesar mais que a primeira."
+],
+[
+"pausa",
+"\"Even my grandmother uses the app.\" O que essa frase dá a entender sobre a avó e sobre o aplicativo?",
+"*Even*: **até** a minha avó usa. Infere-se que **não se esperava** isso dela, e que o aplicativo é **fácil** ou muito popular. Há também um preconceito escondido sobre pessoas idosas. A palavra *even* carregou tudo."
+]
+]
+},
+{
+"n": "Na conversa e no quadrinho",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Dois balões de fala, um cheio e outro com uma única palavra\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"50\" y=\"50\" width=\"280\" height=\"130\" fill=\"#E9DFC4\" rx=\"24\"></rect><path d=\"M120 176 L104 226 L170 178 Z\" fill=\"#E9DFC4\" ></path><line x1=\"84\" y1=\"84\" x2=\"290\" y2=\"84\" stroke=\"#1B1917\" stroke-width=\"7\"></line><line x1=\"84\" y1=\"114\" x2=\"300\" y2=\"114\" stroke=\"#1B1917\" stroke-width=\"7\"></line><line x1=\"84\" y1=\"144\" x2=\"220\" y2=\"144\" stroke=\"#1B1917\" stroke-width=\"7\"></line><rect x=\"400\" y=\"100\" width=\"210\" height=\"90\" fill=\"#E3B95B\" rx=\"24\"></rect><path d=\"M540 186 L570 232 L500 188 Z\" fill=\"#E3B95B\" ></path><text x=\"505\" y=\"158\" fill=\"#1B1917\" font-size=\"42\" text-anchor=\"middle\" font-family=\"sans-serif\">Oh?</text></svg>",
+"Uma teoria e um \"Oh?\"",
+"Quem venceu a discussão?"
+],
+[
+"p",
+"Numa tirinha de **Calvin e Haroldo**, cobrada em 2013, o menino Calvin anuncia ao pai que chegou a uma conclusão: nada do que faz de errado é **culpa** dele. É uma vítima da sociedade, que o empurra para o mal. O pai abaixa os óculos e responde que então ele precisa formar mais o caráter: vá **limpar a neve** da calçada. No último quadro, com a pá no ombro, Calvin resmunga que essas discussões nunca vão para onde deveriam ir."
+],
+[
+"p",
+"O que ele queria e não disse? **Escapar da responsabilidade**. O que conseguiu? Trabalho. A graça está na distância entre os dois. A resposta certa falava em discussões que **não correspondem às expectativas** dele. Em quadrinho, olhe o **último quadro**: é lá que a expectativa cai."
+],
+[
+"h",
+"Duas mulheres e um pente"
+],
+[
+"p",
+"No romance *Americanah*, da nigeriana **Chimamanda Adichie**, Ifemelu vai trançar o cabelo. A cabeleireira, Aisha, pergunta por que ela não usa relaxante, *relaxer*:"
+],
+[
+"fala",
+"C. Adichie",
+"I like my hair the way God made it.",
+"Americanah: a novel. New York: Anchor Books, 2013. Trecho usado no ENEM 2020."
+],
+[
+"p",
+"*Gosto do meu cabelo como Deus o fez.* Parece só gosto. Junte o mundo: durante séculos, mulheres negras ouviram que cabelo crespo é \"difícil\", \"sujo\", que precisa ser alisado. A própria cena traz *hard to comb*, difícil de pentear. Manter o cabelo natural, ali, é dizer **não** a essa pressão. A prova chamou de atitude de **resistência**. A frase não tem essa palavra. A **cena** tem."
+],
+[
+"p",
+"Uma nota de linguagem: Aisha fala um inglês sem alguns verbos, \"Why you don't have relaxer?\". A autora marca assim que o inglês não é a primeira língua dela. Não é erro da autora: é personagem, como na [[c:Variação linguística|variação]] do português."
+],
+[
+"escolha",
+"Dá para inferir?",
+[
+[
+"The shop was closed again",
+"a frase",
+"Já tinha fechado antes",
+"Again: outra vez."
+],
+[
+"He finally answered",
+"a frase",
+"Demorou a responder",
+"Finally: enfim."
+],
+[
+"Only two students failed",
+"a frase",
+"A maioria passou",
+"Only: apenas."
+],
+[
+"She smiled",
+"a frase",
+"Que está feliz? Talvez",
+"Pode ser educação. Falta pista."
+],
+[
+"I used to live in Recife",
+"a frase",
+"Não mora mais lá",
+"Used to: costumava, e acabou."
+]
+]
+],
+[
+"chave",
+"No quadrinho, olhe o fim. No diálogo, pergunte o que cada um quer."
+],
+[
+"pausa",
+"\"Nice haircut\", diz alguém, rindo, a um amigo com o cabelo torto. O que a frase diz e o que ela quer dizer? Que pista decide?",
+"Diz \"belo corte\". Quer dizer o **contrário**: ironia. A pista não está nas palavras, e sim no **riso** e no cabelo torto. Em inglês ou em português, a ironia se lê na **cena**."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Pare e escreva no caderno"
+],
+[
+"lista",
+[
+"Qual é a diferença entre inferir e inventar?",
+"O que se infere de \"He still loves her\"?",
+"E de \"I used to play the guitar\"?",
+"Explique a pista: \"Unfortunately, the museum was open only until noon.\"",
+"Escreva em português uma frase que diga uma coisa e dê a entender outra. Marque a pista."
+]
+],
+[
+"pausa",
+"Compare com o caminho da aula.",
+"1) Inferir é apoiado numa pista do texto; inventar pode até ser verdade, mas o texto não garante. 2) *Still*, ainda: o amor vem de antes e continua; talvez a relação tenha acabado, mas isso já é suposição. 3) Tocava violão e não toca mais. 4) *Unfortunately*: quem fala queria visitar o museu e não pôde, ou quase não pôde; *only* reforça. 5) Confira: alguém de fora acharia a sua pista?"
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Volte aos três versos de Frost. O enunciado já dá a chave: a vida como **viagem**. Com que **tom** ele olha para a escolha? Procure a palavra que mostra se foi bom ou ruim, e desconfie de alternativas que falam de estrada **ao pé da letra**."
+],
+[
+"p",
+"ENEM 2014. Estes são os versos finais do famoso poema The Road Not Taken, do poeta americano Robert Frost. Levando-se em consideração que a vida é comumente metaforizada como uma viagem, esses versos indicam que o autor"
+],
+[
+"questao",
+[
+[
+"A",
+"Festeja o fato de ter sido ousado na escolha que fez em sua vida."
+],
+[
+"B",
+"Lamenta por ter sido um viajante que encontrou muitas bifurcações."
+],
+[
+"C",
+"Viaja muito pouco e que essa escolha fez toda a diferença em sua vida."
+],
+[
+"D",
+"Reconhece que as dificuldades em sua vida foram todas superadas."
+],
+[
+"E",
+"Percorre várias estradas durante as diferentes fases de sua vida."
+]
+],
+"A",
+[
+"Letra A. *I took the one less traveled by*: escolheu o que poucos escolhem, foi **ousado**. *That has made all the difference*: isso marcou a vida dele, e o tom é de quem se orgulha.",
+"A letra C lê *less traveled* como \"viaja pouco\": quem é menos percorrida é a **estrada**, e não o viajante. A letra E troca duas estradas por várias. A letra D fala em dificuldades superadas, que os versos não mencionam: possível, e sem pista. A letra B inventa um lamento. Nos três versos, não há lamento nenhum."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Compreensão de textos (língua estrangeira)|Compreensão de textos]] e [[c:Elementos coesivos (língua estrangeira)|Elementos coesivos]]."
+],
+[
+"p",
+"**Próxima:** as listas e as questões. Esta é a última aula de língua estrangeira."
+],
+[
+"p",
+"**Volta em:** [[c:Interpretação de texto (narrativo, dissertativo, argumentativo)|Interpretação de texto]] e [[c:Gêneros literários: lírico|Lírico]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"As falas em papel claro foram copiadas das provas oficiais do ENEM de 2014, 2019 e 2020, com a edição que cada prova indica. A tirinha de Bill Watterson está na prova de 2013 e foi recontada com nossas palavras. As traduções e o resto da explicação são nossos, e as frases soltas são exemplos inventados."
+]
+]
+}
+]
+},
+"Filosofia medieval (Santo Agostinho e Tomás de Aquino)": {
+"t": "Crer para entender, entender para crer",
+"min": 45,
+"partes": [
+{
+"n": "As peras roubadas",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma pereira à noite com peras no chão\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"590\" cy=\"56\" r=\"26\" fill=\"#E9DFC4\" ></circle><rect x=\"300\" y=\"130\" width=\"30\" height=\"130\" fill=\"#8C6A4A\" ></rect><circle cx=\"315\" cy=\"96\" r=\"84\" fill=\"#8FBF8A\" ></circle><path d=\"M270 70 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M320 50 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M360 86 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M300 110 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M180 218 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M230 226 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M420 216 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M470 226 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><path d=\"M520 214 q-14 10 -14 24 q0 16 14 16 q14 0 14 -16 q0 -14 -14 -24 Z\" fill=\"#E3B95B\" ></path><rect x=\"0\" y=\"260\" width=\"680\" height=\"40\" fill=\"#4A2616\" ></rect></svg>",
+"Nem estavam com fome",
+"Então, por que roubaram?"
+],
+[
+"p",
+"**África do Norte, por volta do ano 370.** Um grupo de rapazes sacode uma pereira de madrugada e leva as frutas. Não tinham fome. Jogaram as peras aos porcos. Trinta anos depois, um deles, já bispo, escreve sobre isso e não consegue parar de perguntar: **por que eu quis o mal só pelo prazer de fazer o mal?**"
+],
+[
+"p",
+"É **Agostinho de Hipona** (354 a 430), e o livro são as **Confissões**. Repare no que é novo. Os gregos perguntavam pelo universo e pela cidade. Agostinho pergunta por **si**: a memória, a vontade, a culpa. Virou o olho para dentro, e a Europa ficou com esse hábito."
+],
+[
+"p",
+"O mundo dele estava acabando. Em **410**, Roma é saqueada. A Igreja cresce no lugar do império. E os cristãos têm um problema: a fé deles vem de um **livro sagrado**; a filosofia, dos **gregos pagãos**. Dá para juntar? Toda a [[c:Baixa Idade Média|Idade Média]] vai responder a essa pergunta."
+],
+[
+"cartoes",
+[
+[
+"Patrística",
+"Séculos II a VIII, os \"pais\" da Igreja. **Agostinho**, que lê **Platão**.",
+"#14295F"
+],
+[
+"Escolástica",
+"Séculos IX a XIV, nas escolas e universidades. **Tomás de Aquino**, que lê **Aristóteles**.",
+"#5E1A20"
+]
+]
+],
+[
+"p",
+"Agostinho leu os platônicos antes de se converter. Lembra dos dois mundos? O que muda e o que não muda. Ele põe as Ideias eternas **na mente de Deus**. A verdade não entra pelos olhos: uma **luz interior** a mostra à alma. Chama-se teoria da **iluminação**."
+],
+[
+"chave",
+"A pergunta medieval: como a fé e a razão podem morar na mesma casa?"
+],
+[
+"pausa",
+"Por que o roubo das peras o incomodava mais que um roubo por fome?",
+"Porque a fome **explica**: há um bem que se busca, comer. Ali não havia bem nenhum, só o gosto de transgredir junto com os outros. Isso mostrava que a **vontade** pode escolher o pior sabendo que é pior. É o assunto da próxima parte."
+]
+]
+},
+{
+"n": "Se Deus é bom, de onde vem o mal?",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma encruzilhada com uma pessoa parada entre luz e sombra\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"0\" width=\"340\" height=\"300\" fill=\"#5A4312\" ></rect><rect x=\"340\" y=\"0\" width=\"340\" height=\"300\" fill=\"#1B1917\" ></rect><circle cx=\"110\" cy=\"80\" r=\"40\" fill=\"#E3B95B\" ></circle><circle cx=\"340\" cy=\"130\" r=\"26\" fill=\"#E9DFC4\" ></circle><path d=\"M302 260 Q304 164 340 164 Q376 164 378 260 Z\" fill=\"#E9DFC4\" ></path><line x1=\"284\" y1=\"210\" x2=\"204\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"9\"></line><path d=\"M190 210 L212 197 L212 223 Z\" fill=\"#E9DFC4\" ></path><line x1=\"396\" y1=\"210\" x2=\"476\" y2=\"210\" stroke=\"#8C857A\" stroke-width=\"9\"></line><path d=\"M490 210 L468 223 L468 197 Z\" fill=\"#8C857A\" ></path></svg>",
+"O dom que pode ser mal usado",
+"Sem ele, não haveria culpa. Nem mérito."
+],
+[
+"p",
+"O nó mais difícil para quem crê: se Deus é bom e pode tudo, **por que existe o mal?** Na juventude, Agostinho seguiu os **maniqueus**, que resolviam com duas forças, uma do bem e outra do mal, em guerra. Depois achou a resposta fraca: ela livrava a pessoa de qualquer culpa."
+],
+[
+"p",
+"A dele: o mal **não é uma coisa**. É uma **falta**, como a sombra é falta de luz, e a doença, falta de saúde. Tudo o que Deus fez é bom. O mal moral nasce quando a **vontade** larga um bem maior por um menor. E de onde vem essa vontade?"
+],
+[
+"fala",
+"Agostinho",
+"[…] não é porque o homem pode usar a vontade livre para pecar que se deve supor que Deus a concedeu para isso. Há, portanto, uma razão pela qual Deus deu ao homem esta característica, pois sem ela não poderia viver e agir corretamente.",
+"O livre-arbítrio. Em: D. Marcondes, Textos básicos de ética. Rio de Janeiro: Jorge Zahar, 2008. Trecho usado no ENEM 2019."
+],
+[
+"legenda"
+],
+[
+"p",
+"O argumento é este: Deus deu o **livre-arbítrio** para que se possa agir **bem**. Sem escolha, não haveria nem mérito nem culpa: um robô que ajuda não é bondoso. Só que quem pode escolher o bem pode escolher o mal. A **responsabilidade** é de quem escolhe, e por isso a punição é justa."
+],
+[
+"p",
+"O ENEM de 2019 perguntou no que se baseia essa punição e deu como resposta a insuficiência da **autonomia moral**. A frase é estranha, e muita gente boa tropeçou. Leia assim: a pessoa tinha a vontade livre e **falhou** ao governá-la. Quando a alternativa certa parecer torta, elimine as quatro que **não estão** no texto: ele nada diz de celibato, desapego, sacrifício ou Velho Testamento."
+],
+[
+"h",
+"Só querer basta?"
+],
+[
+"p",
+"Para Agostinho, não. A vontade está ferida desde o **pecado original**, e sozinha não se levanta: precisa da **graça**, a ajuda de Deus. Um monge chamado **Pelágio** discordou: cada um pode ser bom pelo próprio esforço. Perdeu a briga. Mil anos depois, [[c:Cultura e Sociedade na Idade Moderna|Lutero]], que era monge agostiniano, puxa esse fio e racha a Igreja."
+],
+[
+"chave",
+"O mal é falta. A escolha é nossa, e a responsabilidade também."
+],
+[
+"pausa",
+"Tire Deus da conversa. O argumento do livre-arbítrio ainda serve para discutir a responsabilidade de quem comete um crime?",
+"Serve. Só se **culpa** quem podia ter agido de outro jeito: por isso a lei trata de forma diferente quem não tem condições de entender o que faz. A discussão continua: quanto da escolha é livre, e quanto vem da miséria, da doença, da criação? É [[c:Ética e moral|ética]] viva."
+]
+]
+},
+{
+"n": "O que é o tempo?",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma ampulheta com a areia passando\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M250 40 H430 L356 150 L430 260 H250 L324 150 Z\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"8\"></path><path d=\"M282 74 H398 L350 146 H330 Z\" fill=\"#E3B95B\" ></path><path d=\"M270 248 Q340 190 410 248 Z\" fill=\"#E3B95B\" ></path><line x1=\"340\" y1=\"150\" x2=\"340\" y2=\"214\" stroke=\"#E3B95B\" stroke-width=\"5\"></line><rect x=\"236\" y=\"28\" width=\"208\" height=\"14\" fill=\"#8C6A4A\" ></rect><rect x=\"236\" y=\"258\" width=\"208\" height=\"14\" fill=\"#8C6A4A\" ></rect><text x=\"130\" y=\"160\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">já foi</text><text x=\"556\" y=\"160\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">ainda não</text></svg>",
+"O agora não para quieto",
+"O passado não é mais. O futuro ainda não é."
+],
+[
+"p",
+"Alguém provocava: se Deus criou o mundo, o que fazia **antes**? Estava de folga? Agostinho conta a zombaria nas Confissões:"
+],
+[
+"fala",
+"Provocação citada por Agostinho",
+"Que fazia Deus antes de criar o céu e a terra?",
+"Confissões. São Paulo: Abril Cultural, 1984. Trecho usado no ENEM 2018."
+],
+[
+"p",
+"A resposta é das mais finas da história da filosofia: **não havia antes**. O tempo foi criado **junto** com o mundo. Perguntar o que havia antes do tempo é como perguntar o que fica ao norte do Polo Norte. Deus não está num tempo muito comprido: está **fora** dele, na **eternidade**. É curioso: a cosmologia de hoje diz algo parecido sobre o começo do universo, por outros motivos."
+],
+[
+"p",
+"Só que a pergunta puxou outra. O que **é** o tempo? Ele confessa que, se ninguém pergunta, sabe; se tem de explicar, já não sabe. Siga: o passado **não existe mais**. O futuro **não existe ainda**. E o presente, quando você diz \"agora\", já passou. Onde está o tempo, então?"
+],
+[
+"p",
+"**Na alma.** O passado existe como **memória**; o futuro, como **espera**; o presente, como **atenção**. Cante uma música que você sabe: enquanto uma nota soa, as que passaram estão na memória, e as que vêm, na expectativa. A música só existe inteira **dentro** de você."
+],
+[
+"p",
+"O ENEM de 2018 usou o trecho para perguntar de que trata essa reflexão: dos limites, da **abrangência da compreensão humana**. A mente que não consegue agarrar nem o próprio \"agora\" tenta pensar o eterno."
+],
+[
+"h",
+"Duas cidades"
+],
+[
+"p",
+"Quando Roma caiu, os pagãos culparam os cristãos. Agostinho responde com **A Cidade de Deus**: há duas cidades misturadas na história, feitas de dois amores. A **terrena**, do amor a si; a **de Deus**, do amor ao próximo e a Deus. Impérios caem. A outra não depende deles. A Igreja usará isso por séculos para dizer que está **acima** dos reis, coisa que ele não escreveu bem assim."
+],
+[
+"chave",
+"O tempo se mede na alma: memória, atenção, espera."
+],
+[
+"pausa",
+"Uma aula chata de 50 minutos e um filme bom de duas horas. Qual dura mais? O que Agostinho diria?",
+"No **relógio**, o filme. Na **alma**, a aula: a atenção fica presa em cada minuto, e a espera cresce. O relógio mede o movimento dos ponteiros. O tempo **vivido** é outra coisa, e foi ele que abriu essa conversa."
+]
+]
+},
+{
+"n": "O boi mudo",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um frade grande numa mesa com dois livros abertos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"60\" y=\"210\" width=\"560\" height=\"20\" fill=\"#8C6A4A\" ></rect><rect x=\"90\" y=\"230\" width=\"20\" height=\"60\" fill=\"#8C6A4A\" ></rect><rect x=\"570\" y=\"230\" width=\"20\" height=\"60\" fill=\"#8C6A4A\" ></rect><circle cx=\"340\" cy=\"90\" r=\"38\" fill=\"#E9DFC4\" ></circle><path d=\"M302 84 Q306 48 340 48 Q374 48 378 84 Q340 66 302 84 Z\" fill=\"#4A2616\" ></path><path d=\"M248 210 Q252 134 340 130 Q428 134 432 210 Z\" fill=\"#E9DFC4\" ></path><path d=\"M96 206 L96 178 Q128 164 156 180 Q184 164 216 178 V206 Q184 194 156 208 Q128 194 96 206 Z\" fill=\"#8FA9E0\" ></path><path d=\"M464 206 L464 178 Q496 164 524 180 Q552 164 584 178 V206 Q552 194 524 208 Q496 194 464 206 Z\" fill=\"#E0837E\" ></path><text x=\"156\" y=\"156\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">fé</text><text x=\"524\" y=\"156\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">razão</text></svg>",
+"Dois livros, um autor só",
+"A verdade não pode brigar com a verdade."
+],
+[
+"p",
+"Oitocentos anos depois. **Tomás de Aquino** (1225 a 1274) é grande, calado, e os colegas o apelidam de **boi mudo**. Conta-se que o professor avisou: o mugido desse boi vai se ouvir no mundo inteiro. A família queria um abade rico; ele escolheu ser frade mendicante, e os irmãos chegaram a prendê-lo em casa por um ano."
+],
+[
+"p",
+"O mundo dele é o das cidades e universidades. E chega uma bomba: os livros de **Aristóteles**, guardados e comentados por muçulmanos como **Averróis**, de Córdoba, e traduzidos do árabe. Um sistema completo, brilhante e **sem o Deus cristão**. O mundo de Aristóteles nem teve começo. Paris chegou a **proibir** as aulas."
+],
+[
+"p",
+"Tomás faz o contrário de proibir. Se a razão vem de Deus, e a fé também, **as duas não podem se contradizer** de verdade. Se parecem brigar, alguém entendeu mal. Cada uma tem o seu terreno: há verdades que a razão alcança sozinha, outras que só a **revelação** dá, e algumas em que as duas se encontram."
+],
+[
+"cartoes",
+[
+[
+"Agostinho",
+"Bebe de **Platão**. A verdade está **dentro**. A fé vem primeiro e ilumina a razão.",
+"#14295F"
+],
+[
+"Tomás",
+"Bebe de **Aristóteles**. O conhecimento **começa nos sentidos**. A razão tem estrada própria até certo ponto.",
+"#5E1A20"
+]
+]
+],
+[
+"h",
+"O método"
+],
+[
+"p",
+"A **Suma Teológica** é uma máquina de discutir. Cada artigo tem o mesmo desenho: uma **pergunta**; os argumentos **contra** o que ele pensa, na versão mais forte; \"**em sentido contrário**…\"; a **resposta** dele; e a réplica a cada objeção. Antes de discordar, ele escreve o argumento do outro melhor que o outro. Tente isso numa discussão de internet."
+],
+[
+"chave",
+"Para Tomás, fé e razão não brigam: têm a mesma fonte e terrenos diferentes."
+],
+[
+"pausa",
+"Use o método da Suma: \"O celular deve ser proibido na escola?\". Dê uma objeção forte, a sua resposta e a réplica.",
+"Exemplo. **Objeção**: ele serve para pesquisar e dá acesso a quem não tem computador. **Resposta**: na aula, distrai mais do que ajuda. **Réplica**: por isso, permitir quando o professor pedir, e guardar no resto. Você acaba de montar um parágrafo de redação com contra-argumento."
+]
+]
+},
+{
+"n": "Cinco caminhos e um piloto",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um navio no mar guiado por um piloto\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M170 190 H510 L470 250 H210 Z\" fill=\"#8C6A4A\" ></path><rect x=\"332\" y=\"50\" width=\"12\" height=\"140\" fill=\"#E9DFC4\" ></rect><path d=\"M344 60 Q450 110 344 170 Z\" fill=\"#E9DFC4\" ></path><circle cx=\"228\" cy=\"150\" r=\"14\" fill=\"#E3B95B\" ></circle><path d=\"M208 190 Q210 166 228 166 Q246 166 248 190 Z\" fill=\"#E3B95B\" ></path><path d=\"M0 250 Q60 234 120 250 T240 250 T360 250 T480 250 T600 250 T720 250 V300 H0 Z\" fill=\"#5F7FC0\" ></path><path d=\"M40 80 Q90 60 130 80 M60 110 Q110 90 150 110\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"5\"></path><rect x=\"610\" y=\"150\" width=\"16\" height=\"90\" fill=\"#E9DFC4\" ></rect><path d=\"M600 150 L618 124 L636 150 Z\" fill=\"#E0837E\" ></path></svg>",
+"O vento empurra para todo lado",
+"Alguém precisa saber onde fica o porto."
+],
+[
+"p",
+"Dá para **provar** que Deus existe? Tomás propõe **cinco vias**, e todas partem do que se vê. Três delas:"
+],
+[
+"lista",
+[
+"**O movimento**: tudo o que se move é movido por outro. A fila não pode ser infinita. Há um **primeiro motor**, que move sem ser movido. É Aristóteles puro.",
+"**A causa**: nada causa a si mesmo. Há uma causa primeira.",
+"**A ordem**: coisas sem inteligência, como as plantas, agem para um fim. Alguém as orienta, como a flecha é orientada por quem atira."
+]
+],
+[
+"p",
+"Há outro caminho, só com palavras, sem olhar o mundo. Ele aparece num trecho da Suma que a prova usou:"
+],
+[
+"fala",
+"Tomás de Aquino",
+"[…] essa palavra designa uma coisa de tal ordem que não podemos conceber nada que lhe seja maior. Ora, o que existe na realidade e no pensamento é maior do que o que existe apenas no pensamento.",
+"Suma teológica. Rio de Janeiro: Loyola, 2002. Trecho usado no ENEM 2018."
+],
+[
+"p",
+"É o argumento de **Anselmo**, do século XI. Deus é o maior que se pode pensar; o que existe **de verdade** é maior que o só pensado; logo, existe. Um detalhe que a prova não conta: na Suma, esse trecho é uma **objeção**, um argumento alheio que Tomás expõe e depois **recusa**. Para ele, a existência de Deus não é evidente para nós: precisa ser demonstrada a partir do mundo. Para responder à questão, porém, fique com o que ela pede."
+],
+[
+"p",
+"Você não precisa ser religioso para estudar isso, nem deixar de ser. O que a prova cobra é o **modo de pensar**: usar a razão para sustentar o que já se crê. Quinhentos anos depois, [[c:Filosofia moderna (Descartes, Kant, Rousseau)|Kant]] dirá que essas provas não funcionam, e que a fé tem outro lugar."
+],
+[
+"h",
+"Quem dirige o navio?"
+],
+[
+"p",
+"Tomás também pensou a política. Num texto para o rei de Chipre:"
+],
+[
+"fala",
+"Tomás de Aquino",
+"[…] um navio, que se move para diversos lados pelo impulso dos ventos contrários, não chegaria ao fim de destino, se por indústria do piloto não fosse dirigido ao porto; […]",
+"Do reino ou do governo dos homens. Em: Escritos políticos. Petrópolis: Vozes, 1995 (adaptado). Trecho usado no ENEM 2015."
+],
+[
+"p",
+"Cada pessoa puxa para um lado, e alguém precisa guiar para o **bem comum**. Ele defende a **monarquia** por isso, a resposta de 2015. E põe um limite: o rei que governa para si é **tirano**, e lei injusta não obriga a consciência. Acima da lei dos homens há uma **lei natural**, que a razão enxerga. Séculos depois, essa frase vai alimentar quem luta contra leis injustas, até em [[c:Cidadania e direitos humanos|direitos humanos]]."
+],
+[
+"escolha",
+"Quem pensou assim?",
+[
+[
+"O mal é ausência de bem",
+"sobre o mal",
+"Agostinho",
+"E a vontade é que escolhe a falta."
+],
+[
+"Conhecer começa nos sentidos",
+"sobre conhecer",
+"Tomás",
+"Herança de Aristóteles."
+],
+[
+"O tempo está na alma",
+"sobre o tempo",
+"Agostinho",
+"Memória, atenção e espera."
+],
+[
+"Tudo o que se move é movido por outro",
+"sobre Deus",
+"Tomás",
+"A primeira via."
+],
+[
+"Uma luz interior mostra a verdade",
+"sobre conhecer",
+"Agostinho",
+"A iluminação, herança de Platão."
+]
+]
+],
+[
+"chave",
+"Do mundo para Deus, passo a passo: é o caminho de Tomás."
+],
+[
+"pausa",
+"O navio de Platão e o navio de Tomás. Em que se parecem? Em que não?",
+"Nos dois, governar é **saber** o rumo, e nem todos sabem. Em Platão, o piloto conhece as **Ideias** e critica a democracia. Em Tomás, o rei guia para o bem comum, mas está **abaixo** da lei natural e de Deus. O piloto agora também tem a quem responder."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Pare e escreva no caderno"
+],
+[
+"lista",
+[
+"O que a patrística e a escolástica têm em comum? E de diferente?",
+"Explique, com as peras, por que o livre-arbítrio importa para Agostinho.",
+"Onde estão o passado e o futuro, segundo ele?",
+"Por que Tomás não tinha medo de ler Aristóteles?",
+"Descreva as cinco partes de um artigo da Suma e compare com a sua redação."
+]
+],
+[
+"pausa",
+"Compare com o caminho da aula.",
+"1) As duas tentam unir fé cristã e filosofia grega; a primeira, com Platão e os padres da Igreja; a segunda, com Aristóteles e a universidade. 2) Ninguém o obrigou: escolheu, e por isso é responsável. 3) Na alma: como memória e como espera. 4) Porque razão e fé vêm da mesma fonte e não podem se contradizer. 5) Pergunta, objeções, sentido contrário, resposta, réplicas; na redação: tema, contra-argumento, repertório, tese e refutação."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"A questão traz o trecho inteiro sobre a palavra \"Deus\", de que você leu um pedaço. Não discuta se o argumento convence. Pergunte: **que tipo de trabalho** o texto faz? Conta uma revelação ou encadeia premissas?"
+],
+[
+"p",
+"ENEM 2018. O texto apresenta uma elaboração teórica de Tomás de Aquino caracterizada por"
+],
+[
+"questao",
+[
+[
+"A",
+"Reiterar a ortodoxia religiosa contra os heréticos."
+],
+[
+"B",
+"Sustentar racionalmente doutrina alicerçada na fé."
+],
+[
+"C",
+"Explicar as virtudes teologais pela demonstração."
+],
+[
+"D",
+"Flexibilizar a interpretação oficial dos textos sagrados."
+],
+[
+"E",
+"Justificar pragmaticamente crença livre de dogmas."
+]
+],
+"B",
+[
+"Letra B. \"Desde que\", \"com efeito\", \"ora\", \"donde se segue\", \"por conseguinte\": são degraus de **raciocínio**. E eles levam a algo em que já se cria. **Sustentar com a razão uma doutrina de fé**: é a escolástica em uma linha.",
+"A letra A fala em combater hereges, que não aparecem no trecho. A letra C usa palavras certas, \"demonstração\", com o assunto errado: não são as virtudes que ele trata. A letra E diz \"sem dogmas\", quando o texto parte de um. Os **conectivos** entregaram a resposta."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Platão e Aristóteles|Platão e Aristóteles]]."
+],
+[
+"p",
+"**Próxima:** [[c:Filosofia moderna (Descartes, Kant, Rousseau)|Filosofia moderna]]: Descartes também começa por dentro, como Agostinho, só que duvidando."
+],
+[
+"p",
+"**Volta em:** [[c:Baixa Idade Média|Baixa Idade Média]], [[c:Ética e moral|Ética e moral]] e [[c:História Antiga e Medieval|História Antiga e Medieval]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"As falas em papel claro foram copiadas das provas oficiais do ENEM de 2015, 2018 e 2019, com a edição que cada prova indica. O roubo das peras e a pergunta sobre o tempo estão nas *Confissões*, livros II e XI, recontados com nossas palavras. A história do boi mudo é da tradição. O resto é explicação nossa."
+]
+]
+}
+]
+},
+"Pontuação e ortografia": {
+"t": "A vírgula não é para respirar",
+"min": 44,
+"partes": [
+{
+"n": "Três pontinhos que pesam",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três pontos grandes numa folha escura\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"220\" cy=\"150\" r=\"30\" fill=\"#E9DFC4\" ></circle><circle cx=\"340\" cy=\"150\" r=\"30\" fill=\"#E9DFC4\" ></circle><circle cx=\"460\" cy=\"150\" r=\"30\" fill=\"#E9DFC4\" ></circle><line x1=\"90\" y1=\"240\" x2=\"590\" y2=\"240\" stroke=\"#5A554E\" stroke-width=\"4\"></line></svg>",
+"O que não foi dito",
+"Às vezes a pontuação conta a história."
+],
+[
+"p",
+"Leia um conto inteiro. São poucas linhas, só falas. Você entra no meio da conversa:"
+],
+[
+"fala",
+"M. Coelho",
+"– 5 tiros? – É. – Brincando de pegador? – É. O PM pensou que… – Hoje? – Cedinho.",
+"Em: M. Freire (org.), Os cem menores contos brasileiros do século. São Paulo: Ateliê Editorial, 2004. Trecho usado no ENEM 2016."
+],
+[
+"legenda"
+],
+[
+"p",
+"Pare e reconstrua. Alguém levou cinco tiros. Estava \"**brincando de pegador**\": é uma **criança**. O PM pensou que… Pensou que o quê? O conto não diz. Os três pontinhos param a frase na beira do que ninguém consegue dizer em voz alta. E você completa sozinho. É aí que dói."
+],
+[
+"p",
+"O ENEM perguntou o que as **reticências** indicavam. Resposta: uma **informação implícita**. Tire os três pontos e ponha a explicação inteira. O conto morre. A pontuação não enfeita o texto: ela **diz**."
+],
+[
+"p",
+"Há uma ideia de escola que atrapalha muito: \"vírgula é para respirar\". Se fosse, um asmático e um nadador escreveriam diferente. A pontuação mostra **como a frase é montada**. Quem entende a montagem quase não erra vírgula."
+],
+[
+"cartoes",
+[
+[
+"Ponto .",
+"Acabou a ideia.",
+"#14295F"
+],
+[
+"Ponto e vírgula ;",
+"Quase acabou. Separa partes grandes, ou itens de uma lista.",
+"#1F4A3A"
+],
+[
+"Dois-pontos :",
+"Atenção, vem a explicação, a lista ou a fala.",
+"#5A4312"
+],
+[
+"Reticências …",
+"Deixei por dizer.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Pontuação não marca fôlego. Marca a montagem da frase."
+],
+[
+"pausa",
+"Compare: \"Ela voltou.\" e \"Ela voltou…\" e \"Ela voltou?\" e \"Ela voltou!\". Que história cada uma conta?",
+"A primeira **informa**. A segunda deixa algo no ar: volta triste? de novo? A terceira **duvida** ou quer saber. A quarta **comemora**, ou se assusta. As palavras são idênticas. Quem mudou foi o sinal."
+]
+]
+},
+{
+"n": "Onde a vírgula é proibida",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma frase com uma vírgula riscada entre duas partes\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"40\" y=\"110\" width=\"220\" height=\"80\" fill=\"#8FA9E0\" rx=\"10\"></rect><rect x=\"420\" y=\"110\" width=\"220\" height=\"80\" fill=\"#8FBF8A\" rx=\"10\"></rect><text x=\"150\" y=\"160\" fill=\"#1B1917\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">O menino</text><text x=\"530\" y=\"160\" fill=\"#1B1917\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">caiu.</text><text x=\"340\" y=\"164\" fill=\"#E9DFC4\" font-size=\"130\" text-anchor=\"middle\" font-family=\"sans-serif\">,</text><circle cx=\"340\" cy=\"150\" r=\"58\" fill=\"none\" stroke=\"#E0837E\" stroke-width=\"8\"></circle><line x1=\"299\" y1=\"109\" x2=\"381\" y2=\"191\" stroke=\"#E0837E\" stroke-width=\"8\"></line></svg>",
+"Não separe quem está junto",
+"Sujeito e verbo andam de mãos dadas."
+],
+[
+"p",
+"Comece pelo proibido, que é uma regra só. A frase básica tem **quem** + **faz** + **o quê**. *Os alunos da noite* **fizeram** *a prova*. Entre essas peças **não entra vírgula**, por mais comprida que a frase seja."
+],
+[
+"p",
+"\"Os moradores da rua que alagou na semana passada**,** pediram uma solução.\" Errado. A vontade de respirar é grande, e o sujeito tem nove palavras. Mas *os moradores* e *pediram* são par. Vírgula ali é um muro entre os dois."
+],
+[
+"h",
+"Onde ela é obrigatória"
+],
+[
+"lista",
+[
+"**Lista**: \"Comprei arroz, feijão, café e pão.\"",
+"**Chamamento** (vocativo): \"**Ana,** venha cá.\" Sem ela, \"Vamos comer crianças\" vira crime.",
+"**Explicação no meio** (aposto): \"Belém**,** capital do Pará**,** é quente.\" São **duas**, como parênteses.",
+"**Peça fora do lugar**: \"**No fim da tarde,** os moradores voltaram.\" O tempo veio para a frente.",
+"**Antes de** *mas, porém, pois, portanto*: \"Tentei, mas não deu.\""
+]
+],
+[
+"p",
+"A terceira é a que mais se erra: abre e esquece de fechar. Teste: **tire** o que está entre as vírgulas. \"Belém é quente.\" A frase continua de pé? Então as duas estão no lugar."
+],
+[
+"h",
+"Uma vírgula que muda o mundo"
+],
+[
+"p",
+"\"Os alunos **que estudaram** passaram.\" Só os que estudaram. \"Os alunos**,** que estudaram**,** passaram.\" Todos estudaram, e todos passaram. Sem vírgula, **restringe**. Com vírgula, **explica**. Numa lei ou num contrato, essa diferença vale dinheiro."
+],
+[
+"chave",
+"Entre sujeito e verbo, nunca. Em volta do que se pode tirar, duas."
+],
+[
+"pausa",
+"Pontue de dois jeitos, com sentidos opostos: \"Não quero esperar\".",
+"\"Não quero esperar\": tenho pressa. \"**Não, quero esperar**\": vou ficar. Uma vírgula inverteu a decisão. É o motivo de lerem o contrato duas vezes."
+]
+]
+},
+{
+"n": "Quando o autor quebra a regra",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma cidade branca com linhas que correm sem parar\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"60\" width=\"680\" height=\"190\" fill=\"#E9DFC4\" ></rect><rect x=\"60\" y=\"130\" width=\"70\" height=\"120\" fill=\"#8C857A\" ></rect><rect x=\"150\" y=\"100\" width=\"60\" height=\"150\" fill=\"#8C857A\" ></rect><rect x=\"230\" y=\"150\" width=\"80\" height=\"100\" fill=\"#8C857A\" ></rect><rect x=\"330\" y=\"90\" width=\"60\" height=\"160\" fill=\"#8C857A\" ></rect><rect x=\"410\" y=\"140\" width=\"90\" height=\"110\" fill=\"#8C857A\" ></rect><rect x=\"520\" y=\"110\" width=\"70\" height=\"140\" fill=\"#8C857A\" ></rect><path d=\"M20 200 Q120 160 220 200 T420 200 T660 196\" fill=\"none\" stroke=\"#1B1917\" stroke-width=\"6\"></path></svg>",
+"Todos falam ao mesmo tempo",
+"Ninguém vê quem está falando."
+],
+[
+"p",
+"José **Saramago** ganhou o Nobel escrevendo assim. Num país atingido por uma epidemia de cegueira, dois desconhecidos se encontram:"
+],
+[
+"fala",
+"José Saramago",
+"O homem disse, Está a chover, e depois, Quem é você, Não sou daqui, Anda à procura de comida, Sim, há quatro dias que não comemos, […]",
+"Ensaio sobre a cegueira. São Paulo: Cia. das Letras, 1995. Trecho usado no ENEM 2017."
+],
+[
+"p",
+"Nada de travessão, nada de interrogação. Você se perde: quem disse isso? É **de propósito**. Quase todos estão cegos. Quem lê também fica sem **ver** quem fala, e precisa se guiar pela voz, como as personagens. A forma faz você viver a história. A resposta do ENEM: a violação das regras marca o **estilo** do autor e ajuda a representar o ambiente."
+],
+[
+"p",
+"Repare que há uma lógica: cada fala começa com **maiúscula**. Ele quebrou uma regra e pôs outra no lugar. Quebrar porque sabe é estilo. Quebrar porque não sabe é tropeço. Na sua redação, siga a regra: a banca não tem como adivinhar."
+],
+[
+"h",
+"Um colchete ao contrário"
+],
+[
+"p",
+"Uma revista de livraria escolheu como nome **]cultura[**, com os colchetes virados para fora. Quem a apresenta explica:"
+],
+[
+"fala",
+"P. J. Herz",
+"[…] são sinais abertos, receptivos, propícios à circulação de ideias.",
+"Revista ]cultura[, n. 1, jun. 2018 (adaptado). Trecho usado no ENEM 2023."
+],
+[
+"p",
+"Colchete fecha. Virado, **abre**. Um sinal que ninguém pronuncia virou opinião."
+],
+[
+"h",
+"Dois-pontos e travessão"
+],
+[
+"p",
+"Os **dois-pontos** anunciam: vem lista, fala ou **explicação**. \"Só faltava uma coisa: coragem.\" O **travessão** abre a fala de alguém ou destaca um comentário no meio da frase, com mais força que a vírgula. As **aspas** marcam palavras de outra pessoa, ou avisam que a palavra está sendo usada com desconfiança."
+],
+[
+"chave",
+"Diante de um sinal estranho, pergunte: que efeito isso faz em mim?"
+],
+[
+"pausa",
+"Um cartaz de loja diz: Produtos \"frescos\" todo dia. O que as aspas fizeram, sem querer?",
+"Puseram **em dúvida** a palavra: frescos, entre aspas, parece ironia. O dono queria **destacar**. Para destacar, use negrito ou letra maior. Aspas dizem \"não sou eu que estou afirmando\"."
+]
+]
+},
+{
+"n": "Com g ou com j?",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma abóbora com uma placa escrita com a letra g\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><circle cx=\"290\" cy=\"170\" r=\"80\" fill=\"#C98A4B\" ></circle><path d=\"M290 92 Q220 100 220 170 Q220 240 290 248 M290 92 Q360 100 360 170 Q360 240 290 248\" fill=\"none\" stroke=\"#8C6A4A\" stroke-width=\"6\"></path><rect x=\"280\" y=\"64\" width=\"20\" height=\"34\" fill=\"#8FBF8A\" ></rect><rect x=\"450\" y=\"100\" width=\"130\" height=\"90\" fill=\"#E9DFC4\" rx=\"8\"></rect><rect x=\"507\" y=\"190\" width=\"14\" height=\"60\" fill=\"#8C6A4A\" ></rect><text x=\"515\" y=\"166\" fill=\"#1B1917\" font-size=\"64\" text-anchor=\"middle\" font-family=\"sans-serif\">g</text></svg>",
+"Sítio Gerimum",
+"O dicionário diz j. O menino diz: aqui é com g."
+],
+[
+"p",
+"Um menino de **12 anos** escreveu um poema sobre o lugar onde mora:"
+],
+[
+"fala",
+"H. D. Oliveira",
+"Este é o meu lugar (…) Meu Gerimum é com g Você pode ter estranhado Gerimum em abundância Aqui era plantado E com a letra g Meu lugar foi registrado.",
+"Revista Língua Portuguesa, n. 88, fev. 2013 (fragmento). Trecho usado no ENEM 2017."
+],
+[
+"p",
+"Pelo dicionário, *jerimum*, a abóbora do Nordeste, é com **j**. Ele sabe: até avisa que você pode estranhar. E insiste no **g**, porque assim o sítio foi registrado. A resposta da prova era a **relação dele com o lugar**. Não era erro. Era **endereço**."
+],
+[
+"p",
+"Então a ortografia não importa? Importa. Ela é um **acordo**: todos escrevem igual para todos lerem sem tropeçar, mesmo falando diferente. *Tia* se pronuncia de um jeito em Recife e de outro no Rio, e se escreve igual. Sem acordo, cada região teria a sua escrita."
+],
+[
+"p",
+"E acordo se discute. Em 2008, o Brasil adotou o **Novo Acordo Ortográfico**, que aproxima os países de língua portuguesa. Sumiu o **trema** (linguiça), caiu o acento de *ideia* e *voo*, e mudou o **hífen**. Houve quem gritasse contra. Língua mexe com identidade, como mostra o menino do Gerimum."
+],
+[
+"h",
+"Os tropeços que custam nota"
+],
+[
+"lista",
+[
+"**mas** (porém) e **mais** (quantidade). Troque por *porém*: serviu? É *mas*.",
+"**há** (tempo que passou) e **a** (tempo que virá). \"Há dois dias\" e \"daqui a dois dias\".",
+"**por que** pergunta; **porque** responde; **por quê** no fim da frase; **o porquê** é o motivo.",
+"**mal** é o contrário de *bem*; **mau**, de *bom*.",
+"**onde** é lugar parado; **aonde**, para onde se vai.",
+"**a gente** (nós) e **agente** (quem age). \"A gente vai.\" Com *vai*, e não *vamos*.",
+"**viagem** é o passeio; **viajem** é do verbo: \"que eles viajem\"."
+]
+],
+[
+"chave",
+"Escreva junto com todos. E respeite quem escreve o próprio nome do seu jeito."
+],
+[
+"pausa",
+"Complete: \"___ você não veio?\" \"Não vim ___ choveu.\" \"E ninguém me avisou, ___?\" \"Não sei o ___.\"",
+"**Por que** você não veio? Não vim **porque** choveu. Ninguém me avisou, **por quê**? Não sei o **porquê**. Pergunta: separado. Resposta: junto. Fim da frase: chapéu. Com *o* na frente: vira nome."
+]
+]
+},
+{
+"n": "Crase e acento sem decoreba",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas letras a que se juntam numa só com acento\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"180\" y=\"180\" fill=\"#E9DFC4\" font-size=\"110\" text-anchor=\"middle\" font-family=\"sans-serif\">a</text><text x=\"286\" y=\"170\" fill=\"#E3B95B\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">+</text><text x=\"390\" y=\"180\" fill=\"#E9DFC4\" font-size=\"110\" text-anchor=\"middle\" font-family=\"sans-serif\">a</text><text x=\"470\" y=\"170\" fill=\"#E3B95B\" font-size=\"60\" text-anchor=\"middle\" font-family=\"sans-serif\">=</text><text x=\"570\" y=\"180\" fill=\"#E3B95B\" font-size=\"120\" text-anchor=\"middle\" font-family=\"sans-serif\">à</text></svg>",
+"Dois as numa letra só",
+"O acento conta que há um escondido."
+],
+[
+"p",
+"**Crase** não é acento: é **fusão**. O *a* de \"vou **a**\" encontra o *a* de \"**a** praia\". Dois iguais juntos viram um, com um tracinho para avisar: vou **à** praia."
+],
+[
+"p",
+"O teste mais seguro: troque a palavra feminina por uma **masculina**. Se aparecer **ao**, há crase. \"Vou **ao** mercado\", logo \"vou **à** feira\". \"Entreguei **a** João\", sem *ao*? \"Entreguei **a** Maria\" pode ficar sem."
+],
+[
+"cartoes",
+[
+[
+"Nunca",
+"Antes de verbo (*a partir*), de palavra masculina (*a pé*), de *ela, essa, você*.",
+"#5E1A20"
+],
+[
+"Sempre",
+"Em horas (*às oito*) e expressões femininas (*à noite, à vontade, às vezes*).",
+"#1F4A3A"
+]
+]
+],
+[
+"p",
+"Cuidado com o que o acento muda: \"Cheirar **a** rosa\" é pôr o nariz na flor. \"Cheirar **à** rosa\" é ter o cheiro dela."
+],
+[
+"h",
+"Que sílaba grita?"
+],
+[
+"p",
+"Toda palavra tem uma sílaba **mais forte**. O acento só aparece quando ela foge do que se espera. As regras cabem em quatro linhas:"
+],
+[
+"lista",
+[
+"**Antepenúltima** forte: acento sempre. *Médico, lâmpada, público*.",
+"**Última** forte: acento se terminar em a, e, o (com ou sem s), em, ens. *Sofá, café, vovó, também*.",
+"**Penúltima** forte: é o normal do português, quase sempre **sem** acento. Recebe quando termina em l, r, x, n, i, u, ão: *fácil, açúcar, táxi, órgão*. E em ditongo: *história, silêncio*.",
+"***i* e *u*** sozinhos na sílaba, depois de vogal: *saída, saúde, país*."
+]
+],
+[
+"p",
+"O acento muda a palavra: *sábia, sabia, sabiá*. Três sílabas fortes, três coisas. Você viu o peso de cada palavra em [[c:Semântica e ambiguidade|Semântica]]."
+],
+[
+"escolha",
+"Com ou sem crase?",
+[
+[
+"Fui a pé",
+"até a escola",
+"Sem",
+"Pé é masculino."
+],
+[
+"Refiro-me a carta",
+"que chegou ontem",
+"Com: à carta",
+"Refiro-me ao bilhete: apareceu o ao."
+],
+[
+"Começou a chover",
+"de repente",
+"Sem",
+"Antes de verbo, nunca."
+],
+[
+"A reunião é as nove",
+"da manhã",
+"Com: às nove",
+"Hora definida leva crase."
+],
+[
+"Dei o livro a ela",
+"no recreio",
+"Sem",
+"Antes de ela não há artigo."
+]
+]
+],
+[
+"chave",
+"Troque pelo masculino. Virou \"ao\"? Então é \"à\"."
+],
+[
+"pausa",
+"Pontue e acentue: \"as vezes o silencio diz mais que a fala mas ninguem percebe\"",
+"\"**À**s vezes**,** o sil**ê**ncio diz mais que a fala**,** mas ningu**é**m percebe**.**\" Crase na expressão feminina; vírgula no tempo que veio para a frente e antes do *mas*; acento em *silêncio* e em *ninguém*."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Pare e escreva no caderno"
+],
+[
+"lista",
+[
+"Por que \"vírgula é para respirar\" é uma má regra?",
+"Corrija: \"O diretor da escola do bairro, anunciou a reforma.\"",
+"Explique a diferença: \"Meu irmão que mora em Natal chegou\" e \"Meu irmão, que mora em Natal, chegou\".",
+"Complete com mas ou mais: \"Quero ___ tempo, ___ não tenho.\"",
+"O que faz um autor quando quebra a pontuação de propósito? Use Saramago."
+]
+],
+[
+"pausa",
+"Compare com o caminho da aula.",
+"1) Porque o fôlego varia de pessoa a pessoa; a vírgula mostra a estrutura. 2) Sem vírgula: *diretor* é o sujeito de *anunciou*. 3) Na primeira, há mais de um irmão, e chegou o de Natal; na segunda, só há um, e a informação é um extra. 4) Mais, mas. 5) Cria um efeito: em Saramago, a falta de sinais deixa quem lê tão perdido quanto quem está cego."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"O escritor Amós Oz fala de onde está a essência de um conto. Leia de olho nos **dois-pontos**:"
+],
+[
+"fala",
+"Amós Oz",
+"Quem procura a essência de um conto no espaço que fica entre a obra e seu autor comete um erro: é muito melhor procurar não no terreno que fica entre o escritor e sua obra, mas justamente no terreno que fica entre o texto e seu leitor.",
+"De amor e trevas. São Paulo: Cia. das Letras, 2005 (fragmento). Trecho usado no ENEM 2016."
+],
+[
+"p",
+"ENEM 2016. A progressão temática de um texto pode ser estruturada por meio de diferentes recursos coesivos, entre os quais se destaca a pontuação. Nesse texto, o emprego dos dois pontos caracteriza uma operação textual realizada com a finalidade de"
+],
+[
+"questao",
+[
+[
+"A",
+"Comparar elementos opostos."
+],
+[
+"B",
+"Relacionar informações gradativas."
+],
+[
+"C",
+"Intensificar um problema conceitual."
+],
+[
+"D",
+"Introduzir um argumento esclarecedor."
+],
+[
+"E",
+"Assinalar uma consequência hipotética."
+]
+],
+"D",
+[
+"Letra D. Antes do sinal, ele afirma: quem faz isso **comete um erro**. Você pergunta \"por quê?\". Depois do sinal, vem o **porquê**: o terreno certo é outro, entre o texto e quem lê. Os dois-pontos introduzem um **argumento que esclarece**.",
+"A letra A atrai porque o texto opõe duas procuras. Mas essa oposição é feita pelo \"não… mas\", e não pelos dois-pontos. A pergunta era sobre o **sinal**. Teste sempre: troque os dois-pontos por *porque*. Coube? É explicação."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Advérbio|Advérbio]]."
+],
+[
+"p",
+"**Próxima:** [[c:Sintaxe básica (período simples e composto)|Sintaxe básica]], que explica a montagem de que a vírgula depende."
+],
+[
+"p",
+"**Volta em:** [[c:Coesão e coerência (Português)|Coesão e coerência]], [[c:Variação linguística|Variação linguística]] e na sua redação, competência 1."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"As falas em papel claro foram copiadas das provas oficiais do ENEM de 2016, 2017 e 2023, com a edição que cada prova indica. O Acordo Ortográfico foi tema da prova de 2010. O resto é explicação nossa, e as frases soltas são exemplos inventados."
+]
+]
+}
+]
+},
+"Números primos, MMC e MDC": {
+"t": "As peças que não se quebram",
+"min": 30,
+"partes": [
+{
+"n": "Os tijolos dos números",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um número que se divide em galhos até sobrarem primos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><text x=\"340\" y=\"60\" fill=\"#E9DFC4\" font-size=\"46\" text-anchor=\"middle\" font-family=\"sans-serif\">60</text><line x1=\"320\" y1=\"74\" x2=\"250\" y2=\"112\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"360\" y1=\"74\" x2=\"430\" y2=\"112\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><text x=\"236\" y=\"150\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text><text x=\"444\" y=\"150\" fill=\"#E9DFC4\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">10</text><line x1=\"228\" y1=\"164\" x2=\"176\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><circle cx=\"176\" cy=\"228\" r=\"28\" fill=\"#E3B95B\" ></circle><text x=\"176\" y=\"240\" fill=\"#1B1917\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><line x1=\"244\" y1=\"164\" x2=\"296\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><circle cx=\"296\" cy=\"228\" r=\"28\" fill=\"#E3B95B\" ></circle><text x=\"296\" y=\"240\" fill=\"#1B1917\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><line x1=\"434\" y1=\"164\" x2=\"384\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><circle cx=\"384\" cy=\"228\" r=\"28\" fill=\"#E3B95B\" ></circle><text x=\"384\" y=\"240\" fill=\"#1B1917\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">2</text><line x1=\"456\" y1=\"164\" x2=\"504\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><circle cx=\"504\" cy=\"228\" r=\"28\" fill=\"#E3B95B\" ></circle><text x=\"504\" y=\"240\" fill=\"#1B1917\" font-size=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text></svg>",
+"60 por dentro",
+"Quebre até não dar mais."
+],
+[
+"p",
+"Pegue 12 cadeiras e arrume em fileiras iguais. Dá 2 de 6, 3 de 4, 4 de 3. Agora pegue **13**. Tente. Só dá uma fila de 13, ou 13 filas de uma. O 13 é **primo**: só se divide por 1 e por ele mesmo."
+],
+[
+"p",
+"Os primeiros: **2, 3, 5, 7, 11, 13, 17, 19, 23, 29**. O 2 é o único par. O **1 não é primo**: tem um divisor só. E não acabam nunca: os gregos já sabiam provar."
+],
+[
+"p",
+"Todo número maior que 1 ou é primo ou é feito de primos multiplicados, e de **um jeito só**. 60 = 2 × 2 × 3 × 5. Comece por 6 × 10 ou por 4 × 15: as folhas da árvore são as mesmas. São os tijolos do número. Isso se chama **fatorar**."
+],
+[
+"fluxo",
+[
+"60 ÷ 2 = 30",
+"30 ÷ 2 = 15",
+"15 ÷ 3 = 5",
+"5 ÷ 5 = 1",
+"60 = 2² × 3 × 5"
+]
+],
+[
+"h",
+"Quem divide quem, só de olhar"
+],
+[
+"lista",
+[
+"Por **2**: termina em número par.",
+"Por **3**: a soma dos algarismos dá um múltiplo de 3. 471: 4 + 7 + 1 = 12. Serve.",
+"Por **5**: termina em 0 ou 5.",
+"Por **9**: a soma dá um múltiplo de 9.",
+"Por **10**: termina em 0."
+]
+],
+[
+"p",
+"**Divisor** de 12 é quem o divide sem resto: 1, 2, 3, 4, 6, 12. Acaba. **Múltiplo** de 12 é quem ele gera: 12, 24, 36… Não acaba. Trocar os dois é o erro que estraga a aula inteira."
+],
+[
+"chave",
+"Divisor cabe dentro. Múltiplo sai para fora."
+],
+[
+"pausa",
+"91 é primo?",
+"Parece, mas **não**: 7 × 13 = 91. Para testar, divida pelos primos em ordem até passar da raiz: 2, 3, 5, **7**. Achou. Se nenhum até a raiz dividir, é primo."
+]
+]
+},
+{
+"n": "MDC: o maior pedaço que serve a todos",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas fitas cortadas em pedaços do mesmo tamanho\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"90\" y=\"80\" width=\"138\" height=\"40\" fill=\"#E3B95B\" ></rect><text x=\"159\" y=\"110\" fill=\"#1B1917\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">24</text><rect x=\"234\" y=\"80\" width=\"138\" height=\"40\" fill=\"#E3B95B\" ></rect><text x=\"303\" y=\"110\" fill=\"#1B1917\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">24</text><rect x=\"90\" y=\"170\" width=\"138\" height=\"40\" fill=\"#8FA9E0\" ></rect><text x=\"159\" y=\"200\" fill=\"#1B1917\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">24</text><rect x=\"234\" y=\"170\" width=\"138\" height=\"40\" fill=\"#8FA9E0\" ></rect><text x=\"303\" y=\"200\" fill=\"#1B1917\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">24</text><rect x=\"378\" y=\"170\" width=\"138\" height=\"40\" fill=\"#8FA9E0\" ></rect><text x=\"447\" y=\"200\" fill=\"#1B1917\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">24</text><text x=\"440\" y=\"110\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">48 cm</text><text x=\"580\" y=\"200\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">72 cm</text></svg>",
+"Cortar sem sobrar",
+"E com o pedaço mais comprido possível."
+],
+[
+"p",
+"Duas fitas: uma de **48 cm**, outra de **72 cm**. Você quer cortar tudo em pedaços **iguais**, **sem sobra** e **os maiores possíveis**. O pedaço tem que caber certinho em 48 **e** em 72: é um divisor dos dois. O maior deles: o **MDC**, máximo divisor comum."
+],
+[
+"fluxo",
+[
+"48 = 2 × 2 × 2 × 2 × 3",
+"72 = 2 × 2 × 2 × 3 × 3",
+"O que há nos dois: 2 × 2 × 2 × 3",
+"MDC = 24 cm"
+]
+],
+[
+"p",
+"Pegue os tijolos **que se repetem nos dois**. Quantos pedaços? 48 ÷ 24 = 2 e 72 ÷ 24 = 3. Ao todo, **5**."
+],
+[
+"p",
+"Há um atalho de dois mil e trezentos anos, de **Euclides**: divida o maior pelo menor e troque pelo resto, até zerar. 72 ÷ 48 deixa 24. 48 ÷ 24 deixa 0. O último resto que não é zero: **24**."
+],
+[
+"h",
+"Como a prova chama"
+],
+[
+"p",
+"\"**Maior** tamanho possível\", \"sem sobras\", \"**menor número** de pacotes\", \"todos com a **mesma** quantidade\": é MDC. Repare na segunda pista ao contrário: pedaço **maior** quer dizer **menos** pedaços."
+],
+[
+"p",
+"Quando o MDC de dois números é **1**, como 8 e 15, eles são **primos entre si**. Nenhum dos dois precisa ser primo. Só não têm tijolo em comum."
+],
+[
+"chave",
+"Repartir em partes iguais, as maiores possíveis: MDC."
+],
+[
+"pausa",
+"Uma escola tem 84 meninas e 60 meninos para grupos mistos, todos com a mesma composição, no maior número possível. Quantos grupos, e com quem?",
+"84 = 2² × 3 × 7. 60 = 2² × 3 × 5. MDC: **12 grupos**, cada um com 7 meninas e 5 meninos. Os tijolos que não se repetem, 7 e 5, viram a composição."
+]
+]
+},
+{
+"n": "MMC: quando se encontram de novo",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Duas linhas de pontos que coincidem de tempos em tempos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"70\" y1=\"100\" x2=\"620\" y2=\"100\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"70\" y1=\"190\" x2=\"620\" y2=\"190\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><circle cx=\"90\" cy=\"100\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"132\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"174\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"216\" cy=\"100\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"258\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"300\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"342\" cy=\"100\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"384\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"426\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"468\" cy=\"100\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"510\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"552\" cy=\"100\" r=\"10\" fill=\"#8FA9E0\" ></circle><circle cx=\"594\" cy=\"100\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"90\" cy=\"190\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"153\" cy=\"190\" r=\"10\" fill=\"#E0837E\" ></circle><circle cx=\"216\" cy=\"190\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"279\" cy=\"190\" r=\"10\" fill=\"#E0837E\" ></circle><circle cx=\"342\" cy=\"190\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"405\" cy=\"190\" r=\"10\" fill=\"#E0837E\" ></circle><circle cx=\"468\" cy=\"190\" r=\"15\" fill=\"#E3B95B\" ></circle><circle cx=\"531\" cy=\"190\" r=\"10\" fill=\"#E0837E\" ></circle><circle cx=\"594\" cy=\"190\" r=\"15\" fill=\"#E3B95B\" ></circle><line x1=\"90\" y1=\"116\" x2=\"90\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"216\" y1=\"116\" x2=\"216\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"342\" y1=\"116\" x2=\"342\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"468\" y1=\"116\" x2=\"468\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line><line x1=\"594\" y1=\"116\" x2=\"594\" y2=\"174\" stroke=\"#E3B95B\" stroke-width=\"4\"></line></svg>",
+"De 4 em 4, de 6 em 6",
+"Eles se cruzam de 12 em 12."
+],
+[
+"p",
+"Um remédio de **4 em 4** horas, outro de **6 em 6**. Você tomou os dois às 8h. Quando os toma **juntos** de novo? Liste: 4, 8, **12**… 6, **12**… Às **20h**. O 12 é o primeiro múltiplo dos dois: o **MMC**, mínimo múltiplo comum."
+],
+[
+"p",
+"Com números maiores, use os tijolos. Agora pegue **todos**, com a maior quantidade que aparecer em algum:"
+],
+[
+"fluxo",
+[
+"12 = 2² × 3",
+"18 = 2 × 3²",
+"Todos, com o maior expoente: 2² × 3²",
+"MMC = 36"
+]
+],
+[
+"p",
+"Por que \"todos\"? O número precisa **conter** o 12 e conter o 18. Se faltar um tijolo de um deles, não divide."
+],
+[
+"p",
+"Um truque que confere tudo: **MDC × MMC = produto dos dois números**. 12 × 18 = 216. MDC = 6, MMC = 36. 6 × 36 = 216. Vale para dois números, não para três."
+],
+[
+"h",
+"Como a prova chama"
+],
+[
+"p",
+"\"Quando **voltam** a acontecer juntos\", \"de tantos em tantos dias\", \"a **próxima** vez\", \"**menor** quantidade que dê para\": é MMC. É também quem iguala os denominadores em [[c:Frações e operações fundamentais|Frações]]."
+],
+[
+"cartoes",
+[
+[
+"MDC",
+"**Repartir**. O resultado é menor ou igual aos números. Tijolos **em comum**.",
+"#14295F"
+],
+[
+"MMC",
+"**Reencontrar**. O resultado é maior ou igual aos números. **Todos** os tijolos.",
+"#5E1A20"
+]
+]
+],
+[
+"chave",
+"Encontros que se repetem: MMC."
+],
+[
+"pausa",
+"Três ônibus saem juntos às 6h. Um passa a cada 15 minutos, outro a cada 20, outro a cada 25. Quando saem juntos de novo?",
+"15 = 3 × 5. 20 = 2² × 5. 25 = 5². MMC = 4 × 3 × 25 = **300 minutos**: 5 horas. Às **11h**."
+]
+]
+},
+{
+"n": "Contar divisores, guardar segredos",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um cadeado com números primos\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"260\" y=\"130\" width=\"160\" height=\"130\" fill=\"#E3B95B\" rx=\"14\"></rect><path d=\"M290 130 V96 Q290 50 340 50 Q390 50 390 96 V130\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"16\"></path><circle cx=\"340\" cy=\"184\" r=\"16\" fill=\"#1B1917\" ></circle><rect x=\"332\" y=\"190\" width=\"16\" height=\"40\" fill=\"#1B1917\" ></rect><text x=\"140\" y=\"190\" fill=\"#E9DFC4\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">7 919</text><text x=\"540\" y=\"190\" fill=\"#E9DFC4\" font-size=\"36\" text-anchor=\"middle\" font-family=\"sans-serif\">6 841</text></svg>",
+"Multiplicar é fácil, desfazer é difícil",
+"Sua senha do banco vive disso."
+],
+[
+"p",
+"ENEM de 2014. Um número é escrito como **N = 2ˣ · 5ʸ · 7ᶻ**. Quantos divisores ele tem, **sem contar** ele próprio? Parece assustador. Comece pequeno."
+],
+[
+"p",
+"12 = 2² × 3¹. Para montar um divisor, escolha quantos **2** usar: nenhum, um ou dois, **3** opções. E quantos **3**: nenhum ou um, **2** opções. 3 × 2 = **6** divisores: 1, 2, 3, 4, 6, 12. Confere. Então, some 1 a cada expoente e multiplique."
+],
+[
+"p",
+"Para N, com x, y e z: (x + 1)·(y + 1)·(z + 1). Tirando ele mesmo, **menos 1**. Era a letra E. O \"+ 1\" é a opção de **não usar** aquele tijolo. É a mesma ideia de [[c:Análise combinatória|Combinatória]]: escolhas independentes se multiplicam."
+],
+[
+"h",
+"Para que serve um primo?"
+],
+[
+"p",
+"Multiplique 7 919 por 6 841. Um minuto no papel. Agora ao contrário: dado **54 173 879**, ache os dois primos. Boa sorte. Com números de centenas de algarismos, nem os computadores comuns dão conta em tempo útil. Essa diferença entre **ir** e **voltar** protege compras e conversas na internet. O estudo que os gregos faziam por gosto virou cadeado."
+],
+[
+"escolha",
+"MDC, MMC ou nenhum?",
+[
+[
+"Dois faróis que piscam em ritmos diferentes",
+"quando piscam juntos?",
+"MMC",
+"Reencontro."
+],
+[
+"Ladrilho quadrado, o maior, sem cortar",
+"num piso de 4,8 por 3,6 m",
+"MDC",
+"48 e 36 decímetros: ladrilho de 12 dm."
+],
+[
+"Dividir 40 balas entre 7 crianças",
+"quantas sobram?",
+"Nenhum",
+"É divisão com resto: sobram 5."
+],
+[
+"Kits iguais com 36 lápis e 48 canetas",
+"o máximo de kits",
+"MDC",
+"12 kits."
+],
+[
+"Feriado de 7 em 7 dias e folga de 6 em 6",
+"quando coincidem?",
+"MMC",
+"42 dias."
+]
+]
+],
+[
+"chave",
+"Expoente mais um, e multiplique: eis quantos divisores."
+],
+[
+"pausa",
+"Quantos divisores tem 100? E por que é um número ímpar deles?",
+"100 = 2² × 5²: 3 × 3 = **9**. Divisores andam em pares, 1 com 100, 2 com 50… mas o **10** faz par consigo mesmo. Só os quadrados perfeitos têm quantidade ímpar."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Quais são os primos entre 20 e 40?",
+"Fatore 84.",
+"Ache o MDC de 36 e 90.",
+"Ache o MMC de 8 e 14.",
+"Uma luz pisca a cada 12 segundos e outra a cada 20. Piscaram juntas agora. Em quanto tempo piscam juntas de novo?",
+"Quantos divisores tem 72?",
+"Um viveiro tem 96 mudas de ipê e 72 de jatobá. Quer o maior número de canteiros iguais, sem sobrar. Quantas mudas em cada?"
+]
+],
+[
+"pausa",
+"Faça as sete antes de olhar.",
+"1) 23, 29, 31, 37. 2) 2² × 3 × 7. 3) 18. 4) 56. 5) 60 segundos. 6) 2³ × 3²: 4 × 3 = 12. 7) MDC = 24 canteiros, com 4 ipês e 3 jatobás: 7 mudas."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"Um arquiteto quer aproveitar tábuas: **40 de 540 cm**, **30 de 810 cm** e **10 de 1 080 cm**. Pede ao carpinteiro peças de **mesmo comprimento**, **sem sobra**, as **maiores possíveis**, mas com **menos de 2 metros**. Quantas peças saem? Leia a última condição duas vezes."
+],
+[
+"p",
+"ENEM 2015. Atendendo o pedido do arquiteto, o carpinteiro deverá produzir"
+],
+[
+"questao",
+[
+[
+"A",
+"105 peças."
+],
+[
+"B",
+"120 peças."
+],
+[
+"C",
+"210 peças."
+],
+[
+"D",
+"243 peças."
+],
+[
+"E",
+"420 peças."
+]
+],
+"E",
+[
+"Letra E. 540 = 2² × 3³ × 5. 810 = 2 × 3⁴ × 5. 1 080 = 2³ × 3³ × 5. O MDC é 2 × 3³ × 5 = **270 cm**. Só que 270 passa de 2 metros. O maior divisor de 270 abaixo de 200 é a metade: **135 cm**.",
+"Agora as peças: 540 ÷ 135 = 4 por tábua, × 40 = 160. 810 ÷ 135 = 6, × 30 = 180. 1 080 ÷ 135 = 8, × 10 = 80. Total: **420**. Quem parou no 270 achou 210, a letra C, que estava lá esperando. O MDC era o meio do caminho."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Expressões numéricas|Expressões numéricas]] e [[c:Divisão|Divisão]]."
+],
+[
+"p",
+"**Próxima:** [[c:Números decimais|Números decimais]]."
+],
+[
+"p",
+"**Volta em:** [[c:Frações e operações fundamentais|Frações]], [[c:Potenciação, radiciação e propriedades|Potenciação]] e [[c:Análise combinatória|Análise combinatória]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. As questões são das provas oficiais do ENEM de 2014 e 2015. As fitas, os remédios, os ônibus e o viveiro são exemplos inventados."
+]
+]
+}
+]
+},
+"Sintaxe básica (período simples e composto)": {
+"t": "Quem fez o quê?",
+"min": 44,
+"partes": [
+{
+"n": "O verbo manda",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um verbo no centro ligado a perguntas em volta\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"340\" y1=\"150\" x2=\"140\" y2=\"70\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"74\" y=\"42\" width=\"132\" height=\"56\" fill=\"#5E1A20\" rx=\"10\"></rect><text x=\"140\" y=\"79\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">quem?</text><line x1=\"340\" y1=\"150\" x2=\"140\" y2=\"230\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"74\" y=\"202\" width=\"132\" height=\"56\" fill=\"#1F4A3A\" rx=\"10\"></rect><text x=\"140\" y=\"239\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">o quê?</text><line x1=\"340\" y1=\"150\" x2=\"540\" y2=\"70\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"474\" y=\"42\" width=\"132\" height=\"56\" fill=\"#5E1A20\" rx=\"10\"></rect><text x=\"540\" y=\"79\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">a quem?</text><line x1=\"340\" y1=\"150\" x2=\"540\" y2=\"230\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"474\" y=\"202\" width=\"132\" height=\"56\" fill=\"#1F4A3A\" rx=\"10\"></rect><text x=\"540\" y=\"239\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">quando?</text><circle cx=\"340\" cy=\"150\" r=\"64\" fill=\"#E3B95B\" ></circle><text x=\"340\" y=\"162\" fill=\"#1B1917\" font-size=\"40\" text-anchor=\"middle\" font-family=\"sans-serif\">deu</text></svg>",
+"Ache o verbo primeiro",
+"Depois faça perguntas a ele."
+],
+[
+"p",
+"\"Ontem, no portão da escola, com um sorriso sem graça, o vizinho da minha tia me deu um guarda-chuva.\" Ufa. Qual é a notícia? Alguém **deu**. Comece sempre pelo **verbo**. Ele é o motor: tudo na frase está ligado a ele."
+],
+[
+"p",
+"Agora faça perguntas ao verbo. **Quem** deu? *O vizinho da minha tia*. Deu **o quê**? *Um guarda-chuva*. **A quem**? *A mim*. **Quando** e **onde**? *Ontem, no portão*. Pronto: você fez uma **análise sintática**. O resto é dar nome às respostas."
+],
+[
+"cartoes",
+[
+[
+"Sujeito",
+"Responde a **quem?** ou **o que?** antes do verbo.",
+"#5E1A20"
+],
+[
+"Objeto",
+"Completa o verbo: deu **o quê?** a **quem?**",
+"#1F4A3A"
+],
+[
+"Adjunto adverbial",
+"A cena: **quando, onde, como, por quê**. Pode sair, e a frase continua de pé.",
+"#14295F"
+],
+[
+"Predicado",
+"Tudo o que se diz do sujeito, com o verbo dentro.",
+"#5A4312"
+]
+]
+],
+[
+"p",
+"Para que serve? Para **não se perder** num texto difícil. Quando uma frase do ENEM tiver cinco linhas, ache o verbo principal e pergunte quem. Metade da neblina some."
+],
+[
+"h",
+"O começo do hino"
+],
+[
+"p",
+"\"**Ouviram do Ipiranga as margens plácidas / de um povo heroico o brado retumbante**.\" Quem ouviu? Muita gente diz \"não sei, está indeterminado\". Procure: **as margens plácidas** do Ipiranga ouviram o brado retumbante de um povo heroico. O sujeito estava lá, só que depois do verbo. A ordem foi virada para caber na música."
+],
+[
+"chave",
+"Ache o verbo e pergunte quem. A frase se abre."
+],
+[
+"pausa",
+"Ponha na ordem direta: \"Chegaram, já de madrugada, à cidade vazia os caminhões do circo\".",
+"Verbo: *chegaram*. Quem? *Os caminhões do circo*. \"**Os caminhões do circo chegaram à cidade vazia já de madrugada.**\" A notícia é a mesma. O suspense, não: na versão original, só no fim se descobre quem chegou."
+]
+]
+},
+{
+"n": "Quem é o sujeito?",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um palco com uma figura iluminada e outra escondida atrás da cortina\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"0\" y=\"240\" width=\"680\" height=\"60\" fill=\"#4A2616\" ></rect><path d=\"M250 0 H430 L480 240 H200 Z\" fill=\"#E3B95B\" opacity=\"0.35\"></path><circle cx=\"340\" cy=\"120\" r=\"24\" fill=\"#E9DFC4\" ></circle><path d=\"M304 240 Q306 150 340 150 Q374 150 376 240 Z\" fill=\"#E9DFC4\" ></path><path d=\"M500 0 H680 V240 H520 Q500 120 500 0 Z\" fill=\"#C9736E\" ></path><circle cx=\"540\" cy=\"218\" r=\"8\" fill=\"#E9DFC4\" ></circle><rect x=\"520\" y=\"226\" width=\"26\" height=\"12\" fill=\"#E9DFC4\" rx=\"6\"></rect></svg>",
+"À vista, escondido ou ninguém",
+"Todo verbo cobra um dono. Quase todo."
+],
+[
+"p",
+"O sujeito não é \"quem pratica a ação\". Em \"**Pedro** levou uma bronca\", Pedro não fez nada, levou. E em \"**a ideia** me agrada\", ideia não age. Sujeito é com quem o verbo **combina**: *eu vou, nós vamos*. Mude para o plural e veja quem muda junto."
+],
+[
+"lista",
+[
+"**Simples**: um núcleo. \"**A chuva** parou.\"",
+"**Composto**: dois ou mais. \"**A chuva e o vento** pararam.\"",
+"**Oculto**: o verbo já conta. \"Chegamos cedo.\" Nós.",
+"**Indeterminado**: não se quer ou não se sabe dizer. \"**Roubaram** meu guarda-chuva.\" \"**Precisa-se** de pedreiro.\"",
+"**Inexistente**: verbo de natureza, *haver* e *fazer* de tempo. \"**Choveu**.\" \"**Há** dois anos.\" \"**Faz** dias.\""
+]
+],
+[
+"p",
+"O último resolve um erro famoso. *Haver*, com o sentido de existir, **não tem sujeito**, e por isso não vai para o plural: \"**Havia** muitas pessoas\", e nunca \"haviam\". Já \"**existiam** muitas pessoas\" vai: *pessoas* é o sujeito. \"**Faz** dez anos\", e não \"fazem\"."
+],
+[
+"h",
+"Esconder o sujeito é escolha"
+],
+[
+"p",
+"\"Erros **foram cometidos**.\" Por quem? A frase não diz, e às vezes é esse o objetivo. Compare as manchetes: \"**Policial mata jovem**\" e \"**Jovem morre** em ação policial\". O fato é o mesmo. O **sujeito** mudou, e com ele a responsabilidade."
+],
+[
+"p",
+"Na **voz ativa**, o sujeito age: *A enchente destruiu a ponte*. Na **passiva**, ele recebe: *A ponte foi destruída pela enchente*. Quem escreve escolhe quem fica debaixo da luz. Ler jornal com esse olho é [[c:Interpretação de texto (narrativo, dissertativo, argumentativo)|interpretação]] de verdade."
+],
+[
+"chave",
+"Sujeito é com quem o verbo combina. Se sumiu, pergunte por quê."
+],
+[
+"pausa",
+"Um hospital publica: \"Foi identificada uma falha no atendimento\". Reescreva deixando claro quem falhou. O que mudou?",
+"\"**A equipe do hospital falhou** no atendimento.\" A passiva sem autor transformou uma pessoa num acontecimento, como se a falha tivesse nascido sozinha. A segunda versão tem **dono**."
+]
+]
+},
+{
+"n": "Uma oração, duas orações",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Vagões de trem ligados por engates\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"60\" y=\"120\" width=\"150\" height=\"80\" fill=\"#5E1A20\" rx=\"10\"></rect><circle cx=\"96\" cy=\"212\" r=\"16\" fill=\"#1B1917\" ></circle><circle cx=\"174\" cy=\"212\" r=\"16\" fill=\"#1B1917\" ></circle><rect x=\"84\" y=\"138\" width=\"40\" height=\"30\" fill=\"#E9DFC4\" ></rect><rect x=\"146\" y=\"138\" width=\"40\" height=\"30\" fill=\"#E9DFC4\" ></rect><rect x=\"264\" y=\"120\" width=\"150\" height=\"80\" fill=\"#14295F\" rx=\"10\"></rect><circle cx=\"300\" cy=\"212\" r=\"16\" fill=\"#1B1917\" ></circle><circle cx=\"378\" cy=\"212\" r=\"16\" fill=\"#1B1917\" ></circle><rect x=\"288\" y=\"138\" width=\"40\" height=\"30\" fill=\"#E9DFC4\" ></rect><rect x=\"350\" y=\"138\" width=\"40\" height=\"30\" fill=\"#E9DFC4\" ></rect><rect x=\"468\" y=\"120\" width=\"150\" height=\"80\" fill=\"#5A4312\" rx=\"10\"></rect><circle cx=\"504\" cy=\"212\" r=\"16\" fill=\"#1B1917\" ></circle><circle cx=\"582\" cy=\"212\" r=\"16\" fill=\"#1B1917\" ></circle><rect x=\"492\" y=\"138\" width=\"40\" height=\"30\" fill=\"#E9DFC4\" ></rect><rect x=\"554\" y=\"138\" width=\"40\" height=\"30\" fill=\"#E9DFC4\" ></rect><rect x=\"210\" y=\"164\" width=\"54\" height=\"12\" fill=\"#E3B95B\" ></rect><rect x=\"414\" y=\"164\" width=\"54\" height=\"12\" fill=\"#E3B95B\" ></rect><line x1=\"30\" y1=\"230\" x2=\"650\" y2=\"230\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line></svg>",
+"Cada verbo é um vagão",
+"Os engates é que dizem para onde vai o trem."
+],
+[
+"p",
+"Conte os **verbos**. Cada um forma uma **oração**. Frase com um verbo só é **período simples**: \"A chuva parou.\" Com dois ou mais, **período composto**: \"A chuva parou, e o jogo recomeçou.\""
+],
+[
+"p",
+"No período composto, há dois jeitos de ligar os vagões:"
+],
+[
+"cartoes",
+[
+[
+"Coordenação",
+"Cada oração se sustenta **sozinha**. \"Estudei. Passei.\" Juntas: \"Estudei **e** passei.\"",
+"#14295F"
+],
+[
+"Subordinação",
+"Uma **depende** da outra, é uma peça dela. \"Quero **que você venha**.\" Quero o quê? A segunda inteira é o objeto da primeira.",
+"#5E1A20"
+]
+]
+],
+[
+"h",
+"As coordenadas"
+],
+[
+"p",
+"São cinco relações, e você já conhece as placas de [[c:Coesão e coerência (Português)|Coesão]]: **soma** (e, nem), **oposição** (mas, porém), **escolha** (ou… ou), **conclusão** (logo, portanto) e **explicação** (pois, porque). Veja um jeito elegante de opor ideias:"
+],
+[
+"fala",
+"Revista Língua Portuguesa",
+"Argumentar não é ganhar uma discussão a qualquer preço. Convencer alguém de algo é, antes de tudo, uma alternativa à prática de ganhar uma questão no grito ou na violência física […]",
+"São Paulo, ano 5, n. 66, abr. 2011 (adaptado). Trecho usado no ENEM 2013."
+],
+[
+"legenda"
+],
+[
+"p",
+"Duas frases, nenhuma conjunção entre elas, e a oposição está ali: primeiro o que argumentar **não é**, depois o que **é**. A ligação foi feita pelo sentido. Quem só procura *mas* e *porém* não a encontra."
+],
+[
+"p",
+"Nesse mesmo texto, o autor escreve \"**Não física, dois pontos.**\", com o nome do sinal por extenso. A prova perguntou para quê: é um recurso de **estilo**, que dá sequência às ideias. Ele imita a fala de quem dita."
+],
+[
+"chave",
+"Conte os verbos: esse é o número de orações."
+],
+[
+"pausa",
+"Quantas orações há? \"Quando o sinal tocou, a turma, que já estava de pé, saiu correndo.\"",
+"Verbos: *tocou*, *estava*, *saiu* (com *correndo*, que diz como saiu, uma oração reduzida). São **três** com verbo conjugado. A principal é \"**a turma saiu**\". O resto pendura nela: uma diz quando, outra explica como a turma estava."
+]
+]
+},
+{
+"n": "As que dependem",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um móbile com peças penduradas numa barra\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"340\" y1=\"20\" x2=\"340\" y2=\"70\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"140\" y1=\"70\" x2=\"540\" y2=\"70\" stroke=\"#E9DFC4\" stroke-width=\"8\"></line><line x1=\"150\" y1=\"70\" x2=\"150\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"76\" y=\"130\" width=\"148\" height=\"84\" fill=\"#5E1A20\" rx=\"12\"></rect><text x=\"150\" y=\"180\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">nome</text><line x1=\"340\" y1=\"70\" x2=\"340\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"266\" y=\"130\" width=\"148\" height=\"84\" fill=\"#14295F\" rx=\"12\"></rect><text x=\"340\" y=\"180\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">adjetivo</text><line x1=\"530\" y1=\"70\" x2=\"530\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"456\" y=\"130\" width=\"148\" height=\"84\" fill=\"#1F4A3A\" rx=\"12\"></rect><text x=\"530\" y=\"180\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">advérbio</text></svg>",
+"Três papéis para uma oração",
+"Ela trabalha no lugar de uma palavra."
+],
+[
+"p",
+"Uma oração inteira pode fazer o serviço de **uma palavra**. É esse o segredo das **subordinadas**. Troque e veja:"
+],
+[
+"lista",
+[
+"No lugar de um **nome**: \"Quero **sua volta**.\" → \"Quero **que você volte**.\" É a **substantiva**. Teste: troque por *isso*. \"Quero isso.\"",
+"No lugar de um **adjetivo**: \"Livro **bom**.\" → \"Livro **que me fez chorar**.\" É a **adjetiva**. Teste: troque *que* por *o qual*.",
+"No lugar de um **advérbio**: \"Saí **cedo**.\" → \"Saí **quando clareou**.\" É a **adverbial**. Diz quando, por quê, para quê, com que condição."
+]
+],
+[
+"p",
+"A **adjetiva** é a da vírgula: sem ela, restringe; com ela, explica. Você viu em [[c:Pontuação e ortografia|Pontuação]]. \"Os políticos **que mentem** perderam meu voto\" fala de alguns. \"Os políticos**, que mentem,** perderam meu voto\" acusa todos."
+],
+[
+"h",
+"As adverbiais dizem a relação"
+],
+[
+"cartoes",
+[
+[
+"Causa",
+"**porque, já que, como**. \"**Como** choveu, não fui.\"",
+"#5E1A20"
+],
+[
+"Condição",
+"**se, caso**. \"**Se** chover, não vou.\"",
+"#14295F"
+],
+[
+"Concessão",
+"**embora, ainda que**. \"**Embora** chova, vou.\"",
+"#5A4312"
+],
+[
+"Finalidade",
+"**para que**. \"Saí cedo **para que** desse tempo.\"",
+"#1F4A3A"
+],
+[
+"Consequência",
+"**tão… que**. \"Choveu **tanto que** alagou.\"",
+"#33302C"
+]
+]
+],
+[
+"p",
+"A banca adora trocar a causa pela consequência. \"Choveu tanto **que alagou**\": alagar é a **consequência**. \"Alagou **porque choveu**\": chover é a **causa**. O mundo é o mesmo; o que mudou foi a peça pendurada. Pergunte: o que veio **primeiro**?"
+],
+[
+"p",
+"E a mesma palavra muda de função. \"**Como** choveu\" é causa. \"Dançou **como** um gato\" é comparação. \"Fiz **como** mandaram\" é modo. Não decore a lista: leia a relação."
+],
+[
+"chave",
+"Troque a oração por uma palavra. O tipo dela aparece."
+],
+[
+"pausa",
+"Classifique as subordinadas: (1) \"É preciso que você descanse.\" (2) \"A rua onde nasci mudou.\" (3) \"Se você ligar, eu atendo.\"",
+"(1) **Substantiva**: isso é preciso. (2) **Adjetiva**: diz qual rua. (3) **Adverbial** de condição. Os testes: *isso*, *a qual*, e a pergunta \"em que caso?\"."
+]
+]
+},
+{
+"n": "Montar frases que se entendem",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um novelo embaraçado que vira um fio esticado\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M100 150 Q60 60 160 80 Q260 100 180 180 Q90 230 90 140 Q110 50 220 120 Q280 190 170 214 Q70 220 130 110 Q190 60 240 160\" fill=\"none\" stroke=\"#E3B95B\" stroke-width=\"7\"></path><line x1=\"290\" y1=\"150\" x2=\"356\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"9\"></line><path d=\"M370 150 L348 163 L348 137 Z\" fill=\"#E9DFC4\" ></path><rect x=\"400\" y=\"130\" width=\"66\" height=\"40\" fill=\"#C9736E\" rx=\"8\"></rect><rect x=\"482\" y=\"130\" width=\"66\" height=\"40\" fill=\"#8FBF8A\" rx=\"8\"></rect><rect x=\"564\" y=\"130\" width=\"66\" height=\"40\" fill=\"#8FA9E0\" rx=\"8\"></rect></svg>",
+"Do nó ao fio",
+"Frase boa não é a comprida. É a que chega."
+],
+[
+"p",
+"Leia a sinopse de um filme, como estava num site:"
+],
+[
+"fala",
+"Sinopse do site AdoroCinema",
+"Certo dia, uma experiência com um de seus inventos permite que ele faça uma viagem no tempo, retornando para aquela época e podendo interferir no seu destino.",
+"Acesso em: 4 out. 2011. Trecho usado no ENEM 2017."
+],
+[
+"p",
+"O verbo que conduz está no **presente**: *permite*. Logo adiante, a sinopse segue igual: *retorna, descobre, precisa*. A viagem é ao passado, e o texto não diz \"permitiu\". Por quê? O presente traz a cena para **agora** e puxa você para dentro. Foi a resposta do ENEM: o verbo no presente **atualiza** os fatos e desperta interesse. Sintaxe e efeito, na mesma questão."
+],
+[
+"h",
+"Na sua redação"
+],
+[
+"lista",
+[
+"**Uma ideia por período**. Passou de três linhas, procure onde pôr um ponto.",
+"**Não deixe a subordinada sozinha.** \"Embora o governo tenha criado leis.\" E aí? Falta a principal. É o erro mais frequente nas correções: a frase **pendurada**.",
+"**Verbo longe do sujeito erra a combinação**. \"A falta de investimentos nas escolas **prejudicam**…\" Quem prejudica? *A falta*. **Prejudica**.",
+"**Onde** só para lugar. \"Uma situação **em que**\", e não \"onde\".",
+"**Varie o começo**. Nem todo período precisa abrir com *Além disso*."
+]
+],
+[
+"p",
+"Pegue um parágrafo seu e sublinhe os verbos. Ligue cada um ao sujeito. Onde a linha ficar comprida demais, ou não achar par, está o problema. Leva três minutos e vale pontos na [[c:Coesão e coerência (Português)|competência 4]] e na 1."
+],
+[
+"escolha",
+"O que está errado?",
+[
+[
+"Haviam muitos carros",
+"na rua",
+"Havia",
+"Haver, de existir, não tem sujeito."
+],
+[
+"A lista de nomes foram lidas",
+"na sala",
+"Foi lida",
+"Quem foi lida? A lista."
+],
+[
+"Quando ele chegou. Eu saí.",
+"no relato",
+"Uma frase só",
+"A primeira estava pendurada: use vírgula."
+],
+[
+"Fazem dois meses",
+"que não chove",
+"Faz",
+"Fazer, de tempo, fica no singular."
+],
+[
+"Uma época onde havia paz",
+"no texto",
+"Em que",
+"Época não é lugar."
+]
+]
+],
+[
+"chave",
+"Sublinhe o verbo, ligue ao sujeito. É a melhor revisão em três minutos."
+],
+[
+"pausa",
+"Conserte: \"O acesso aos livros nas escolas públicas brasileiras, que ainda são poucos, e isso prejudicam os alunos.\"",
+"Falta verbo para *acesso*, e *isso* pede singular. Uma saída: \"**Ainda há poucos livros nas escolas públicas brasileiras, e isso prejudica os alunos.**\" Mais curta, e agora se sabe o que é pouco."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Pare e escreva no caderno"
+],
+[
+"lista",
+[
+"Ache o sujeito: \"Faltaram, naquele dia, metade dos jogadores.\"",
+"Passe para a voz ativa: \"O muro foi pintado pelas crianças.\"",
+"Quantas orações? \"Disse que viria, mas não apareceu.\"",
+"Junte com uma relação de concessão: \"Ele treinou muito. Ele perdeu.\"",
+"Explique a diferença: \"Saiu porque estava triste\" e \"Saiu, embora estivesse triste\"."
+]
+],
+[
+"pausa",
+"Compare com o caminho da aula.",
+"1) *Metade dos jogadores*: quem faltou? O sujeito veio depois do verbo. 2) \"As crianças pintaram o muro.\" 3) Três verbos: disse, viria, apareceu. Três orações. 4) \"Embora tenha treinado muito, ele perdeu.\" 5) Na primeira, a tristeza é a causa de sair; na segunda, seria um motivo para ficar, e não bastou."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"É uma charge: uma criança sentada numa cadeirinha, de pernas esticadas e olhos fechados. Ela pensa: \"A preguiça é a mãe de todos os vícios, **mas** uma mãe é uma mãe **e** é preciso respeitá-la, pronto!\" Conte os verbos e olhe as placas."
+],
+[
+"p",
+"ENEM 2013. Nessa charge, o recurso morfossintático que colabora para o efeito de humor está indicado pelo(a)"
+],
+[
+"questao",
+[
+[
+"A",
+"Emprego de uma oração adversativa, que orienta a quebra da expectativa ao final."
+],
+[
+"B",
+"Uso de conjunção aditiva, que cria uma relação de causa e efeito entre as ações."
+],
+[
+"C",
+"Retomada do substantivo \"mãe\", que desfaz a ambiguidade dos sentidos a ele atribuídos."
+],
+[
+"D",
+"Utilização da forma pronominal \"la\", que reflete um tratamento formal do filho em relação à \"mãe\"."
+],
+[
+"E",
+"Repetição da forma verbal \"é\", que reforça a relação de adição existente entre as orações."
+]
+],
+"A",
+[
+"Letra A. O começo é um ditado contra a preguiça. Você espera uma lição. Vem o **mas**, uma oração **adversativa**, e a frase vira: já que a preguiça é mãe, deve ser respeitada. O humor nasce dessa **quebra de expectativa**.",
+"A letra B fala do *e*, que está lá, mas ele só soma; quem vira o jogo é o *mas*. A letra C diz que a repetição de *mãe* **desfaz** a ambiguidade. É o contrário: a graça está em **manter** os dois sentidos, a origem dos vícios e a mãe de verdade."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Pontuação e ortografia|Pontuação e ortografia]]."
+],
+[
+"p",
+"**Próxima:** [[c:Semântica e ambiguidade|Semântica e ambiguidade]]."
+],
+[
+"p",
+"**Volta em:** [[c:Coesão e coerência (Português)|Coesão e coerência]], [[c:Figuras de linguagem|Figuras de linguagem]], onde a ordem invertida vira arte, e na sua redação."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"As falas em papel claro foram copiadas das provas oficiais do ENEM de 2013 e 2017, com a origem que cada prova indica. A frase da charge foi lida na imagem da prova de 2013, que indica o blog Clube da Mafalda. Os versos do Hino Nacional são de Joaquim Osório Duque-Estrada. O resto é explicação nossa, e as frases soltas são exemplos inventados."
+]
+]
+}
+]
+},
+"Teorema de Tales": {
+"t": "Paralelas repartem por igual",
+"min": 33,
+"partes": [
+{
+"n": "A folha de caderno",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Linhas paralelas de caderno cortadas por uma régua inclinada\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"60\" y1=\"50\" x2=\"620\" y2=\"50\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><line x1=\"60\" y1=\"100\" x2=\"620\" y2=\"100\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><line x1=\"60\" y1=\"150\" x2=\"620\" y2=\"150\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><line x1=\"60\" y1=\"200\" x2=\"620\" y2=\"200\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><line x1=\"60\" y1=\"250\" x2=\"620\" y2=\"250\" stroke=\"#8FA9E0\" stroke-width=\"4\"></line><line x1=\"200\" y1=\"30\" x2=\"300\" y2=\"270\" stroke=\"#E9DFC4\" stroke-width=\"10\"></line><line x1=\"560\" y1=\"30\" x2=\"380\" y2=\"270\" stroke=\"#E3B95B\" stroke-width=\"10\"></line><circle cx=\"208.3\" cy=\"50\" r=\"9\" fill=\"#E0837E\" ></circle><circle cx=\"229.2\" cy=\"100\" r=\"9\" fill=\"#E0837E\" ></circle><circle cx=\"250.0\" cy=\"150\" r=\"9\" fill=\"#E0837E\" ></circle><circle cx=\"270.8\" cy=\"200\" r=\"9\" fill=\"#E0837E\" ></circle><circle cx=\"291.7\" cy=\"250\" r=\"9\" fill=\"#E0837E\" ></circle><circle cx=\"545.0\" cy=\"50\" r=\"9\" fill=\"#5E1A20\" ></circle><circle cx=\"507.5\" cy=\"100\" r=\"9\" fill=\"#5E1A20\" ></circle><circle cx=\"470.0\" cy=\"150\" r=\"9\" fill=\"#5E1A20\" ></circle><circle cx=\"432.5\" cy=\"200\" r=\"9\" fill=\"#5E1A20\" ></circle><circle cx=\"395.0\" cy=\"250\" r=\"9\" fill=\"#5E1A20\" ></circle></svg>",
+"Incline a régua como quiser",
+"Os pedaços continuam iguais entre si."
+],
+[
+"p",
+"Pegue uma folha pautada e deite uma régua por cima, **torta**. As linhas cortam a régua em pedaços. Meça: são todos iguais. Incline mais. Os pedaços crescem, mas continuam **iguais entre si**. Como a folha sabe?"
+],
+[
+"p",
+"Porque as linhas são **paralelas** e estão à mesma distância. O que é igual de um lado sai igual do outro. É o coração do **Teorema de Tales**, atribuído a **Tales de Mileto**, no século VI a.C., o mesmo dos [[c:Filosofia Pré-Socrática|pré-socráticos]]."
+],
+[
+"p",
+"E se as linhas **não** estiverem igualmente espaçadas? Então os pedaços saem diferentes, mas na mesma **proporção**. Se numa régua o segundo pedaço é o dobro do primeiro, em qualquer outra também será."
+],
+[
+"fluxo",
+[
+"Paralelas cortam uma reta em pedaços de 2 e 6",
+"Cortam outra em pedaços de 3 e ?",
+"6 é o triplo de 2. Logo, ? é o triplo de 3",
+"? = 9"
+]
+],
+[
+"p",
+"Duas palavras de nome: as paralelas formam um **feixe**; as retas que as cortam são as **transversais**."
+],
+[
+"chave",
+"Paralelas cortam qualquer reta na mesma proporção."
+],
+[
+"pausa",
+"Use uma folha pautada para dividir uma fita de 13 cm em 5 partes iguais, sem calcular. Como?",
+"Ponha a fita **inclinada**, com uma ponta sobre uma linha e a outra ponta sobre a **quinta** linha depois dela. Marque onde as linhas a cruzam: cinco partes iguais, de 2,6 cm. Quem costura faz isso há séculos."
+]
+]
+},
+{
+"n": "Montar a proporção",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três paralelas cortadas por duas retas, com medidas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><line x1=\"90\" y1=\"60\" x2=\"590\" y2=\"60\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"90\" y1=\"130\" x2=\"590\" y2=\"130\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"90\" y1=\"240\" x2=\"590\" y2=\"240\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"200\" y1=\"40\" x2=\"270\" y2=\"260\" stroke=\"#E3B95B\" stroke-width=\"7\"></line><line x1=\"500\" y1=\"40\" x2=\"410\" y2=\"260\" stroke=\"#8FA9E0\" stroke-width=\"7\"></line><text x=\"188\" y=\"108\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">4</text><text x=\"212\" y=\"198\" fill=\"#E3B95B\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">6</text><text x=\"510\" y=\"108\" fill=\"#8FA9E0\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"478\" y=\"198\" fill=\"#8FA9E0\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">x</text></svg>",
+"4 está para 6",
+"Assim como 5 está para x."
+],
+[
+"p",
+"Olhe o desenho: de um lado, 4 e 6. Do outro, 5 e **x**. A frase é: o de cima está para o de baixo, nos dois lados."
+],
+[
+"fluxo",
+[
+"4/6 = 5/x",
+"4 · x = 6 · 5",
+"x = 30/4 = 7,5"
+]
+],
+[
+"p",
+"Pode montar de lado também: 4/5 = 6/x. Dá o mesmo. O que **não** pode é misturar: 4/6 = x/5 põe o de cima com o de baixo trocado num dos lados. A regra de segurança: escreva **com palavras** antes. \"Cima sobre baixo = cima sobre baixo.\""
+],
+[
+"h",
+"O inteiro também conta"
+],
+[
+"p",
+"Às vezes a prova dá o **total**. Se uma transversal mede 10 ao todo, com 4 em cima, e a outra mede 25 ao todo, quanto tem em cima? 4/10 = y/25, y = **10**. Parte sobre inteiro, parte sobre inteiro. O erro clássico é pôr a **parte** de um lado contra o **todo** do outro."
+],
+[
+"p",
+"Aparece uma letra dos dois lados? É só uma equação, como em [[c:Equações do 1º grau e manipulação algébrica|Equações]]. Pedaços x e x + 2 de um lado, 6 e 9 do outro: x/(x + 2) = 6/9. Cruze: 9x = 6x + 12, x = **4**. Confira: 4/6 = 6/9. Certo."
+],
+[
+"chave",
+"Escreva com palavras: parte sobre parte, ou parte sobre inteiro. Sem misturar."
+],
+[
+"pausa",
+"Três ruas paralelas são cortadas por duas avenidas. Na primeira, os quarteirões medem 80 m e 120 m. Na segunda, o primeiro mede 100 m. Quanto mede o outro?",
+"80/120 = 100/x. 80x = 12 000. x = **150 m**. De cabeça: 120 é uma vez e meia 80, então x é uma vez e meia 100."
+]
+]
+},
+{
+"n": "Dentro do triângulo",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um triângulo cortado por uma linha paralela à base\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M340 34 L540 250 H140 Z\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"7\"></path><line x1=\"240\" y1=\"142\" x2=\"440\" y2=\"142\" stroke=\"#E3B95B\" stroke-width=\"8\"></line><text x=\"262\" y=\"94\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"150\" y=\"204\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">3</text><text x=\"420\" y=\"94\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">4</text><text x=\"530\" y=\"204\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">4</text><text x=\"340\" y=\"128\" fill=\"#E3B95B\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text><text x=\"340\" y=\"284\" fill=\"#E9DFC4\" font-size=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\">10</text></svg>",
+"A linha do meio",
+"Metade da altura, metade da base."
+],
+[
+"p",
+"Trace dentro de um triângulo uma linha **paralela** a um lado. O bico de cima virou um triângulo pequeno, com a **mesma forma** do grande. É a [[c:Triângulos|semelhança]] que você já conhece. Tales explica **por que** ela aparece."
+],
+[
+"p",
+"Aqui moram dois tipos de conta, e confundi-los custa a questão:"
+],
+[
+"cartoes",
+[
+[
+"Só os lados cortados",
+"Pedaço de cima sobre pedaço de baixo, dos dois lados. É Tales puro.",
+"#14295F"
+],
+[
+"Quando entra a base",
+"Use o **triângulo inteiro**: lado pequeno sobre lado **grande**, base pequena sobre base grande.",
+"#5A4312"
+]
+]
+],
+[
+"p",
+"Exemplo. O lado esquerdo tem 6 em cima e 4 embaixo. A linha de dentro mede 9. Quanto mede a base? Não faça 6/4 = 9/base. A base pertence ao triângulo **grande**, cujo lado mede 6 + 4 = 10."
+],
+[
+"fluxo",
+[
+"6/10 = 9/base",
+"6 · base = 90",
+"base = 15"
+]
+],
+[
+"h",
+"A base média"
+],
+[
+"p",
+"Se a linha liga os **meios** dos dois lados, ela mede **metade** da base. Sempre. No **trapézio**, a linha do meio é a **média** das duas bases: com bases de 8 e 14, mede 11."
+],
+[
+"chave",
+"Entrou a base? Some os pedaços e use o lado inteiro."
+],
+[
+"pausa",
+"Uma escada de abrir tem pernas de 2 m. A trava fica a 0,5 m do topo e mede 30 cm. Que distância há entre os pés?",
+"0,5/2 = 30/x. O lado inteiro é quatro vezes o pedaço de cima. Logo, x = 4 × 30 = **120 cm**. A trava está para a abertura como o pedaço está para a perna inteira."
+]
+]
+},
+{
+"n": "Onde a vida usa",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma pirâmide e um bastão com suas sombras\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M60 230 L200 60 L340 230 Z\" fill=\"#E3B95B\" ></path><path d=\"M200 60 L340 230 H250 Z\" fill=\"#C98A4B\" ></path><line x1=\"340\" y1=\"230\" x2=\"480\" y2=\"230\" stroke=\"#8C857A\" stroke-width=\"12\"></line><line x1=\"560\" y1=\"150\" x2=\"560\" y2=\"230\" stroke=\"#E9DFC4\" stroke-width=\"9\"></line><line x1=\"560\" y1=\"230\" x2=\"626\" y2=\"230\" stroke=\"#8C857A\" stroke-width=\"12\"></line><line x1=\"200\" y1=\"60\" x2=\"480\" y2=\"230\" stroke=\"#E9DFC4\" stroke-width=\"2\"></line><line x1=\"560\" y1=\"150\" x2=\"626\" y2=\"230\" stroke=\"#E9DFC4\" stroke-width=\"2\"></line><circle cx=\"610\" cy=\"50\" r=\"26\" fill=\"#E9DFC4\" ></circle></svg>",
+"Uma pirâmide medida com um bastão",
+"A sombra faz o serviço pesado."
+],
+[
+"p",
+"Conta a tradição que Tales mediu a **pirâmide** de Quéops sem subir nela. Fincou um bastão no chão e comparou as sombras. Os raios do Sol chegam **paralelos**. Então: altura da pirâmide sobre a sombra dela = altura do bastão sobre a sombra dele. A sombra da pirâmide conta a partir do **centro** da base."
+],
+[
+"p",
+"Mapas, maquetes, zoom do celular: tudo é Tales. Ampliar uma foto sem deformar é multiplicar **todas** as medidas pelo mesmo número. Puxe só para um lado, e as pessoas engordam: quebrou a proporção."
+],
+[
+"h",
+"Rampa: subir aos poucos"
+],
+[
+"p",
+"Uma rampa reta sobe **sempre no mesmo ritmo**. Se em 5 m de rampa você sobe 1 m, em 10 m sobe 2 m. As alturas são paralelas (todas em pé), e a rampa e o chão são as transversais. Por isso:"
+],
+[
+"fluxo",
+[
+"Andou 4 m e subiu 0,5 m",
+"A rampa sobe 2 m ao todo",
+"2 é quatro vezes 0,5",
+"Rampa inteira: 4 × 4 = 16 m. Faltam 12 m"
+]
+],
+[
+"p",
+"Leia a pergunta até o fim: ela quer a rampa **inteira** ou o que **falta**? Essa palavra vai decidir a questão da próxima parte."
+],
+[
+"escolha",
+"Dá para usar Tales?",
+[
+[
+"Fios de luz paralelos cruzando duas ruas",
+"achar uma distância",
+"Sim",
+"Feixe de paralelas e duas transversais."
+],
+[
+"Sombras de dois postes, às 10h e às 15h",
+"achar a altura",
+"Não",
+"Os raios têm inclinações diferentes: as sombras precisam ser da mesma hora."
+],
+[
+"Prateleiras paralelas numa estante torta",
+"achar um pedaço",
+"Sim",
+"As laterais são as transversais."
+],
+[
+"Triângulo com uma linha qualquer dentro",
+"achar um lado",
+"Não",
+"Só se a linha for paralela a um lado."
+]
+]
+],
+[
+"chave",
+"Antes da conta, pergunte: quem é paralelo a quem?"
+],
+[
+"pausa",
+"Às 16h, uma pessoa de 1,70 m tem sombra de 2,55 m. No mesmo instante, a sombra de um prédio mede 30 m. Que altura tem o prédio?",
+"2,55 ÷ 1,70 = 1,5: a sombra é uma vez e meia a altura. 30 ÷ 1,5 = **20 m**, uns seis ou sete andares."
+]
+]
+},
+{
+"n": "Repartir de forma desigual",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três terrenos entre duas ruas, com divisas paralelas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M100 230 H580 V60 L100 130 Z\" fill=\"none\" stroke=\"#E9DFC4\" stroke-width=\"6\"></path><line x1=\"220\" y1=\"230\" x2=\"220\" y2=\"112\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><line x1=\"380\" y1=\"230\" x2=\"380\" y2=\"89\" stroke=\"#E9DFC4\" stroke-width=\"5\"></line><text x=\"160\" y=\"262\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">15</text><text x=\"300\" y=\"262\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">20</text><text x=\"480\" y=\"262\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">25</text><text x=\"340\" y=\"66\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">66 m de fundo</text></svg>",
+"Quanto de fundo para cada um?",
+"A frente manda. O fundo obedece."
+],
+[
+"p",
+"Três terrenos vizinhos têm **15, 20 e 25 m** de frente para a rua de baixo. As divisas são paralelas entre si. Os fundos dão para uma rua **torta**, e juntos medem **66 m**. Quanto tem cada fundo?"
+],
+[
+"p",
+"As divisas são o feixe. As duas ruas são as transversais. Então os fundos têm a **mesma proporção** das frentes. Some as frentes e compare os totais."
+],
+[
+"fluxo",
+[
+"Frentes: 15 + 20 + 25 = 60 m",
+"Fundos: 66 m. Cada metro de frente vira 66/60 = 1,1 de fundo",
+"15 × 1,1 = 16,5",
+"20 × 1,1 = 22 e 25 × 1,1 = 27,5"
+]
+],
+[
+"p",
+"Confira: 16,5 + 22 + 27,5 = 66. É a **divisão proporcional**, a mesma de repartir lucro entre sócios que puseram quantias diferentes. A geometria e o dinheiro usam a mesma conta."
+],
+[
+"h",
+"A bissetriz também reparte"
+],
+[
+"p",
+"Corte um **ângulo** do triângulo ao meio, até o lado oposto. O corte não cai no meio do lado. Cai mais perto do lado **curto**, e na proporção exata: os dois pedaços estão entre si como os dois lados vizinhos."
+],
+[
+"p",
+"Lados de 6 e 9, e o lado oposto mede 10. Os pedaços estão como 6 para 9, que é 2 para 3. Cinco partes ao todo, 2 cm cada: **4 e 6**. Quem dividiu ao meio e escreveu 5 e 5 confundiu bissetriz com mediana, como avisado em [[c:Triângulos|Triângulos]]."
+],
+[
+"chave",
+"Some as partes, ache quanto vale uma, multiplique."
+],
+[
+"pausa",
+"Duas pessoas compram um saco de 50 kg de ração. Uma pagou R$ 60, a outra, R$ 90. Como dividir com justiça?",
+"60 para 90 é 2 para 3. Cinco partes de 10 kg: **20 kg e 30 kg**. Não há paralela nenhuma aqui, e a conta é a mesma dos terrenos."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Paralelas cortam uma reta em 3 e 5, e outra em 6 e x. Quanto vale x?",
+"Paralelas cortam uma reta em 8 e 12, e outra em x e 15. Quanto vale x?",
+"Um poste faz sombra de 6 m. Na mesma hora, um bastão de 1 m faz sombra de 0,75 m. Que altura tem o poste?",
+"Num triângulo, a linha paralela à base liga os meios dos lados e mede 7 cm. Quanto mede a base?",
+"Num triângulo, um lado tem 4 em cima e 6 embaixo da linha paralela. A base mede 20. Quanto mede a linha?",
+"Pedaços x e x + 3 de um lado, 4 e 6 do outro. Quanto vale x?",
+"Uma transversal de 24 cm é cortada por paralelas em três pedaços. Na outra, os pedaços são 2, 3 e 7. Quais são os da primeira?"
+]
+],
+[
+"pausa",
+"Faça as sete antes de olhar.",
+"1) 10. 2) 8/12 = x/15: 10. 3) 6 ÷ 0,75 = 8 m. 4) 14 cm. 5) 4/10 = x/20: 8. 6) 6x = 4x + 12: x = 6. 7) O total é 12; cada parte vale 2: 4, 6 e 14 cm."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"A rampa de um hospital sobe **2,2 m**. Um paciente andou **3,2 m** e já subiu **0,8 m**. Quanto **ainda** falta andar? Desenhe a rampa, marque a altura no ponto em que ele está e a altura do final. As duas são verticais: paralelas."
+],
+[
+"p",
+"ENEM 2009. A distância em metros que o paciente ainda deve caminhar para atingir o ponto mais alto da rampa é"
+],
+[
+"questao",
+[
+[
+"A",
+"1,16 metros."
+],
+[
+"B",
+"3,0 metros."
+],
+[
+"C",
+"5,4 metros."
+],
+[
+"D",
+"5,6 metros."
+],
+[
+"E",
+"7,04 metros."
+]
+],
+"D",
+[
+"Letra D. Falta subir 2,2 − 0,8 = 1,4 m. Pedaço com pedaço: 0,8/3,2 = 1,4/x. Cada 0,8 m de altura custa 3,2 m de rampa, ou seja, **quatro** vezes a altura. 4 × 1,4 = **5,6 m**.",
+"Pelo inteiro: 4 × 2,2 = 8,8 m de rampa, menos os 3,2 já andados: 5,6. A letra E, 7,04, vem de multiplicar 2,2 por 3,2, sem proporção nenhuma. E note: 8,8 nem aparecia. Quando a resposta da sua conta não está lá, releia a pergunta: ela queria o que **falta**."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Triângulos|Triângulos]] e [[c:Razão, proporção e regra de três|Razão e proporção]]."
+],
+[
+"p",
+"**Próxima:** [[c:Geometria plana: áreas e perímetros|Áreas e perímetros]]."
+],
+[
+"p",
+"**Volta em:** [[c:Trigonometria básica|Trigonometria]], na mesma rampa, [[c:Razão, escalas e gráficos|Escalas]] e [[c:Óptica (espelhos, lentes)|Óptica]]."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A questão é da prova oficial do ENEM de 2009. As ruas, os terrenos, a escada e as sombras são exemplos inventados. A história da pirâmide é da tradição, contada séculos depois de Tales."
+]
+]
+}
+]
+},
+"Termometria": {
+"t": "O que o termômetro sabe",
+"min": 34,
+"partes": [
+{
+"n": "Três bacias",
+"b": [
+[
+"capa",
+"#14295F",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três bacias com água fria, morna e quente\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><path d=\"M40 150 H200 L180 230 H60 Z\" fill=\"#E9DFC4\" ></path><path d=\"M50 160 H190 L186 178 H54 Z\" fill=\"#8FA9E0\" ></path><path d=\"M260 150 H420 L400 230 H280 Z\" fill=\"#E9DFC4\" ></path><path d=\"M270 160 H410 L406 178 H274 Z\" fill=\"#E3B95B\" ></path><path d=\"M480 150 H640 L620 230 H500 Z\" fill=\"#E9DFC4\" ></path><path d=\"M490 160 H630 L626 178 H494 Z\" fill=\"#E0837E\" ></path><path d=\"M530 134 q-10 -18 0 -34 q10 -18 0 -34\" fill=\"none\" stroke=\"#E0837E\" stroke-width=\"5\"></path><path d=\"M560 134 q-10 -18 0 -34 q10 -18 0 -34\" fill=\"none\" stroke=\"#E0837E\" stroke-width=\"5\"></path><path d=\"M590 134 q-10 -18 0 -34 q10 -18 0 -34\" fill=\"none\" stroke=\"#E0837E\" stroke-width=\"5\"></path><text x=\"120\" y=\"264\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">fria</text><text x=\"340\" y=\"264\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">morna</text><text x=\"560\" y=\"264\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">quente</text></svg>",
+"A do meio está fria ou quente?",
+"Depende da mão. E isso é um problema."
+],
+[
+"p",
+"Faça em casa. Uma bacia com água fria, outra com água morna, outra com água quente, sem queimar. Uma mão na fria, a outra na quente, por um minuto. Agora **as duas** na do meio. Uma diz que está quente. A outra, que está fria. É a **mesma** água."
+],
+[
+"p",
+"A pele não mede temperatura. Sente **mudança**. Por isso inventaram um aparelho que não tem opinião: o **termômetro**."
+],
+[
+"p",
+"O que ele mede? As partículas de tudo estão em agitação: tremem no sólido, deslizam no líquido, voam no gás. **Temperatura** é a medida dessa **agitação média**. Mais agitado, mais quente. É o que está por trás de cada número desta aula."
+],
+[
+"cartoes",
+[
+[
+"Temperatura",
+"Um **estado** do corpo: quão agitadas estão as partículas. Uma faísca pode ter mil graus.",
+"#5E1A20"
+],
+[
+"Calor",
+"Energia **passando** de um corpo a outro. A faísca de mil graus quase não queima: tem pouca matéria, passa pouca energia.",
+"#1F4A3A"
+]
+]
+],
+[
+"p",
+"No dia a dia, as duas palavras se misturam. Na prova, essa mistura é a questão. O caminho da energia está em [[c:Calorimetria|Calorimetria]]; aqui, o assunto é o **número**."
+],
+[
+"chave",
+"Temperatura é agitação média. O corpo não tem calor: tem temperatura."
+],
+[
+"pausa",
+"Um balde de água a 40 °C e uma xícara de chá a 80 °C. Qual tem maior temperatura? Qual cede mais energia para esquentar um quarto frio?",
+"Maior temperatura: o **chá**. Mais energia: o **balde**, que tem muito mais água, mesmo menos quente. Por isso a bolsa de água funciona, e uma colher de chá fervendo, não."
+]
+]
+},
+{
+"n": "Como um líquido vira número",
+"b": [
+[
+"capa",
+"#1F4A3A",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um termômetro no gelo e outro na água fervendo\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"167\" y=\"40\" width=\"26\" height=\"170\" fill=\"none\" rx=\"13\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><circle cx=\"180\" cy=\"226\" r=\"26\" fill=\"#8FA9E0\" ></circle><rect x=\"174\" y=\"170\" width=\"12\" height=\"50\" fill=\"#8FA9E0\" ></rect><text x=\"180\" y=\"284\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">gelo: 0</text><rect x=\"487\" y=\"40\" width=\"26\" height=\"170\" fill=\"none\" rx=\"13\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><circle cx=\"500\" cy=\"226\" r=\"26\" fill=\"#E0837E\" ></circle><rect x=\"494\" y=\"50\" width=\"12\" height=\"170\" fill=\"#E0837E\" ></rect><text x=\"500\" y=\"284\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">fervura: 100</text><line x1=\"200\" y1=\"60\" x2=\"222\" y2=\"60\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"200\" y1=\"90\" x2=\"222\" y2=\"90\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"200\" y1=\"120\" x2=\"222\" y2=\"120\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"200\" y1=\"150\" x2=\"222\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"200\" y1=\"180\" x2=\"222\" y2=\"180\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"200\" y1=\"210\" x2=\"222\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"60\" x2=\"542\" y2=\"60\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"90\" x2=\"542\" y2=\"90\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"120\" x2=\"542\" y2=\"120\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"150\" x2=\"542\" y2=\"150\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"180\" x2=\"542\" y2=\"180\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><line x1=\"520\" y1=\"210\" x2=\"542\" y2=\"210\" stroke=\"#E9DFC4\" stroke-width=\"4\"></line><rect x=\"280\" y=\"150\" width=\"40\" height=\"40\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"330\" y=\"180\" width=\"40\" height=\"40\" fill=\"#8FA9E0\" rx=\"6\"></rect><rect x=\"300\" y=\"200\" width=\"30\" height=\"30\" fill=\"#8FA9E0\" rx=\"6\"></rect></svg>",
+"Dois pontos e cem degraus",
+"O gelo dá o zero. A fervura, o cem."
+],
+[
+"p",
+"Ninguém enxerga agitação. Então mede-se **outra coisa** que muda com ela. Num tubinho fino, o líquido esquenta, **dilata** e sobe. A altura vira temperatura. Outros aparelhos usam a cor, a resistência elétrica ou a luz infravermelha que o corpo emite."
+],
+[
+"p",
+"Por que esperar? Porque o termômetro mede **a própria** temperatura. Ele precisa ficar igual a você: é o **equilíbrio térmico**. Se dois corpos estão em equilíbrio com um terceiro, estão em equilíbrio entre si. Parece óbvio, e é a lei que permite existir termômetro. Chama-se **lei zero** da [[c:Termodinâmica|Termodinâmica]], porque se percebeu tarde que ela vinha antes das outras."
+],
+[
+"h",
+"A escala"
+],
+[
+"p",
+"Falta o número. O sueco **Anders Celsius**, no século XVIII, usou dois pontos que qualquer um repete: **gelo derretendo** e **água fervendo**, ao nível do mar. Dividiu o caminho em **cem** partes. Curiosidade: na primeira versão, o zero era a fervura, e o cem, o gelo. Inverteram depois."
+],
+[
+"p",
+"Por que \"derretendo\" e \"fervendo\"? Porque **durante** a mudança de estado a temperatura **não sai do lugar**. Aumente o fogo: a água ferve mais depressa, mas continua a 100 °C. A energia vai para separar as partículas, e não para agitá-las mais. Um ponto parado é uma ótima marca."
+],
+[
+"p",
+"E \"ao nível do mar\", porque na montanha a pressão é menor e a água ferve antes. Em La Paz, a mais de 3 600 m, ferve por volta de 88 °C. Na panela de pressão, passa de 110 °C, e o feijão agradece."
+],
+[
+"chave",
+"Durante a fusão e a ebulição, a temperatura para, mesmo com o fogo ligado."
+],
+[
+"pausa",
+"A água do macarrão já ferve. Aumentar o fogo cozinha mais rápido?",
+"**Não**: a água continua a 100 °C. Você só gasta gás e água, que vira vapor mais depressa. Depois que ferveu, abaixe o fogo até manter a fervura."
+]
+]
+},
+{
+"n": "Trocar de escala",
+"b": [
+[
+"capa",
+"#5A4312",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Três termômetros lado a lado com marcas alinhadas\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"137\" y=\"40\" width=\"26\" height=\"170\" fill=\"none\" rx=\"13\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><circle cx=\"150\" cy=\"226\" r=\"26\" fill=\"#E0837E\" ></circle><rect x=\"144\" y=\"100\" width=\"12\" height=\"120\" fill=\"#E0837E\" ></rect><text x=\"150\" y=\"284\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">°C</text><rect x=\"327\" y=\"40\" width=\"26\" height=\"170\" fill=\"none\" rx=\"13\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><circle cx=\"340\" cy=\"226\" r=\"26\" fill=\"#E3B95B\" ></circle><rect x=\"334\" y=\"100\" width=\"12\" height=\"120\" fill=\"#E3B95B\" ></rect><text x=\"340\" y=\"284\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">°F</text><rect x=\"517\" y=\"40\" width=\"26\" height=\"170\" fill=\"none\" rx=\"13\" stroke=\"#E9DFC4\" stroke-width=\"5\"></rect><circle cx=\"530\" cy=\"226\" r=\"26\" fill=\"#8FA9E0\" ></circle><rect x=\"524\" y=\"100\" width=\"12\" height=\"120\" fill=\"#8FA9E0\" ></rect><text x=\"530\" y=\"284\" fill=\"#E9DFC4\" font-size=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\">K</text><line x1=\"120\" y1=\"75\" x2=\"600\" y2=\"75\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><line x1=\"120\" y1=\"200\" x2=\"600\" y2=\"200\" stroke=\"#E9DFC4\" stroke-width=\"3\"></line><text x=\"220\" y=\"70\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">100</text><text x=\"412\" y=\"70\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">212</text><text x=\"596\" y=\"66\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">373</text><text x=\"214\" y=\"194\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">0</text><text x=\"406\" y=\"194\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">32</text><text x=\"596\" y=\"194\" fill=\"#E9DFC4\" font-size=\"24\" text-anchor=\"middle\" font-family=\"sans-serif\">273</text></svg>",
+"O mesmo calor, três números",
+"As marcas é que mudam."
+],
+[
+"p",
+"Nos Estados Unidos, o jornal diz 77 graus, e as pessoas vão à praia de camiseta. É a escala **Fahrenheit**: gelo em **32**, fervura em **212**. São **180** degraus onde nós temos 100. Cada grau Celsius vale **1,8** grau Fahrenheit, e a contagem começa em 32."
+],
+[
+"fluxo",
+[
+"°F = 1,8 × °C + 32",
+"25 °C: 1,8 × 25 = 45",
+"45 + 32 = 77 °F"
+]
+],
+[
+"p",
+"Para voltar, desfaça na ordem contrária: tire 32 e divida por 1,8. Febre de 102 °F: 102 − 32 = 70; 70 ÷ 1,8 = **38,9 °C**. Se a fórmula fugir, reconstrua: \"quanto andou desde o gelo, sobre o caminho todo\" é igual nas duas. (C − 0)/100 = (F − 32)/180. É a proporção de [[c:Teorema de Tales|Tales]], com termômetros no lugar das paralelas."
+],
+[
+"p",
+"Atalho para viagem: dobre e some 30. 25 °C dá 80, perto de 77. Serve para escolher o casaco, e não para a prova."
+],
+[
+"h",
+"Variação não é temperatura"
+],
+[
+"p",
+"\"A temperatura **subiu** 10 °C.\" Em Fahrenheit, subiu 10 × 1,8 = **18**, e **não** 50. Na variação, o 32 **não entra**: ele é só o ponto de partida, e o ponto de partida não muda o tamanho do passo. É a pegadinha favorita deste assunto."
+],
+[
+"chave",
+"Temperatura: vezes 1,8 mais 32. Variação: só vezes 1,8."
+],
+[
+"pausa",
+"Existe uma temperatura em que o Celsius e o Fahrenheit mostram o mesmo número. Qual?",
+"C = 1,8C + 32. −0,8C = 32. C = **−40**. A −40 graus, ninguém precisa perguntar em que escala. Está frio."
+]
+]
+},
+{
+"n": "O frio tem fundo",
+"b": [
+[
+"capa",
+"#33302C",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Uma escada que desce até um último degrau\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"60\" width=\"90\" height=\"240\" fill=\"#C9736E\" ></rect><rect x=\"170\" y=\"94\" width=\"90\" height=\"240\" fill=\"#E3B95B\" ></rect><rect x=\"260\" y=\"128\" width=\"90\" height=\"240\" fill=\"#8FBF8A\" ></rect><rect x=\"350\" y=\"162\" width=\"90\" height=\"240\" fill=\"#8FA9E0\" ></rect><rect x=\"440\" y=\"196\" width=\"90\" height=\"240\" fill=\"#5F7FC0\" ></rect><rect x=\"530\" y=\"230\" width=\"90\" height=\"240\" fill=\"#14295F\" ></rect><text x=\"125\" y=\"46\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">Sol</text><text x=\"306\" y=\"114\" fill=\"#E9DFC4\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">você</text><text x=\"575\" y=\"216\" fill=\"#E9DFC4\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">0 K</text></svg>",
+"Menos 273 graus",
+"Abaixo disso, não há abaixo."
+],
+[
+"p",
+"Para cima, a agitação pode crescer quase sem fim: a superfície do Sol passa de 5 000 °C. E para baixo? Se temperatura é agitação, existe um ponto em que ela é **a menor possível**. É o **zero absoluto**: **−273 °C**, com mais precisão, −273,15."
+],
+[
+"p",
+"**William Thomson**, o lorde **Kelvin**, propôs no século XIX começar a contar **dali**. É a escala **Kelvin**, a da ciência. O degrau tem o mesmo tamanho do Celsius; muda só o começo."
+],
+[
+"fluxo",
+[
+"K = °C + 273",
+"Gelo: 273 K",
+"Corpo humano: 36 + 273 = 309 K",
+"Água fervendo: 373 K"
+]
+],
+[
+"p",
+"Três detalhes. Não se diz \"grau Kelvin\": é só **kelvin**. Não existe kelvin **negativo**. E uma **variação** de 10 °C é uma variação de 10 K, porque o degrau é igual."
+],
+[
+"h",
+"Por que a ciência prefere essa"
+],
+[
+"p",
+"Porque nela o **dobro** quer dizer o dobro. 20 °C não é \"duas vezes mais quente\" que 10 °C: em kelvin, são 293 e 283, quase iguais. Nas contas de gás da [[c:Termodinâmica|Termodinâmica]], quem esquece de passar para kelvin erra tudo, mesmo com a fórmula certa."
+],
+[
+"p",
+"Perto do zero absoluto, coisas estranhas acontecem: certos metais conduzem **sem resistência** nenhuma. São os supercondutores das máquinas de **ressonância** dos hospitais, resfriadas com hélio líquido a uns 4 K."
+],
+[
+"escolha",
+"Certo ou errado?",
+[
+[
+"A água pura ferve sempre a 100 °C",
+"em qualquer cidade",
+"Errado",
+"Depende da pressão: na montanha, ferve antes."
+],
+[
+"Uma variação de 5 °C é de 5 K",
+"no laboratório",
+"Certo",
+"Os degraus são iguais."
+],
+[
+"O cobertor tem calor",
+"no armário",
+"Errado",
+"Tem temperatura, a do quarto. Ele atrapalha a saída do seu calor."
+],
+[
+"Existe −10 K",
+"em algum lugar",
+"Errado",
+"O zero kelvin é o fundo."
+],
+[
+"O gelo a 0 °C derrete sem esquentar",
+"no copo",
+"Certo",
+"A energia vai para a mudança de estado."
+]
+]
+],
+[
+"chave",
+"Kelvin conta desde o fundo. Some 273."
+],
+[
+"pausa",
+"Um cientista diz que \"dobrou a temperatura\" de um gás que estava a 27 °C. Para quanto foi?",
+"27 °C = 300 K. O dobro: 600 K. 600 − 273 = **327 °C**, e não 54. Dobrar só faz sentido em kelvin."
+]
+]
+},
+{
+"n": "Febre, clima e geladeira",
+"b": [
+[
+"capa",
+"#5E1A20",
+"<svg viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"Um termômetro digital e uma geladeira com prateleiras\" style=\"display:block;width:100%;max-width:860px;margin:0 auto\"><rect x=\"80\" y=\"110\" width=\"220\" height=\"60\" fill=\"#E9DFC4\" rx=\"28\"></rect><rect x=\"106\" y=\"122\" width=\"110\" height=\"36\" fill=\"#1B1917\" rx=\"6\"></rect><text x=\"161\" y=\"150\" fill=\"#E3B95B\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">38,6</text><rect x=\"296\" y=\"130\" width=\"60\" height=\"20\" fill=\"#8C857A\" rx=\"8\"></rect><rect x=\"440\" y=\"30\" width=\"150\" height=\"226\" fill=\"#8FA9E0\" rx=\"12\"></rect><line x1=\"440\" y1=\"100\" x2=\"590\" y2=\"100\" stroke=\"#1B1917\" stroke-width=\"5\"></line><rect x=\"456\" y=\"56\" width=\"10\" height=\"30\" fill=\"#1B1917\" ></rect><rect x=\"456\" y=\"120\" width=\"10\" height=\"60\" fill=\"#1B1917\" ></rect><text x=\"530\" y=\"76\" fill=\"#1B1917\" font-size=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\">−18</text><text x=\"530\" y=\"180\" fill=\"#1B1917\" font-size=\"34\" text-anchor=\"middle\" font-family=\"sans-serif\">5</text></svg>",
+"Um grau muda tudo",
+"Trinta e seis é saúde. Trinta e nove é sirene."
+],
+[
+"p",
+"Seu corpo trabalha numa faixa estreita, perto de **36 a 37 °C**. A partir de uns **37,8 °C**, fala-se em **febre**. Três graus a mais, e o cérebro sofre: proteínas são como clara de ovo, e mudam de forma com o calor. Você viu a febre como defesa em [[c:Imunologia|Imunologia]]."
+],
+[
+"p",
+"Na cozinha, a conta é a dos micróbios. Entre 5 °C e 60 °C, eles se multiplicam à vontade. A geladeira, abaixo de **5 °C**, os deixa lentos. O congelador, a **−18 °C**, quase os para, mas **não mata**: descongelou, voltam. Por isso não se recongela carne crua que ficou na pia."
+],
+[
+"h",
+"Um grau e meio"
+],
+[
+"p",
+"No clima, um grau parece pouco. Só que é a **média do planeta inteiro**. Entre a última era do gelo e hoje, a diferença foi de uns 5 ou 6 °C, e bastou para derreter o gelo que cobria o norte da Europa. Por isso os acordos discutem 1,5 °C como se fosse muito. **É** muito. Os motivos estão em [[c:Química ambiental (poluentes, água, solo)|Química ambiental]]."
+],
+[
+"p",
+"E a **sensação térmica**? O termômetro marca 10 °C, e o jornal diz que parece 5. O vento tira a camada de ar morno em volta de você, e o suor seca mais depressa: você perde calor **mais rápido**. A temperatura do ar é a mesma. O termômetro não sente vento. Você, sim."
+],
+[
+"chave",
+"Média do planeta não é o tempo de hoje. Um grau a mais, no mundo, é enorme."
+],
+[
+"pausa",
+"Por que a mão da mãe na testa do filho às vezes erra a febre?",
+"Porque a pele compara, e não mede. Se a mão dela está quente ou fria, o resultado muda. É a experiência das **três bacias**. Serve de alerta; quem decide é o termômetro."
+]
+]
+},
+{
+"n": "Sua vez",
+"b": [
+[
+"h",
+"Treino, do fácil ao difícil"
+],
+[
+"lista",
+[
+"Passe 40 °C para kelvin.",
+"Passe 10 °C para Fahrenheit.",
+"Passe 95 °F para Celsius.",
+"A temperatura subiu 20 °C num dia. Quanto subiu em Fahrenheit? E em kelvin?",
+"Um gás a 127 °C tem a temperatura absoluta reduzida à metade. Quanto fica em Celsius?",
+"Por que o termômetro precisa de alguns minutos?",
+"Uma escala inventada marca 20 no gelo e 170 na fervura. Quanto ela marca a 40 °C?"
+]
+],
+[
+"pausa",
+"Faça as sete antes de olhar.",
+"1) 313 K. 2) 18 + 32 = 50 °F. 3) 63 ÷ 1,8 = 35 °C. 4) 36 °F e 20 K. 5) 400 K viram 200 K: −73 °C. 6) Para entrar em equilíbrio térmico com o corpo. 7) O caminho tem 150 degraus; 40% dele são 60; 20 + 60 = 80."
+],
+[
+"h",
+"Agora no ENEM"
+],
+[
+"p",
+"A questão opõe a fala do dia a dia (\"calor é algo quente\", \"temperatura mede a quantidade de calor\") à da ciência. Procure a situação que essas frases **não conseguem explicar**. Pense: em qual delas se dá calor e a temperatura não sobe?"
+],
+[
+"p",
+"ENEM 2010. Do ponto de vista científico, que situação prática mostra a limitação dos conceitos corriqueiros de calor e temperatura?"
+],
+[
+"questao",
+[
+[
+"A",
+"A temperatura da água pode ficar constante durante o tempo em que estiver fervendo."
+],
+[
+"B",
+"Uma mãe coloca a mão na água da banheira do bebê para verificar a temperatura da água."
+],
+[
+"C",
+"A chama de um fogão pode ser usada para aumentar a temperatura da água em uma panela."
+],
+[
+"D",
+"A água quente que está em uma caneca é passada para outra caneca a fim de diminuir sua temperatura."
+],
+[
+"E",
+"Um forno pode fornecer calor para uma vasilha de água que está em seu interior com menor temperatura do que a dele."
+]
+],
+"A",
+[
+"Letra A. A água ferve, o fogo continua dando **calor**, e a temperatura **fica parada**. Se temperatura fosse \"quantidade de calor\", ela teria de subir. Não sobe: a energia está mudando o estado da água.",
+"A letra C é o caso que **parece** confirmar o senso comum: mais fogo, mais temperatura. A letra E também combina com a ideia de \"algo quente\". A questão pedia a situação que **quebra** a ideia comum, e não a que a confirma. Ler o que se pede resolvia metade."
+]
+],
+[
+"h",
+"De onde vem, para onde vai"
+],
+[
+"p",
+"**Antes desta aula:** [[c:Energia, trabalho e potência|Energia, trabalho e potência]]."
+],
+[
+"p",
+"**Próxima:** [[c:Calorimetria|Calorimetria]]."
+],
+[
+"p",
+"**Volta em:** [[c:Dilatometria|Dilatometria]], [[c:Termodinâmica|Termodinâmica]] e [[c:Funções (afim, quadrática, exponencial, logarítmica)|Funções]]: a conversão é uma reta."
+],
+[
+"h",
+"Fontes"
+],
+[
+"p",
+"Esta aula é toda explicação nossa, sem palavras de outros autores. A questão é da prova oficial do ENEM de 2010. A escala inventada e o gás são exercícios. Para cuidar de febre, siga a orientação de um serviço de saúde. Ainda em conferência: a diferença média de temperatura entre a última era do gelo e hoje."
+]
+]
+}
+]
 }
 }

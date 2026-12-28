@@ -78,6 +78,11 @@ async function publica() {
     ok("build: aula tirada perde o arquivo, a nova ganha, e arquivo feito à mão fica", igual(fs.readdirSync(path.join(NOVA, "aulas")).sort(), Object.keys(nova).map(nome).concat("feita-a-mao.js").sort()));
     const v = fs.readFileSync(path.join(NOVA, "sw.js"), "utf8"); fs.writeFileSync(path.join(NOVA, "sw.js"), v.replace(/^const V='enem-app-v\d+'/, "const V='enem-app-v99999'"));
     const a = doSw(), d = doSw(NOVA); ok("só mudam o endereço da aula alterada, o da tirada e o da nova", igual(d.filter(x => !a.includes(x)).map(x => x.split("?")[0]).sort(), [MUDA, ENTRA].filter(Boolean).map(c => "aulas/" + nome(c)).sort()) && a.filter(x => !d.includes(x)).length === 2);
+    if (!ENTRA) {   // todos os conteúdos já têm aula: a que saiu volta como se fosse nova, e depois sai outra vez
+      const poe = x => { fs.writeFileSync(path.join(NOVA, "fonte/dados/aulas.json"), JSON.stringify(x)); monta(); }; poe(Object.assign({}, nova, { [SAI]: AULAS[SAI] })); const e = doSw(NOVA);
+      ok("build: aula que entra ganha o arquivo e só o endereço dela aparece", fs.existsSync(path.join(NOVA, "aulas", nome(SAI))) && igual(e.filter(x => !d.includes(x)).map(x => x.split("?")[0]), ["aulas/" + nome(SAI)]) && d.every(x => e.includes(x)));
+      poe(nova); ok("e, tirada de novo, tudo volta ao que era", igual(doSw(NOVA), d) && !fs.existsSync(path.join(NOVA, "aulas", nome(SAI))));
+    }
   };
 
   const V = fs.readFileSync(path.join(ENEM, "sw.js"), "utf8").match(/^const V='([^']+)'/)[1];

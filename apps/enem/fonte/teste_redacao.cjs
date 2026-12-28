@@ -164,8 +164,11 @@ async function site() {
   };
 
   const aulaAntes = async () => {   /* ---------- matéria de treino com aula completa: Hoje e a etapa que abre (23/12/2026) ---------- */
-    const s = await site(), ctx = await aparelho(), p = await abre(ctx, s.url + "#hoje"), MT = Object.values(ORDEM["Matemática"]).flat().map(x => x[0]), BAS = ORDEM["Matemática"]["Matemática básica"].map(x => x[0]);
-    const COM = [MT.find(c => AULAS[c] && BAS.includes(c)), MT.find(c => AULAS[c] && !BAS.includes(c))].filter(Boolean), SEM = MT.find(c => !AULAS[c]); ok("há conteúdos de treino com aula para testar " + COM, COM.length > 0);
+    const s = await site(), ctx = await aparelho(), MT = Object.values(ORDEM["Matemática"]).flat().map(x => x[0]), BAS = ORDEM["Matemática"]["Matemática básica"].map(x => x[0]);
+    const COM = [MT.find(c => AULAS[c] && BAS.includes(c)), MT.find(c => AULAS[c] && !BAS.includes(c))].filter(Boolean), SEM = "Triângulos";
+    // todos os conteúdos já têm aula: a de SEM sai do índice só neste teste, para conferir também o caminho sem aula (28/12/2026)
+    if (AULAS[SEM]) await ctx.route(u => u.pathname.endsWith("/") || u.pathname.endsWith("/index.html"), async rota => { const resp = await rota.fetch(), h = await resp.text(), k = JSON.stringify(SEM) + ': {"t":'; if (h.split(k).length !== 2) throw new Error("índice de aulas mudou de formato: " + SEM); await rota.fulfill({ response: resp, body: h.replace(k, () => '"sem aula: ' + k.slice(1)) }); });
+    const p = await abre(ctx, s.url + "#hoje"); ok("o conteúdo do caminho sem aula não é um dos testados com aula", MT.includes(SEM) && !COM.includes(SEM)); ok("há conteúdos de treino com aula para testar " + COM, COM.length > 0);
     const poe = async (c, m, ex) => { await p.evaluate(([c, m, ex, d]) => { const S = __t.S(); S.mapa = { [c]: m }; S.exAt = ex || null; S.ultCont = {}; S.eaCont = c; S.eaAreaSel = "MT"; S.eaDia = d; S.trSel = c; ABRE = {}; ROLA = ""; }, [c, m, ex, HOJE()]); await vai(p, "#hoje"); const h = /próxima etapa: ([^<]*?)(?=Trocar conteúdo|Cronômetro|$)/.exec(await txt(p)); await vai(p, "#conteudo"); return { hoje: h && h[1].trim(), vez: await p.$$eval("#app .etapa[open]", l => l.map(d => d.dataset.k).join()) }; };
     const TREINA = /^treinar até dominar \(0 de \d+ itens\)$/, reg = ok => [{ ts: 1797000000000, d: "2026-12-23", t: "p", n: 3, ok }];
     for (const c of COM) {
