@@ -126,7 +126,9 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
       { id: "g2", t: "Lugar", why: "", hz: "sonho", a: "", steps: [], lista: "ir", destaque: false, arte: "mar", foto: false, data: "", subs: [], ref: "" }],
     habits: [L.newHabit({ id: "h1", n: "Ler", type: "num", unit: "folhas", target: 10, created: "2026-11-01", log: { "2026-12-01": 12 }, notes: { "2026-12-01": "bom" } })],
     contagens: [{ id: "c1", t: "ENEM", d: "2027-11-07", h: "13:30", p: true, ini: "2026-12-07" }, { id: "c2", t: "Viagem", d: "2027-07-10", h: "", p: false, ini: "" }],
-    destino: [{ id: "d1", n: "Apelido", ini: 1796900000000, rec: 864000000, quedas: [1796000000000, 1796900000000], criado: 1795000000000, tipo: "bebida", custo: 1500 }, { id: "d2", n: "Outro", ini: 1796900000000, rec: 0, quedas: [], criado: 1796900000000, tipo: "redes", min: 90 }],
+    destino: [{ id: "d1", n: "Apelido", ini: 1796900000000, rec: 864000000, quedas: [1796000000000, 1796900000000], criado: 1795000000000, tipo: "bebida", custo: 1500,
+      // recaída apagada e o que as outras custaram (28/12/2026); a segunda teve o custo apagado e só guarda a marca da edição
+      fora: [1796500000000], det: { 1796000000000: { g: 8000, m: 90, x: ["comer", "dormir"], o: "ligar para alguém", u: 1796000500000 }, 1796900000000: { u: 1796900500000 } } }, { id: "d2", n: "Outro", ini: 1796900000000, rec: 0, quedas: [], criado: 1796900000000, tipo: "redes", min: 90 }],
     semanas: [{ w: "2026-12-07", ok: "manhã cedo", trav: "cansaço", aj: "celular na cozinha", andares: 10, meta: 35, u: 1797000000000 }],
     // avisos no celular (23/12/2026): tudo diferente do padrão
     avisos: { u: 1797100000000, l: L.AVISOS_DEF.map((a, i) => ({ id: a.id, on: i % 2 === 1, h: "0" + (i % 10) + ":07", dias: i ? [0, 3] : [], hab: a.hab ? "h1" : "", u: 1797100000000 - i })) } });
@@ -138,7 +140,8 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.goals, x.goals, "metas, mural, submetas e indicadores");
   assert.equal(o.habits[0].log["2026-12-01"], 12); assert.equal(o.habits[0].notes["2026-12-01"], "bom");
   assert.deepEqual(o.contagens, x.contagens, "contagem regressiva do Início");
-  assert.deepEqual(o.destino, x.destino, "Destino: contagem, recorde, recaídas, tipo, custo e tempo");
+  assert.deepEqual(o.destino, x.destino, "Destino: contagem, recorde, recaídas (e as apagadas), o que custaram, tipo, custo e tempo");
+  assert.deepEqual(L.clean(L.mesclar(L.clean({ v: 3, atualizado: 99, destino: [{ id: "d1", n: "Apelido", ini: 1796900000000, rec: 864000000, quedas: [1796000000000, 1796500000000, 1796900000000], criado: 1795000000000, tipo: "bebida", custo: 1500 }] }), o)).destino[0], Object.assign({}, x.destino[0], { rec: 1000000000 }), "junção com um aparelho que não conhece os campos novos: custo fica e a apagada não volta");
   assert.deepEqual(o.semanas, x.semanas, "revisões de domingo (Obra da semana)");
   assert.deepEqual(o.avisos, x.avisos, "avisos: horários, dias, ligado e hábito escolhido");
   assert.deepEqual(L.clean(L.mesclar(L.clean({ v: 3, atualizado: 99 }), o)).avisos, x.avisos, "avisos sobrevivem à junção com um aparelho que não os conhece");

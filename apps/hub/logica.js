@@ -309,7 +309,10 @@
   /* Aceita o estado salvo (v3), o do artefato antigo (v2) e o arquivo exportado ({tipo, dados} ou {s}). */
   /* ---------- Destino: largar hábitos (sigiloso, 13/12/2026) ----------
      Cada item: { id, n (nome ou apelido), ini (ms: começo da contagem atual), rec (ms: maior tempo limpo já feito),
-     quedas: [ms das recaídas], criado (ms) }. Recaída zera a contagem e guarda o recorde; as conquistas ganhas ficam.
+     quedas: [ms das recaídas], criado (ms), fora?: [ms das recaídas apagadas ou corrigidas, para não voltarem na sincronização],
+     det?: { [ms da recaída]: { g? (centavos gastos), m? (minutos), x? [o que deixou de fazer: chaves de DEIXOU], o? (outra coisa, texto), u (ms da edição) } } }.
+     Recaída zera a contagem e guarda o recorde; as conquistas ganhas ficam. Desde 28/12/2026 a recaída pode ser registrada
+     depois, com a data em que aconteceu: a contagem e o recorde saem do histórico (contaDestino).
      Sincroniza com o resto do ATLAS: junta pelo id, as recaídas dos dois aparelhos se somam. */
   const DIA_MS = 864e5;
   const CONQUISTAS = [[1, "1 dia"], [3, "3 dias"], [7, "1 semana"], [14, "2 semanas"], [30, "1 mês"], [60, "2 meses"], [90, "3 meses"], [180, "6 meses"], [365, "1 ano"], [730, "2 anos"]];
@@ -325,14 +328,47 @@
     if (t === "tempo" && x.min > 0) return { tempo: Math.floor(dias * x.min) };
     return null;
   }
+  const listaMs = l => [...new Set((Array.isArray(l) ? l : []).filter(msOk))].sort((a, b) => a - b).slice(-3000);
   function cleanDestino(x) {
     if (!x || typeof x !== "object") return null;
     const n = str(x.n, 40).trim(); if (!n || !msOk(x.ini)) return null;
-    const quedas = [...new Set((Array.isArray(x.quedas) ? x.quedas : []).filter(msOk))].sort((a, b) => a - b).slice(-3000);
+    const quedas = listaMs(x.quedas);
     const o = { id: str(x.id, 20) || uid(), n, ini: x.ini, rec: num(x.rec) && x.rec > 0 ? x.rec : 0, quedas, criado: msOk(x.criado) ? x.criado : x.ini, tipo: tipoDest(x.tipo)[0] };
     if (num(x.custo) && x.custo > 0) o.custo = Math.min(Math.round(x.custo), 1e7);
     if (num(x.min) && x.min > 0) o.min = Math.min(Math.round(x.min), 1440);
+    const fora = listaMs(x.fora); if (fora.length) o.fora = fora;
+    const det = {}; if (x.det && typeof x.det === "object") quedas.forEach(q => { const d = cleanDet(x.det[q]); if (d) det[q] = d; });
+    if (Object.keys(det).length) o.det = det;
     return o;
+  }
+  /* o que a recaída custou, tudo opcional. Só { u } = a pessoa apagou o que tinha escrito (vale na sincronização) */
+  const DEIXOU = [["comer", "Comer"], ["dormir", "Dormir"], ["treinar", "Treinar"], ["estudar", "Estudar"], ["trabalhar", "Trabalhar"], ["gente", "Ver alguém"]];
+  function cleanDet(d) {
+    if (!d || typeof d !== "object") return null;
+    const o = {}, x = [...new Set((Array.isArray(d.x) ? d.x : []).map(k => str(k, 20)).filter(Boolean))].slice(0, 20), t = str(d.o, 4000).trim();
+    if (num(d.g) && d.g > 0) o.g = Math.min(Math.round(d.g), 1e9);
+    if (num(d.m) && d.m > 0) o.m = Math.min(Math.round(d.m), 1e5);
+    if (x.length) o.x = x; if (t) o.o = t;
+    if (!Object.keys(o).length && !msOk(d.u)) return null;
+    o.u = msOk(d.u) ? d.u : 1;
+    return o;
+  }
+  function poeDet(o, q, det, agora) {
+    const d = cleanDet(Object.assign({}, det, { u: agora })); if (!d) return;
+    if (Object.keys(d).length === 1 && !(o.det && o.det[q])) return; /* nada escrito e nada antes */
+    o.det = Object.assign({}, o.det, { [q]: d });
+  }
+  /* registrar de novo no mesmo instante completa o que já estava escrito: campo em branco nunca apaga (só a correção apaga) */
+  function somaDet(a, b) {
+    if (!a) return b;
+    const ta = str(a.o, 4000).trim(), tb = str(b.o, 4000).trim();
+    return { g: b.g > 0 ? b.g : a.g, m: b.m > 0 ? b.m : a.m, x: (a.x || []).concat(b.x || []), o: !tb || ta.includes(tb) ? ta : ta ? ta + " · " + tb : tb };
+  }
+  /* soma do que as recaídas dos últimos n dias custaram: { g: centavos, m: minutos } */
+  function custoQuedas(x, agora, n) {
+    const s = { g: 0, m: 0 };
+    x.quedas.filter(q => q > agora - n * DIA_MS && q <= agora).forEach(q => { const d = x.det && x.det[q]; if (d) { s.g += d.g || 0; s.m += d.m || 0; } });
+    return s;
   }
   /* tempo limpo agora: { ms, dias, horas, min } (relógio do aparelho; início no futuro conta como zero) */
   function tempoLimpo(x, agora) {
@@ -349,21 +385,77 @@
     const ant = i ? CONQUISTAS[i - 1][0] * DIA_MS : 0, alvo = CONQUISTAS[i][0] * DIA_MS;
     return { d: CONQUISTAS[i][0], t: CONQUISTAS[i][1], falta: alvo - ms, pct: (ms - ant) / (alvo - ant) };
   }
-  /* registra a recaída agora: guarda o recorde, anota a data, recomeça a contagem */
-  function recair(x, agora) {
-    const o = JSON.parse(JSON.stringify(x));
-    o.rec = Math.max(o.rec || 0, Math.max(0, agora - o.ini)); o.quedas = o.quedas.concat(agora).slice(-3000); o.ini = Math.max(o.ini, agora);
+  /* o que o histórico diz: começo da contagem atual e maior tempo limpo entre o começo (criado) e cada recaída.
+     Recaída de antes do começo fica no histórico, mas não mexe na contagem. */
+  function contaDestino(x) {
+    let ini = msOk(x.criado) ? x.criado : x.ini, rec = 0;
+    listaMs(x.quedas).forEach(q => { if (q > ini) { rec = Math.max(rec, q - ini); ini = q; } });
+    return { ini, rec };
+  }
+  /* refaz contagem e recorde de o pelo histórico. O que uma versão anterior guardava e o histórico dela não explica
+     (item de arquivo antigo, sem as recaídas) continua valendo: nada se perde. (1 s de folga para arredondamento.) */
+  function refazDestino(o, antes) {
+    const c = contaDestino(o); o.ini = c.ini; o.rec = c.rec;
+    antes.forEach(v => { const e = contaDestino(v); if ((v.rec || 0) > e.rec + 1000) o.rec = Math.max(o.rec, v.rec); if (v.ini > e.ini + 1000) o.ini = Math.max(o.ini, v.ini); });
     return o;
+  }
+  /* registra uma recaída no momento em que aconteceu (agora ou no passado; futuro vira agora). Com "ate", foram vários dias
+     seguidos: entra uma recaída por dia, de "de" até "ate", e a contagem recomeça na última. "det" (o que custou) fica na última. */
+  function recair(x, agora, de, ate, det) {
+    const o = JSON.parse(JSON.stringify(x)), noDia = (l, ms) => l.some(q => iso(new Date(q)) === iso(new Date(ms)));
+    let a = Math.min(msOk(de) ? de : agora, agora), b = Math.min(msOk(ate) ? ate : a, agora); if (b < a) [a, b] = [b, a];
+    const novas = [b];
+    if (iso(new Date(a)) !== iso(new Date(b))) {
+      if (!noDia(o.quedas, a)) novas.push(a);
+      const d = new Date(a); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 1);
+      for (let i = 0; i < 3000 && iso(d) < iso(new Date(b)); i++, d.setDate(d.getDate() + 1)) if (!noDia(o.quedas, d.getTime())) novas.push(d.getTime());
+    }
+    /* um instante que já foi apagado não pode voltar igual (a sincronização o apagaria de novo): anda 1 ms */
+    const fora = new Set(o.fora || []);
+    const livres = novas.map(q => { while (fora.has(q)) q++; return q; });
+    o.quedas = listaMs(o.quedas.concat(livres));
+    if (det) poeDet(o, livres[0], somaDet(o.det && o.det[livres[0]], det), agora);
+    return refazDestino(o, [x]);
+  }
+  /* apaga uma recaída registrada por engano: a contagem e o recorde se refazem */
+  function tiraQueda(x, q) {
+    if (!x.quedas.includes(q)) return x;
+    const o = JSON.parse(JSON.stringify(x));
+    o.quedas = o.quedas.filter(k => k !== q); o.fora = listaMs((o.fora || []).concat(q));
+    if (o.det) { delete o.det[q]; if (!Object.keys(o.det).length) delete o.det; }
+    return refazDestino(o, [x]);
+  }
+  /* corrige a data de uma recaída e, se vier "det", o que ela custou (sem "det", o que estava escrito vai junto) */
+  function mudaQueda(x, q, para, agora, det) {
+    if (!x.quedas.includes(q)) return x;
+    if (q !== para) return recair(tiraQueda(x, q), agora, para, undefined, det || (x.det && x.det[q]));
+    if (!det) return x;
+    const o = JSON.parse(JSON.stringify(x)); poeDet(o, q, det, agora); return o;
+  }
+  /* histórico, da mais recente para a mais antiga: { q, limpo, det } (limpo = ms sem recaída até ali; null se foi antes do começo) */
+  function historicoQuedas(x) {
+    let ant = msOk(x.criado) ? x.criado : x.ini;
+    return listaMs(x.quedas).map(q => { const det = (x.det && x.det[q]) || null; if (q <= ant) return { q, limpo: null, det }; const h = { q, limpo: q - ant, det }; ant = q; return h; }).reverse();
   }
   /* recaídas nos últimos n dias (para o resumo) */
   const quedasEm = (x, agora, n) => x.quedas.filter(q => q > agora - n * DIA_MS && q <= agora).length;
-  /* mesmo item mudado nos dois aparelhos: nome do mais novo, a contagem mais recente, o maior recorde, todas as recaídas */
+  /* mesmo item mudado nos dois aparelhos: nome do mais novo, todas as recaídas menos as apagadas; contagem e recorde saem do histórico somado */
   function juntaDestino(novo, velho) {
     const o = JSON.parse(JSON.stringify(novo));
-    o.ini = Math.max(novo.ini, velho.ini); o.rec = Math.max(novo.rec || 0, velho.rec || 0);
-    o.quedas = [...new Set(novo.quedas.concat(velho.quedas))].sort((a, b) => a - b).slice(-3000);
+    const fora = listaMs((novo.fora || []).concat(velho.fora || [])); if (fora.length) o.fora = fora;
+    o.quedas = listaMs(novo.quedas.concat(velho.quedas).filter(q => !fora.includes(q)));
+    /* o que custou: em cada recaída vale a edição mais recente */
+    const dn = novo.det || {}, dv = velho.det || {}, det = {};
+    o.quedas.forEach(q => { const a = dn[q], b = dv[q], d = a && b ? ((b.u || 0) > (a.u || 0) ? b : a) : a || b; if (d) det[q] = JSON.parse(JSON.stringify(d)); });
+    delete o.det; if (Object.keys(det).length) o.det = det;
     o.criado = Math.min(novo.criado || novo.ini, velho.criado || velho.ini);
-    return o;
+    return refazDestino(o, [novo, velho]);
+  }
+  /* ao baixar o estado do outro aparelho: item que existe dos dois lados se junta (uma versão antiga manda sem "det" e "fora",
+     e isso não pode apagar o que está aqui); item que não veio foi apagado lá e continua fora */
+  function baixaDestino(rem, aqui) {
+    const m = new Map((aqui || []).map(x => [x.id, x]));
+    return (rem || []).map(x => (m.has(x.id) ? juntaDestino(x, m.get(x.id)) : x));
   }
   /* PIN do Destino: só o resumo fica no aparelho (PBKDF2 com sal), nunca o PIN. Não sincroniza. */
   const PIN_ITER = 150000;
@@ -604,7 +696,7 @@
     AREAS, CATS, HCOL, ICONES_APP, REVISAO_PADRAO, EVITAR_PADRAO,
     okDate, okHM, okHex, okLink, linkInterno, linkTrilha, linkApp,
     newHabit, newEvent, padrao, clean, cleanHabit, cleanEvent,
-    DIA_MS, CONQUISTAS, DEST_TIPOS, tipoDest, ganho, cleanDestino, tempoLimpo, melhorTempo, conquistas, proximoMarco, recair, quedasEm, juntaDestino, criarPin, conferePin, okPin, pinValido, pinLiberado, PIN_ESPERA,
+    DIA_MS, CONQUISTAS, DEST_TIPOS, tipoDest, ganho, cleanDestino, tempoLimpo, melhorTempo, conquistas, proximoMarco, recair, tiraQueda, mudaQueda, historicoQuedas, custoQuedas, DEIXOU, quedasEm, juntaDestino, baixaDestino, criarPin, conferePin, okPin, pinValido, pinLiberado, PIN_ESPERA,
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,

@@ -337,6 +337,12 @@ h2{font-size:24px;font-weight:650} h3{font-size:18px;font-weight:600}
 .dsmk{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.dsmk i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}.dsmk i.on{background:var(--acc-c,#E3B95B);border-color:var(--acc-c,#E3B95B)}
 .dsc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}.dsc span{text-align:center;font-size:12px;padding:8px 2px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}.dsc span.on{color:var(--ink);border-color:var(--acc-c,#E3B95B);background:var(--soft)}
 .dsrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* registrar depois, com data e o que custou (28/12/2026) */
+.dlb{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}.dsel{display:flex;flex-wrap:wrap;gap:8px}.dsel button{min-height:44px}
+.ddois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ddois .in{min-width:0}
+.dprev{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:14px;line-height:1.45}.dprev b{font-weight:600}
+.dqs{list-style:none;margin:12px 0 0;padding:0}.dqs li{padding:12px 0;border-top:1px solid var(--line)}.dqs b{font-weight:600}.dqs p{margin:2px 0 0;overflow-wrap:anywhere}
+.dqs .btn{min-height:44px}.dqs .dsrow{margin-top:4px}
 .reshd{display:flex;align-items:center;gap:14px}.reshd h2{margin:0}.remb{flex:none;width:60px;height:60px}.remb svg{width:100%;height:100%;display:block}
 .resh{display:flex;align-items:center;gap:10px;margin:18px 0 4px}.rsi{flex:none;width:22px;height:22px;color:var(--acc-c);display:inline-flex}.rsi svg,.rico svg{width:100%;height:100%}.rk{display:flex;align-items:center;gap:8px}.rk>svg{width:16px;height:16px;color:var(--acc-c)}summary.rk{cursor:pointer}
 .resb{border-left:3px solid var(--acc-c)}.resl{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
@@ -619,7 +625,7 @@ async function sincronizar(manual){
       const meta=lerMeta(), rem=await SY.ler(SYNC_ARQ);
       const acao=L.decidirSync({shaRemoto:rem?rem.sha:null,shaVisto:meta.sha,localAtualizado:S.atualizado,base:meta.base});
       if(acao==="nada"){sync("Sincronizado"); break}
-      if(acao==="baixar"){const av=S.avisos; S=L.clean(rem.dados); S.avisos=L.juntaAvisos(S.avisos,av); guardar(); gravarMeta({sha:rem.sha,base:S.atualizado}); if($("sheet").hidden) render(); sync("Sincronizado"); break}
+      if(acao==="baixar"){const av=S.avisos, ds=S.destino; S=L.clean(rem.dados); S.avisos=L.juntaAvisos(S.avisos,av); S.destino=L.baixaDestino(S.destino,ds); guardar(); gravarMeta({sha:rem.sha,base:S.atualizado}); if($("sheet").hidden) render(); sync("Sincronizado"); break}
       const ini=S.atualizado, env=acao==="mesclar"?L.clean(L.mesclar(S,rem.dados)):L.clean(JSON.parse(JSON.stringify(S)));
       try{
         const sha=await SY.gravar(SYNC_ARQ,env,rem?rem.sha:null,"hub "+new Date().toISOString());
@@ -1036,7 +1042,7 @@ var AJUDA_ABAS={
 "<b>Agora</b> mostra a tarefa em foco (a da estrela, em Tarefas) e o próximo compromisso. Toque em <b>Feito</b> quando terminar.",
 "<b>Meus apps</b> abre a Trilha, o Financeiro, o Treino e o Inglês aqui dentro. O <b>← ATLAS</b> no topo de cada um volta para cá.",
 "<b>Hoje</b> junta a agenda e as tarefas do dia. Em <b>Hábitos</b>, toque no dia para marcar.",
-"Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min). Acordou de ressaca: <b>Ressaca</b> traz a lista do que fazer para melhorar. <b>Destino</b> abre com o seu PIN.",
+"Ansiedade bateu ou saiu do plano: <b>Reset</b> (2 min) ou <b>Refoco da noite</b> (7 min). Acordou de ressaca: <b>Ressaca</b> traz a lista do que fazer para melhorar. <b>Destino</b> abre com o seu PIN; em <b>Recaí</b> dá para registrar depois, com a data, e em <b>Histórico</b>, corrigir.",
 "<b>Obra da semana</b>: cada dia em que você marca um hábito sobe um andar do prédio; o alvo de cada um vem da frequência dele. No domingo (e na segunda, se ficou para trás) aparece a <b>Revisão de domingo</b>: três perguntas rápidas, e o ajuste escolhido fica no Início a semana toda.",
 "<b>Contagem regressiva</b>: toque em <b>+ Data</b>, dê um nome, a data e, se quiser, a hora. A marcada como <b>principal</b> fica grande, com dias, horas e minutos, e a areia da ampulheta escorre conforme o tempo passa; as outras ficam menores embaixo. Toque numa para editar ou excluir.",
 "O <b>+</b> na barra de baixo anota rápido uma tarefa ou um compromisso."
@@ -1535,7 +1541,7 @@ function startRessaca(){stopQ(); Q=null; $("sheet").hidden=false; resRender()}
    Fica no estado (S.destino) e sincroniza com o resto. O PIN é só deste aparelho: localStorage "atlas:destino:pin"
    guarda o resumo (PBKDF2), nunca o PIN. Tranca ao fechar e ao sair do app. Nada dele aparece fora desta tela. */
 const DEST_CAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
-const DPIN="atlas:destino:pin", DRESET="atlas:destino:reset";
+const DPIN="atlas:destino:pin", DRESET="atlas:destino:reset", DRASC="atlas:destino:rascunho"; /* recaída sendo registrada: volta depois do PIN se o app fechar no meio */
 let DEST={aberto:false,tela:"lista",id:null,erros:0,ate:0,msg:"",tick:null};
 const dLer=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const dGrava=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -1563,6 +1569,7 @@ const dGanho=(it,ag)=>{const g=L.ganho(it,ag); if(!g) return ""; if(g.gasto!=nul
 const dTopo=(sub)=>'<div class="dtopo">'+DEST_EMB+'<div><h2>Destino</h2><p class="xs muted" style="margin:0">'+sub+'</p></div><button class="btn ghost sm" data-a="close" style="margin-left:auto">Fechar</button></div>';
 function destRender(){
   const P=$("panel"); if(!P) return; clearInterval(DEST.tick); DEST.tick=null;
+  if(DEST.vista!==DEST.tela){DEST.vista=DEST.tela; P.scrollTop=0; $("sheet").scrollTop=0}
   const cfg=dLer(DPIN), pedido=dLer(DRESET), agora=Date.now(), cripto=!!(window.crypto&&crypto.subtle);
   let h='<div class="dst">';
   if(!cripto){h+=dTopo("")+'<p class="sm muted">Este navegador não protege com PIN aqui (página fora de https). Abra pelo endereço do ATLAS.</p></div>'; P.innerHTML=h; return}
@@ -1589,6 +1596,8 @@ function destRender(){
       (ed?'':'<div style="height:10px"></div><label class="xs muted" for="dd">Limpo desde</label><input class="in" id="dd" type="datetime-local" value="'+dLocal(agora)+'" max="'+dLocal(agora)+'">')+
       '<p class="xs muted" id="dmsg" role="alert"></p><div class="dsrow"><button class="btn lime" data-a="d-salva">Salvar</button><button class="btn ghost" data-a="'+(ed?"d-item":"d-lista")+'"'+(ed?' data-id="'+esc(it.id)+'"':'')+'>Voltar</button>'+(ed?'<button class="btn ghost" data-a="d-apaga" style="margin-left:auto;color:var(--muted)">Apagar</button>':'')+'</div></div>';
     P.innerHTML=h; return}
+  if(DEST.tela==="recai"&&it){P.innerHTML=h+dRecaiTela(it,agora)+'</div>'; dRecaiPrev(); return}
+  if(DEST.tela==="quedas"&&it){P.innerHTML=h+dQuedasTela(it,agora)+'</div>'; return}
   if(DEST.tela==="item"&&it){
     const t=L.tempoLimpo(it,agora), px=L.proximoMarco(it,agora), cq=L.conquistas(it,agora), q30=L.quedasEm(it,agora,30), gn=dGanho(it,agora), cor=DEST_COR[it.tipo]||DEST_COR.outro;
     h+='<div class="dhero" style="--dc:'+cor+'"><div class="dhd">'+destEmb(it.tipo,52)+'<div><p class="dnm">'+esc(it.n)+'</p><p class="xs" style="margin:0;opacity:.75">'+(it.n===L.tipoDest(it.tipo)[1]?'Limpo há':esc(L.tipoDest(it.tipo)[1]))+'</p></div><button class="btn ghost sm" data-a="d-lista" style="margin-left:auto;color:#E9DFC4">Voltar</button></div>'+
@@ -1599,7 +1608,7 @@ function destRender(){
       '<div class="dmeds">'+cq.map(dMedalha).join("")+'</div>'+
       (DEST.msg?'<p class="sm dmsg" role="status">'+esc(DEST.msg)+'</p>':'')+
       '<div class="dsrow"><button class="btn" data-a="sos">Vontade forte: Reset</button><a class="btn" href="../diario/">Escrever no Diário</a></div>'+
-      '<div class="dsrow"><button class="btn ghost" data-a="d-recai">Recaí</button><button class="btn ghost" data-a="d-editar">Editar</button></div></div>';
+      '<div class="dsrow"><button class="btn ghost" data-a="d-recai">Recaí</button><button class="btn ghost" data-a="d-quedas">Histórico</button><button class="btn ghost" data-a="d-editar">Editar</button></div></div>';
     P.innerHTML=h; DEST.tick=setInterval(()=>{const a=Date.now(),x=L.tempoLimpo(it,a),e1=$("dT"); if(!e1){clearInterval(DEST.tick);return} e1.textContent=x.dias; $("dT2").textContent=x.dias===1?"dia":"dias"; $("dT3").textContent=x.horas+" h "+x.min+" min"},20000); return}
   h+=dTopo("Cada dia conta.")+(S.destino.length?S.destino.map(x=>{const t=L.tempoLimpo(x,agora),cq=L.conquistas(x,agora),px=L.proximoMarco(x,agora);
       return '<button class="dsti" data-a="d-item" data-id="'+esc(x.id)+'">'+destEmb(x.tipo,48)+'<span class="dmeio"><span class="nm">'+esc(x.n)+'</span><span class="tp"><b>'+t.dias+'</b><span>'+(t.dias===1?"dia":"dias")+' · '+t.horas+' h</span></span>'+
@@ -1610,19 +1619,83 @@ function destRender(){
   P.innerHTML=h; DEST.tick=setInterval(()=>{if(!$("sheet").hidden&&DEST.aberto&&DEST.tela==="lista") destRender(); else clearInterval(DEST.tick)},60000);
 }
 const dLocal=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+/* ---- recaída com a data em que aconteceu e o que custou (28/12/2026). Quase sempre se registra depois. ----
+   DEST.r = { de (campo), ate (campo), varios, corrige (ms da recaída em correção, ou null), campo0 (valor inicial do campo), g, m, x:[], o } */
+const dQuando=ms=>{const d=new Date(ms);return d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:d.getFullYear()===new Date().getFullYear()?undefined:"numeric"}).replace(".","")+" às "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const dReais=c=>"R$ "+(c/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dHoras=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"");
+const dDeixou=d=>{const l=(d.x||[]).map(k=>((L.DEIXOU.find(t=>t[0]===k)||[k,k])[1]).toLowerCase()); if(d.o) l.push(d.o); return l.length>1?l.slice(0,-1).join(", ")+" e "+l[l.length-1]:l[0]||""};
+const dNoite=n=>{const d=new Date(); d.setDate(d.getDate()-n); d.setHours(22,0,0,0); return dLocal(d.getTime())};
+function dRecaiNovo(corrige,d){const v=dLocal(corrige||Date.now()); d=d||{}; DEST.r={de:v,ate:v,varios:false,corrige:corrige||null,campo0:v,g:d.g?(d.g/100).toFixed(2).replace(".",","):"",m:d.m?String(Math.round(d.m/6)/10).replace(".",","):"",m0:d.m||0,x:(d.x||[]).slice(),o:d.o||""}; DEST.r.mc=DEST.r.m; DEST.msg=""; DEST.tela="recai"; destRender()}
+function dRecaiTela(it,agora){
+  const r=DEST.r, mx=dLocal(agora), chip=(t,v)=>'<button class="chipq" data-a="d-quando" data-v="'+v+'" aria-pressed="'+(r.ate===v)+'">'+t+'</button>';
+  return dTopo(r.corrige?"Corrigir recaída":"Registrar recaída")+
+    (r.corrige?'':'<div class="dsel" role="group" aria-label="Quantos dias"><button class="chipq" data-a="d-varios" data-v="" aria-pressed="'+!r.varios+'">Uma vez</button><button class="chipq" data-a="d-varios" data-v="1" aria-pressed="'+r.varios+'">Vários dias seguidos</button></div>')+
+    (r.varios?'<label class="dlb" for="dqde">Quando começou</label><input class="in" id="dqde" type="datetime-local" value="'+r.de+'" max="'+mx+'">':'')+
+    '<label class="dlb" for="dqate">'+(r.varios?"Última vez":"Quando foi")+'</label>'+
+    '<div class="dsel" style="margin-bottom:8px">'+chip("Agora",mx)+chip("Ontem à noite",dNoite(1))+chip("Anteontem à noite",dNoite(2))+'</div>'+
+    '<input class="in" id="dqate" type="datetime-local" value="'+r.ate+'" max="'+mx+'">'+
+    '<p class="dprev" id="dqp" role="status"></p>'+
+    '<p class="dlb">O que custou (opcional)</p><div class="ddois"><div><label class="xs muted" for="dqg">Dinheiro (R$)</label><input class="in" id="dqg" inputmode="decimal" placeholder="Ex.: 80" value="'+esc(r.g)+'"></div>'+
+    '<div><label class="xs muted" for="dqm">Tempo (horas)</label><input class="in" id="dqm" inputmode="decimal" placeholder="Ex.: 3 ou 1,5" value="'+esc(r.m)+'"></div></div>'+
+    '<p class="dlb">Deixei de</p><div class="dsel">'+L.DEIXOU.map(t=>'<button class="chipq" data-a="d-deixou" data-k="'+t[0]+'" aria-pressed="'+r.x.includes(t[0])+'">'+t[1]+'</button>').join("")+'</div>'+
+    '<div style="height:8px"></div><input class="in" id="dqo" maxlength="200" placeholder="Outra coisa que deixei de fazer" aria-label="Outra coisa que deixei de fazer" value="'+esc(r.o)+'">'+
+    '<p class="xs muted" id="dmsg" role="alert"></p><div class="dsrow"><button class="btn lime" data-a="d-registra">'+(r.corrige?"Salvar":"Registrar")+'</button><button class="btn ghost" data-a="'+(r.corrige?"d-quedas":"d-item")+'" data-id="'+esc(it.id)+'">Voltar</button></div>'}
+/* lê os campos da tela para DEST.r (antes de redesenhar ou salvar) */
+function dRecaiLe(){const r=DEST.r,v=(id,k)=>{const e=$(id); if(e) r[k]=e.value}; if(!r) return; v("dqde","de"); v("dqate","ate"); v("dqg","g"); v("dqm","m"); v("dqo","o")}
+/* como o item fica com o que está na tela: { x } ou { erro } */
+function dRecaiCalc(it){
+  const r=DEST.r, ag=Date.now(), ms=v=>v?new Date(v).getTime():NaN, ate=ms(r.ate), de=r.varios?ms(r.de):ate;
+  if(!(ate>0)||!(de>0)) return {erro:"Escolha a data e a hora."};
+  if(ate>ag+6e4||de>ag+6e4) return {erro:"Essa data ainda não chegou."};
+  if(de>ate) return {erro:"O começo ficou depois da última vez."};
+  const dec=s=>{s=String(s).trim(); if(!s) return 0; if(s.includes(",")) s=s.replace(/\./g,"").replace(",","."); return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN};
+  const g=dec(r.g), h=dec(r.m);
+  if(!(g>=0)) return {erro:"Dinheiro: só números, ex.: 80 ou 12,50."};
+  if(!(h>=0)) return {erro:"Tempo em horas: só números, ex.: 3 ou 1,5."};
+  const det={g:Math.round(g*100),m:r.m===r.mc?r.m0:Math.round(h*60),x:r.x,o:r.o};
+  if(r.corrige) return {x:L.mudaQueda(it,r.corrige,r.ate===r.campo0?r.corrige:Math.min(ate,ag),ag,det)};
+  /* "Agora" sem mexer no campo: o instante exato, não o minuto cheio */
+  const fim=r.ate===dLocal(ag)?ag:ate;
+  return {x:L.recair(it,ag,r.varios?de:fim,fim,det)};
+}
+function dRecaiPrev(){
+  const e=$("dqp"), it=S.destino.find(x=>x.id===DEST.id); if(!e||!it||!DEST.r) return; dRecaiLe();
+  const k=dRecaiCalc(it), ag=Date.now(); if(k.erro){e.textContent=k.erro; return}
+  const a=L.melhorTempo(it,ag), d=L.melhorTempo(k.x,ag), n=k.x.quedas.length-it.quedas.length;
+  e.innerHTML=(k.x.ini===it.ini?'A contagem continua em <b>':'A contagem passa a ser <b>')+dDur(L.tempoLimpo(k.x,ag).ms)+'</b>.'+
+    (Math.abs(a-d)<6e4?' O recorde continua <b>'+dDur(d)+'</b>.':' O recorde passa de '+dDur(a)+' para <b>'+dDur(d)+'</b>'+(d<a?', o maior tempo limpo de verdade.':'.'))+
+    (n>1?' Entram '+n+' recaídas, uma por dia.':'');
+}
+function dQuedasTela(it,agora){
+  const l=L.historicoQuedas(it), c=L.custoQuedas(it,agora,30), s=[c.g?dReais(c.g):"",c.m?dHoras(c.m):""].filter(Boolean).join(" e ");
+  return dTopo("Histórico: "+esc(it.n))+(DEST.msg?'<p class="sm dmsg" role="status">'+esc(DEST.msg)+'</p>':'')+
+    (s?'<p class="dprev" style="margin-top:0">Nos últimos 30 dias, as recaídas levaram <b>'+s+'</b>.</p>':'')+
+    (l.length?'<ul class="dqs">'+l.map(h=>{const d=h.det||{}, cu=[d.g?dReais(d.g):"",d.m?dHoras(d.m):""].filter(Boolean).join(" · "), dx=dDeixou(d);
+      return '<li><b>'+dQuando(h.q)+'</b>'+(h.limpo==null?'<p class="xs muted">Antes do começo da contagem</p>':'<p class="xs muted">Depois de '+dDur(h.limpo)+' limpo</p>')+
+        (cu?'<p class="sm">'+cu+'</p>':'')+(dx?'<p class="sm">Deixei de: '+esc(dx)+'</p>':'')+
+        '<div class="dsrow"><button class="btn ghost sm" data-a="d-corrige" data-q="'+h.q+'">Corrigir</button><button class="btn ghost sm" data-a="d-tira" data-q="'+h.q+'">Apagar</button></div></li>'}).join("")+'</ul>'
+      :'<p class="sm muted">Nenhuma recaída registrada.</p>')+
+    '<div class="dsrow"><button class="btn" data-a="d-recai">Registrar recaída</button><button class="btn ghost" data-a="d-item" data-id="'+esc(it.id)+'">Voltar</button></div>'}
+document.addEventListener("input",e=>{if(e.target&&/^dq(de|ate|g|m|o)$/.test(e.target.id)){dRecaiPrev(); dRascGuarda(); if(e.target.id==="dqate") $("panel").querySelectorAll("[data-a=d-quando]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===e.target.value)))}});
+/* rascunho do registro: guardado a cada mudança, some ao registrar ou voltar, vale por 1 dia */
+const dRascGuarda=()=>{if(DEST.r&&DEST.id) dGrava(DRASC,{id:DEST.id,r:DEST.r,t:Date.now()})};
+function dRascVolta(){const c=dLer(DRASC); if(!c||!c.r) return; const it=S.destino.find(x=>x.id===c.id), t=k=>typeof c.r[k]==="string";
+  if(!it||!(Date.now()-c.t<L.DIA_MS)||!["de","ate","campo0","g","m","mc","o"].every(t)||!Array.isArray(c.r.x)||(c.r.corrige&&!it.quedas.includes(c.r.corrige))) return dGrava(DRASC,null);
+  DEST.id=c.id; DEST.r=c.r; DEST.tela="recai"}
 async function destAcao(a,b){
   const msg=t=>{DEST.msg=t; const m=$("dmsg"); if(m) m.textContent=t};
   if(a==="d-criapin"){const p1=$("dp1").value,p2=$("dp2").value; if(!L.pinValido(p1)) return msg("Use de 4 a 8 números."); if(p1!==p2) return msg("Os dois não são iguais.");
     dGrava(DPIN,await L.criarPin(crypto,p1)); dGrava(DRESET,null); DEST.aberto=true; DEST.msg=""; DEST.tela="lista"; destRender(); return}
   if(a==="d-entra"){const p=$("dp1").value; if(Date.now()<DEST.ate) return;
-    if(await L.conferePin(crypto,dLer(DPIN),p)){DEST.aberto=true; DEST.erros=0; DEST.msg=""; dGrava(DRESET,null); DEST.tela="lista"; destRender()}
+    if(await L.conferePin(crypto,dLer(DPIN),p)){DEST.aberto=true; DEST.erros=0; DEST.msg=""; dGrava(DRESET,null); DEST.tela="lista"; dRascVolta(); destRender()}
     else {DEST.erros++; $("dp1").value=""; if(DEST.erros>=5){DEST.erros=0; DEST.ate=Date.now()+30000; DEST.msg=""; destRender()} else msg("PIN errado.")} return}
   if(a==="d-esqueci"){if(!confirm("Pedir um PIN novo? Ele libera em 24 horas, e sua contagem não se perde.")) return; dGrava(DRESET,Date.now()); destRender(); return}
   if(!DEST.aberto) return destRender();
   if(a==="d-novo"){DEST.tela="novo"; DEST.id=null; DEST.tipo=""; DEST.rasc=""; destRender()}
   else if(a==="d-tipo"){const n=$("dn"); if(n&&DEST.tela==="novo") DEST.rasc=n.value; else if(n&&DEST.tela==="editar"){const it=S.destino.find(x=>x.id===DEST.id); if(it) DEST.rascEd=n.value} DEST.tipo=b.dataset.k; destRender(); if(DEST.tela==="editar"&&DEST.rascEd!=null){const n2=$("dn"); if(n2) n2.value=DEST.rascEd}}
   else if(a==="d-lista"){DEST.tela="lista"; DEST.id=null; DEST.msg=""; destRender()}
-  else if(a==="d-item"){DEST.tela="item"; DEST.id=b.dataset.id; DEST.msg=""; destRender()}
+  else if(a==="d-item"){if(DEST.tela==="recai"){DEST.r=null; dGrava(DRASC,null)} DEST.tela="item"; DEST.id=b.dataset.id; DEST.msg=""; destRender()}
   else if(a==="d-editar"){DEST.tela="editar"; DEST.tipo=""; DEST.rascEd=null; destRender()}
   else if(a==="d-salva"){const ed=DEST.tela==="editar"&&S.destino.find(x=>x.id===DEST.id), tp=DEST.tipo||(ed?ed.tipo:"bebida");
     const n=($("dn").value.trim()||L.tipoDest(tp)[1]).slice(0,40);
@@ -1633,10 +1706,20 @@ async function destAcao(a,b){
     if(ed){Object.assign(ed,L.cleanDestino(extra(Object.assign({},ed,{n})))); DEST.tela="item"}
     else {const v=$("dd")&&$("dd").value, ini=v?Math.min(Date.now(),new Date(v).getTime()):Date.now(), ok=isFinite(ini)&&ini>0?ini:Date.now(); const it=L.cleanDestino(extra({id:L.uid(),n,ini:ok,criado:ok})); if(it){S.destino.push(it); DEST.id=it.id; DEST.tela="item"}}
     DEST.tipo=""; DEST.msg=""; save(); destRender()}
-  else if(a==="d-recai"){const i=S.destino.findIndex(x=>x.id===DEST.id); if(i<0) return;
-    if(!confirm("Registrar a recaída agora? A contagem recomeça; o recorde e os marcos ficam.")) return;
-    const ant=S.destino[i]; S.destino[i]=L.recair(ant,Date.now()); save();
-    DEST.msg="Registrado. Recorde: "+dDur(S.destino[i].rec)+". Recomeçar faz parte; escrever o que puxou ajuda a ver o gatilho da próxima vez."; destRender()}
+  else if(a==="d-recai"){if(S.destino.some(x=>x.id===DEST.id)) dRecaiNovo()}
+  else if(a==="d-quedas"){DEST.tela="quedas"; DEST.r=null; dGrava(DRASC,null); DEST.msg=""; destRender()}
+  else if(a==="d-corrige"){const it=S.destino.find(x=>x.id===DEST.id), q=+b.dataset.q; if(it&&it.quedas.includes(q)) dRecaiNovo(q,it.det&&it.det[q])}
+  else if(a==="d-quando"){dRecaiLe(); DEST.r.ate=b.dataset.v; dRascGuarda(); destRender()}
+  else if(a==="d-varios"){dRecaiLe(); DEST.r.varios=!!b.dataset.v; dRascGuarda(); destRender()}
+  else if(a==="d-deixou"){const l=DEST.r.x, i=l.indexOf(b.dataset.k); if(i<0) l.push(b.dataset.k); else l.splice(i,1); dRascGuarda(); b.setAttribute("aria-pressed",String(i<0))}
+  else if(a==="d-registra"){const i=S.destino.findIndex(x=>x.id===DEST.id); if(i<0||!DEST.r) return; dRecaiLe();
+    if(DEST.r.corrige&&!S.destino[i].quedas.includes(DEST.r.corrige)){DEST.r.corrige=null; dRascGuarda(); destRender(); return msg("Essa recaída foi apagada ou corrigida em outro aparelho. Toque em Registrar para guardar como nova.")}
+    const k=dRecaiCalc(S.destino[i]); if(k.erro) return msg(k.erro);
+    const cor=DEST.r.corrige; S.destino[i]=k.x; save(); DEST.r=null; dGrava(DRASC,null); DEST.tela=cor?"quedas":"item";
+    DEST.msg=cor?"Corrigido. Recorde: "+dDur(L.melhorTempo(k.x,Date.now()))+".":"Registrado. Recorde: "+dDur(L.melhorTempo(k.x,Date.now()))+". Recomeçar faz parte; escrever o que puxou ajuda a ver o gatilho da próxima vez."; destRender()}
+  else if(a==="d-tira"){const i=S.destino.findIndex(x=>x.id===DEST.id), q=+b.dataset.q; if(i<0||!S.destino[i].quedas.includes(q)) return;
+    if(!confirm("Apagar a recaída de "+dQuando(q)+"? A contagem e o recorde se refazem sem ela.")) return;
+    S.destino[i]=L.tiraQueda(S.destino[i],q); save(); DEST.msg="Apagada. Contagem: "+dDur(L.tempoLimpo(S.destino[i],Date.now()).ms)+"."; destRender()}
   else if(a==="d-apaga"){const i=S.destino.findIndex(x=>x.id===DEST.id); if(i<0) return; if(!confirm("Apagar \""+S.destino[i].n+"\" e toda a contagem?")) return;
     S.apagados[S.destino[i].id]=Date.now(); S.destino.splice(i,1); save(); DEST.tela="lista"; DEST.id=null; destRender()}
 }
@@ -1754,7 +1837,7 @@ function onClick(e){
     case "refoco": startRefoco(); break;
     case "ressaca": startRessaca(); break;
     case "destino": destAbrir(); break;
-    case "d-tipo": case "d-criapin": case "d-entra": case "d-esqueci": case "d-novo": case "d-lista": case "d-item": case "d-editar": case "d-salva": case "d-recai": case "d-apaga": destAcao(a,b); break;
+    case "d-tipo": case "d-criapin": case "d-entra": case "d-esqueci": case "d-novo": case "d-lista": case "d-item": case "d-editar": case "d-salva": case "d-recai": case "d-quedas": case "d-corrige": case "d-quando": case "d-varios": case "d-deixou": case "d-registra": case "d-tira": case "d-apaga": destAcao(a,b); break;
     case "q-go": if(Q){Q.step=b.dataset.k; Q.i=0; sosRender()} break;
     case "q-next": if(Q){const L=Q.step==="ground"?GROUND.length:BODY.length; Q.i++; if(Q.i>=L){Q.step="menu"; Q.i=0} sosRender()} break;
     case "q-timer": {let n=+b.dataset.k; const el0=b.dataset.el; b.disabled=true; const iv=setInterval(()=>{n--; const el=$(el0); if(!el||n<=0){clearInterval(iv); if(el) el.textContent="Pronto"; return} el.textContent="0:"+pad(n)},1000); if(Q) Q.tm.push(iv)} break;
