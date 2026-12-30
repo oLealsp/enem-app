@@ -211,7 +211,7 @@ const R = relatorio(), ok = (n, c) => R.ok(!!c, n), LONGO = "Resumo fictício de
   await p.evaluate(() => { for (let k = 0; k < 20; k++) Listas.anotar(__t.S().listas, "soma", k, true, 1797000000000 + k); }); await vai(p, "#listas", { lsSel: "soma" }); ok("dentro da lista: o passo 2 é o da vez, com o 1 feito", await abertas(p) === "p1" && /feita/.test(await p.getAttribute(et("p0"), "class")) && await p.locator("#app .etapa").count() === 5);
 
   /* ---------- 7. Hoje ---------- */
-  await vai(p, "#hoje", { mapa: {}, foco: null }); await p.click("[data-act=ea-area][data-v=MT]"); await w(p); ok("Trocar conteúdo vem fechado", !(await p.locator("#ea-c").isVisible())); await sec(p, "tc"); await p.selectOption("#ea-c", "Probabilidade"); await w(p);
+  await vai(p, "#hoje", { mapa: {}, foco: null }); ok("Estudar outra coisa vem fechado", !(await p.locator("#ea-c").isVisible()) && !(await p.locator("[data-act=ea-area]").first().isVisible())); await sec(p, "tc"); await p.click("[data-act=ea-area][data-v=MT]"); await w(p); ok("trocar a área não fecha a parte aberta", await p.locator("#ea-c").isVisible()); await p.selectOption("#ea-c", "Probabilidade"); await w(p);
   ok("trocar o conteúdo vale e a escolha continua à vista", /Probabilidade/.test(await p.textContent(".card.go h2")) && await p.locator("#ea-c").isVisible() && await p.inputValue("#ea-c") === "Probabilidade"); await larg(p, "Hoje"); await sec(p, "tc"); await p.click("[data-act=ea-ir]"); await w(p, 150);
   ok("Começar usa o conteúdo escolhido, mesmo com o seletor fechado", await S(p, "S.foco&&S.foco.rot==='Probabilidade'") && p.url().endsWith("#conteudo") && /Probabilidade/.test(await p.textContent("h2")));
 
