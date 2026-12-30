@@ -42,7 +42,11 @@ const { chromium } = require("playwright"), { servidor, relatorio } = require(".
   // notificação de verdade no service worker do ATLAS
   await pg.goto(hub); await pg.evaluate(() => navigator.serviceWorker.ready); const cdp = await ctx.newCDPSession(pg); let reg; cdp.on("ServiceWorker.workerRegistrationUpdated", e => { const r = e.registrations.find(x => x.scopeURL === hub); if (r) reg = r.registrationId; }); await cdp.send("ServiceWorker.enable"); await pg.waitForTimeout(300);
   for (const t of ["Almoço", "Jantar"]) await cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(base).origin, registrationId: reg, data: JSON.stringify({ t, b: "Anota aqui.", u: base + "apps/dieta/" }) });
-  await pg.waitForTimeout(500); const ns = await pg.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => [n.title, n.body])); R.ok(ns.length === 1 && ns[0][0] === "Jantar", "o aviso novo substitui o anterior " + JSON.stringify(ns));
+  // com emblema e faixa (30/12/2026) o celular carrega as imagens antes de mostrar: espera até 5 s pelo segundo
+  const lista = () => pg.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => [n.title, n.body, n.icon, n.image, n.badge, (n.actions || []).map(a => a.title).join()]));
+  let ns = []; const t0 = Date.now(); while (Date.now() - t0 < 5000 && !(ns.length && ns[0][0] === "Jantar")) { await pg.waitForTimeout(150); ns = await lista(); }
+  await pg.waitForTimeout(700); ns = await lista(); R.ok(ns.length === 1 && ns[0][0] === "Jantar", "o aviso novo substitui o anterior e o antigo não volta (" + (Date.now() - t0) + " ms) " + JSON.stringify(ns.map(n => n[0])));
+  R.ok(ns[0] && /avisos\/pom\.png$/.test(ns[0][2]) && ns[0][5] === "Anotar agora", "aviso da Dieta com a cara da Dieta: " + JSON.stringify(ns[0]));
   await abrir(); await pg.click("[data-a=av-desligar]"); await pg.waitForSelector("form[data-f=avisos]"); R.ok(!!ult("desligar") && !(await pg.evaluate(() => AtlasAvisos.ligado())), "desligar");
   R.ok(!(await pg.evaluate(() => localStorage.getItem("atlas:hub"))).includes(SV), "endereço e senha ficam fora do estado");
   await br.close(); srv.close(); sv.close(); process.exit(R.fim());

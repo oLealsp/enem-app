@@ -54,6 +54,9 @@ const FICTICIO = { tipo: "atlas-hub", versao: 3, dados: {
   impulso: { nome: "Vontade de testar", dicas: ["Dica fictícia"], ajuda: "Apoio fictício" }
 } };
 
+// Início novo (30/12/2026): o resto do dia fica dobrado em "O dia todo"; Reset, Refoco, Ressaca e Destino, em "Não estou bem"
+const diaTodo = async pg => { if (!(await pg.evaluate(() => document.getElementById("diaTodo").open))) { await pg.click("#diaTodo > summary"); await pg.waitForTimeout(150); } };
+const mal = async (pg, a) => { await pg.click("[data-a=mal]"); await pg.waitForTimeout(150); await pg.click("#panel [data-a=" + a + "]"); };
 async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.documentElement.scrollWidth,innerWidth]"); ok(w[0] <= w[1], nome + " sem rolagem horizontal (" + w[0] + "/" + w[1] + ")"); }
 
 (async () => {
@@ -71,7 +74,8 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.goto(BASE); await pg.waitForURL("**/apps/hub/**"); await pg.waitForTimeout(400);
   ok(pg.url().endsWith("/atlas/apps/hub/"), "a raiz leva ao hub: " + pg.url());
   let txt = await pg.textContent("#view");
-  ok(/^(Bom dia|Boa tarde|Boa noite)/.test((await pg.textContent(".hello")).trim()) && !(await pg.textContent(".hello")).includes(","), "saudação sem nome quando não há ajustes");
+  ok(/^\d+% de bateria/.test((await pg.textContent("#iniDito")).trim()) && (await pg.textContent("#iniDito h1")).trim().length > 3 && await pg.isVisible("#iniDito .ini-bt"), "Início vazio: bateria, uma sugestão e um botão");
+  ok(!(await pg.evaluate(() => document.getElementById("diaTodo").open)) && !(await pg.isVisible("#cdBox")), "O dia todo começa dobrado");
   ok(txt.includes("Trilha") && !txt.includes("Projetos"), "Meus apps tem a Trilha; sem Projetos ainda");
   ok((await pg.textContent(".brand")).includes("ATLAS"), "nome ATLAS no topo");
   for (const v of ["inicio", "agenda", "tarefas", "metas", "rotina"]) { await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(150); await semRolagem(pg, "#" + v); }
@@ -127,7 +131,7 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
 
   // 2b. correções da análise de usabilidade (dez/2026)
   for (const v of ["inicio", "agenda", "rotina"]) {
-    await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(200);
+    await pg.evaluate(v => location.hash = v, v); await pg.waitForTimeout(200); if (v === "inicio") await diaTodo(pg);
     const peq = await pg.evaluate(() => [...document.querySelectorAll("#view *")].filter(e => e.offsetParent && !e.closest("svg") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.trim().slice(0, 20)));
     ok(!peq.length, "#" + v + " sem letra menor que 12 px " + JSON.stringify(peq.slice(0, 5)));
   }
@@ -147,10 +151,10 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("atlas:hub")); const d = new Date(); d.setDate(d.getDate() + 3); const p = n => String(n).padStart(2, "0");
     s.events.push({ id: "ev1", t: "Revisão da semana com um título comprido", d: d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), h: "20:00", e: "", cat: "", r: "none", days: [], until: "", skip: [], note: "", place: "" }); localStorage.setItem("atlas:hub", JSON.stringify(s)); });
   await pg.reload(); await pg.waitForTimeout(300); await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(200);
-  const sobre = await pg.evaluate(() => { const b = document.querySelector(".nextL b"), t = document.querySelector(".nextL span:last-child"); if (!b || !t) return null; return b.getBoundingClientRect().right <= t.getBoundingClientRect().left + 1; });
+  const sobre = await pg.evaluate(() => { const l = document.querySelector(".ini-l [data-a=e-edit][data-id=ev1]"), b = l && l.querySelector("time"), t = l && l.querySelector("span"); if (!b || !t) return null; return b.getBoundingClientRect().right <= t.getBoundingClientRect().left + 1; });
   ok(sobre === true, "Próximo compromisso: data e título não se sobrepõem");
   await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
-  await pg.click("[data-a=refoco]"); await pg.waitForTimeout(150);
+  await mal(pg, "refoco"); await pg.waitForTimeout(150);
   for (const k of [1, 2, 3]) { await pg.click("#panel [data-a=q-step]"); await pg.waitForTimeout(100); }
   ok(await pg.isDisabled("#qNext"), "Refoco: Próximo travado sem missão");
   await pg.fill("#qAct", "Lavar a louça"); await pg.waitForTimeout(100);
@@ -159,27 +163,27 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   // Ressaca: lista do que fazer, salva até o fim do dia, fora do estado
   {
     const antes = await pg.evaluate(() => localStorage.getItem("atlas:hub"));
-    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150); await semRolagem(pg, "Ressaca");
+    await mal(pg, "ressaca"); await pg.waitForTimeout(150); await semRolagem(pg, "Ressaca");
     const t = await pg.textContent("#panel");
     ok(t.includes("Um copo grande de água") && t.includes("SAMU 192") && t.includes("paracetamol"), "Ressaca: lista, sinais de alerta e cuidado com remédio");
     await pg.click("#panel [data-r=agua]"); await pg.click("#panel [data-r=comer]"); await pg.waitForTimeout(80);
     ok((await pg.textContent("#resN")).startsWith("2 de "), "Ressaca: marcar conta o progresso");
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
     await pg.reload(); await pg.waitForTimeout(900);
-    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150);
+    await mal(pg, "ressaca"); await pg.waitForTimeout(150);
     ok(await pg.isChecked("#panel [data-r=agua]") && await pg.isChecked("#panel [data-r=comer]"), "Ressaca: o que foi marcado volta depois de fechar o app");
     await pg.click("#panel [data-a=sos]"); await pg.waitForTimeout(150);
     ok((await pg.textContent("#panel")).includes("Suspiro duplo"), "Ressaca: atalho para o Reset");
     await pg.click("[data-a=q-end]"); await pg.waitForTimeout(100);
     await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem("atlas:ressaca")); o.d = "2000-01-01"; localStorage.setItem("atlas:ressaca", JSON.stringify(o)); });
-    await pg.click("[data-a=ressaca]"); await pg.waitForTimeout(150);
+    await mal(pg, "ressaca"); await pg.waitForTimeout(150);
     ok(!(await pg.isChecked("#panel [data-r=agua]")), "Ressaca: lista de outro dia começa vazia");
     await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(80);
     ok(antes !== null, "dados do ATLAS continuam guardados");
   }
   // Contagem regressiva no Início: a principal grande, as outras menores; salva, volta ao recarregar e exclui
   {
-    const ano = new Date().getFullYear() + 1;
+    const ano = new Date().getFullYear() + 1; await diaTodo(pg);
     await pg.click("[data-a=cd-new]"); await pg.waitForTimeout(120);
     ok(await pg.isChecked("#panel [name=p]"), "Contagem: a primeira data já vem como principal");
     await pg.fill("#panel [name=t]", "Prova fictícia"); await pg.fill("#panel [name=d]", ano + "-11-07"); await pg.fill("#panel [name=h]", "13:30");
@@ -196,7 +200,9 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
     ok((await pg.textContent("#cdBox .cd-t")) === "Prova fictícia" && op < 1, "Contagem: a outra data fica menor e apagada embaixo");
     await semRolagem(pg, "Contagem regressiva");
     if (process.env.FOTO_CONTAGEM) await (await pg.$("#cdBox")).screenshot({ path: process.env.FOTO_CONTAGEM });
-    await pg.reload(); await pg.waitForTimeout(900);
+    ok(/^\d+ dias?$/.test((await pg.textContent("#diasP")).trim()), "Contagem: os dias da principal aparecem no topo");
+    await pg.reload(); await pg.waitForTimeout(900); await pg.click("#diasP"); await pg.waitForTimeout(300);
+    ok(await pg.isVisible("#cdBox"), "tocar nos dias do topo abre as datas");
     ok((await pg.textContent("#cdBox")).includes("Viagem fictícia"), "Contagem: as datas voltam depois de fechar o app");
     await pg.click("#cdBox .cd-r"); await pg.waitForTimeout(120); await pg.check("#panel [name=p]");
     await pg.click("#panel button[type=submit]"); await pg.waitForTimeout(150);
@@ -212,8 +218,8 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   ok((await pg.textContent("#panel")).includes("Exportar JSON"), "Ajustes tem exportar e importar");
   await pg.fill("form[data-f=ajustes] input[name=nome]", "Fulana"); await pg.click("form[data-f=ajustes] button[type=submit]");
   await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150);
-  ok((await pg.textContent(".hello")).includes(", Fulana"), "nome dos Ajustes aparece na saudação");
-  await pg.click("[data-a=sos]"); await pg.waitForTimeout(200); await pg.click("[data-a=q-go][data-k=menu]"); await pg.waitForTimeout(100);
+  ok(await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")).nome) === "Fulana", "nome dos Ajustes fica salvo");
+  await mal(pg, "sos"); await pg.waitForTimeout(200); await pg.click("[data-a=q-go][data-k=menu]"); await pg.waitForTimeout(100);
   ok(!(await pg.textContent("#panel")).includes("Segura a onda"), "sem impulso configurado, o Reset não mostra essa opção");
   await pg.click("[data-a=q-end]"); await pg.waitForTimeout(100);
 
@@ -222,11 +228,11 @@ async function semRolagem(pg, nome) { const w = await pg.evaluate("[document.doc
   await pg.click("[data-a=ajustes]"); await pg.waitForTimeout(100);
   await pg.setInputFiles("#impF", arqImp); await pg.waitForTimeout(300);
   txt = await pg.textContent("#view");
-  ok(txt.includes("Tarefa importada") && (await pg.textContent(".hello")).includes("Pessoa Teste"), "importação troca os dados");
+  ok(txt.includes("Tarefa importada") && (await pg.textContent(".ini-l")).includes("Tarefa importada") && await pg.evaluate(() => JSON.parse(localStorage.getItem("atlas:hub")).nome) === "Pessoa Teste", "importação troca os dados");
   ok(txt.includes("Projetos") && txt.includes("Projeto X"), "projetos aparecem em seção própria");
   ok(await pg.getAttribute("a.app[href='https://exemplo.com/x']", "target") === "_blank", "projeto abre em outra aba");
   ok(await pg.getAttribute("a.app[href='../enem/']", "target") === null, "a Trilha abre dentro do ATLAS");
-  await pg.click("[data-a=sos]"); await pg.waitForTimeout(200); await pg.click("[data-a=q-go][data-k=menu]"); await pg.waitForTimeout(100);
+  await mal(pg, "sos"); await pg.waitForTimeout(200); await pg.click("[data-a=q-go][data-k=menu]"); await pg.waitForTimeout(100);
   ok((await pg.textContent("#panel")).includes("Vontade de testar"), "impulso dos Ajustes aparece no Reset");
   await pg.click("[data-a=q-go][data-k=urge]"); await pg.waitForTimeout(100);
   ok((await pg.textContent("#panel")).includes("Dica fictícia") && (await pg.textContent("#panel")).includes("Apoio fictício"), "dicas e apoio vêm dos Ajustes");

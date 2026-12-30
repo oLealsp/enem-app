@@ -131,7 +131,9 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
       fora: [1796500000000], det: { 1796000000000: { g: 8000, m: 90, x: ["comer", "dormir"], o: "ligar para alguém", u: 1796000500000 }, 1796900000000: { u: 1796900500000 } } }, { id: "d2", n: "Outro", ini: 1796900000000, rec: 0, quedas: [], criado: 1796900000000, tipo: "redes", min: 90 }],
     semanas: [{ w: "2026-12-07", ok: "manhã cedo", trav: "cansaço", aj: "celular na cozinha", andares: 10, meta: 35, u: 1797000000000 }],
     // avisos no celular (23/12/2026): tudo diferente do padrão
-    avisos: { u: 1797100000000, l: L.AVISOS_DEF.map((a, i) => ({ id: a.id, on: i % 2 === 1, h: "0" + (i % 10) + ":07", dias: i ? [0, 3] : [], hab: a.hab ? "h1" : "", u: 1797100000000 - i })) } });
+    avisos: { u: 1797100000000, l: L.AVISOS_DEF.map((a, i) => ({ id: a.id, on: i % 2 === 1, h: "0" + (i % 10) + ":07", dias: i ? [0, 3] : [], hab: a.hab ? "h1" : "", u: 1797100000000 - i })) },
+    // cérebro do Início (30/12/2026): sono, hora em que acordou, tela à toa e como está a cabeça; zero é resposta e não some
+    cerebro: { dias: { "2026-12-29": { s: 7.5, a: "06:45", t: 90, c: { h: 24.5, v: 3 }, u: 1798500000000 }, "2026-12-30": { s: 0, a: "00:00", t: 0, c: { h: 0, v: 0 }, u: 1798600000000 }, "2026-12-28": { t: 30, u: 1798400000000 } } } });
   const o = L.clean(x);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
   assert.equal(o.nome, "Pessoa");
@@ -145,6 +147,9 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.semanas, x.semanas, "revisões de domingo (Obra da semana)");
   assert.deepEqual(o.avisos, x.avisos, "avisos: horários, dias, ligado e hábito escolhido");
   assert.deepEqual(L.clean(L.mesclar(L.clean({ v: 3, atualizado: 99 }), o)).avisos, x.avisos, "avisos sobrevivem à junção com um aparelho que não os conhece");
+  assert.deepEqual(o.cerebro, x.cerebro, "cérebro: sono, acordar, tela e cabeça de cada dia");
+  for (const semCer of [L.clean({ v: 3, atualizado: 99 }), Object.assign(L.clean({ v: 3, atualizado: 99 }), { cerebro: undefined })]) for (const m of [L.mesclar(semCer, o), L.mesclar(o, semCer)]) assert.deepEqual(L.clean(m).cerebro, x.cerebro, "cérebro sobrevive à junção com um aparelho que não o conhece");
+  assert.deepEqual(L.trocaCerebro(L.clean({ v: 3, nome: "arquivo antigo" }).cerebro, o.cerebro), x.cerebro, "importar um arquivo de antes do cérebro não apaga o que foi anotado");
   assert.deepEqual(o.apps, x.apps, "apps (o Diário e a Dieta já vêm no padrão)"); assert.deepEqual(o.oferecidos, ["diario", "dieta"]);
 });
 
@@ -176,8 +181,8 @@ function trilhaDoFonte() {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../apps/enem/fonte/app.src.html"), "utf8");
   const pega = (de, ate) => { const i = src.indexOf(de), f = src.indexOf(ate, i); assert.ok(i >= 0 && f > i, "trecho não encontrado no app.src.html: " + de); return src.slice(i, f); };
   const corpo = pega("const unir=", "async function sincronizar(") + "\n" + pega("function novo(){", "const INC=") + "\n" + pega("function textoBackup(){", "/* =====");
-  const janela = { Listas: require("../../apps/enem/listas-mt.js"), Exercicios: require("../../apps/enem/exercicios-logica.js"), Redacao: require("../../apps/enem/redacao-logica.js") };
-  return new Function("window", "Listas", "Exercicios", "INC", "hoje", "save", "let S={};" + corpo + ";return {novo,mescla,mesclaMapa,CAMPOS_SYNC,backup:x=>{S=x;return JSON.parse(textoBackup())}}")(janela, janela.Listas, janela.Exercicios, {}, () => "2026-12-23", () => {});
+  const janela = { Listas: require("../../apps/enem/listas-mt.js"), Exercicios: require("../../apps/enem/exercicios-logica.js"), Redacao: require("../../apps/enem/redacao-logica.js"), Ciclo: require("../../apps/enem/ciclo-logica.js") };
+  return new Function("window", "Listas", "Exercicios", "Ciclo", "INC", "hoje", "save", "let S={};" + corpo + ";return {novo,mescla,mesclaMapa,CAMPOS_SYNC,backup:x=>{S=x;return JSON.parse(textoBackup())}}")(janela, janela.Listas, janela.Exercicios, janela.Ciclo, {}, () => "2026-12-23", () => {});
 }
 const LISTAS = () => ({
   soma: { v: 2, r: { 1: { 0: [1, 1, 1797000000000], 99: [0, 3, 1797000000500] }, 2: { 0: [0, 1, 1797100000000] } }, s: [{ ts: 1797000000900, p: 0, n: 20, ok: 19, seg: 64, futuro: 1 }], extra: "campo desconhecido" },
@@ -200,6 +205,21 @@ test("Trilha (23/12/2026): Redação (temas sorteados, tema atual, escritas, apa
     feitas: [x.feitas[0], x.feitas[1], { t: "r2019", ts: 1797000000950 }], lidas: { stela: { p: 1, mx: 3, ts: 1797000000990, fim: 1797000000600 }, gabriel: x.lidas.gabriel, luisa: { p: 1, mx: 1, ts: 5 } }, extra: "campo desconhecido" }, "une os dois; a apagada continua apagada");
   assert.equal(JSON.stringify([a, b]), antes, "não mexe nos originais");
   assert.deepEqual(L.limpar(T.backup(a).red), x, "cópia em texto"); assert.ok(T.CAMPOS_SYNC.includes("red"), "vai na sincronização");
+});
+
+const CICLO = () => ({ ini: 1798600000000, u: 1798600000500, off: true, pesos: { MT: 5, CN: 3, CH: 0, LC: 2, RD: 1 },
+  marcas: [{ ts: 1798600001000, a: "MT", t: "ok" }, { ts: 1798600002000, a: "CN", t: "pulo" }, { ts: 1798600003000, a: "RD", t: "ok", ap: true }] });   // ap: desfeita de propósito
+
+test("Trilha (30/12/2026): ciclo de estudo (começo, pesos, desligado, marcas e desfeitas) sobrevive à validação, à junção e à cópia em texto, sem mexer no plano da semana", () => {
+  const L = require("../../apps/enem/ciclo-logica.js"), T = trilhaDoFonte(), x = CICLO(), plano = { 1: "MT", 3: "CN" };
+  assert.deepEqual(L.limpar(x), x); assert.deepEqual(ida(L, "limpar", x), x, "validar de novo não muda nada"); assert.equal(T.novo().ciclo, null, "estado novo: o app começa o ciclo ao abrir");
+  const a = Object.assign(T.novo(), { ciclo: CICLO(), plano }), velho = Object.assign(T.novo(), { plano: { 5: "RD" } }); delete velho.ciclo;   // aparelho (ou arquivo do GitHub) com a versão antiga, sem o campo
+  for (const m of [T.mescla(a, velho), T.mescla(velho, a), T.mescla(a, T.novo()), T.mescla(T.novo(), a)]) { assert.deepEqual(m.ciclo, x, "aparelho sem ciclo não apaga nada"); assert.equal(m.plano[1], "MT"); assert.equal(m.plano[3], "CN"); }
+  assert.equal(T.mescla(a, velho).plano[5], "RD"); assert.equal(T.mescla(velho, velho).ciclo, null, "dois aparelhos antigos: continua sem ciclo, sem erro");
+  const b = Object.assign(T.novo(), { ciclo: { ini: 1798600009000, u: 1798600009000, off: false, pesos: { MT: 2, CN: 2, CH: 2, LC: 2, RD: 2 }, marcas: [{ ts: 1798600002000, a: "CN", t: "pulo", ap: true }, { ts: 1798600009500, a: "LC", t: "ok" }] } }), antes = JSON.stringify([a, b]);
+  for (const m of [T.mescla(a, b).ciclo, T.mescla(b, a).ciclo]) assert.deepEqual(m, Object.assign({}, b.ciclo, { marcas: [x.marcas[0], b.ciclo.marcas[0], x.marcas[2], b.ciclo.marcas[1]] }), "vale a configuração mais nova; as marcas dos dois se somam e a desfeita continua desfeita");
+  assert.equal(JSON.stringify([a, b]), antes, "não mexe nos originais");
+  assert.deepEqual(L.limpar(T.backup(a).ciclo), x, "cópia em texto"); assert.ok(T.CAMPOS_SYNC.includes("ciclo"), "vai na sincronização");
 });
 
 test("Trilha (23/12/2026): listas de Matemática (voltas, respostas, tentativas, rodadas) sobrevivem à validação e à junção", () => {
@@ -255,11 +275,11 @@ test("Trilha (23/12/2026): link próprio de vídeo continua valendo depois de si
   assert.equal(T.mescla(a, b).mapa.X.va, ""); assert.equal(T.mescla(a, b).mapa.X.lkVideo, "https://youtu.be/dQw4w9WgXcQ");
 });
 
-test("Trilha (23/12/2026): sincronização e cópia em texto levam todo o progresso, inclusive listas, motivo, incompletas, plano e Redação", () => {
+test("Trilha (23/12/2026): sincronização e cópia em texto levam todo o progresso, inclusive listas, motivo, incompletas, plano, Redação e ciclo", () => {
   const T = trilhaDoFonte();
-  for (const k of ["tent", "rev", "fav", "nota", "risc", "motivo", "sims", "rep", "estudo", "mapa", "lac", "plano", "incom", "listas", "red"]) assert.ok(T.CAMPOS_SYNC.includes(k), "CAMPOS_SYNC sem " + k);
+  for (const k of ["tent", "rev", "fav", "nota", "risc", "motivo", "sims", "rep", "estudo", "mapa", "lac", "plano", "incom", "listas", "red", "ciclo"]) assert.ok(T.CAMPOS_SYNC.includes(k), "CAMPOS_SYNC sem " + k);
   const x = Object.assign(T.novo(), { tent: [{ q: "q1", ts: 1 }], rev: { q1: 1 }, fav: { q1: 1 }, nota: { q1: "n" }, risc: { q1: 1 }, sims: [{ id: "s", ini: 5, ts: 9 }], rep: [1], estudo: [{ ts: 1, titulo: "t" }], perfil: "p", lac: [{ duvida: "d" }],
-    mapa: { X: { vs: { v1: -5 }, va: "v1", aula: { p: 1, ts: 2 } } }, motivo: { q1: "distração" }, incom: { q2: 1 }, plano: { 1: "MT" }, listas: LISTAS(), red: RED(), rasc: { X: "rascunho do resumo" } });
+    mapa: { X: { vs: { v1: -5 }, va: "v1", aula: { p: 1, ts: 2 } } }, motivo: { q1: "distração" }, incom: { q2: 1 }, plano: { 1: "MT" }, listas: LISTAS(), red: RED(), ciclo: CICLO(), rasc: { X: "rascunho do resumo" } });
   const bk = T.backup(JSON.parse(JSON.stringify(x))); assert.equal(bk.tipo, "progresso-enem"); assert.deepEqual(bk.rasc, x.rasc, "rascunho de resumo");
   for (const k of T.CAMPOS_SYNC) if (!["packIds", "seedOk"].includes(k)) assert.deepEqual(bk[k], x[k], "cópia em texto sem " + k);   // provas baixadas se baixam de novo
 });

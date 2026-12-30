@@ -4,7 +4,7 @@
    Funciona no navegador (window.AtlasAvisos) e no Node (require), para os testes. */
 (function (raiz) {
   "use strict";
-  const K = "atlas:avisos", K_ULT = "atlas:avisos:ult";
+  const K = "atlas:avisos", K_ULT = "atlas:avisos:ult", K_PAC = "atlas:avisos:pac";
   const pad = n => (n < 10 ? "0" : "") + n;
   const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   const REFEICOES = ["cafe", "lanche-m", "almoco", "lanche", "jantar", "ceia"];
@@ -37,7 +37,21 @@
     return [...o].sort();
   }
 
-  const A = { feitos, habitoDe, refeicaoDesligada, REFEICOES, iso };
+  /* ciclo de estudo (30/12/2026): os dois avisos de estudo dizem a matéria da vez, o conteúdo e a próxima etapa. Sem roda, ficam os textos comuns.
+     Só saem do aparelho o nome da matéria e o do conteúdo. */
+  const MATERIA = { MT: "Matemática", CN: "Natureza", CH: "Humanas", LC: "Linguagens", RD: "Redação" };
+  const txt = (x, n) => (typeof x === "string" ? x.trim().slice(0, n) : "");
+  function comCiclo(avisos, trilha) {
+    const c = obj(obj(trilha).ciclo), m = MATERIA[c.a]; if (!m) return avisos;
+    /* n: conteúdo da vez (em Natureza, Humanas e Linguagens vem a disciplina); c: o conteúdo, quando n é a disciplina */
+    const cont = txt(c.c, 80) || (txt(c.n, 80) !== m ? txt(c.n, 80) : ""), et = txt(c.et, 60), disc = txt(c.n, 40), nome = disc && c.c && disc !== c.c && disc !== m ? disc : m;
+    const corpo = cont ? cont + (et ? ". Agora: " + et + "." : ".") : et ? et.charAt(0).toUpperCase() + et.slice(1) + "." : "";
+    return avisos.map(a => (a.id === "estudo" ? Object.assign({}, a, { tit: "A vez é de " + nome, txts: [corpo || a.txts[0]] })
+      : a.id === "complementar" ? Object.assign({}, a, { tit: "Mais um bloco: " + nome, txts: [corpo || a.txts[0]] }) : a));
+  }
+  const sigCiclo = trilha => { const c = obj(obj(trilha).ciclo); return [c.a, c.n, c.c, c.et].map(x => x || "").join("|"); };
+
+  const A = { feitos, habitoDe, refeicaoDesligada, REFEICOES, iso, comCiclo };
   if (typeof module !== "undefined" && module.exports) { module.exports = A; return; }
 
   /* ---------- navegador ---------- */
@@ -56,6 +70,16 @@
     if (!r.ok || !j.ok) throw new Error(j.erro || "O servidor respondeu com erro " + r.status + ".");
     return j;
   };
+  /* pacote de horários do ATLAS, guardado para qualquer app reenviar quando a roda da Trilha andar */
+  A.guardaPacote = p => por(K_PAC, Object.assign({}, p, { ciclo: sigCiclo(ler("atlas:trilha:resumo")) }));
+  let mandando = "";
+  A.contarCiclo = async function () {
+    if (!A.ligado()) return; const p = ler(K_PAC), t = ler("atlas:trilha:resumo"), sig = sigCiclo(t);
+    if (!p || !Array.isArray(p.avisos) || p.ciclo === sig || mandando === sig) return;
+    mandando = sig;
+    try { await A.pedir("config", { u: p.u, fuso: p.fuso, avisos: comCiclo(p.avisos, t) }); const q = ler(K_PAC); if (q && q.u === p.u) por(K_PAC, Object.assign(q, { ciclo: sig })); } catch (e) { /* tenta de novo na próxima volta */ }
+    finally { mandando = ""; }
+  };
   let indo = "";
   A.contar = async function () {
     if (!A.ligado()) return;
@@ -68,7 +92,7 @@
   raiz.AtlasAvisos = A;
   /* depois do "load", para rodar depois que cada app já salvou o que estava pendente */
   addEventListener("load", () => {
-    const vai = () => { A.contar().catch(() => { }); };
+    const vai = () => { A.contar().catch(() => { }); A.contarCiclo().catch(() => { }); };
     setTimeout(vai, 1500); setInterval(vai, 15000);
     document.addEventListener("visibilitychange", () => { vai(); setTimeout(vai, 400); });
     addEventListener("pagehide", vai);

@@ -129,3 +129,64 @@ test("tudo junto sai em ordem, sem repetir, e não muda os dados", () => {
   assert.deepEqual(f(dados), ["almoco", "cama", "estudo", "ingles", "treino"]);
   assert.equal(JSON.stringify(dados), antes);
 });
+
+/* ---------- ciclo de estudo (30/12/2026): os avisos de estudo dizem a matéria da vez ---------- */
+const PAC = () => [{ id: "cama", m: 420, dias: [1], tit: "Bom dia", txts: ["a", "b"], url: "u" }, { id: "estudo", m: 480, dias: [1, 2], tit: "Hora do estudo", txts: ["Senta e abre a Trilha.", "x"], url: "e" }, { id: "complementar", m: 1080, dias: [2], tit: "Complementar", txts: ["Mais um pouco."], url: "e" }];
+const cic = ciclo => ({ ciclo });
+
+test("comCiclo: Matemática, disciplina de Natureza e Redação sem conteúdo", () => {
+  const t = c => { const p = A.comCiclo(PAC(), cic(c)); return [p[1].tit, p[1].txts, p[2].tit, p[2].txts]; };
+  assert.deepEqual(t({ a: "MT", n: "Matemática", c: "Razão e proporção", et: "aula completa" }), ["A vez é de Matemática", ["Razão e proporção. Agora: aula completa."], "Mais um bloco: Matemática", ["Razão e proporção. Agora: aula completa."]]);
+  assert.deepEqual(t({ a: "MT", n: "Frações" }), ["A vez é de Matemática", ["Frações."], "Mais um bloco: Matemática", ["Frações."]], "conteúdo que vem em n");
+  assert.deepEqual(t({ a: "CN", n: "Química", c: "Estequiometria", et: "questões" }).slice(0, 2), ["A vez é de Química", ["Estequiometria. Agora: questões."]]);
+  assert.deepEqual(t({ a: "RD", n: "Redação", et: "sortear um tema" }).slice(0, 2), ["A vez é de Redação", ["Sortear um tema."]]);
+  assert.deepEqual(t({ a: "RD", n: "Redação" }), ["A vez é de Redação", ["Senta e abre a Trilha."], "Mais um bloco: Redação", ["Mais um pouco."]], "sem etapa, fica o texto comum");
+});
+
+test("comCiclo: sem roda ou com a roda quebrada ficam os textos comuns", () => {
+  for (const x of [undefined, null, {}, "x", cic(null), cic("x"), cic([]), cic({}), cic({ a: "XX", n: "Outra" }), cic({ n: "Química", c: "Mol" })]) assert.deepEqual(A.comCiclo(PAC(), x), PAC(), JSON.stringify(x));
+  for (const c of [{ a: "CH", n: 5, c: {}, et: [] }, { a: "CH", n: null, c: null, et: null }]) { const p = A.comCiclo(PAC(), cic(c)); assert.equal(p[1].tit, "A vez é de Humanas"); assert.deepEqual(p[1].txts, ["Senta e abre a Trilha."]); }
+});
+
+test("comCiclo: só muda título e texto do estudo; os outros avisos e o pacote original ficam iguais", () => {
+  const p = PAC(), r = A.comCiclo(p, cic({ a: "LC", n: "Literatura", c: "Modernismo", et: "resumo" }));
+  assert.deepEqual(p, PAC(), "original intacto"); assert.deepEqual(r[0], PAC()[0]); assert.equal(r.length, 3);
+  for (const i of [1, 2]) for (const k of ["id", "m", "dias", "url"]) assert.deepEqual(r[i][k], PAC()[i][k], k);
+});
+
+test("comCiclo: com nomes enormes, título e texto cabem no servidor de avisos (80 e 200) sem serem cortados lá", () => {
+  const g = "Palavra ".repeat(60); for (const a of ["MT", "CN", "CH", "LC", "RD"]) for (const c of [{ a, n: g, c: g + "x", et: g }, { a, n: g, et: g }, { a, n: "Química", c: g, et: g }, { a, et: g }])
+    for (const v of A.comCiclo(PAC(), cic(c)).slice(1)) { assert.ok(v.tit.length <= 80, v.tit.length + ""); assert.ok(v.txts.length === 1 && v.txts[0].length > 0 && v.txts[0].length <= 200, v.txts[0].length + ""); }
+});
+
+/* a parte de navegador roda aqui com localStorage e fetch de mentira */
+function navegador(guarda, responde) {
+  const g = Object.assign({}, guarda), ped = [], src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../avisos.js"), "utf8");
+  const janela = {}, ctx = { window: janela, console, addEventListener() { }, document: { addEventListener() { } }, setTimeout() { }, setInterval() { },
+    localStorage: { getItem: k => (k in g ? g[k] : null), setItem: (k, v) => { g[k] = String(v); }, removeItem: k => { delete g[k]; } },
+    fetch: async (u, o) => { ped.push(JSON.parse(o.body)); return responde ? responde(ped.length) : { ok: true, json: async () => ({ ok: true }) }; } };
+  require("node:vm").runInNewContext(src, ctx);
+  return { A: janela.AtlasAvisos, g, ped, roda: c => { g["atlas:trilha:resumo"] = JSON.stringify({ v: 1, ciclo: c }); } };
+}
+const LIG = on => ({ "atlas:avisos": JSON.stringify({ url: "https://avisos.exemplo/", senha: "s", id: "cel", on }) });
+const MAT = { a: "MT", n: "Matemática", c: "Razão", et: "aula" }, NAT = { a: "CN", n: "Química", c: "Mol", et: "aula" };
+
+test("contarCiclo: só reenvia quando a vez muda, com os horários e a data do pacote guardado", async () => {
+  const n = navegador(LIG(true)); n.roda(MAT); n.A.guardaPacote({ u: 7, fuso: "America/Sao_Paulo", avisos: PAC() });
+  await n.A.contarCiclo(); assert.equal(n.ped.length, 0, "a vez é a mesma do pacote");
+  n.roda(NAT); await Promise.all([n.A.contarCiclo(), n.A.contarCiclo()]); assert.equal(n.ped.length, 1, "mudou: um envio só, mesmo chamado duas vezes");
+  const p = n.ped[0]; assert.deepEqual([p.acao, p.u, p.fuso, p.avisos.length, p.avisos[1].tit, p.avisos[1].m], ["config", 7, "America/Sao_Paulo", 3, "A vez é de Química", 480]);
+  await n.A.contarCiclo(); assert.equal(n.ped.length, 1, "já enviado"); assert.deepEqual(JSON.parse(n.g["atlas:avisos:pac"]).avisos, PAC(), "o pacote guardado continua com os textos comuns");
+  n.roda(Object.assign({}, NAT, { et: "questões" })); await n.A.contarCiclo(); assert.equal(n.ped.length, 2, "etapa nova também conta");
+  n.roda(null); await n.A.contarCiclo(); assert.equal(n.ped.length, 3); assert.equal(n.ped[2].avisos[1].tit, "Hora do estudo", "roda desligada volta aos textos comuns");
+});
+
+test("contarCiclo: sem internet tenta de novo na próxima volta", async () => {
+  let cai = true; const n = navegador(LIG(true), () => { if (cai) throw new Error("sem rede"); return { ok: true, json: async () => ({ ok: true }) }; });
+  n.roda(MAT); n.A.guardaPacote({ u: 1, fuso: "x", avisos: PAC() }); n.roda(NAT); await n.A.contarCiclo(); cai = false; await n.A.contarCiclo(); await n.A.contarCiclo(); assert.equal(n.ped.length, 2, "uma falha, um envio certo e mais nada");
+});
+
+test("contarCiclo: com avisos desligados, sem ligação ou sem pacote, nada sai do aparelho", async () => {
+  for (const g of [LIG(false), {}, { "atlas:avisos": "x" }]) { const n = navegador(g); n.roda(MAT); n.A.guardaPacote({ u: 1, fuso: "x", avisos: PAC() }); n.roda(NAT); await n.A.contarCiclo(); assert.equal(n.ped.length, 0); }
+  for (const pac of [null, "x", "{}", '{"avisos":"x"}']) { const n = navegador(Object.assign(LIG(true), pac ? { "atlas:avisos:pac": pac } : {})); n.roda(NAT); await n.A.contarCiclo(); assert.equal(n.ped.length, 0, String(pac)); }
+});

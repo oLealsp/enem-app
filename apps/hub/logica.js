@@ -76,7 +76,7 @@
       revisao: REVISAO_PADRAO.map(r => r.slice()),
       evitar: EVITAR_PADRAO.slice(),
       impulso: { nome: "", dicas: [], ajuda: "" },
-      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [], avisos: avisosPadrao(),
+      restarts: [], mission: "", resets: [], refocos: [], contagens: [], destino: [], semanas: [], avisos: avisosPadrao(), cerebro: { dias: {} },
       apagados: {}, atualizado: 0
     };
   }
@@ -134,7 +134,9 @@
   function lerResumo(txt) {
     let r; try { r = JSON.parse(txt); } catch (e) { return null; }
     if (!r || typeof r !== "object" || r.v !== 1 || !r.areas || typeof r.areas !== "object") return null;
-    return { em: num(r.em) ? r.em : 0, sims: nn(r.sims), areas: r.areas, disc: r.disc && typeof r.disc === "object" ? r.disc : {} };
+    return { em: num(r.em) ? r.em : 0, sims: nn(r.sims), areas: r.areas, disc: r.disc && typeof r.disc === "object" ? r.disc : {},
+      /* ciclo de estudo, setores do cérebro e blocos de hoje (30/12/2026); a Trilha em versão antiga não manda */
+      ciclo: r.ciclo && typeof r.ciclo === "object" ? r.ciclo : null, set: r.set && typeof r.set === "object" ? r.set : null, hoje: r.hoje && typeof r.hoje === "object" ? r.hoje : null };
   }
   const nomeFonte = f => { const a = FONTES_AREA.find(x => x[0] === f); return a ? a[1] : f; };
   /* valor de um indicador: { atual (ou null sem dados), alvo, pct 0..1, txt } */
@@ -223,7 +225,7 @@
     return { corte: c, provas, media: mediaP, n: tem.length, faltam: mediaP == null ? null : Math.max(0, c.corte - mediaP), pct: mediaP == null ? 0 : Math.min(1, mediaP / c.corte) };
   }
 
-  /* ---------- Obra da semana (Início, desde 15/12/2026) ----------
+  /* ---------- placar de hábitos da semana (era a Obra da semana, 15/12/2026; hoje serve às linhas do Início e à Revisão de domingo) ----------
      Cada dia em que um hábito ativo teve registro (> 0; nos de limite, dentro do limite) é um andar.
      O alvo de cada hábito na semana sai da frequência dele (todo dia = 7; 3 vezes por semana = 3).
      A semana vai de segunda a domingo (weekKey). Passou do alvo, não conta andar a mais. */
@@ -480,7 +482,7 @@
   const SEG_SEX = [1, 2, 3, 4, 5], SEG_SAB = [1, 2, 3, 4, 5, 6];
   const comida = (id, n, h, txts) => ({ id, n, h, dias: SEG_SAB, mais: 30, app: "dieta", some: "algo dessa refeição estiver anotado na Dieta", tit: n, txts });
   const AVISOS_DEF = [
-    { id: "cama", n: "Arrumar a cama", h: "07:00", dias: SEG_SAB, app: "hub", hab: true, some: "o hábito estiver marcado", tit: "Bom dia. Arruma a cama", txts: ["Primeira vitória do dia, em dois minutos.", "O dia começa arrumado. Marca aqui depois.", "Mais um andar na Obra da semana."] },
+    { id: "cama", n: "Arrumar a cama", h: "07:00", dias: SEG_SAB, app: "hub", hab: true, some: "o hábito estiver marcado", tit: "Bom dia. Arruma a cama", txts: ["Primeira vitória do dia, em dois minutos.", "O dia começa arrumado. Marca aqui depois.", "Dois minutos e o quarto já ajuda a cabeça."] },
     comida("cafe", "Café da manhã", "07:00", ["Já tomou café? Anota aqui.", "O que teve no café? Leva meio minuto.", "Café tomado? Marca o Comi."]),
     { id: "estudo", n: "Estudo", h: "08:00", dias: SEG_SEX, app: "enem", some: "você já estudou hoje na Trilha", tit: "Hora do estudo", txts: ["Senta e abre a Trilha. Começar é a parte difícil.", "O ENEM vem primeiro. Um conteúdo já conta.", "Meia hora focada já move a trilha.", "Veja o que vence hoje na Revisão."] },
     comida("lanche-m", "Lanche da manhã", "10:00", ["Fez o lanche? Anota aqui.", "Lanche da manhã: comeu o quê?"]),
@@ -523,6 +525,31 @@
     });
   }
 
+  /* ---------- cérebro do Início (30/12/2026) ----------
+     Só o que o dono diz: { dias: { "AAAA-MM-DD": { s: horas de sono, a: "HH:MM" em que acordou, t: minutos de tela à toa,
+     c: { h: hora do relato, v: 0 leve a 3 acabada }, u: ms } } }. Bateria e setores são calculados (cerebro-logica.js), nunca guardados. */
+  function cleanCerebro(x) {
+    /* campo que esta versão não conhece fica como veio, para um aparelho desatualizado não apagar o que uma versão nova criou */
+    const X = x && typeof x === "object" && !Array.isArray(x) ? x : {}, ds = X.dias && typeof X.dias === "object" ? X.dias : {}, o = Object.assign({}, X, { dias: {} });
+    Object.keys(ds).forEach(d => {
+      const y = ds[d]; if (!okDate(d) || !y || typeof y !== "object" || Array.isArray(y)) return; const r = Object.assign({}, y); ["s", "a", "t", "c", "u"].forEach(k => { delete r[k]; });
+      if (num(y.s) && y.s >= 0 && y.s <= 24) r.s = y.s;
+      if (okHM(y.a)) r.a = y.a;
+      if (num(y.t) && y.t >= 0 && y.t <= 1440) r.t = y.t;
+      if (y.c && num(y.c.h) && y.c.h >= 0 && y.c.h < 30 && Number.isInteger(y.c.v) && y.c.v >= 0 && y.c.v < 4) r.c = Object.assign({}, y.c);
+      if (Object.keys(r).length) { r.u = num(y.u) ? y.u : 0; o.dias[d] = r; }
+    });
+    return o;
+  }
+  /* junta dia por dia: em cada um vale o mais recente, e o campo que só o outro tem não se perde */
+  function juntaCerebro(a, b) {
+    const x = cleanCerebro(a), y = cleanCerebro(b), o = Object.assign({}, y, x, { dias: {} });
+    new Set([...Object.keys(x.dias), ...Object.keys(y.dias)]).forEach(d => { const p = x.dias[d] || {}, q = y.dias[d] || {}; o.dias[d] = (q.u || 0) > (p.u || 0) ? Object.assign({}, p, q) : Object.assign({}, q, p); });
+    return o;
+  }
+  /* importar ou restaurar um arquivo de antes do cérebro mantém o que já foi anotado */
+  const trocaCerebro = (novo, atual) => { const n = cleanCerebro(novo); return Object.keys(n.dias).length ? n : cleanCerebro(atual); };
+
   function clean(src) {
     const D = padrao();
     if (src && typeof src === "object" && src.dados && typeof src.dados === "object") src = src.dados;
@@ -551,6 +578,7 @@
     const dt = arr(src.destino, 50); o.destino = dt ? dt.map(cleanDestino).filter(Boolean) : [];
     const sm = arr(src.semanas, 500); o.semanas = sm ? juntaSemanas(sm.map(cleanSemana).filter(Boolean), []) : [];
     o.avisos = cleanAvisos(src.avisos);
+    o.cerebro = cleanCerebro(src.cerebro);
     o.apagados = {};
     if (src.apagados && typeof src.apagados === "object") Object.keys(src.apagados).slice(-500).forEach(k => { if (num(src.apagados[k])) o.apagados[str(k, 20)] = src.apagados[k]; });
     /* app novo (Diário, 10/12/2026; Dieta, 20/12/2026) aparece uma vez para quem já tinha o ATLAS */
@@ -673,6 +701,7 @@
     /* revisões de domingo: pela semana, vale a mais recente */
     o.semanas = juntaSemanas(a.semanas, b.semanas);
     o.avisos = juntaAvisos(novo.avisos, velho.avisos);
+    o.cerebro = juntaCerebro(novo.cerebro, velho.cerebro);
     /* só uma principal: vale a do aparelho que mudou por último */
     const pNovo = (novo.contagens || []).find(c => c.p);
     if (pNovo) o.contagens.forEach(c => { if (c.id !== pNovo.id) c.p = false; });
@@ -700,7 +729,7 @@
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
-    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos,
+    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos, cleanCerebro, juntaCerebro, trocaCerebro,
     decidirSync, mesclar, juntarDatas,
     cleanContagem, faltaPara, ordemContagens, caminhoContagem,
     andarDia, alvoSemana, placarSemana, semanasAntes, semanaParaRevisar, cleanSemana, juntaSemanas, ajusteAtual

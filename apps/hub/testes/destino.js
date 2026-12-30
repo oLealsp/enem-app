@@ -15,9 +15,11 @@ const NOME = "Hábito fictício";
   await ctx.addInitScript(() => sessionStorage.setItem("atlas:abriu", "1"));
   const pg = await ctx.newPage(); pg.on("pageerror", e => R.erros.push(String(e))); const dialogos = []; pg.on("dialog", d => { dialogos.push(d.message()); d.accept(); });
   await pg.goto(base + "apps/hub/"); await pg.waitForTimeout(800);
-  const abre = async () => { await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150); await pg.click("[data-a=destino]"); await pg.waitForTimeout(200); };
+  const abre = async () => { await pg.evaluate(() => location.hash = "inicio"); await pg.waitForTimeout(150); if (!(await pg.isVisible("#sheet"))) await pg.click("[data-a=mal]"); await pg.click("#panel [data-a=destino]"); await pg.waitForTimeout(200); };
 
-  ok(await pg.isVisible("[data-a=destino]"), "botão Destino no Início");
+  ok(!(await pg.$("#view [data-a=destino]")), "Destino não aparece no Início: fica em Não estou bem");
+  await pg.click("[data-a=mal]"); await pg.waitForTimeout(150);
+  ok(await pg.isVisible("#panel [data-a=destino]"), "botão Destino em Não estou bem"); await pg.click("#panel [data-a=close]"); await pg.waitForTimeout(150);
   await abre();
   ok(await pg.isVisible("#dp2"), "primeira vez pede para criar o PIN");
   await pg.fill("#dp1", "12"); await pg.fill("#dp2", "12"); await pg.click("[data-a=d-criapin]"); await pg.waitForTimeout(100);
@@ -262,7 +264,7 @@ const NOME = "Hábito fictício";
   ok(e2.destino[0].quedas.join() === aqui.quedas.join() && e2.destino[0].fora.join() === aqui.fora.join() && e2.destino[0].ini === aqui.ini && e2.destino[0].rec === aqui.rec, "a recaída apagada não volta; contagem e recorde iguais");
 
   // corrigindo uma recaída que outro aparelho apagou com o formulário aberto
-  await p2.click("[data-a=destino]"); await espera2(); await p2.fill("#dp1", "2468"); await p2.fill("#dp2", "2468"); await p2.press("#dp2", "Enter"); await p2.waitForTimeout(600);
+  await p2.click("[data-a=mal]"); await p2.click("#panel [data-a=destino]"); await espera2(); await p2.fill("#dp1", "2468"); await p2.fill("#dp2", "2468"); await p2.press("#dp2", "Enter"); await p2.waitForTimeout(600);
   await p2.click("[data-a=d-item]"); await espera2(); await p2.click("[data-a=d-quedas]"); await espera2(); await p2.click("[data-a=d-corrige]"); await espera2();
   const alvo = aqui.quedas[aqui.quedas.length - 1], data = await p2.inputValue("#dqate");
   await p2.fill("#dqg", "77"); await p2.fill("#dqo", "digitado antes");
