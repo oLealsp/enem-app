@@ -17,3 +17,5 @@ Pedido do dono (30/12/2026): "um aplicativo próprio, que eu baixo", com o cére
 ## Montar e testar
 - `export ANDROID_HOME=…; cd android; gradle assembleDebug testDebugUnitTest` (JDK 17 ou mais novo, Gradle 8.14, SDK 36). `node arte.js` refaz as figuras do widget e o ícone.
 - Ponte: `node android/testes/ponte.js`. ATLAS dentro do aplicativo: `node apps/hub/testes/aplicativo.js`. Mudança de aparelho: `node apps/hub/testes/mudanca.js`.
+- No Android simulado (sem aceleração, muito lento): o widget, o ajuste dele, o aviso com emblema, "Em 30 min" e o alarme na hora exata foram conferidos em 31/12/2026. A imagem do Android 13 não serve para a página: o navegador interno dela (versão 113) cai ao iniciar, com qualquer página.
+- Página para baixar no celular: `baixar/index.html` (o APK vai em `baixar/atlas.apk`; mude a versão no texto junto com `versionName`).
