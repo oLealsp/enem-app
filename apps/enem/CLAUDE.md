@@ -98,10 +98,12 @@ Endereço no GitHub Pages: `<pages>/atlas/apps/enem/`. Abre pelo hub (ATLAS); o 
 
 ## Testes
 - Ciclo de estudo: `testes/ciclo.test.js` e `node apps/enem/testes/ciclo-navegador.js`.
+- Resto da tela Hoje e primeira abertura vazia: `node apps/enem/testes/hoje-navegador.js` (cerca de 10 s; substituiu `teste_hoje.py` e `teste_sem_dados.py` em 30/12/2026).
+- **Ainda esperam a tela Hoje de antes do ciclo** e precisam de ajuste: `teste_estudar.py`, `teste_foco.py`, `teste_movimento.py` e `teste_fatima.py`.
 Ficam em `fonte/teste*.py` e usam Python + Playwright (navegador real, viewport de celular).
-- A maioria roda a partir de `apps/enem/` e abre `index.html`: `python3 fonte/teste_hoje.py`.
+- A maioria roda a partir de `apps/enem/` e abre `index.html`: `python3 fonte/teste_treino.py`.
 - `teste_conteudos.py` e `teste_humanas.py` rodam de dentro de `fonte/`, com um `index.html` copiado para lá (o `.gitignore` já ignora essa cópia).
-- Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `teste_sem_dados.py` garante isso.
+- Os testes usam os dados fictícios de `fonte/teste_seed.json`, injetados em `window.__SEED_TESTE`. O app publicado não tem dados iniciais; `testes/hoje-navegador.js` garante isso.
 - As capturas de tela que os testes geram são ignoradas pelo `.gitignore`.
 - `teste_fatima_sync.py` cobre o envio automático da Fátima com GitHub simulado (envio, recebimento no painel, celular novo). A lógica da junção tem testes `node --test` em `testes/fatima.test.js`.
 - `teste_seguranca.py` cobre as cópias automáticas, a restauração e o aviso de versão nova.
