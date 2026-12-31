@@ -910,7 +910,7 @@ function cerAjuste(){
 }
 function sheetCerebro(d){
   const D=iniDados(), dia=d||D.bat.d, on=dia<D.bat.d, x=S.cerebro.dias[dia]||{}, p=C.palpite(S.cerebro.dias,dia,S.cerebro.cfg), cfg=JSON.parse(JSON.stringify(S.cerebro.cfg||{}));
-  CER={d:dia,hj:D.bat.d,on,s:x.s!=null?x.s:Math.round(p.s*2)/2,a:x.a||C.hm(Math.round(p.a*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,n:(x.n||[]).map(n=>Object.assign({},n)),i:Object.assign({},x.i),im:{},cm:{},cfg,toc:{}};
+  CER={d:dia,on,s:x.s!=null?x.s:Math.round(p.s*2)/2,a:x.a||C.hm(Math.round(p.a*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,n:(x.n||[]).map(n=>Object.assign({},n)),i:Object.assign({},x.i),im:{},cm:{},cfg,toc:{}};
   openSheet('<form data-f="cer" class="cer-f"><div class="head"><h2>Sua bateria: <span id="cerN">'+pctTxt(D.bat.v)+'</span></h2><button class="btn ghost sm" type="button" data-a="close">Fechar</button></div>'+
     '<div class="cer-op cer-dia" role="group" aria-label="Dia">'+(D.bat.d<today()?[today()]:[]).concat(D.bat.d,C.soma(D.bat.d,-1)).map(k=>'<button type="button" data-a="cer-dia" data-d="'+k+'" aria-pressed="'+(k===dia)+'">'+cerDia(k)+'<small>'+k.slice(8)+"/"+k.slice(5,7)+'</small></button>').join("")+'</div>'+
     (dia===D.bat.d&&dia<today()?'<p class="sm muted">'+cerDia(dia)+' ainda está aberto. Já dormiu e acordou? Toque em Hoje.</p>':'')+
@@ -956,7 +956,7 @@ const cerToca={
   "cer-c":b=>{CER.toc.c=1; CER.v=+b.dataset.n; $("panel").querySelectorAll("[data-a=cer-c]").forEach(x=>x.setAttribute("aria-pressed",x===b)); cerPrevia()},
   "cer-nap":()=>{const a=new Date(), f=CER.on?15:Math.floor((a.getHours()+a.getMinutes()/60+(CER.d<today()?24:0))*1000)/1000; CER.toc.n=1; CER.n.push({id:L.uid(),f,m:30,u:Date.now()}); $("cerNs").innerHTML=cerSonos(); cerPrevia()},
   "cer-nx":b=>{const z=CER.n.find(y=>y.id===b.dataset.id); if(z){CER.toc.n=1; z.x=1; z.u=cerU(z); $("cerNs").innerHTML=cerSonos(); cerPrevia()}},
-  "cer-dia":b=>{if(b.dataset.d===CER.d) return; if(Object.keys(CER.toc).length){cerGrava(); commit()} cerJeito=$("cerJ").open; sheetCerebro(b.dataset.d===CER.hj?undefined:b.dataset.d)},
+  "cer-dia":b=>{if(b.dataset.d===CER.d) return; if(Object.keys(CER.toc).length){cerGrava(); commit()} cerJeito=$("cerJ").open; sheetCerebro(b.dataset.d)},
   "cer-tela":b=>{CER.cm.tela=1; CER.cfg.tela=b.dataset.n==="1"; cerCfg()},
   "cer-ia":()=>{(CER.cfg.it=CER.cfg.it||[]).push({id:L.uid(),n:"",t:1,f:1,u:Date.now()}); cerCfg(); const l=$("cerJs").querySelectorAll("[data-item]"); l[l.length-1].focus()},
   "cer-ix":b=>{const i=CER.cfg.it.find(y=>y.id===b.dataset.id); i.x=1; i.u=cerU(i); cerCfg()},
