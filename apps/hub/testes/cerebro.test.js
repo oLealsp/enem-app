@@ -221,3 +221,171 @@ test("cleanCerebro e juntaCerebro: campo de uma versão mais nova fica, na raiz 
   assert.deepEqual(H.cleanCerebro(novo), novo);
   for (const m of [H.juntaCerebro(novo, velho), H.juntaCerebro(velho, novo)]) { assert.deepEqual(m.alvo, { s: 8 }); assert.deepEqual(m.dias["2026-12-30"], { s: 6, u: 9, humor: "bom" }); }
 });
+
+/* ---------- nada é fixo (31/12/2026): cochilos, horários da pessoa, itens próprios ---------- */
+const S7 = { s: 7, a: "06:30" }, na = (f, m, id, mais) => Object.assign({ id: id || "n" + f, f, m, u: 1 }, mais);
+const bc = (dia, h, cfg, m, outros) => C.bateria({ dias: Object.assign({ [D]: dia }, outros), cfg }, em(h, m));
+const entreV = (x, a, b, msg) => assert.ok(x >= a && x <= b, msg + ": " + x);
+const TURNO = { ac: "15:00", dm: "08:00", u: 1 };
+
+test("sem cochilo nem ajuste, a bateria é a mesma de antes de 31/12/2026 (valores calculados na versão de 30/12/2026)", () => {
+  for (const [dias, h, m, ex, d, v] of [
+    [{}, 9, 0, null, D, .756410142], [{}, 3, 0, null, ONTEM, .281342491], [{ [D]: S7 }, 9, 0, null, D, .756410142],
+    [{ [D]: { s: 4, a: "06:00", t: 90, c: { h: 10, v: 3 } } }, 10, 0, null, D, .252625181],
+    [{ [ONTEM]: { s: 5, a: "08:00", t: 120, c: { h: 22, v: 2 } }, [D]: { s: 8.5, a: "07:15" } }, 18, 30, { estudo: 150, treino: true }, D, .382757991],
+    [{ [ONTEM]: { s: 9, a: "09:00" } }, 1, 15, null, ONTEM, .37585589], [{ [D]: { s: 6, t: 45, c: { h: 12, v: 0 } } }, 16, 0, { estudo: 60 }, D, .539018433],
+    [{ [ONTEM]: { s: 6, a: "07:00" }, "2026-12-25": { s: 8, a: "08:00", t: 30 } }, 14, 20, null, D, .599897378]]) for (const cfg of [undefined, null, {}, "x", { ac: "", dm: "", tela: true, u: 5 }, { ac: "xx", dm: 7, it: "x" }]) {
+    const b = C.bateria({ dias, cfg }, em(h, m), ex), q = JSON.stringify([dias, h, m, cfg]); assert.equal(b.d, d, q); assert.ok(Math.abs(b.v - v) < 1e-8, q + " " + b.v); assert.deepEqual(b.coch, []);
+  }
+});
+
+test("sugere: sem horários da pessoa, ou com os horários de sempre dos avisos, a resposta é a mesma", () => {
+  for (let h = 0; h < 24; h += .25) for (const b of [.04, .3, .5, 1]) for (const f of [[], ["estudo"], ["estudo", "ingles", "treino"]]) {
+    const x = { bat: b, h, dow: 3, ciclo: MT, feitos: f, diasTreino: [3] }, s = C.sugere(x);
+    for (const mais of [{ dorme: null, acorda: null, hTreino: null, hEstudo: null }, { hTreino: 18, hEstudo: 8 }, { dorme: 23 }]) assert.deepEqual(C.sugere(Object.assign({}, x, mais)), s, JSON.stringify([h, b, f, mais]));
+  }
+});
+
+test("cochilo: 30 min com a bateria em uns 37% devolvem uns 5%; 3 h, uns 33%; mais minutos nunca devolvem menos", () => {
+  const dia = { s: 5, a: "06:30" }, g = m => bc(Object.assign({ n: [na(18, m)] }, dia), 18).coch[0].g, b0 = bc(dia, 18).v;
+  entreV(b0, .34, .4, "bateria antes"); entreV(g(30), .04, .07, "30 min"); entreV(g(180), .29, .37, "3 h"); entreV(bc(Object.assign({ n: [na(18, 30)] }, dia), 18).v - b0, .04, .07, "e a bateria sobe o mesmo");
+  let antes = 0; for (const m of [5, 10, 20, 30, 45, 60, 90, 120, 180, 300, 480]) { const x = g(m); assert.ok(x > antes, m + " min: " + x); antes = x; }
+  perto(bc(Object.assign({ n: [na(14, 30)] }, dia), 13, null, 59).v, bc(dia, 13, null, 59).v, "um minuto antes de acordar dele, ainda não conta"); assert.ok(bc(Object.assign({ n: [na(14, 30)] }, dia), 14).v > bc(dia, 14).v + .03, "recarrega na hora em que terminou");
+  assert.deepEqual([30, 90, 91, 180].map(C.nomeSono), ["cochilo", "cochilo", "sono extra", "sono extra"]);
+});
+
+test("cochilo: quantos houver, em qualquer ordem na lista; apagado, no futuro ou estragado não conta", () => {
+  const n = [na(20, 20, "c"), na(13, 30, "a"), na(16, 60, "b")], b = bc(Object.assign({ n }, S7), 21);
+  assert.deepEqual(b.coch.map(c => c.id), ["a", "b", "c"]); assert.ok(b.coch.every(c => c.g > 0)); perto(b.v, bc(Object.assign({ n: n.slice().reverse() }, S7), 21).v, "a ordem não importa");
+  let antes = bc(S7, 21).v; for (let k = 1; k <= 3; k++) { const v = bc(Object.assign({ n: n.slice(0, k) }, S7), 21).v; assert.ok(v > antes, k + " cochilos"); antes = v; }
+  const sem = bc(S7, 12).v; for (const l of [[na(18, 60)], [na(11, 60, "x", { x: 1 })], [null, "x", {}, { id: "a" }, { id: "a", f: "11", m: 30 }, { id: "a", f: 11, m: -5 }, { id: "a", f: NaN, m: 30 }], "x", {}, null]) { const r = bc(Object.assign({ n: l }, S7), 12); perto(r.v, sem, JSON.stringify(l)); assert.deepEqual(r.coch, []); }
+  assert.equal(C.porque(bc(Object.assign({ n: [na(11, 30)] }, S7), 12)), "Dormiu 7h · cochilo de 30 min"); assert.equal(C.porque(bc(Object.assign({ n: [na(11, 180)] }, S7), 12)), "Dormiu 7h · sono extra de 3h");
+  assert.equal(C.porque(bc(Object.assign({ n: [na(9, 20), na(11, 30)] }, S7), 12)), "Dormiu 7h · 2 cochilos, 50 min"); assert.equal(C.porque(bc(Object.assign({ t: 60, n: [na(9, 20), na(12, 120)] }, S7), 12)), "Dormiu 7h · sono extra, 2h20 · 1h de tela");
+});
+
+test("cochilo depois da meia-noite conta no dia que ainda está aberto; e o de ontem melhora um pouco hoje", () => {
+  const ont = n => ({ [ONTEM]: { s: 6, a: "07:00", n } }), b = (dias, h, m) => C.bateria(cer(dias), em(h, m));
+  const c = b(ont([na(24.5, 30)]), 1); assert.equal(c.d, ONTEM); assert.ok(c.v > b(ont([]), 1).v + .03); assert.equal(c.coch.length, 1); assert.equal(b(ont([na(24.5, 30)]), 0, 20).coch.length, 0, "00:20: ainda não acordou dele");
+  const hoje = n => C.bateria(cer(Object.assign({ [D]: { s: 5, a: "06:30" } }, ont(n))), em(9)).v; assert.ok(hoje([na(18, 120)]) > hoje([]), "cochilo de ontem à tarde"); assert.deepEqual(C.bateria(cer(Object.assign({ [D]: S7 }, ont([na(18, 120)]))), em(9)).coch, [], "mas não aparece na lista de hoje");
+});
+
+test("sono em duas partes: a que terminou antes de acordar de vez soma na noite, sem número próprio", () => {
+  const b = bc({ s: 3, a: "07:00", n: [na(2, 180)] }, 9); assert.equal(b.sono, 6); assert.equal(b.coch[0].g, null); perto(b.v, bc({ s: 6, a: "07:00" }, 9).v, "3 h + 3 h valem 6 h"); assert.equal(C.porque(b), "Dormiu 6h");
+  const c = bc({ s: 3, a: "02:00", n: [na(7, 180)] }, 9); assert.equal(c.sono, 3); assert.ok(c.coch[0].g > .2, "a segunda parte como cochilo"); entreV(b.v - c.v, -.12, .12, "contar de um jeito ou do outro dá quase o mesmo");
+  const d = bc({ s: 7, a: "09:00", n: [na(9.5, 180)] }, 10); assert.equal(d.sono, 7); assert.ok(d.coch[0].g < .06, "cochilo maior que o tempo acordado conta só o que cabe: " + d.coch[0].g);
+});
+
+test("cochilo e relato: antes de Acabada o relato manda; depois, o cochilo alivia", () => {
+  const x = (h, n, v) => bc(Object.assign({ c: { h: 14, v: v == null ? 3 : v } }, S7, n ? { n } : {}), h).v;
+  const antes = x(14, [na(13, 60)]) - x(14), depois = x(16, [na(16, 60)]) - x(16); assert.ok(antes > 0 && antes < .05, "cochilou, e mesmo assim disse Acabada: " + antes); assert.ok(depois > .1, "disse Acabada e foi cochilar: " + depois);
+  for (const v of [0, 1, 2, 3]) for (const f of [10, 13.9, 14.5, 16, 19]) for (const m of [10, 30, 90, 180]) if (f <= 14 || f - m / 60 >= 14) for (const h of [19, 22]) assert.ok(x(h, [na(f, m)], v) >= x(h, null, v) - 1e-9, JSON.stringify([v, f, m, h]));
+});
+
+/* dia de gente: acorda, vive, cochila sem sobrepor. Sorteio com semente fixa, para o teste ser sempre o mesmo */
+const sorte = semente => { let s = semente; return (a, b) => a + (b - a) * ((s = s * 16807 % 2147483647) / 2147483647); };
+test("em 4 mil dias sorteados: de 0 a 1, mais sono nunca dá menos bateria e um cochilo nunca diminui", () => {
+  const r = sorte(7), um = l => l[Math.floor(r(0, l.length))];
+  const dia = () => { const a = r(5, 9), x = { s: Math.round(r(4, 9) * 2) / 2, a: C.hm(a), n: [] }; if (r(0, 1) < .4) x.t = um([30, 90, 240]); if (r(0, 1) < .6) x.c = { h: r(a + .2, 22), v: um([0, 1, 2, 3]) };
+    for (let i = 0; i < 3; i++) { const m = um([10, 30, 60, 90, 180]), f = r(a + m / 60 + .1, 23), ini = f - m / 60; if (x.n.every(n => f <= n.f - n.m / 60 || ini >= n.f) && !(x.c && x.c.h > ini && x.c.h < f)) x.n.push(na(f, m, "n" + i)); } return x; };
+  for (let i = 0; i < 4000; i++) {
+    const dias = { [D]: dia(), [ONTEM]: dia() }, q = em(Math.floor(r(9, 24)), Math.floor(r(0, 60))), v = y => C.bateria(cer(y), q).v, b = v(dias), muda = f => { const y = JSON.parse(JSON.stringify(dias)); f(y); return v(y); }, qual = () => JSON.stringify([dias, q]);
+    assert.ok(b > 0 && b <= 1, qual()); for (const d of [D, ONTEM]) { assert.ok(muda(y => { y[d].s += .5; }) >= b - 1e-9, "sono " + qual()); if (dias[d].n.length) assert.ok(muda(y => { y[d].n.pop(); }) <= b + 1e-9, "cochilo " + qual()); }
+  }
+});
+
+test("bug: cochilos que se sobrepõem, ou o mesmo anotado nos dois aparelhos, não podem baixar a bateria nem contar em dobro", () => {
+  const v = (n, c, h) => bc(Object.assign({ n }, S7, c ? { c } : {}), h || 16).v, G = na(15.5, 120, "a"), M = na(15, 60, "b"), D2 = na(15.5, 120, "c"), leve = { h: 12, v: 0 }, acab = { h: 12, v: 3 };
+  const certo = [["1 h dentro de 2 h", v([G, M]), v([G])], ["o mesmo de 2 h, duas vezes, depois de Leve", v([G, D2], leve), v([G], leve)], ["o mesmo de 30 min, duas vezes, depois de Leve", v([na(15, 30, "a"), na(15, 30, "b")], leve), v([na(15, 30, "a")], leve)], ["o mesmo de 2 h, duas vezes, depois de Acabada", v([G, D2], acab), v([G], acab)]];
+  assert.deepEqual(certo.filter(([, a, b]) => Math.abs(a - b) > .002).map(([n, a, b]) => n + ": " + (a * 100).toFixed(1) + "% com os dois, " + (b * 100).toFixed(1) + "% com um"), []);
+  assert.ok(v([na(14, 60, "a"), na(14.5, 60, "b")]) >= v([na(14.5, 60, "b")]) - 1e-9, "metade por cima");
+});
+
+test("turno da noite: o dia vira 2 h antes de acordar, a madrugada é o meio do dia e a cama vem de manhã", () => {
+  const b = (dia, h) => C.bateria({ dias: { [D]: { s: 7, a: "15:00" } }, cfg: TURNO }, em(h, 0, dia)), s = (dia, h) => sug({ h, bat: b(dia, h).v, dorme: 8, acorda: 15, dow: 4 }).t;
+  assert.deepEqual([[30, 16], [31, 0], [31, 7], [31, 12], [31, 13]].map(([d, h]) => b(d, h).d), [D, D, D, D, "2026-12-31"]); assert.equal(b(31, 3).h, 27);
+  let antes = 2; for (const [d, h] of [[30, 16], [30, 23], [31, 0], [31, 4], [31, 7]]) { const v = b(d, h).v; assert.ok(v < antes, d + " " + h + "h"); antes = v; }
+  for (const [d, h] of [[30, 16], [30, 23], [31, 0], [31, 3], [31, 6]]) assert.notEqual(s(d, h), "Cama", h + "h"); for (const h of [7.5, 8, 12]) assert.equal(sug({ h, dorme: 8, acorda: 15 }).t, "Cama", h + "h"); assert.notEqual(sug({ h: 15, dorme: 8, acorda: 15 }).t, "Cama");
+  assert.deepEqual(C.palpite({}, D, TURNO), { s: 7, a: 15 }); assert.equal(C.palpite({ [ONTEM]: { s: 5, a: "13:00" } }, D, TURNO).s, 5, "sono anotado vale mais que a janela"); assert.equal(C.palpite({ [ONTEM]: { s: 5, a: "13:00" } }, D, TURNO).a, 15, "a hora que a pessoa disse vale mais que a média");
+  const n = C.bateria({ dias: { [D]: { s: 7, a: "15:00", n: [na(27, 30)] } }, cfg: TURNO }, em(4, 0, 31)); assert.equal(n.d, D); assert.equal(n.coch.length, 1); assert.ok(n.v > b(31, 4).v, "cochilo às 3h no trabalho");
+  const dep = C.bateria({ dias: { [D]: { s: 7, a: "15:00", t: 300 } }, cfg: TURNO }, em(16, 0, 31)), leve = C.bateria({ dias: { [D]: { s: 7, a: "15:00" } }, cfg: TURNO }, em(16, 0, 31)); assert.ok(dep.v <= leve.v && dep.d === "2026-12-31", "o dia anterior dele pesa no seguinte");
+  const deita = dm => bc({ s: 3, a: "09:00" }, 9, { ac: "09:00", dm }, 0, { [ONTEM]: { s: 7, a: "09:00" } }).v; assert.ok(deita("01:00") < deita("22:00") - .01 && deita("04:00") < deita("01:00") - .01, "deitar depois da meia-noite é fim de ontem: quanto mais tarde, mais cansado chegou à cama");
+});
+
+test("horários da pessoa: quem dorme cedo recebe cama cedo; janela de sono entre 3 h e 10 h; treino e estudo seguem os avisos", () => {
+  assert.equal(sug({ h: 20.5, dorme: 21, acorda: 5 }).t, "Cama"); assert.notEqual(sug({ h: 20.4, dorme: 21, acorda: 5 }).t, "Cama"); assert.notEqual(sug({ h: 5, dorme: 21, acorda: 5 }).t, "Cama"); assert.notEqual(sug({ h: 0, dorme: 2, acorda: 10 }).t, "Cama"); assert.equal(sug({ h: 1.5, dorme: 2, acorda: 10 }).t, "Cama");
+  assert.deepEqual([["22:00", "05:00"], ["23:00", "23:30"], ["20:00", "12:00"], ["00:30", "07:15"]].map(([dm, ac]) => C.palpite({}, D, { dm, ac }).s), [7, 3, 10, 6.75]);
+  assert.deepEqual([[undefined, 4.5], [{ ac: "05:00" }, 3], [{ ac: "00:30" }, 0], [{ ac: "15:00" }, 13], [{ ac: "" }, 4.5]].map(([c, v]) => C.virada(c) === v), [true, true, true, true, true]);
+  const t = o => sug(Object.assign({ h: 7, feitos: ["estudo"] }, o)).t; assert.equal(t({ hTreino: 7 }), "Hora do treino"); assert.notEqual(t({ hTreino: 7, h: 18 }), "Hora do treino", "quem treina de manhã não é cobrado à noite"); assert.equal(t({ hTreino: 23, h: 0.5, dorme: 3, acorda: 11 }), "Hora do treino", "treino tarde passa da meia-noite");
+  const m = sug({ h: 6.5, hTreino: 6.5, hEstudo: 8, ciclo: MT }); assert.equal(m.t, "Hora do treino"); assert.ok(m.s.startsWith("Primeiro o corpo")); assert.notEqual(sug({ h: 8, hTreino: 6.5, hEstudo: 8, ciclo: MT }).t, "Hora do treino", "na hora do estudo, o estudo"); assert.notEqual(sug({ h: 6.5, hTreino: 6.5, hEstudo: 8, feitos: ["treino"] }).t, "Hora do treino");
+});
+
+/* a folha diz "tudo opcional": com um só dos dois horários, o outro sai dele, com 7 h de sono no meio */
+test("só um dos horários preenchido: o outro sai dele", () => {
+  assert.deepEqual(C.horarios({ ac: "22:00" }), { ac: 22, dm: 15 }); assert.deepEqual(C.horarios({ dm: "05:00" }), { ac: 12, dm: 5 }); assert.deepEqual(C.horarios({}), { ac: null, dm: null });
+  assert.notEqual(sug({ h: 22.5, dorme: C.horarios({ ac: "22:00" }).dm, acorda: 22 }).t, "Cama", "acorda às 22h e, meia hora depois, cama"); const v = (h, m) => C.bateria({ dias: { [ONTEM]: S7 }, cfg: { dm: "05:00" } }, em(h, m)); assert.ok(v(4, 31).v <= v(4, 29).v + .01, "dorme às 5h: às 4h31 a bateria pula de " + v(4, 29).v + " para " + v(4, 31).v);
+});
+
+test("itens próprios: gastam ou recarregam pela força e pelo tempo; apagado, sem minutos ou de outro id não conta", () => {
+  const it = (t, f, x) => ({ it: [{ id: "k1", n: "Item fictício", t, f, x }] }), g = (cfg, i) => bc(Object.assign({ i }, S7), 14, cfg).v - bc(S7, 14).v;
+  assert.deepEqual(C.FORCA.map(f => f[1]), [.025, .05, .09]); [0, 1, 2].forEach(f => { perto(g(it(1, f), { k1: 120 }), -2 * C.FORCA[f][1], "gasta, força " + f); perto(g(it(-1, f), { k1: 60 }), C.FORCA[f][1], "recarrega, força " + f); }); perto(g(it(1, 9), { k1: 60 }), -.05, "força que não existe vale a média");
+  for (const [cfg, i] of [[it(1, 2, 1), { k1: 300 }], [it(1, 2), {}], [it(1, 2), { outro: 300 }], [it(1, 2), { k1: "x" }], [it(1, 2), null], [undefined, { k1: 300 }], [{ it: [null, "x", {}] }, { k1: 300 }]]) perto(g(cfg, i), 0, JSON.stringify([cfg, i]));
+  assert.equal(bc(Object.assign({ i: { k1: 960 } }, S7), 14, it(-1, 2)).v, 1, "nunca passa de 100%"); entreV(bc(Object.assign({ i: { k1: 960 } }, S7), 14, it(1, 2)).v, 0, .05, "nem fica abaixo de 0");
+});
+
+test("tela à toa desligada: os minutos ficam guardados, não gastam nem aparecem; ligar de novo volta a contar", () => {
+  const x = Object.assign({ t: 120 }, S7), off = bc(x, 14, { tela: false }), on = bc(x, 14, { tela: true }); perto(off.v, bc(S7, 14).v, "não gasta"); assert.equal(off.tela, 0); assert.equal(C.porque(off), "Dormiu 7h"); perto(on.v, off.v - .09, "ligada de novo");
+  assert.equal(L.cleanCerebro({ dias: { [D]: x }, cfg: { tela: false, u: 5 } }).dias[D].t, 120);
+});
+
+test("dado estragado em cochilos, itens e horários: de 0 a 1, sem NaN e sem erro", () => {
+  const ns = [undefined, "x", [na(0, 960)], [na(47.9, 960)], [na(12, 1e9)], [na(-5, 30)], [na(12, 30), na(12, 30), na(12, 30)], [null, { f: Infinity, m: 5 }]], is = [undefined, "x", [], { k1: 1e9 }, { k1: -1e9 }, { k1: NaN }], cfgs = [undefined, 5, [], TURNO, { ac: "00:00", dm: "00:00" }, { ac: "23:59" }, { dm: "99:99" }, { ac: 7, it: [{ id: "k1", t: "x", f: "y" }] }, { it: { a: 1 } }], cs = [undefined, { h: 11, v: 0 }, { h: "x", v: 3 }, { v: 1 }];
+  for (const n of ns) for (const i of is) for (const cfg of cfgs) for (const c of cs) for (const h of [0, 7, 12, 23]) { const b = C.bateria({ dias: { [D]: { s: 6, n, i, c }, [ONTEM]: { n, i, c } }, cfg }, em(h, 30)), q = JSON.stringify([n, i, cfg, c, h]); assert.ok(b.v >= 0 && b.v <= 1, q + b.v); assert.ok(b.coch.every(k => k.g === null || (k.g >= 0 && k.g <= 1)), q); assert.ok(!/NaN|undefined/.test(C.porque(b)), q); }
+});
+
+test("quando: parte com avanço e sem data diz que falta a data, não que não começou", () => {
+  assert.equal(C.quando(null, true), "sem data ainda"); assert.equal(C.quando(null, false), "ainda não começou"); assert.equal(C.quando(0, true), "hoje"); assert.equal(C.quando(3, true), "há 3 dias");
+});
+
+/* ---------- guardar e juntar o que é novo ---------- */
+const NOVO = () => ({ dias: { [D]: { s: 7, a: "06:30", u: 50, n: [{ id: "a", f: 14, m: 30, u: 10 }, { id: "b", f: 24.5, m: 20, u: 50, x: 1 }], i: { k1: 60, k2: 0 } } }, cfg: { ac: "15:00", dm: "08:00", tela: false, u: 50, it: [{ id: "k1", n: "Item fictício", t: -1, f: 2, u: 20 }, { id: "k2", n: "Outro", t: 1, f: 0, u: 50, x: 1 }] } });
+
+test("cleanCerebro: cochilos, itens e horários ficam como vieram, até o que uma versão mais nova acrescentar; só o item ruim sai", () => {
+  assert.deepEqual(L.cleanCerebro(NOVO()), NOVO()); assert.deepEqual(L.clean(JSON.parse(JSON.stringify(L.clean({ v: 3, cerebro: NOVO() })))).cerebro, NOVO());
+  const f = NOVO(); f.dias[D].n[0].lugar = "sofá"; f.cfg.novo = { z: 1 }; f.cfg.it[0].cor = "#fff"; assert.deepEqual(L.cleanCerebro(f), f);
+  const lim = { dias: { [D]: { u: 1, n: [na(0, 1), na(47.9, 960, "z")], i: { a: 0, b: 1440 } } } }; assert.deepEqual(L.cleanCerebro(lim), lim, "os limites valem");
+  const ruim = L.cleanCerebro({ dias: { [D]: { s: 7, u: 1, n: [na(14, 30, "bom"), na(48, 30), na(-1, 30), na(14, 0, "z"), na(14, 961, "y"), { id: "a b", f: 1, m: 1 }, { id: "constructor", f: 1, m: 1 }, { f: 1, m: 1 }, null, 5], i: JSON.parse('{"bom":30,"__proto__":5,"constructor":9,"neg":-1,"txt":"9","muito":1441}') } }, cfg: { ac: "25:00", dm: "8h", tela: "nao", it: [null, { n: "sem id" }, { id: "k9", n: 5, t: "x", f: 7 }], u: "x", novo: 1 } });
+  assert.deepEqual(ruim, { dias: { [D]: { s: 7, u: 1, n: [na(14, 30, "bom")], i: { bom: 30 } } }, cfg: { novo: 1, u: 0, it: [{ id: "k9", n: "", t: 1, f: 1, u: 0 }] } });
+  for (const c of [null, [], "x", 5, {}, { u: 9 }, { it: [] }]) assert.deepEqual(L.cleanCerebro({ dias: {}, cfg: c }), { dias: {} }, JSON.stringify(c)); assert.deepEqual(L.cleanCerebro({ dias: {}, cfg: { ac: "", u: 5 } }).cfg, { ac: "", u: 5 }, "apagar o horário também é uma escolha guardada");
+});
+
+test("dois aparelhos no mesmo dia: cochilos, minutos e itens diferentes se somam; o mesmo vale o mais recente", () => {
+  const cel = { dias: { [D]: { s: 7, u: 10, n: [na(14, 30, "a")], i: { k1: 30, k2: 10 } } }, cfg: { ac: "07:00", u: 10, it: [{ id: "k1", n: "Item 1", t: 1, f: 1, u: 10 }] } };
+  const tab = { dias: { [D]: { t: 60, u: 20, n: [na(18, 20, "b"), na(14, 45, "a", { u: 9 })], i: { k2: 90, k3: 5 } } }, cfg: { dm: "22:00", u: 20, it: [{ id: "k1", n: "Item 1 novo", t: 1, f: 2, u: 20 }, { id: "k2", n: "Item 2", t: -1, f: 0, u: 15 }] } }, antes = JSON.stringify([cel, tab]);
+  const quer = { dias: { [D]: { s: 7, t: 60, u: 20, n: [na(14, 45, "a", { u: 9 }), na(18, 20, "b")], i: { k1: 30, k2: 90, k3: 5 } } }, cfg: { ac: "07:00", dm: "22:00", u: 20, it: [{ id: "k1", n: "Item 1 novo", t: 1, f: 2, u: 20 }, { id: "k2", n: "Item 2", t: -1, f: 0, u: 15 }] } };
+  assert.deepEqual(L.juntaCerebro(cel, tab), quer); assert.deepEqual(L.juntaCerebro(tab, cel), quer, "a ordem não importa"); assert.deepEqual(L.juntaCerebro(quer, cel), quer, "juntar de novo não muda nem duplica"); assert.equal(JSON.stringify([cel, tab]), antes, "não muda os originais");
+  for (const x of [undefined, {}, { dias: {} }, { dias: { [D]: { s: 5, u: 99 } } }]) for (const m of [L.juntaCerebro(NOVO(), x), L.juntaCerebro(x, NOVO())]) { assert.deepEqual(m.cfg, NOVO().cfg); assert.deepEqual(m.dias[D].n, NOVO().dias[D].n); assert.deepEqual(m.dias[D].i, NOVO().dias[D].i); }
+});
+
+test("cochilo ou item apagado não volta pelo aparelho que ainda o tem, nem quando o dia de lá é mais novo", () => {
+  const cel = { dias: { [D]: { u: 30, n: [na(14, 30, "a", { u: 30, x: 1 })], i: { k1: 45 } } }, cfg: { u: 30, it: [{ id: "k1", n: "Item", t: 1, f: 1, u: 30, x: 1 }] } }, tab = { dias: { [D]: { s: 8, u: 99, n: [na(14, 30, "a", { u: 10 })] } }, cfg: { dm: "22:00", u: 99, it: [{ id: "k1", n: "Item", t: 1, f: 1, u: 10 }] } };
+  for (const m of [L.juntaCerebro(cel, tab), L.juntaCerebro(tab, cel)]) { assert.equal(m.dias[D].n.length, 1); assert.equal(m.dias[D].n[0].x, 1); assert.deepEqual(C.itens(m.cfg), []); assert.equal(m.dias[D].i.k1, 45, "os minutos do item apagado ficam guardados"); assert.deepEqual(C.bateria(m, em(20)).coch, []); }
+  const e = L.juntaIds([na(14, 30, "a", { u: 5 })], [na(14, 30, "a", { u: 5, x: 1 })]); assert.equal(e[0].x, 1, "na mesma hora, apagado vence"); assert.deepEqual(L.juntaIds(), []); assert.deepEqual(L.juntaIds(undefined, [na(1, 5, "a")]), [na(1, 5, "a")]);
+});
+
+/* como a versão de 30/12/2026 limpa e junta: guarda o campo que não conhece, mas no mesmo dia troca a lista inteira pela do mais recente */
+const velhaJunta = (a, b) => { const o = Object.assign({}, b, a, { dias: {} }); new Set([...Object.keys(a.dias), ...Object.keys(b.dias)]).forEach(d => { const p = a.dias[d] || {}, q = b.dias[d] || {}; o.dias[d] = (q.u || 0) > (p.u || 0) ? Object.assign({}, p, q) : Object.assign({}, q, p); }); return JSON.parse(JSON.stringify(o)); };
+test("aparelho com a versão antiga no meio: nada anotado no novo se perde e o apagado não volta", () => {
+  const cel = { dias: { [D]: { s: 7, u: 50, n: [na(14, 30, "a", { u: 50, x: 1 }), na(17, 20, "b", { u: 50 })], i: { k1: 30 } } }, cfg: NOVO().cfg };
+  for (const velho of [{ dias: { [D]: { s: 8, u: 99 } } }, { dias: { [D]: { s: 8, u: 99, n: [na(14, 30, "a", { u: 10 })], i: { k1: 5 } } }, cfg: { ac: "09:00", u: 1 } }, { dias: {} }]) for (const arq of [velhaJunta(velho, cel), velhaJunta(cel, velho)]) for (const m of [L.juntaCerebro(arq, cel), L.juntaCerebro(cel, arq)]) {
+    assert.deepEqual(m.dias[D].n, cel.dias[D].n, JSON.stringify(arq)); assert.ok("k1" in m.dias[D].i); assert.deepEqual(m.cfg, cel.cfg); assert.equal(m.dias[D].s, velho.dias[D] ? 8 : 7, "e o sono corrigido lá vale");
+  }
+});
+
+test("trocaCerebro: arquivo sem horários, ou sem dias, mantém o que já existe daquela parte", () => {
+  const at = NOVO(), dias = { "2026-11-01": { s: 5, u: 3 } }, cfg = { ac: "09:00", u: 1 }; assert.deepEqual(L.trocaCerebro({ dias }, at), { dias, cfg: at.cfg }); assert.deepEqual(L.trocaCerebro({ dias: {}, cfg }, at), { dias: at.dias, cfg }); assert.deepEqual(L.trocaCerebro({ dias, cfg }, at), { dias, cfg }); assert.deepEqual(L.trocaCerebro(undefined, at), at); assert.deepEqual(at, NOVO());
+});
+
+test("apagado continua apagado: nem uma edição mais nova, feita em outro aparelho que ainda não sabia, traz o cochilo de volta", () => {
+  const L = require("../logica.js"), a = [{ id: "k1", f: 15, m: 30, u: 10, x: 1 }], b = [{ id: "k1", f: 15, m: 60, u: 99 }];
+  for (const r of [L.juntaIds(a, b), L.juntaIds(b, a)]) { assert.equal(r.length, 1); assert.equal(r[0].x, 1); } assert.equal(L.juntaIds([{ id: "k1", m: 30, u: 5 }], b)[0].m, 60, "sem apagar, vale o mais recente");
+});

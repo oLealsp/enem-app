@@ -133,7 +133,10 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
     // avisos no celular (23/12/2026): tudo diferente do padrão
     avisos: { u: 1797100000000, l: L.AVISOS_DEF.map((a, i) => ({ id: a.id, on: i % 2 === 1, h: "0" + (i % 10) + ":07", dias: i ? [0, 3] : [], hab: a.hab ? "h1" : "", u: 1797100000000 - i })) },
     // cérebro do Início (30/12/2026): sono, hora em que acordou, tela à toa e como está a cabeça; zero é resposta e não some
-    cerebro: { dias: { "2026-12-29": { s: 7.5, a: "06:45", t: 90, c: { h: 24.5, v: 3 }, u: 1798500000000 }, "2026-12-30": { s: 0, a: "00:00", t: 0, c: { h: 0, v: 0 }, u: 1798600000000 }, "2026-12-28": { t: 30, u: 1798400000000 } } } });
+    cerebro: { dias: { "2026-12-29": { s: 7.5, a: "06:45", t: 90, c: { h: 24.5, v: 3 }, u: 1798500000000 }, "2026-12-30": { s: 0, a: "00:00", t: 0, c: { h: 0, v: 0 }, u: 1798600000000 }, "2026-12-28": { t: 30, u: 1798400000000 },
+      /* 31/12/2026: cochilos (um apagado, um depois da meia-noite) e minutos dos itens próprios, num dia só com eles também */
+      "2026-12-31": { s: 6, u: 1798700000000, n: [{ id: "co1", f: 14.5, m: 30, u: 1798690000000 }, { id: "co2", f: 24.333, m: 180, u: 1798700000000 }, { id: "co3", f: 9, m: 20, u: 1798700000000, x: 1 }], i: { it1: 90, it2: 0 } }, "2026-12-27": { n: [{ id: "co4", f: 0, m: 10, u: 1 }], u: 1 }, "2026-12-26": { i: { it1: 30 }, u: 1 } },
+      cfg: { ac: "15:00", dm: "08:00", tela: false, u: 1798700000000, it: [{ id: "it1", n: "Item fictício", t: 1, f: 2, u: 1798700000000 }, { id: "it2", n: "Outro fictício", t: -1, f: 0, u: 1798600000000, x: 1 }] } } });
   const o = L.clean(x);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(o))), o, "validar de novo não muda nada");
   assert.equal(o.nome, "Pessoa");
@@ -147,9 +150,10 @@ test("ATLAS: tarefas, agenda, metas, hábitos com registros e ajustes sobrevivem
   assert.deepEqual(o.semanas, x.semanas, "revisões de domingo (Obra da semana)");
   assert.deepEqual(o.avisos, x.avisos, "avisos: horários, dias, ligado e hábito escolhido");
   assert.deepEqual(L.clean(L.mesclar(L.clean({ v: 3, atualizado: 99 }), o)).avisos, x.avisos, "avisos sobrevivem à junção com um aparelho que não os conhece");
-  assert.deepEqual(o.cerebro, x.cerebro, "cérebro: sono, acordar, tela e cabeça de cada dia");
+  assert.deepEqual(o.cerebro, x.cerebro, "cérebro: sono, acordar, tela, cabeça, cochilos e itens de cada dia, e o que a pessoa ajustou");
   for (const semCer of [L.clean({ v: 3, atualizado: 99 }), Object.assign(L.clean({ v: 3, atualizado: 99 }), { cerebro: undefined })]) for (const m of [L.mesclar(semCer, o), L.mesclar(o, semCer)]) assert.deepEqual(L.clean(m).cerebro, x.cerebro, "cérebro sobrevive à junção com um aparelho que não o conhece");
   assert.deepEqual(L.trocaCerebro(L.clean({ v: 3, nome: "arquivo antigo" }).cerebro, o.cerebro), x.cerebro, "importar um arquivo de antes do cérebro não apaga o que foi anotado");
+  assert.deepEqual(L.trocaCerebro({ dias: { "2026-11-01": { s: 5, u: 3 } } }, o.cerebro).cfg, x.cerebro.cfg, "importar um arquivo de antes dos horários próprios não apaga os horários nem os itens");
   assert.deepEqual(o.apps, x.apps, "apps (o Diário e a Dieta já vêm no padrão)"); assert.deepEqual(o.oferecidos, ["diario", "dieta"]);
 });
 
