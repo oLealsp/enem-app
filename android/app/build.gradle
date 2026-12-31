@@ -34,6 +34,7 @@ android {
   }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   sourceSets.main.assets.srcDir layout.buildDirectory.dir("site")
+  lint { checkReleaseBuilds false }   // o verificador pede um pacote de fora da rede liberada; os testes sao os de testes/ e testDebugUnitTest
   androidResources { noCompress "webp", "png", "woff2" }
 }
 tasks.named("preBuild") { dependsOn site }

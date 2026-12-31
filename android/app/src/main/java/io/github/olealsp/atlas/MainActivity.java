@@ -20,7 +20,7 @@ import java.util.*;
 public class MainActivity extends Activity {
   static final int ARQUIVO = 1, DITADO = 2, PERM_MIC = 3, PERM_AVISO = 4;
   WebView web; Ponte ponte; private FrameLayout raiz; private View cheia; private WebChromeClient.CustomViewCallback fechaCheia;
-  private ValueCallback<Uri[]> escolha; private Uri foto; private PermissionRequest mic;
+  private ValueCallback<Uri[]> escolha; private Uri foto; private PermissionRequest mic; private boolean falhou;
 
   @Override protected void onCreate(Bundle s) {
     super.onCreate(s); Avisos.canais(this);
@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (i.getData() == null) return; String u = destino(i); if (!u.equals(web.getUrl())) web.loadUrl(u); }
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+  @Override protected void onStart() { super.onStart(); falhou = false; }
   @Override protected void onResume() { super.onResume(); web.onResume(); }
   @Override protected void onPause() { web.onPause(); super.onPause(); }
   @Override protected void onStop() { super.onStop(); Widget.todos(this); }
@@ -58,7 +59,7 @@ public class MainActivity extends Activity {
   /** voltar nunca fecha o que está em andamento: sai da tela cheia, volta a página ou só guarda o aplicativo */
   private void voltar() { if (cheia != null) sairCheia(); else if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
   void fora(Uri u) { try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (ActivityNotFoundException e) { android.widget.Toast.makeText(this, "Nenhum aplicativo abre este link.", android.widget.Toast.LENGTH_SHORT).show(); } }
-  private boolean semInternet() { ConnectivityManager m = getSystemService(ConnectivityManager.class); NetworkCapabilities n = m.getNetworkCapabilities(m.getActiveNetwork()); return n == null || !n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET); }
+  private boolean semInternet() { ConnectivityManager m = getSystemService(ConnectivityManager.class); NetworkCapabilities n = m.getNetworkCapabilities(m.getActiveNetwork()); return falhou || n == null || !n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET); }
 
   private class Paginas extends WebViewClient {
     @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { String u = r.getUrl().toString(); if (!r.isForMainFrame() || Site.nosso(u) || u.startsWith("about:") || u.startsWith("blob:")) return false; fora(r.getUrl()); return true; }
@@ -66,6 +67,10 @@ public class MainActivity extends Activity {
     @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
       String c = r.getMethod().equals("GET") ? Site.caminho(r.getUrl().toString()) : null; if (c == null || !semInternet()) return null;
       try { String t = Site.tipo(c); return new WebResourceResponse(t, Site.texto(t) ? "utf-8" : null, getAssets().open("site/" + c)); } catch (IOException e) { return null; }
+    }
+    /* ligado a uma rede que não chega ao site (Wi-Fi sem internet): abre a cópia, em vez da página de erro. Ao voltar para o aplicativo, tenta o site de novo */
+    @Override public void onReceivedError(WebView w, WebResourceRequest r, WebResourceError e) {
+      if (!r.isForMainFrame() || falhou || !r.getMethod().equals("GET") || Site.caminho(r.getUrl().toString()) == null) return; falhou = true; w.post(() -> { if (w == web) w.loadUrl(r.getUrl().toString()); });
     }
     @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) { String u = w.getUrl(); raiz.removeView(w); w.destroy(); monta(); web.loadUrl(Site.nosso(u) ? u : Site.BASE + Site.HUB); return true; }
   }
