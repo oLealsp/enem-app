@@ -9,7 +9,7 @@ Pedido do dono (30/12/2026): "um aplicativo próprio, que eu baixo", com o cére
 - **Trazer os dados do Chrome** (`apps/hub/mudanca.html`): arquivo único trancado com código (AES-GCM, chave do código por PBKDF2). O que veio é conferido item por item, e o que havia antes fica guardado para voltar. A ligação dos avisos do Chrome não vai; as provas do ENEM a Trilha baixa de novo.
 
 ## Regras
-- `applicationId` (`io.github.olealsp.atlas`) e a chave de assinatura **nunca mudam**: com outra, o Android não atualiza e o dono teria que desinstalar, perdendo os dados. A chave não entra neste repositório (é público): `ATLAS_ASSINATURA` aponta para um `assinatura.properties` fora dele.
+- `applicationId` (`io.github.olealsp.atlas`) e a chave de assinatura **nunca mudam**: com outra, o Android não atualiza e o dono teria que desinstalar, perdendo os dados. A chave não entra neste repositório (é público) e está guardada com o dono, fora daqui; peça a ele antes de montar uma versão nova: `ATLAS_ASSINATURA` aponta para um `assinatura.properties` fora dele.
 - Suba `versionCode` a cada APK entregue. Mudou só o site? Não precisa de APK novo.
 - `allowBackup=false`: nada vai para a nuvem do Google. A troca direta de celular para celular leva os dados.
 - `Regras.java` não usa nada do Android e tem testes (`testDebugUnitTest`).
