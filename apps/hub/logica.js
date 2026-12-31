@@ -528,27 +528,45 @@
   /* ---------- cérebro do Início (30/12/2026) ----------
      Só o que o dono diz: { dias: { "AAAA-MM-DD": { s: horas de sono, a: "HH:MM" em que acordou, t: minutos de tela à toa,
      c: { h: hora do relato, v: 0 leve a 3 acabada }, u: ms } } }. Bateria e setores são calculados (cerebro-logica.js), nunca guardados. */
+  const okId = s => typeof s === "string" && /^[\w-]{1,20}$/.test(s) && !(s in {});
+  /* o que o dono ajustou ao dia dele: ac e dm (horas de costume; "" = não disse), tela (false = não contar), it (itens que gastam ou recarregam; x = apagado) */
+  function cleanCerCfg(c) {
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    const o = Object.assign({}, c, { u: num(c.u) && c.u > 0 ? c.u : 0 }); ["ac", "dm"].forEach(k => { if (k in o && o[k] !== "" && !(okHM(o[k]) && hm2m(o[k]) < 1440)) delete o[k]; }); if ("tela" in o && typeof o.tela !== "boolean") delete o.tela;
+    delete o.it; if (Array.isArray(c.it)) { const it = c.it.filter(z => z && typeof z === "object" && okId(z.id)).map(z => Object.assign({}, z, { n: str(z.n, 30), t: z.t === -1 ? -1 : 1, f: [0, 1, 2].includes(z.f) ? z.f : 1, u: num(z.u) ? z.u : 0 })); if (it.length) o.it = it; }
+    return Object.keys(o).length > 1 ? o : null;
+  }
+  /* listas com id (cochilos, itens): somam-se, e em cada um vale a mudança mais recente; o apagado (x) continua apagado */
+  function juntaIds(a, b) {
+    const m = new Map(); (a || []).concat(b || []).forEach(z => { const p = m.get(z.id); if (!p || (!!z.x === !!p.x ? (z.u || 0) > (p.u || 0) : z.x)) m.set(z.id, z); });
+    return [...m.values()].sort((p, q) => (p.id < q.id ? -1 : 1));
+  }
   function cleanCerebro(x) {
     /* campo que esta versão não conhece fica como veio, para um aparelho desatualizado não apagar o que uma versão nova criou */
     const X = x && typeof x === "object" && !Array.isArray(x) ? x : {}, ds = X.dias && typeof X.dias === "object" ? X.dias : {}, o = Object.assign({}, X, { dias: {} });
     Object.keys(ds).forEach(d => {
-      const y = ds[d]; if (!okDate(d) || !y || typeof y !== "object" || Array.isArray(y)) return; const r = Object.assign({}, y); ["s", "a", "t", "c", "u"].forEach(k => { delete r[k]; });
+      const y = ds[d]; if (!okDate(d) || !y || typeof y !== "object" || Array.isArray(y)) return; const r = Object.assign({}, y); ["s", "a", "t", "c", "u", "n", "i"].forEach(k => { delete r[k]; });
       if (num(y.s) && y.s >= 0 && y.s <= 24) r.s = y.s;
       if (okHM(y.a)) r.a = y.a;
       if (num(y.t) && y.t >= 0 && y.t <= 1440) r.t = y.t;
       if (y.c && num(y.c.h) && y.c.h >= 0 && y.c.h < 30 && Number.isInteger(y.c.v) && y.c.v >= 0 && y.c.v < 4) r.c = Object.assign({}, y.c);
+      /* cochilos {id, f: hora em que acordou dele, m: minutos, u, x: apagado} e minutos dos itens próprios {id: min} */
+      if (Array.isArray(y.n)) { const n = y.n.filter(z => z && typeof z === "object" && okId(z.id) && num(z.f) && z.f >= 0 && z.f < 48 && num(z.m) && z.m > 0 && z.m <= 960).map(z => Object.assign({}, z)); if (n.length) r.n = n; }
+      if (y.i && typeof y.i === "object" && !Array.isArray(y.i)) { const i = {}; Object.keys(y.i).forEach(k => { if (okId(k) && num(y.i[k]) && y.i[k] >= 0 && y.i[k] <= 1440) i[k] = y.i[k]; }); if (Object.keys(i).length) r.i = i; }
       if (Object.keys(r).length) { r.u = num(y.u) ? y.u : 0; o.dias[d] = r; }
     });
+    delete o.cfg; const cfg = cleanCerCfg(X.cfg); if (cfg) o.cfg = cfg;
     return o;
   }
   /* junta dia por dia: em cada um vale o mais recente, e o campo que só o outro tem não se perde */
   function juntaCerebro(a, b) {
     const x = cleanCerebro(a), y = cleanCerebro(b), o = Object.assign({}, y, x, { dias: {} });
-    new Set([...Object.keys(x.dias), ...Object.keys(y.dias)]).forEach(d => { const p = x.dias[d] || {}, q = y.dias[d] || {}; o.dias[d] = (q.u || 0) > (p.u || 0) ? Object.assign({}, p, q) : Object.assign({}, q, p); });
+    new Set([...Object.keys(x.dias), ...Object.keys(y.dias)]).forEach(d => { const p = x.dias[d] || {}, q = y.dias[d] || {}, r = (q.u || 0) > (p.u || 0) ? Object.assign({}, p, q, p.i && q.i ? { i: Object.assign({}, p.i, q.i) } : {}) : Object.assign({}, q, p, p.i && q.i ? { i: Object.assign({}, q.i, p.i) } : {}); if (p.n && q.n) r.n = juntaIds(p.n, q.n); o.dias[d] = r; });
+    const c = x.cfg, e = y.cfg; if (c && e) { o.cfg = e.u > c.u ? Object.assign({}, c, e) : Object.assign({}, e, c); if (c.it && e.it) o.cfg.it = juntaIds(c.it, e.it); } else if (c || e) o.cfg = c || e;
     return o;
   }
   /* importar ou restaurar um arquivo de antes do cérebro mantém o que já foi anotado */
-  const trocaCerebro = (novo, atual) => { const n = cleanCerebro(novo); return Object.keys(n.dias).length ? n : cleanCerebro(atual); };
+  const trocaCerebro = (novo, atual) => { const n = cleanCerebro(novo), a = cleanCerebro(atual); if (!Object.keys(n.dias).length) n.dias = a.dias; if (!n.cfg && a.cfg) n.cfg = a.cfg; return n; };
 
   function clean(src) {
     const D = padrao();
@@ -729,7 +747,7 @@
     LISTAS, ARTES, IND_TIPOS, IND_NOMES, FONTES_AREA, DISCIPLINAS, cleanGoal, cleanSub, cleanInd, lerResumo, nomeFonte, valorInd, progSub, progMeta, diasAte, modeloSub, CORTES_ECONOMIA, RED_NOTA, corteEconomia, sugerirEconomia, aplicarSugestao, distanciaCorte,
     occurs, eventosNoDia, proximoEvento,
     habStart, dayVal, isDone, calcScores, scoreAt, monthVal, totalVal, streaks, freqTxt,
-    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos, cleanCerebro, juntaCerebro, trocaCerebro,
+    AVISOS_DEF, avisosPadrao, cleanAvisos, juntaAvisos, trocaAvisos, diasTxt, pacoteAvisos, cleanCerebro, juntaCerebro, trocaCerebro, juntaIds,
     decidirSync, mesclar, juntarDatas,
     cleanContagem, faltaPara, ordemContagens, caminhoContagem,
     andarDia, alvoSemana, placarSemana, semanasAntes, semanaParaRevisar, cleanSemana, juntaSemanas, ajusteAtual

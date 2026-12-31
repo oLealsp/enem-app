@@ -1,8 +1,8 @@
 // Início com o cérebro, no navegador (dados fictícios, 390x844 e 360x740): desenho, toque nas partes, sono anotado, importar,
-// linhas do dia, Não estou bem, sem WebGL, arquivo lento ou que falha, e a cara de cada aviso no sw.js.
+// linhas do dia, Não estou bem, cochilos, ontem, "Do meu jeito", sem WebGL, arquivo lento ou que falha, e a cara de cada aviso no sw.js.
 // Rodar na raiz do repositório: node apps/hub/testes/cerebro.js   (FOTO=pasta salva capturas)
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm");
-const { servidor, github, relatorio, RAIZ } = require("../../../shared/testes/apoio-navegador.js");
+const { servidor, github, relatorio, TK, RAIZ } = require("../../../shared/testes/apoio-navegador.js");
 const R = relatorio(), ok = R.ok.bind(R);
 const HOJE = "2026-12-30", AGORA = new Date(HOJE + "T10:00:00-03:00");                  // quarta, 10h em São Paulo
 const HUB = { v: 3, nome: "Teste", atualizado: 1, tasks: [{ id: "t1", t: "Tarefa fictícia", l: "hoje", a: "", done: false, doneAt: "", foco: true }],
@@ -30,6 +30,53 @@ const TRILHA = { v: 1, em: 1, sims: 0, areas: { MT: { n: "Matemática", cf: 1, c
     await pg.evaluate(() => { document.querySelector(".cer-cv").style.visibility = "hidden"; }); const dois = (await pg.screenshot({ clip })).toString("base64"); await pg.evaluate(() => { document.querySelector(".cer-cv").style.visibility = ""; });
     return pg.evaluate(async l => { const [a, b] = await Promise.all(l.map(async s => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; })); let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 40) n++; return n / (a.length / 4); }, [um, dois]);
   };
+
+  /* 0. nada é fixo (31/12/2026): cochilos, ontem, turno da noite, itens próprios. Roda ao mesmo tempo que o resto, sem o desenho */
+  const nadaFixo = async () => {
+    const ONTEM = "2026-12-29", em = (d, h) => new Date(d + "T" + h + ":00-03:00"), F = "folha: ", tx = (pg, s) => pg.textContent(s), nPct = async pg => parseInt(await tx(pg, "#cerN")), S6 = { [HOJE]: { s: 6, a: "06:30", u: 1 } };
+    const abre = async (cerebro, q, o) => { const { ctx, pg } = await novo(o); await ctx.route("**/cerebro/{forma,malha,cena}.js", r => r.abort()); await ctx.addInitScript(h => { if (!localStorage.getItem("fx")) { localStorage.setItem("fx", "1"); localStorage.setItem("atlas:hub", h); } }, JSON.stringify(Object.assign({}, HUB, cerebro ? { cerebro } : {}))); await pg.clock.setFixedTime(q); await pg.goto(hub); await pg.waitForSelector("[data-a=cer]"); return pg; };
+    const cer = async pg => (await estado(pg)).cerebro, dia = async (pg, d) => (await cer(pg)).dias[d || HOJE], salva = async pg => { await pg.click("form[data-f=cer] button[type=submit]"); await pg.waitForFunction(() => document.getElementById("sheet").hidden); }, folha = pg => pg.click("[data-a=cer]"), jeito = pg => pg.click("#cerJ > summary"), linhas = pg => pg.$$eval(".cer-n small[id]", l => l.map(e => e.textContent));
+
+    // cochilos de hoje
+    let pg = await abre({ dias: S6 }, em(HOJE, "18:20")); const p0 = await pct(pg); await folha(pg); await pg.click("[data-a=cer-nap]"); const l1 = (await linhas(pg))[0], n1 = await nPct(pg);
+    ok(/^\+[4-7]%$/.test(l1) && n1 - p0 >= 4 && n1 - p0 <= 7 && await pg.inputValue("[data-nap]") === "18:20", F + "Cochilei: 30 min às 18:20 levam de " + p0 + "% a " + n1 + "% (" + l1 + ")");
+    for (let i = 0; i < 5; i++) await pg.click("[data-a=cer-m][data-k=n][data-n='1']"); ok(await tx(pg, ".cer-n output") === "2h" && await tx(pg, ".cer-n b") === "Sono extra" && await nPct(pg) > n1, F + "mais minutos: vira sono extra e devolve mais"); for (let i = 0; i < 9; i++) await pg.click("[data-a=cer-m][data-k=n][data-n='-1']"); ok(await tx(pg, ".cer-n output") === "10 min", F + "menos minutos param em 10"); for (let i = 0; i < 2; i++) await pg.click("[data-a=cer-m][data-k=n][data-n='1']");
+    await pg.fill("[data-nap]", "20:00"); ok((await linhas(pg))[0] === "conta quando chegar a hora" && await nPct(pg) === p0, F + "hora que ainda não chegou não muda a bateria"); await pg.fill("[data-nap]", "05:00"); ok((await linhas(pg))[0] === "no sono da noite" && await tx(pg, "#cer-s") === "6h", F + "antes de acordar de vez: conta no sono da noite, sem mexer no que foi dito");
+    await pg.fill("[data-nap]", ""); await pg.fill("[data-nap]", "14:30"); await pg.click("[data-a=cer-nap]"); await pg.click("[data-a=cer-nap]"); ok(await pg.locator("[data-nap]").count() === 3 && !(await dia(pg)).n, F + "três cochilos na tela, nada gravado antes de Salvar"); await pg.locator("[data-a=cer-nx]").last().click(); ok(await pg.locator("[data-nap]").count() === 2, F + "Tirar tira só aquele");
+    const volta = () => pg.evaluate(tk => { localStorage.setItem("sync-token", tk); document.dispatchEvent(new Event("visibilitychange")); }, TK), nuvem = async f => { for (let i = 0; i < 60 && !f(((gh.ler("atlas/hub.json") || {}).cerebro || { dias: {} }).dias[HOJE] || {}); i++) await pg.waitForTimeout(50); return gh.ler("atlas/hub.json").cerebro.dias[HOJE]; };
+    gh.arquivos["atlas/hub.json"] = { sha: 1, txt: JSON.stringify(Object.assign({}, HUB, { atualizado: 2, cerebro: { dias: { [HOJE]: { s: 6, a: "06:30", u: 1, n: [{ id: "outro", f: 11, m: 20, u: 1 }] } } } })) }; await volta(); await pg.waitForFunction(() => localStorage.getItem("atlas:hub").includes('"outro"'), null, { timeout: 4000 }).catch(() => { });
+    await salva(pg); let x = await dia(pg);
+    ok(x.n.length === 4 && x.n.filter(n => n.x).length === 1 && x.n.some(n => n.id === "outro" && !n.x) && x.n.some(n => n.f === 14.5 && n.m === 30) && x.s === 6 && (await dito(pg)).cima.includes("3 cochilos, 1h20"), F + "salvos, com o que chegou de outro aparelho com a folha aberta: " + (await dito(pg)).cima);
+    await volta(); const nv = await nuvem(d => (d.n || []).length === 4); ok(JSON.stringify(nv.n) === JSON.stringify(x.n), F + "e os quatro sobem para o outro aparelho, com o tirado marcado");
+    await pg.reload(); await folha(pg); ok(await pg.locator("[data-nap]").count() === 3 && (await linhas(pg)).every(t => /^\+\d+%$/.test(t)), F + "reabrir mostra os três e não o que foi tirado"); await pg.locator("[data-a=cer-nx]").first().click(); await pg.click("#panel [data-a=close]"); ok(JSON.stringify(await dia(pg)) === JSON.stringify(x), F + "Fechar sem salvar não tira nada");
+    await pg.context().close();
+
+    // só o cochilo, sem dizer o sono; e ontem
+    pg = await abre(null, AGORA); await folha(pg); await pg.click("[data-a=cer-nap]"); await pg.click("[data-a=cer-dia][data-d='" + ONTEM + "']"); x = await dia(pg);
+    ok(x.n.length === 1 && x.s === undefined && x.a === undefined, F + "trocar para Ontem guarda o cochilo de hoje, sem gravar o palpite de sono"); ok(await pg.getAttribute("[data-a=cer-dia][data-d='" + ONTEM + "']", "aria-pressed") === "true" && !(await pg.$("[data-a=cer-c]")) && (await tx(pg, "#cerIs")).includes("ontem"), F + "Ontem não pergunta da cabeça agora");
+    for (let i = 0; i < 4; i++) await pg.click("[data-a=cer-m][data-k=s][data-n='-1']"); await pg.click("[data-a=cer-nap]"); ok(await pg.inputValue("[data-nap]") === "15:00" && /^\+\d/.test((await linhas(pg))[0]), F + "cochilo de ontem começa às 15:00"); await pg.fill("[data-nap]", "00:20"); ok((await linhas(pg))[0] === "depois da meia-noite", F + "00:20 em Ontem é depois da meia-noite"); await salva(pg);
+    const o = await dia(pg, ONTEM); ok(o.s === 5 && o.n.length === 1 && Math.abs(o.n[0].f - 24.333) < .001 && JSON.stringify(await dia(pg)) === JSON.stringify(x), F + "ontem salvo sem mexer em hoje: " + JSON.stringify(o)); await pg.context().close();
+
+    // Do meu jeito: itens, tela desligada e tudo aberto em 360 de largura
+    pg = await abre({ dias: { [HOJE]: { s: 7, a: "06:30", t: 90, u: 1 } } }, AGORA, { viewport: { width: 360, height: 740 } }); await folha(pg); await jeito(pg); const t0 = await nPct(pg); await pg.click("[data-a=cer-tela][data-n='0']"); ok(!(await pg.$("#cer-t")) && await nPct(pg) > t0, F + "tela à toa desligada some da folha e para de gastar");
+    await pg.click("[data-a=cer-ia]"); await pg.keyboard.type("Trabalho fictício bem pesado x"); await pg.click("[data-a=cer-if][data-n='2']"); const t1 = await nPct(pg); for (let i = 0; i < 2; i++) await pg.click("[data-a=cer-m][data-k=i][data-n='1']"); const t2 = await nPct(pg); await pg.click("[data-a=cer-it][data-n='-1']"); const t3 = await nPct(pg);
+    ok(t2 < t1 && t3 > t1 && (await tx(pg, "#cerIs")).includes("recarrega"), F + "item próprio: 1 h gastando " + t1 + "% para " + t2 + "%, recarregando " + t3 + "%"); await pg.click("[data-a=cer-ia]"); await pg.click("[data-a=cer-nap]");
+    const lg = await pg.evaluate(() => { const p = document.getElementById("panel"); return [p.scrollWidth, p.clientWidth]; }); ok(lg[0] <= lg[1], F + "tudo aberto em 360 sem rolagem lateral (" + lg + ")"); await foto(pg, "jeito-360"); await salva(pg); let c = await cer(pg), it = c.cfg.it;
+    ok(it.length === 1 && it[0].n === "Trabalho fictício bem pesado x" && it[0].t === -1 && it[0].f === 2 && c.cfg.tela === false && c.dias[HOJE].t === 90 && c.dias[HOJE].i[it[0].id] === 60, F + "salvo; o item sem nome não fica e os minutos de tela continuam guardados: " + JSON.stringify(c));
+    await pg.clock.setFixedTime(em(HOJE, "10:05")); await folha(pg); await jeito(pg); await pg.click("[data-a=cer-ix]"); ok(!(await pg.$("#cerIs output")), F + "item tirado some da folha"); await pg.click("[data-a=cer-tela][data-n='1']"); ok(await tx(pg, "#cer-t") === "1h30", F + "ligar a tela de novo traz os minutos de volta"); await salva(pg); c = await cer(pg); ok(c.cfg.it[0].x === 1 && c.dias[HOJE].i[it[0].id] === 60 && c.cfg.tela === true, F + "item apagado fica marcado, com os minutos dele");
+    await pg.context().close();
+
+    // turno da noite
+    pg = await abre({ dias: { [HOJE]: { s: 7, a: "15:00", u: 1 } } }, em(HOJE, "16:00")); await folha(pg); await jeito(pg); await pg.fill("#cerAc", "15:00"); await pg.fill("#cerDm", "08:00"); await salva(pg); await pg.clock.setFixedTime(em("2026-12-31", "02:00")); await pg.reload(); let g = await dito(pg); ok(g.h !== "Cama" && g.cima.includes("Dormiu 7h"), F + "turno da noite, 2h: segue no mesmo dia e não manda dormir (" + g.h + ")");
+    await folha(pg); await pg.click("[data-a=cer-nap]"); await salva(pg); x = await dia(pg); ok(x.n[0].f === 26 && !(await dia(pg, "2026-12-31")) && (await dito(pg)).cima.includes("cochilo de 30 min"), F + "turno da noite: cochilo das 2h entra no dia aberto"); await pg.clock.setFixedTime(em("2026-12-31", "08:00")); await pg.reload(); ok((await dito(pg)).h === "Cama", F + "turno da noite, 8h: cama"); await pg.context().close();
+
+    // bugs achados em 31/12/2026
+    pg = await abre({ dias: { [HOJE]: { s: 7, a: "06:30", u: 1, n: [{ id: "a", f: 9, m: 30, u: +em(HOJE, "10:04") }] } }, cfg: { ac: "07:00", u: +em(HOJE, "10:04") } }, AGORA); await folha(pg); await pg.click("[data-a=cer-nx]"); await jeito(pg); await pg.fill("#cerAc", "06:00"); await salva(pg); c = await cer(pg);
+    ok(c.dias[HOJE].n[0].x === 1 && c.cfg.ac === "06:00", F + "bug: relógio do outro aparelho 4 min adiantado, tirar o cochilo e trocar o horário aqui têm de valer: " + JSON.stringify([c.dias[HOJE].n[0], c.cfg])); await pg.context().close();
+    pg = await abre(null, AGORA); await folha(pg); await jeito(pg); await pg.fill("#cerAc", "15:00"); await pg.fill("#cerDm", "08:00"); const pv = await nPct(pg); await salva(pg); ok(Math.abs(await pct(pg) - pv) <= 1, F + "bug: só os horários mudados, a prévia (" + pv + "%) é a bateria que fica no Início (" + await pct(pg) + "%)"); await pg.context().close();
+    pg = await abre({ dias: S6 }, em(HOJE, "13:40")); await folha(pg); await pg.click("[data-a=cer-nap]"); await pg.fill("[data-nap]", "12:00"); await pg.fill("[data-nap]", "13:40"); ok((await linhas(pg))[0].startsWith("+"), F + "bug: acordei do cochilo agora, às 13:40, tem de contar já: " + (await linhas(pg))[0]); await pg.context().close();
+  };
+  const folhaFixa = nadaFixo().catch(e => ok(false, "folha: parou no meio: " + String(e).slice(0, 400)));
 
   /* 1. a tela inteira, nos dois tamanhos */
   for (const [width, height] of [[390, 844], [360, 740]]) {
@@ -139,5 +186,5 @@ const TRILHA = { v: 1, em: 1, sims: 0, areas: { MT: { n: "Matemática", cf: 1, c
     await ctx.close(); const n = await novo(); await n.pg.goto(hub); await n.pg.waitForTimeout(600); await n.pg.click("[data-a=cer]"); await n.pg.click("form[data-f=cer] button[type=submit]"); await n.pg.waitForTimeout(200); const e = (await estado(n.pg)).cerebro.dias[HOJE];
     ok(e && e.s > 0 && /^\d\d:\d\d$/.test(e.a), "salvar sem mexer confirma o palpite"); await n.ctx.close();
   }
-  await b.close(); srv.close(); process.exit(R.fim());
+  await folhaFixa; await b.close(); srv.close(); process.exit(R.fim());
 })().catch(e => { console.error(e); process.exit(1); });

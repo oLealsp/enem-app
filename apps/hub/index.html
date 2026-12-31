@@ -451,8 +451,12 @@ body.ini .brand>svg,body.ini .bar .btn.lime{display:none}
 .dia>*+*{margin-top:16px}
 .sosb.d{grid-column:1/-1;min-height:78px}
 .cer-f{display:flex;flex-direction:column;gap:4px;margin:0}.cer-p{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-top:1px solid var(--line)}.cer-p>span:first-child{display:flex;flex-direction:column}.cer-p b,.cer-c>b{font-weight:600}.cer-p small,.cer-s small{color:var(--muted);font-size:13px;font-weight:400}
-.cer-pm{display:flex;align-items:center;gap:2px;flex:none}.cer-pm output{min-width:66px;text-align:center;font:650 20px var(--fd)}.cer-pm .ibtn{font-size:24px;width:46px;height:46px;border:1px solid var(--line);border-radius:50%}.cer-p .in{width:auto;min-width:118px}
+.cer-pm{display:flex;align-items:center;gap:2px;flex:none}.cer-pm output{min-width:66px;text-align:center;font:650 20px var(--fd)}.cer-pm .ibtn{font-size:24px;width:46px;height:46px;border:1px solid var(--line);border-radius:50%}.cer-p .in{flex:none;width:auto;min-width:118px}
 .cer-c{border-top:1px solid var(--line);padding:12px 0 14px}.cer-c>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.cer-c button{min-height:46px;padding:0 2px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-c [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}
+.cer-n{border-top:1px solid var(--line);padding-bottom:8px}.cer-n .cer-p{border-top:0}.cer-n small{color:var(--acc-c)}.cer-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:14px}.cer-h label{display:flex;align-items:center;gap:8px}.cer-h .in{width:auto;min-width:112px;min-height:44px}.cer-h>.in{flex:1;min-width:0}
+.cer-mais{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:56px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.cer-mais small,.cer-j small{color:var(--muted);font-size:13px;font-weight:400}
+.cer-op{display:flex;gap:6px;flex-wrap:wrap}.cer-op button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-op [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}.cer-dia{padding-bottom:10px}
+.cer-j{border-top:1px solid var(--line);margin-bottom:10px}.cer-j>summary{display:flex;align-items:baseline;gap:8px;min-height:56px;padding:16px 0;font-weight:600;cursor:pointer;list-style:none}.cer-j>summary::-webkit-details-marker{display:none}.cer-j>summary::after{content:"+";margin-left:auto;font:650 20px var(--fd)}.cer-j[open]>summary::after{content:"−"}
 .cer-s{margin-top:10px}.cer-s .head b{font:700 22px var(--fd)}.cer-s button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.cer-s button span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cer-s button b{font:650 17px var(--fd)}.cer-s i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.cer-s u{display:block;height:100%;border-radius:3px}
 @media (prefers-reduced-motion:reduce){.cer-cv{transition:none}}
 /* Revisão de domingo */
@@ -815,7 +819,7 @@ function iniDados(){
   /* compromisso acontecendo agora (com hora de fim); estudo marcado na agenda não atrapalha a vez do estudo */
   const ev=eventsOn(t).find(e=>e.h&&e.e&&hm2m(e.h)<=n&&n<hm2m(e.e)&&!/estud|enem|trilha/i.test(e.t||""));
   const bat=C.bateria(S.cerebro,agora,{estudo,treino:f.includes("treino")}), ss=C.setores({trilha:R,ingles:D.ingles,treino:D.treino,habTreino:ht?ht.log:null},t);
-  return {bat,ss,sug:C.sugere({bat:bat.v,h:agora.getHours()+agora.getMinutes()/60,dow:agora.getDay(),ciclo:R.ciclo,feitos:f,diasTreino:tr?tr.dias:[],evento:ev?{t:ev.t||"Compromisso",e:ev.e}:null})};
+  return {bat,ss,sug:C.sugere({bat:bat.v,h:agora.getHours()+agora.getMinutes()/60,dow:agora.getDay(),ciclo:R.ciclo,feitos:f,diasTreino:tr?tr.dias:[],dorme:C.horarios(S.cerebro.cfg).dm,acorda:C.horarios(S.cerebro.cfg).ac,hTreino:tr?C.hDe(tr.h):null,hEstudo:C.hDe((S.avisos.l.find(a=>a.id==="estudo")||{}).h),evento:ev?{t:ev.t||"Compromisso",e:ev.e}:null})};
 }
 /* Atlas com o vão do globo aberto para o cérebro, e o anel que mostra a bateria */
 let nFig=0;
@@ -828,7 +832,7 @@ const embIco=k=>'<span class="ico emb">'+embSvg(k,EMB_COLOR[k])+'</span>';
 function iniTexto(D){
   const cx=$("iniDito"); if(!cx) return; D=D||iniDados(); const s=D.ss[iniSel], g=D.sug, x=S.cerebro.dias[D.bat.d]||{}, pc=Math.round(D.bat.v*100)+"%";
   let h=s?'<button class="ini-b" type="button" data-a="ini-sai">'+esc(s.n)+'<i>Voltar</i></button>':'<button class="ini-b" type="button" data-a="cer">'+pc+' de bateria<i>'+(x.s==null?"Como você dormiu?":esc(C.porque(D.bat)))+'</i></button>';
-  h+='<h1>'+(s?pctTxt(s.lv)+(s.fraco?" e enfraquecendo":""):esc(g.t))+'</h1><p>'+(s?esc(s.txt+". Última vez: "+C.quando(s.dias)+"."):esc(g.s))+'</p>';
+  h+='<h1>'+(s?pctTxt(s.lv)+(s.fraco?" e enfraquecendo":""):esc(g.t))+'</h1><p>'+(s?esc(s.txt+". Última vez: "+C.quando(s.dias,s.lv>0)+"."):esc(g.s))+'</p>';
   const lab=s?embIco(s.k)+"Abrir "+(s.app==="Trilha"?"a Trilha":"o "+s.app):embIco(g.k)+esc(g.b);
   h+=s||g.u?'<a class="ini-bt" href="'+esc(s?s.u:g.u)+'">'+lab+'</a>':'<button class="ini-bt" type="button" data-a="'+g.ac+'">'+lab+'</button>';
   if(cx.innerHTML!==h) cx.innerHTML=h;
@@ -876,21 +880,92 @@ function iniPronto(){
   if(!on) return; const D=iniDados(); if(!D.ss[iniSel]) iniSel=-1; iniTexto(D); const s=D.ss[iniSel];
   if(window.CerebroTela) CerebroTela.poe({alvo:$("iniAt"),palco:$("iniPalco"),lv:D.ss.map(x=>C.tinta(x.lv)),bat:D.bat.v,setores:D.ss,sel:iniSel,realce:s?APP_COR[s.app][1]:null,aoTocar:iniEscolhe});
 }
-/* folha da bateria: o que o app não tem como saber sozinho, e as conexões de cada setor */
-let CER=null;
-function sheetCerebro(){
-  const D=iniDados(), x=S.cerebro.dias[D.bat.d]||{}; CER={d:D.bat.d,s:x.s!=null?x.s:Math.round(D.bat.sono*2)/2,a:x.a||C.hm(Math.round(D.bat.acorda*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,toc:{}};
-  const passo=(k,n,v,d)=>'<div class="cer-p"><span><b>'+n+'</b>'+(d?'<small>'+d+'</small>':'')+'</span><span class="cer-pm"><button class="ibtn" type="button" data-a="cer-m" data-k="'+k+'" data-n="-1" aria-label="'+n+': menos">−</button><output id="cer-'+k+'">'+v+'</output><button class="ibtn" type="button" data-a="cer-m" data-k="'+k+'" data-n="1" aria-label="'+n+': mais">+</button></span></div>';
+/* folha da bateria: o que o app não tem como saber sozinho, e as conexões de cada setor.
+   Nada é fixo: cochilos quantos houver, dá para acertar ontem, e "Do meu jeito" muda horários, tela à toa e itens próprios.
+   CER.toc = o que a pessoa mexeu nesta folha; só isso é gravado. */
+let CER=null, cerJeito=false;
+const cerHm=h=>C.hm(((h%24)+24)%24), cerPor=n=>n==null?"no sono da noite":n<.005?"quase nada agora":"+"+Math.round(n*100)+"%";
+const cerFalta=()=>CER.on?"depois da meia-noite":"conta quando chegar a hora";
+const cerPM=(k,n,v,id)=>'<span class="cer-pm"><button class="ibtn" type="button" data-a="cer-m" data-k="'+k+'" data-n="-1"'+(id?' data-id="'+id+'"':'')+' aria-label="'+esc(n)+': menos">−</button><output id="cer-'+k+(id?"-"+id:"")+'">'+v+'</output><button class="ibtn" type="button" data-a="cer-m" data-k="'+k+'" data-n="1"'+(id?' data-id="'+id+'"':'')+' aria-label="'+esc(n)+': mais">+</button></span>';
+const cerPasso=(k,n,v,d,id)=>'<div class="cer-p"><span><b>'+esc(n)+'</b>'+(d?'<small>'+esc(d)+'</small>':'')+'</span>'+cerPM(k,n,v,id)+'</div>';
+/* o dia da folha com o que foi mexido, a bateria dele (ontem: no fim da noite) e a de agora */
+function cerBat(){
+  const g=S.cerebro, dias=cerSo()?g.dias:Object.assign({},g.dias,{[CER.d]:cerEscreve(g.dias[CER.d]||{})}); S.cerebro={dias,cfg:CER.cfg};
+  const o={hoje:iniDados().bat}; o.dia=CER.d===o.hoje.d?o.hoje:C.bateria(S.cerebro,new Date(CER.d+"T23:59:00"),null); S.cerebro=g; return o;
+}
+function cerSonos(b){
+  const l=CER.n.filter(n=>!n.x), g=new Map((b||cerBat()).dia.coch.map(c=>[c.id,c.g]));
+  return l.map(n=>'<div class="cer-n"><div class="cer-p"><span><b>'+(n.m>90?"Sono extra":"Cochilo")+'</b><small id="cerG-'+n.id+'">'+(g.has(n.id)?cerPor(g.get(n.id)):cerFalta())+'</small></span>'+cerPM("n","Minutos dormidos",C.horas(n.m/60),n.id)+'</div><div class="cer-h"><label>Acordei dele às <input class="in" type="time" data-nap="'+n.id+'" value="'+cerHm(n.f)+'"></label><button class="btn ghost sm" type="button" data-a="cer-nx" data-id="'+n.id+'">Tirar</button></div></div>').join("")+
+    '<button class="cer-mais" type="button" data-a="cer-nap">+ '+(l.length?"Outro cochilo":"Cochilei")+'<small>'+(l.length?"":"ou dormi fora da noite")+'</small></button>';
+}
+const cerItens=()=>(CER.cfg.tela===false?"":cerPasso("t",CER.on?"Tela à toa ontem":"Tela à toa hoje",C.horas(CER.t/60),"reels, twitter e parecidos"))+C.itens(CER.cfg).filter(i=>i.n).map(i=>cerPasso("i",i.n,C.horas((CER.i[i.id]||0)/60),i.t===-1?"recarrega":"gasta",i.id)).join("");
+function cerAjuste(){
+  const c=CER.cfg, its=C.itens(c), op=(l,v,a,id)=>'<span class="cer-op">'+l.map(([k,n])=>'<button type="button" data-a="'+a+'" data-id="'+id+'" data-n="'+k+'" aria-pressed="'+(k===v)+'">'+n+'</button>').join("")+'</span>';
+  return '<p class="sm muted">Tudo opcional. Em branco, o app segue a sua média.</p><label class="cer-p"><span><b>Costumo acordar às</b></span><input class="in" type="time" id="cerAc" value="'+esc(c.ac||"")+'"></label><label class="cer-p"><span><b>Costumo dormir às</b><small>muda a hora em que ele sugere cama</small></span><input class="in" type="time" id="cerDm" value="'+esc(c.dm||"")+'"></label>'+
+    '<div class="cer-p"><span><b>Contar tela à toa</b></span>'+op([[1,"Sim"],[0,"Não"]],c.tela===false?0:1,"cer-tela","")+'</div>'+
+    its.map(i=>'<div class="cer-n"><div class="cer-h"><input class="in" type="text" maxlength="30" data-item="'+i.id+'" value="'+esc(i.n)+'" placeholder="Ex.: trabalho pesado, caminhada" aria-label="Nome do item"><button class="btn ghost sm" type="button" data-a="cer-ix" data-id="'+i.id+'">Tirar</button></div><div class="cer-h">'+op([[1,"Gasta"],[-1,"Recarrega"]],i.t,"cer-it",i.id)+op(C.FORCA.map((f,k)=>[k,f[0]]),i.f,"cer-if",i.id)+'</div></div>').join("")+
+    (its.length<8?'<button class="cer-mais" type="button" data-a="cer-ia">+ Algo que gasta ou recarrega</button>':'');
+}
+function sheetCerebro(d){
+  const D=iniDados(), dia=d||D.bat.d, on=dia!==D.bat.d, x=S.cerebro.dias[dia]||{}, p=C.palpite(S.cerebro.dias,dia,S.cerebro.cfg), cfg=JSON.parse(JSON.stringify(S.cerebro.cfg||{}));
+  CER={d:dia,hj:D.bat.d,on,s:x.s!=null?x.s:Math.round(p.s*2)/2,a:x.a||C.hm(Math.round(p.a*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,n:(x.n||[]).map(n=>Object.assign({},n)),i:Object.assign({},x.i),im:{},cm:{},cfg,toc:{}};
   openSheet('<form data-f="cer" class="cer-f"><div class="head"><h2>Sua bateria: <span id="cerN">'+pctTxt(D.bat.v)+'</span></h2><button class="btn ghost sm" type="button" data-a="close">Fechar</button></div>'+
-    passo("s","Dormi",C.horas(CER.s),x.s==null?"palpite; acerte se foi diferente":"")+'<label class="cer-p"><span><b>Acordei às</b></span><input class="in" type="time" id="cerA" value="'+CER.a+'"></label>'+passo("t","Tela à toa hoje",C.horas(CER.t/60),"reels, twitter e parecidos")+
-    '<div class="cer-c"><b>A cabeça agora</b><div>'+C.CABECA.map((c,i)=>'<button type="button" data-a="cer-c" data-n="'+i+'" aria-pressed="'+(i===CER.c0)+'">'+c[0]+'</button>').join("")+'</div></div><button class="btn lime" type="submit">Salvar</button></form>'+
-    '<div class="cer-s"><div class="head"><h2>Suas conexões</h2><b>'+pctTxt(C.total(D.ss))+'</b></div>'+D.ss.map(s=>'<button type="button" data-a="cer-ver" data-n="'+s.i+'"><span>'+esc(s.n)+'<small>'+(s.fraco?"enfraquecendo, ":"")+C.quando(s.dias)+'</small></span><b>'+pctTxt(s.lv)+'</b><i><u style="width:'+pctTxt(s.lv)+';background:'+APP_COR[s.app][0]+'"></u></i></button>').join("")+'</div>'+
-    '<p class="xs muted">A bateria é uma estimativa: sobe com o sono, desce com as horas acordado, o estudo e a tela. As conexões crescem com o que você faz na Trilha, no Inglês e no Treino e enfraquecem depois de 4 dias sem tocar. O desenho é a superfície de um cérebro humano médio (fsaverage, FreeSurfer); a matéria em cada região é escolha nossa, não anatomia.</p>',false);
+    '<div class="cer-op cer-dia" role="group" aria-label="Dia">'+[[D.bat.d,"Hoje"],[C.soma(D.bat.d,-1),"Ontem"]].map(([k,n])=>'<button type="button" data-a="cer-dia" data-d="'+k+'" aria-pressed="'+(k===dia)+'">'+n+'</button>').join("")+'</div>'+
+    cerPasso("s","Dormi",C.horas(CER.s),x.s==null?"palpite; acerte se foi diferente":"o sono da noite")+'<label class="cer-p"><span><b>Acordei às</b></span><input class="in" type="time" id="cerA" value="'+CER.a+'"></label><div id="cerNs">'+cerSonos()+'</div><div id="cerIs">'+cerItens()+'</div>'+
+    (on?'':'<div class="cer-c"><b>A cabeça agora</b><div>'+C.CABECA.map((c,i)=>'<button type="button" data-a="cer-c" data-n="'+i+'" aria-pressed="'+(i===CER.c0)+'">'+c[0]+'</button>').join("")+'</div></div>')+
+    '<details class="cer-j" id="cerJ"'+(cerJeito?" open":"")+'><summary>Do meu jeito<small>horários, tela e itens seus</small></summary><div id="cerJs">'+cerAjuste()+'</div></details><button class="btn lime" type="submit">Salvar</button></form>'+
+    '<div class="cer-s"><div class="head"><h2>Suas conexões</h2><b>'+pctTxt(C.total(D.ss))+'</b></div>'+D.ss.map(s=>'<button type="button" data-a="cer-ver" data-n="'+s.i+'"><span>'+esc(s.n)+'<small>'+(s.fraco?"enfraquecendo, ":"")+C.quando(s.dias,s.lv>0)+'</small></span><b>'+pctTxt(s.lv)+'</b><i><u style="width:'+pctTxt(s.lv)+';background:'+APP_COR[s.app][0]+'"></u></i></button>').join("")+'</div>'+
+    '<p class="xs muted">A bateria é uma estimativa: sobe com o sono e o cochilo, desce com as horas acordado, o estudo e a tela. As conexões crescem com o que você faz na Trilha, no Inglês e no Treino e enfraquecem depois de 4 dias sem tocar. O desenho é a superfície de um cérebro humano médio (fsaverage, FreeSurfer); a matéria em cada região é escolha nossa, não anatomia.</p>',false);
 }
 /* o que seria salvo agora, para o número já mudar enquanto a pessoa mexe */
 /* o palpite de sono só vira anotação se a pessoa mexeu nele ou salvou a folha sem mexer em nada (aí está confirmando); senão poderia apagar o sono anotado em outro aparelho */
-function cerEscreve(x){const o=Object.assign({},x,{u:Date.now()}), nada=!Object.keys(CER.toc).length; if(CER.toc.s||nada||x.s!=null) o.s=CER.s; if(CER.toc.a||nada||x.a) o.a=CER.a; if(CER.t||x.t!=null) o.t=CER.t; if(CER.v!=null){const d=new Date(); o.c={h:Math.round((d.getHours()+d.getMinutes()/60+(CER.d<today()?24:0))*100)/100,v:CER.v}} return o}
-function cerPrevia(){const dias=Object.assign({},S.cerebro.dias,{[CER.d]:cerEscreve(S.cerebro.dias[CER.d]||{})}), g=S.cerebro; S.cerebro={dias}; const v=iniDados().bat.v; S.cerebro=g; $("cerN").textContent=pctTxt(v); $("cer-s").textContent=C.horas(CER.s); $("cer-t").textContent=C.horas(CER.t/60)}
+/* hora da mudança: nunca antes da que já estava lá, para valer mesmo se o relógio do outro aparelho estiver adiantado */
+const cerU=z=>Math.max(Date.now(),((z||{}).u||0)+1);
+/* só "Do meu jeito" mudou: o dia não é criado, nem na prévia nem ao salvar */
+const cerSo=()=>!!CER.toc.cfg&&Object.keys(CER.toc).every(k=>k==="cfg");
+function cerEscreve(x){
+  const o=Object.assign({},x,{u:cerU(x)}), nada=!Object.keys(CER.toc).length; if(CER.toc.s||nada||x.s!=null) o.s=CER.s; if(CER.toc.a||nada||x.a) o.a=CER.a; if(CER.t||x.t!=null) o.t=CER.t;
+  /* junta com o que já existe: um cochilo que chegou de outro aparelho com a folha aberta não some */
+  if(CER.toc.n) o.n=L.juntaIds(x.n,CER.n); if(CER.toc.i){o.i=Object.assign({},x.i); Object.keys(CER.im).forEach(k=>{o.i[k]=CER.i[k]})}
+  if(CER.v!=null){const d=new Date(); o.c={h:Math.round((d.getHours()+d.getMinutes()/60+(CER.d<today()?24:0))*100)/100,v:CER.v}} return o;
+}
+/* grava a folha: o dia (se algo dele mudou, ou se a pessoa só confirmou) e o jeito dela. Item sem nome não fica */
+function cerGrava(){
+  if(!cerSo()) S.cerebro.dias[CER.d]=cerEscreve(S.cerebro.dias[CER.d]||{});
+  if(CER.toc.cfg){
+    /* só o que foi mexido aqui: um horário que chegou de outro aparelho com a folha aberta continua valendo */
+    const at=S.cerebro.cfg||{}, a=at.it||[], c=Object.assign({},at,{u:cerU(at)}); Object.keys(CER.cm).forEach(k=>{c[k]=CER.cfg[k]}); if(CER.cfg.it) c.it=L.juntaIds(a,CER.cfg.it); if(c.it){c.it.forEach(i=>{i.n=(i.n||"").trim(); if(!i.n) i.x=1}); c.it=c.it.filter(i=>i.n||a.some(y=>y.id===i.id)); if(!c.it.length) delete c.it} S.cerebro.cfg=c}
+}
+function cerPrevia(){
+  const b=cerBat(); $("cerN").textContent=pctTxt(b.hoje.v); $("cer-s").textContent=C.horas(CER.s); if($("cer-t")) $("cer-t").textContent=C.horas(CER.t/60);
+  C.itens(CER.cfg).forEach(i=>{const e=$("cer-i-"+i.id); if(e) e.textContent=C.horas((CER.i[i.id]||0)/60)});
+  const g=new Map(b.dia.coch.map(c=>[c.id,c.g])); CER.n.forEach(n=>{const e=$("cerG-"+n.id); if(!e) return; e.textContent=g.has(n.id)?cerPor(g.get(n.id)):cerFalta(); $("cer-n-"+n.id).textContent=C.horas(n.m/60); e.previousSibling.textContent=n.m>90?"Sono extra":"Cochilo"});
+}
+/* a hora do relógio no dia da folha: depois da meia-noite, com o dia ainda aberto, soma 24 */
+function cerHora(v){let h=C.hDe(v); const dep=CER.d<today()&&!CER.on, vir=C.virada(CER.cfg); if((dep||CER.on)&&h<vir) h+=24; return h}
+const cerCfg=()=>{CER.toc.cfg=1; $("cerJs").innerHTML=cerAjuste(); $("cerIs").innerHTML=cerItens(); cerPrevia()};
+const cerToca={
+  "cer-m":b=>{const n=+b.dataset.n, k=b.dataset.k, id=b.dataset.id; CER.toc[k]=1;
+    if(k==="s") CER.s=Math.max(0,Math.min(14,CER.s+n*.5)); else if(k==="t") CER.t=Math.max(0,Math.min(960,CER.t+n*30)); else if(k==="i") {CER.im[id]=1; CER.i[id]=Math.max(0,Math.min(960,(CER.i[id]||0)+n*30))}
+    else {const z=CER.n.find(y=>y.id===id); if(z){z.m=n>0?z.m+(z.m<60?10:30):z.m-(z.m<=60?10:30); z.m=Math.max(10,Math.min(960,z.m)); z.u=cerU(z)}} cerPrevia()},
+  "cer-c":b=>{CER.toc.c=1; CER.v=+b.dataset.n; $("panel").querySelectorAll("[data-a=cer-c]").forEach(x=>x.setAttribute("aria-pressed",x===b)); cerPrevia()},
+  "cer-nap":()=>{const a=new Date(), f=CER.on?15:Math.floor((a.getHours()+a.getMinutes()/60+(CER.d<today()?24:0))*1000)/1000; CER.toc.n=1; CER.n.push({id:L.uid(),f,m:30,u:Date.now()}); $("cerNs").innerHTML=cerSonos(); cerPrevia()},
+  "cer-nx":b=>{const z=CER.n.find(y=>y.id===b.dataset.id); if(z){CER.toc.n=1; z.x=1; z.u=cerU(z); $("cerNs").innerHTML=cerSonos(); cerPrevia()}},
+  "cer-dia":b=>{if(b.dataset.d===CER.d) return; if(Object.keys(CER.toc).length){cerGrava(); commit()} cerJeito=$("cerJ").open; sheetCerebro(b.dataset.d===CER.hj?undefined:b.dataset.d)},
+  "cer-tela":b=>{CER.cm.tela=1; CER.cfg.tela=b.dataset.n==="1"; cerCfg()},
+  "cer-ia":()=>{(CER.cfg.it=CER.cfg.it||[]).push({id:L.uid(),n:"",t:1,f:1,u:Date.now()}); cerCfg(); const l=$("cerJs").querySelectorAll("[data-item]"); l[l.length-1].focus()},
+  "cer-ix":b=>{const i=CER.cfg.it.find(y=>y.id===b.dataset.id); i.x=1; i.u=cerU(i); cerCfg()},
+  "cer-it":b=>{const i=CER.cfg.it.find(y=>y.id===b.dataset.id); i.t=+b.dataset.n; i.u=cerU(i); cerCfg()},
+  "cer-if":b=>{const i=CER.cfg.it.find(y=>y.id===b.dataset.id); i.f=+b.dataset.n; i.u=cerU(i); cerCfg()}
+};
+/* campos de texto e de hora valem assim que mudam; hora de acordar vazia mantém a anterior */
+function cerDigita(e){
+  const v=e.value, hm=/^\d\d:\d\d/.test(v)?v.slice(0,5):"";
+  if(e.id==="cerA"){if(!hm) return; CER.toc.a=1; CER.a=hm} else if(e.id==="cerAc"||e.id==="cerDm"){const k=e.id==="cerAc"?"ac":"dm"; CER.toc.cfg=CER.cm[k]=1; CER.cfg[k]=hm}
+  else if(e.dataset.nap){const z=CER.n.find(y=>y.id===e.dataset.nap); if(!hm||!z) return; CER.toc.n=1; z.f=Math.floor(cerHora(hm)*1000)/1000; z.u=cerU(z)}
+  else if(e.dataset.item){const i=CER.cfg.it.find(y=>y.id===e.dataset.item); CER.toc.cfg=1; i.n=v.slice(0,30); i.u=cerU(i); $("cerIs").innerHTML=cerItens()} else return;
+  cerPrevia();
+}
 function sheetMal(){
   openSheet('<div class="head"><h2>O que está pegando?</h2><button class="btn ghost sm" type="button" data-a="close">Fechar</button></div><section class="sos"><button class="sosb a" data-a="sos"><span>Ansiedade bateu</span><b>Reset</b><span>2 minutos</span></button><button class="sosb b" data-a="refoco"><span>Saí do plano</span><b>Refoco da noite</b><span>7 minutos</span></button><button class="sosb c" data-a="ressaca"><span>Acordei mal</span><b>Ressaca</b><span>o que fazer para melhorar</span><i class="sem">'+RES_EMB+'</i></button>'+
     '<button class="sosb d" data-a="restart"><span>O dia ou a semana desandou</span><b>Recomeçar</b><span>3 minutos'+(S.restarts.length?' · você já recomeçou '+S.restarts.length+(S.restarts.length===1?' vez':' vezes'):'')+'</span></button><button class="destb" data-a="destino" aria-label="Destino">'+DEST_CAD+'<b>Destino</b><span aria-hidden="true">›</span></button></section>',false);
@@ -1085,6 +1160,8 @@ var AJUDA_ABAS={
 "p": [
 "O <b>cérebro</b> é o que você já construiu: cada parte enche com o que você faz na Trilha, no Inglês e no Treino, e enfraquece depois de 4 dias sem tocar nela. Toque numa parte para ver a matéria e abrir o app dela; arraste para girar.",
 "A <b>bateria</b> é o anel em volta: sobe com o sono e desce com as horas acordado, o estudo e a tela. Toque em <b>Como você dormiu?</b> para dizer sono, tela à toa e como está a cabeça. É uma estimativa.",
+"<b>+ Cochilei</b> guarda quantos cochilos houver, com os minutos, e mostra quanto cada um devolveu. Esqueceu de anotar? Toque em <b>Ontem</b>.",
+"<b>Do meu jeito</b>, na mesma folha: seus horários de dormir e acordar, tela à toa ligada ou não, e o que mais gasta ou recarrega você.",
 "O <b>botão grande</b> leva direto ao que faz mais sentido agora. No estudo, segue a roda de matérias da Trilha.",
 "As <b>três linhas</b> são o próximo compromisso, a tarefa em foco e um hábito que falta. Toque no círculo para marcar.",
 "<b>Não estou bem</b> abre o Reset (2 min), o Refoco da noite (7 min), a Ressaca, o Recomeçar e o <b>Destino</b>, que pede o seu PIN; em <b>Recaí</b> dá para registrar depois, com a data, e em <b>Histórico</b>, corrigir.",
@@ -1839,9 +1916,8 @@ function onClick(e){
     case "set-foco": S.tasks.forEach(x=>x.foco=x.id===id); closeSheet(); commit(); break;
     case "apps-edit": editApps=!editApps; render(); if(editApps&&view==="inicio") document.querySelector(".ini-apps").scrollIntoView({block:"center"}); break;
     case "cer": sheetCerebro(); break;
-    case "cer-m": {const n=+b.dataset.n; CER.toc[b.dataset.k]=1; if(b.dataset.k==="s") CER.s=Math.max(0,Math.min(14,CER.s+n*.5)); else CER.t=Math.max(0,Math.min(960,CER.t+n*30)); cerPrevia()} break;
-    case "cer-c": CER.toc.c=1; CER.v=+b.dataset.n; $("panel").querySelectorAll("[data-a=cer-c]").forEach(x=>x.setAttribute("aria-pressed",x===b)); cerPrevia(); break;
-    case "cer-ver": {const n=+b.dataset.n; if(Object.keys(CER.toc).length){S.cerebro.dias[CER.d]=cerEscreve(S.cerebro.dias[CER.d]||{}); commit()} /* o que já foi ajustado não se perde */ closeSheet(); iniSel=-1; window.scrollTo(0,0); iniEscolhe(n)} break;
+    case "cer-m": case "cer-c": case "cer-nap": case "cer-nx": case "cer-dia": case "cer-tela": case "cer-ia": case "cer-ix": case "cer-it": case "cer-if": cerToca[b.dataset.a](b); break;
+    case "cer-ver": {const n=+b.dataset.n; if(Object.keys(CER.toc).length){cerGrava(); commit()} /* o que já foi ajustado não se perde */ closeSheet(); iniSel=-1; window.scrollTo(0,0); iniEscolhe(n)} break;
     case "ini-sai": iniEscolhe(iniSel); break;
     case "ini-datas": if(!(S.contagens||[]).length){sheetContagem(null); break} iniAberto=true; $("diaTodo").open=true; $("cdBox").scrollIntoView({block:"start",behavior:"smooth"}); break;
     case "mal": sheetMal(); break;
@@ -1920,7 +1996,7 @@ function onSubmit(e){
   const radio=n=>{const el=f.querySelector('input[name="'+n+'"]:checked'); return el?el.value:""};
   switch(f.dataset.f){
     case "quick": {const t=v("t"); if(!t) return; S.tasks.push({id:uid(),t:t.slice(0,140),l:taskTab==="feito"?"inbox":taskTab,a:"",done:false,doneAt:"",foco:false}); commit(); const i=document.querySelector('form[data-f=quick] input'); if(i) i.focus()} break;
-    case "cer": S.cerebro.dias[CER.d]=cerEscreve(S.cerebro.dias[CER.d]||{}); iniSel=-1; closeSheet(); commit(); toast("Bateria em "+pctTxt(iniDados().bat.v),null); break;
+    case "cer": cerGrava(); cerJeito=false; iniSel=-1; closeSheet(); commit(); toast("Bateria em "+pctTxt(iniDados().bat.v),null); break;
     case "ob-rev": {const w=f.dataset.w; if(!okDate(w)) break; const dom=addD(w,6), p=L.placarSemana(S.habits,dom<today()?dom:today());
       const it=L.cleanSemana({w,ok:v("ok"),trav:v("trav"),aj:v("aj"),andares:p.andares,meta:p.meta,u:Date.now()});
       S.semanas=L.juntaSemanas((S.semanas||[]).filter(x=>x.w!==w),[it]); closeSheet(); toast(it.aj?"Revisão salva. O ajuste fica junto dos hábitos.":"Revisão salva.",null); commit()} break;
@@ -1998,8 +2074,7 @@ function onChange(e){
 document.addEventListener("click",onClick);
 document.addEventListener("submit",onSubmit);
 document.addEventListener("change",onChange);
-/* a hora em que acordou vale assim que muda; vazio mantém a anterior */
-document.addEventListener("input",e=>{if(e.target.id==="cerA"&&CER&&/^\d\d:\d\d/.test(e.target.value)){CER.toc.a=1; CER.a=e.target.value.slice(0,5); cerPrevia()}});
+document.addEventListener("input",e=>{if(CER&&e.target.closest&&e.target.closest(".cer-f")) cerDigita(e.target)});
 document.addEventListener("input",e=>{if(e.target.id==="rText"&&R) R.text=e.target.value; if(Q&&e.target.dataset&&e.target.dataset.q){Q[e.target.dataset.q]=e.target.value; if(e.target.dataset.q==="act") qNextOk()}});
 /* Refoco: o "Próximo" da ordem da noite só libera com uma missão escolhida ou escrita. */
 function qNextOk(){const b=$("qNext"), h=$("qNextH"), ok=!!(Q&&Q.act&&Q.act.trim()); if(b) b.disabled=!ok; if(h) h.hidden=ok}
