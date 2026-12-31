@@ -90,3 +90,28 @@ test("resumo: conta certo, com singular e plural, e aguenta dados vazios ou estr
     ["2 sessões de estudo", "1 questão respondida", "1 tarefa", "2 hábitos", "1 meta", "2 compromissos", "1 treino", "2 dias de dieta", "1 dia de inglês", "3 fotos e áudios"]);
   assert.deepEqual(r({ "atlas:diario": "Segredo fictício", "atlas:destino:pin": "x" }), [], "o Diário e o Destino não aparecem");
 });
+
+/* localStorage com limite de letras, como o do celular */
+const lsCheio = (o, max) => { const m = new Map(Object.entries(o)), soma = () => [...m].reduce((n, [k, v]) => n + k.length + v.length, 0); return { get length() { return m.size; }, key: i => [...m.keys()][i], getItem: k => (m.has(k) ? m.get(k) : null), removeItem: k => { m.delete(k); },
+  setItem: (k, v) => { const era = m.get(k); m.set(k, String(v)); if (soma() > max) { if (era === undefined) m.delete(k); else m.set(k, era); throw new Error("QuotaExceededError"); } }, todos: () => Object.fromEntries(m) }; };
+
+test("falta de espaço no meio: volta tudo como estava, nos dois sentidos, e avisa em português", async () => {
+  const era = { "atlas:hub": "h".repeat(40), "atlas:treino": "t".repeat(10), "atlas:avisos": "daqui" }, ls = lsCheio(era, 140), d = dados({ ls: { "atlas:hub": "H", "atlas:treino": "T".repeat(30), "atlas:dieta": "D".repeat(20), "atlas:ingles": "I".repeat(90) } });
+  await assert.rejects(M.aplicar(d, ls, idbFalso({})), /Falta espaço no aparelho\. Nada mudou aqui/); assert.deepEqual(ls.todos(), era, "nem o que já tinha sido gravado fica pela metade");
+  await assert.rejects(M.restaurar(d, ls, idbFalso({})), /Falta espaço/); assert.deepEqual(ls.todos(), era, "voltar a uma cópia que não cabe também não muda nada");
+});
+
+test("troca que só cabe depois de encolher o que já existe: grava do menor crescimento para o maior", async () => {
+  const ls = lsCheio({ "atlas:hub": "h".repeat(80), "atlas:treino": "t" }, 130), novo = { "atlas:treino": "T".repeat(80), "atlas:hub": "H" }; await M.aplicar(dados({ ls: novo }), ls, idbFalso({})); assert.deepEqual(ls.todos(), novo);
+});
+
+test("voltar a uma cópia: fica exatamente o que havia nela, sem tocar na ligação dos avisos", async () => {
+  const ls = lsCheio({ "atlas:hub": "de fora", "atlas:dieta": "chegou depois", "atlas:avisos": "daqui", "atlas:avisos:ult": "1" }, 1e6); await M.restaurar(dados({ ls: { "atlas:hub": "de antes", "atlas:treino": "de antes", "atlas:avisos": "velho" } }), ls, idbFalso({}));
+  assert.deepEqual(ls.todos(), { "atlas:hub": "de antes", "atlas:treino": "de antes", "atlas:avisos": "daqui", "atlas:avisos:ult": "1" });
+});
+
+test("temDados: conta o que o resumo não mostra (Destino, datas, revisões, cérebro, Diário, Financeiro), e aparelho vazio é vazio", () => {
+  const t = hub => M.temDados({ ls: { "atlas:hub": JSON.stringify(hub) }, bancos: [] }); for (const h of [{}, null, 5, [], { tasks: [], destino: [], contagens: [], semanas: [], cerebro: { dias: {} } }]) assert.equal(t(h), false, JSON.stringify(h));
+  for (const h of [{ destino: [{ id: "x" }] }, { contagens: [{ id: "x" }] }, { semanas: [{ w: "2026-12-28" }] }, { cerebro: { dias: { "2026-12-31": { s: 7 } } } }, { tasks: [{ id: "a" }] }]) assert.equal(t(h), true, JSON.stringify(h));
+  assert.equal(M.temDados({ ls: {}, bancos: [] }), false); assert.equal(M.temDados({ ls: { "atlas:hub": "{" }, bancos: [] }), false); for (const k of ["atlas:diario", "atlas:financeiro"]) assert.equal(M.temDados({ ls: { [k]: "x" }, bancos: [] }), true, k);
+});

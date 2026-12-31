@@ -233,6 +233,15 @@ test("Trilha (31/12/2026): sessão registrada depois, corrigida ou apagada: vai 
   const volta = Object.assign(T.novo(), { estudo: [s(10, "A")], estFora: { "10|A": -200 } }); for (const m of [T.mescla(a, volta), T.mescla(volta, a)]) assert.ok(m.estudo.some(e => e.titulo === "A"), "restaurada de uma cópia: volta em todos os aparelhos");
 });
 
+test("Trilha (31/12/2026): sessão corrigida (org = chave da primeira versão, cor = quando): em qualquer ordem fica uma versão só, a última, e nada além dela some", () => {
+  const T = trilhaDoFonte(), s = (ts, titulo, x) => Object.assign({ ts, titulo, min: 30, area: "MT" }, x), junto = (x, y) => [T.mescla(x, y), T.mescla(y, x)];
+  const nova = s(12, "A certa", { org: "10|A", cor: 100, extra: "campo desconhecido" }), novo = Object.assign(T.novo(), { estudo: [nova, s(20, "B")], estFora: { "10|A": 100 } }), velho = Object.assign(T.novo(), { estudo: [s(10, "A"), s(20, "B"), s(40, "C")] }); delete velho.estFora;
+  for (const m of junto(novo, velho)) assert.deepEqual(m.estudo, [nova, s(20, "B"), s(40, "C")], "a versão antiga não volta e org, cor e o campo desconhecido ficam");
+  const outra = Object.assign(T.novo(), { estudo: [s(15, "A de novo", { org: "10|A", cor: 200 }), s(50, "D")], estFora: { "10|A": 200 } });
+  for (const m of junto(novo, outra)) assert.deepEqual(m.estudo.map(e => e.titulo).sort(), ["A de novo", "B", "D"], "corrigida nos dois aparelhos: vale a última, uma vez só");
+  assert.deepEqual(T.backup(novo).estudo, novo.estudo, "cópia em texto leva org e cor");
+});
+
 test("Trilha (23/12/2026): listas de Matemática (voltas, respostas, tentativas, rodadas) sobrevivem à validação e à junção", () => {
   const L = require("../../apps/enem/listas-mt.js"), x = LISTAS();
   assert.deepEqual(L.limpar(x), x); assert.deepEqual(ida(L, "limpar", x), x, "validar de novo não muda nada");
