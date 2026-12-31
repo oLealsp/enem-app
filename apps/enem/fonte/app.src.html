@@ -56,7 +56,7 @@ button.chip{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px}
 button.chip.on{background:var(--blue);color:var(--bg);border-color:var(--blue)}
 button.ghost{border-color:transparent;background:none;color:var(--blue)}
 button:disabled{opacity:.45;cursor:default}
-select,input[type=number],input[type=search]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px;width:100%}
+select,input[type=number],input[type=search],input[type=date],input[type=time]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px;width:100%}
 input[type=number]{width:84px}
 input[type=file]{width:100%;max-width:100%;font-size:14px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin-right:8px}
@@ -462,7 +462,7 @@ body.sessao #nova-versao,body.modo-fatima #nova-versao{bottom:calc(18px + env(sa
 .ci h3{margin-bottom:10px}.ci-top{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}.ci-top h2{font-size:23px;line-height:1.15;margin:2px 0 6px;overflow-wrap:anywhere;hyphens:auto}.ci-a{margin:0;font-weight:700;font-size:15px}
 .ci-roda{width:116px;height:116px;display:block;margin:-4px -6px 0 0}.ci-roda path{transition:stroke-width .4s,stroke-opacity .4s}.ci-n{font:700 30px Fraunces,Georgia,serif;fill:currentColor}.ci-t{font:500 13px Figtree,sans-serif;fill:currentColor;opacity:.7}
 .ci .ci-ir{flex:1;min-height:50px;font-size:17px}.ci-l{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}.ci-l li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;min-height:34px;font-size:15px}.ci-l i,.ci-p i{width:10px;height:10px;border-radius:50%}.ci-l b{font-weight:500}.ci-l span{color:var(--mut);font-size:13px}
-.ci-b{margin-top:10px}.ci-b button{flex:1;min-height:44px}.ci-p{display:grid;grid-template-columns:10px 1fr 44px 28px 44px;gap:10px;align-items:center;min-height:50px}.ci-p b{text-align:center;font:700 19px Fraunces,Georgia,serif}.ci-p button{min-width:44px;min-height:44px;padding:0;font-size:20px}
+.je{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.je-t{flex-wrap:nowrap}.je-t>*{flex:1;min-width:0;min-height:44px;padding-left:6px;padding-right:6px}.je .pri{flex:1}.je-s{width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;font-weight:400;border-radius:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.je-l{width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--mut);text-decoration:underline}.ci-b{margin-top:10px}.ci-b button{flex:1;min-height:44px}.ci-p{display:grid;grid-template-columns:10px 1fr 44px 28px 44px;gap:10px;align-items:center;min-height:50px}.ci-p b{text-align:center;font:700 19px Fraunces,Georgia,serif}.ci-p button{min-width:44px;min-height:44px;padding:0;font-size:20px}
 @media (prefers-reduced-motion:reduce){.ci-roda path{transition:none}}
 </style>
 </head>
@@ -565,7 +565,7 @@ q('ex-lc-04','LC','Inglês','Compreensão de textos (língua estrangeira)','Noti
 ]};
 
 /* ================= estado e armazenamento (IndexedDB; plano B em memória) ================= */
-function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],mapa:{},lac:[],seedOk:false,motivo:{},plano:{},ciclo:null,listas:{},red:{sort:{},atual:{t:'',ts:0},feitas:[],lidas:{}},
+function novo(){return {v:2,packIds:[],tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[],pref:{fs:17},ultimoBackup:null,perfil:'',bloco:'onibus',lingua:'ingles',trf:'todos',trOpen:{},foco:null,estudo:[],estFora:{},mapa:{},lac:[],seedOk:false,motivo:{},plano:{},ciclo:null,listas:{},red:{sort:{},atual:{t:'',ts:0},feitas:[],lidas:{}},
   filtro:{areas:[],disc:'',assunto:'',prova:'',ano:'',aplic:'',status:'todas',q:'',dif:'',ord:'sorteio'},cfg:{n:15,min:3,ordem:'sorteio',ined:true},perf:30}}
 const INC=/*INC*/{};
 let S=novo(),ses=null,PACKS=[],IDX=new Map(),LIST=[],UC=null,db=null,modo='memória (some ao fechar)',persist=null,pedido=false;
@@ -609,6 +609,7 @@ function mescla(L,Rm){ // nunca apaga: une o que veio dos dois aparelhos
   o.sims=unir(L.sims,Rm.sims,x=>x.id).sort((a,b)=>a.ts-b.ts);
   o.rep=unir(L.rep,Rm.rep,x=>JSON.stringify(x));
   o.estudo=unir(L.estudo,Rm.estudo,e=>e.ts+'|'+e.titulo).sort((a,b)=>a.ts-b.ts);
+  if(window.Ciclo){o.estFora=Ciclo.juntaFora(L.estFora,Rm.estFora);o.estudo=Ciclo.semFora(o.estudo,o.estFora)}
   o.mapa=mesclaMapa(L.mapa||{},Rm.mapa||{});
   o.lac=unir(L.lac,Rm.lac,l=>l.duvida);for(const l of o.lac){const r=(Rm.lac||[]).find(z=>z.duvida===l.duvida);if(r&&r.status==='Resolvida')l.status='Resolvida'}
   o.packIds=[...new Set([...(L.packIds||[]),...(Rm.packIds||[])])];
@@ -646,7 +647,7 @@ function junta3(b,m,d,c){
   if(typeof m==='number'&&typeof d==='number')return Math.abs(d)>Math.abs(m)?d:m; // horário (negativo = desmarcado) ou contagem
   if((c==='resumo'||c==='texto')&&typeof m==='string'&&typeof d==='string'&&d.length>m.length)return d;
   return m}
-const CAMPOS_SYNC=['incom','tent','rev','fav','nota','risc','motivo','sims','rep','estudo','mapa','lac','packIds','plano','perfil','seedOk','listas','red','ciclo'];
+const CAMPOS_SYNC=['incom','tent','rev','fav','nota','risc','motivo','sims','rep','estudo','mapa','lac','packIds','plano','perfil','seedOk','listas','red','ciclo','estFora'];
 /* sem as lógicas de junção, não envia nada por cima do outro aparelho; e avisa, para não parecer que está em dia */
 const SY_FALTA='Parte do app não carregou. Feche e abra com internet para sincronizar.';
 const syFalta=()=>!window.Exercicios||!window.Listas||!window.Redacao||!window.Ciclo;
@@ -1058,7 +1059,7 @@ function vTrilha(){
    <label for="lc-t">Nova dúvida</label><input id="lc-t" type="search" maxlength="160" placeholder="O que não ficou claro?"><div class="row" style="margin-top:8px"><button data-act="lac-add">Adicionar</button></div></details>
   <details class="dobra sec" ${abre('tr','dia')}><summary>Diário de estudos <span class="mut">${dur(min7)} em 7 dias</span></summary>
    <div class="row"><input id="rg-t" type="search" maxlength="120" placeholder="O que estudou" style="flex:2 1 160px"><input id="rg-m" type="number" min="1" max="600" placeholder="min" style="width:84px"><button data-act="reg">Registrar</button></div>
-   <table style="margin-top:10px"><tbody>${[...S.estudo].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,12).map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}${e.resultado?`<div class="mut">${esc(e.resultado)}</div>`:''}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')||'<tr><td class="mut">Nada registrado ainda.</td></tr>'}</tbody></table></details></div>`;
+   ${JE&&JE.ed?jaEstudei():''}<table style="margin-top:10px"><tbody>${[...S.estudo].sort((a,b)=>a.ts<b.ts?1:-1).slice(0,12).map(sesLinha).join('')||'<tr><td class="mut">Nada registrado ainda.</td></tr>'}</tbody></table></details></div>`;
 }
 
 /* prioridade por peso (13/12/2026): peso = parte das questões oficiais da área ligadas ao conteúdo;
@@ -1473,7 +1474,7 @@ function cicloIni(){if(CI&&!S.ciclo){S.ciclo=CI.limpar({ini:Date.now()});S.eaAre
 let CVM='',CVV=null;
 function cicloVez(){
   if(!CI||!S.ciclo||S.ciclo.off)return null;
-  const est=S.estudo,mk=[est.length,(est[est.length-1]||{}).ts,S.tent.length,IDX.size,JSON.stringify(S.ciclo),Object.entries(S.mapa).map(([c,m])=>c+m.status).join('')].join('|');
+  const est=S.estudo,mk=[est.length,(est[est.length-1]||{}).ts,S.tent.length,IDX.size,JSON.stringify([S.ciclo,S.estFora]),Object.entries(S.mapa).map(([c,m])=>c+m.status).join('')].join('|');
   if(mk===CVM&&CVV)return CVV;
   const ci=CI.limpar(S.ciclo),e=CI.andar(ci,CI.eventos(est,areaDaSessao,ci)),t=arvore(),arv={},disc={};
   for(const a of ['MT','CN','CH','LC']){arv[a]=a==='MT'?[{d:'Matemática',l:Object.values(t[a]||{}).flat()}]:Object.entries(t[a]||{}).map(([d,l])=>({d,l}));for(const x of arv[a])for(const c of x.l)disc[c]=[a,x.d]}
@@ -1496,6 +1497,25 @@ function escolhaHoje(){
   const troca=S.eaCont&&t[A]&&Object.values(t[A]).flat().includes(S.eaCont)?S.eaCont:'';
   return {A,cv,vez:vez&&!troca,c:A==='OU'?'':troca||(vez?cv.vez.c||(A==='RD'&&RD?'':ondeParou(A)):ondeParou(A))||''};
 }
+/* "Já estudei": o que foi feito sem o cronômetro, com matéria, tempo e quando terminou (31/12/2026). JE = o formulário aberto */
+let JE=null;
+const tiraSes=k=>{S.estudo=S.estudo.filter(e=>CI.chaveSes(e)!==k);(S.estFora??={})[k]=Date.now()};
+const hhmm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const jeFim=()=>{const f=new Date(JE.d+'T'+(JE.h||'12:00')).getTime();return isFinite(f)?Math.min(f+59999,Date.now()):Date.now()};
+function jeAviso(){const m=Math.round(+JE.m)||0,fim=jeFim(),x=m>0?CI.choque(JE.ed?S.estudo.filter(e=>CI.chaveSes(e)!==JE.ed):S.estudo,fim-m*60000,fim):null;
+  return x?`Já há uma sessão nesse horário: ${esc(x.titulo)}, das ${hhmm(x.ini)} às ${hhmm(x.fim)}. Se for a mesma, não precisa registrar.`:m>0&&m<CI.MIN?`Menos de ${CI.MIN} min: soma com a próxima da mesma matéria antes de a roda andar.`:''}
+function jaEstudei(cv){
+  const t=arvore(),l=t[JE.a];
+  return `<div class="je"><h3>${JE.ed?'Corrigir a sessão':'O que você já estudou'}</h3><label for="je-a">Matéria</label><select id="je-a">${EA.map(([k,n])=>`<option value="${k}" ${k===JE.a?'selected':''}>${n}</option>`).join('')}</select>
+   ${l&&JE.a!=='RD'?`<label for="je-c">Conteúdo</label><select id="je-c"><option value="">Vários ou outro</option>${Object.entries(l).map(([d,cs])=>`<optgroup label="${esc(d==='Geral'?'Leitura':d)}">${cs.map(x=>`<option value="${esc(x)}" ${x===JE.c?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select>`:''}
+   ${JE.c?'':`<label for="je-t">O que foi (se quiser)</label><input id="je-t" type="search" maxlength="80" value="${esc(JE.t)}" placeholder="Ex.: aula do cursinho, lista em papel">`}
+   <label for="je-m">Quantos minutos</label><div class="row je-t"><input id="je-m" type="number" min="1" max="600" inputmode="numeric" value="${esc(String(JE.m))}">${[15,30,45,60].map(n=>`<button data-act="je-m" data-v="${n}">${n}</button>`).join('')}</div>
+   <label for="je-d">Quando terminou</label><div class="row je-t"><input id="je-d" type="date" max="${hoje()}" value="${JE.d}" aria-label="Dia"><input id="je-h" type="time" value="${JE.h}" aria-label="Hora em que terminou"></div>
+   <p class="mut" id="je-av" role="status">${jeAviso()}</p>
+   <div class="row"><button class="pri" data-act="je-ok">${JE.ed?'Salvar':'Registrar'}</button><button data-act="je-x">Cancelar</button></div>${JE.ed?'<button class="je-l" data-act="je-del">Apagar esta sessão</button>':cv?`<button class="je-l" data-act="ci-ok">Só passar a vez de ${esc(cicloNome(cv.vez))}, sem registrar tempo</button>`:''}</div>`;
+}
+/* linha de uma sessão já registrada: tocar abre para corrigir ou apagar */
+const sesLinha=e=>`<tr><td>${br(e.data)}</td><td>${CI&&e.min?`<button class="je-s" data-act="je-ed" data-v="${esc(CI.chaveSes(e))}" aria-label="Corrigir: ${esc(e.titulo)}">${esc(e.titulo)}</button>`:esc(e.titulo)}${e.resultado?`<div class="mut">${esc(e.resultado)}</div>`:''}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`;
 const COR_AREA={MT:'#8FA9E0',CN:'#7FB58A',CH:'#E8804A',LC:'#4FC9C4',RD:'#C79BE0'};
 function rodaSvg(cv){
   const n=cv.n,R=52,g=n>20?2:3.2,ang=360/n,arco=(i,r)=>{const p=a=>{const x=(a-90)*Math.PI/180;return (64+r*Math.cos(x)).toFixed(2)+' '+(64+r*Math.sin(x)).toFixed(2)},a0=i*ang+g/2,a1=(i+1)*ang-g/2;return `M${p(a0)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${p(a1)}`};
@@ -1545,7 +1565,8 @@ function vHoje(){
     const f=focoTxt(),pz=!!S.foco.pausa;
     foco=`<div class="card go"><h3>${pz?'Pausado':'Estudando'}</h3><p style="margin:4px 0 10px">${esc(S.foco.rot)}</p><div class="big" id="ft">${f.t}</div><p class="mut" id="fts" style="margin:4px 0 0">${pz?'Cronômetro parado. ':''}${esc(f.s)}</p>${S.foco.min?`<div class="bar" style="margin-top:10px"><i id="fbar" style="width:${f.pc}%"></i></div>`:''}
      ${(S.foco.ref||'').startsWith('map:')?`<div class="row" style="margin-top:12px"><button data-act="cont" data-v="${esc(S.foco.ref.slice(4))}">Voltar ao conteúdo</button></div>`:(S.foco.ref||'').startsWith('red')&&RD?`<div class="row" style="margin-top:12px"><button data-act="red">Voltar para a Redação</button></div>`:''}<div class="row" style="margin-top:12px"><button class="pri" data-act="foco-fim">Terminei</button><button data-act="foco-pausa">${pz?'Continuar':'Pausar'}</button><button data-act="foco-cancela">${S.focoArm?'Toque de novo para descartar':'Descartar'}</button></div>
-     <p class="mut" style="margin:10px 0 0">Pode ir para a Trilha ou para as Questões: o cronômetro continua e aparece no topo.</p></div>`;
+     <p class="mut" style="margin:10px 0 0">Pode ir para a Trilha ou para as Questões: o cronômetro continua e aparece no topo.</p>
+     ${CI?sec('hoje','aj','Esqueci de começar ou de parar','',`<p class="mut" style="margin:0 0 10px">Contando desde <b>${hhmm(S.foco.ini)}</b>${S.foco.aj?`, com ${S.foco.aj>0?'+':'−'}${Math.abs(S.foco.aj)} min de acerto`:''}. Tire ou some minutos:</p><div class="row je-t">${[-30,-5,5,30].map(n=>`<button data-act="foco-aj" data-v="${n}" aria-label="${n<0?'Tirar':'Somar'} ${Math.abs(n)} minutos">${n<0?'−':'+'}${Math.abs(n)}</button>`).join('')}</div>`):''}</div>`;
   }else{
     const {A,c,cv,vez}=escolhaHoje(),off=!!(S.ciclo&&S.ciclo.off),pl=off&&(S.plano||{})[new Date().getDay()],t=arvore();
     const e=c?etapas(c):null,inf=c?ASS[c]||{}:{},prx=e?proxTxt(e,c):'',rd=A==='RD'&&RD&&!c;
@@ -1561,7 +1582,7 @@ function vHoje(){
      <div class="row" style="margin-top:14px"><button class="pri ci-ir" data-act="ea-ir">Começar</button></div><p class="mut" style="margin:8px 0 0">Cronômetro: ${crono}</p>
      ${cv&&!vez?`<div class="row" style="margin-top:12px"><button data-act="ci-volta">Voltar para a vez da roda: ${esc(cicloNome(cv.vez))}</button></div>`:''}
      ${cv?`<ol class="ci-l">${cv.p.slice(1,4).map((x,k)=>`<li><i style="background:${COR_AREA[x.a]}"></i><b>${esc(cicloNome(x))}</b><span>${k?'':'depois desta'}</span></li>`).join('')}</ol>`:''}
-     ${cv&&vez?`<div class="row ci-b"><button data-act="ci-ok">Já estudei</button><button data-act="ci-pula">Deixar para depois</button></div>`:''}
+     ${CI?JE&&!JE.ed?jaEstudei(cv):`<div class="row ci-b"><button data-act="je">Já estudei</button>${cv&&vez?'<button data-act="ci-pula">Deixar para depois</button>':''}</div>`:''}
      ${sec('hoje','tc','Estudar outra coisa','',chips)}${CI&&S.ciclo?cicloAjuste():''}</div>`;
   }
   const prox=(p.k==='map'||p.k==='livre')?'':`<div class="card go"><h3>${p.k==='rev'||p.k==='revc'?'Antes, a revisão':'Próximo passo'}</h3><h2 style="font-size:22px;margin:6px 0">${esc(p.t)}</h2><p class="mut" style="margin:0 0 12px">${esc(p.d)}</p><div class="row"><button class="pri" data-act="${p.act}" data-v="${esc(p.v||'')}" data-rot="${esc(p.rot||'')}" data-disc="${esc(p.disc||'')}">${esc(p.b)}</button>${p.b2?`<button data-act="${p.act2}" data-v="${p.v2}">${esc(p.b2)}</button>`:''}</div></div>`;
@@ -1575,7 +1596,7 @@ function vHoje(){
    <div class="row mut"><span>${qh}/10 questões</span><span>·</span><span><span data-contar="min-hoje" data-valor="${mh}">${mh}</span> min de estudo${S.foco?' (sessão em andamento)':''}</span></div>
    <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.round(100*Math.max(qh/10,mh/bl.min)))}%"></i></div>
    <div class="row" style="margin-top:12px"><button class="btn-cartao" data-act="cartao" data-v="dia">Compartilhar no story</button></div></div>
-  ${rec.length?`<div class="card"><h3>Últimas sessões</h3><table><tbody>${rec.map(e=>`<tr><td>${br(e.data)}</td><td>${esc(e.titulo)}</td><td class="n">${e.min?e.min+' min':''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  ${rec.length?`<div class="card"><h3>Últimas sessões</h3>${JE&&JE.ed?jaEstudei():`<table><tbody>${rec.map(e=>sesLinha(Object.assign({},e,{resultado:''}))).join('')}</tbody></table>`}</div>`:''}`;
 }
 function logEstudo(o){S.estudo.push(Object.assign({ts:Date.now(),data:hoje()},o));save()}
 const REN_MAPA={'Regra de três e proporções':'Regra de três composta','Porcentagem e juros simples/compostos':'Juros compostos e financiamentos','Equações e inequações':'Equação do 2º grau e inequações','Geometria plana e espacial':'Geometria plana: áreas e perímetros'};
@@ -1804,7 +1825,7 @@ async function copiaAntes(rot){await puxaEstado();try{if(!temDados())return;cons
   COPIAS=d.concat([{dia:hoje(),rot,dados:JSON.parse(JSON.stringify(S))}].concat(x).slice(0,2));await idb.put('copias',COPIAS)}catch(e){}}
 const nomeCopia=c=>c.dia.split('-').reverse().slice(0,2).join('/')+(c.rot?', '+c.rot:'');
 /* backup do progresso (texto JSON; o mesmo formato do arquivo baixado) */
-function textoBackup(){S.ultimoBackup=hoje();save();return JSON.stringify({tipo:'progresso-enem',v:2,gerado:new Date().toISOString(),tent:S.tent,rev:S.rev,fav:S.fav,nota:S.nota,risc:S.risc,sims:S.sims,rep:S.rep,pref:S.pref,perfil:S.perfil,bloco:S.bloco,estudo:S.estudo,mapa:S.mapa,lac:S.lac,rasc:S.rasc||{},motivo:S.motivo,incom:S.incom||{},plano:S.plano,listas:S.listas,red:S.red,ciclo:S.ciclo})}
+function textoBackup(){S.ultimoBackup=hoje();save();return JSON.stringify({tipo:'progresso-enem',v:2,gerado:new Date().toISOString(),tent:S.tent,rev:S.rev,fav:S.fav,nota:S.nota,risc:S.risc,sims:S.sims,rep:S.rep,pref:S.pref,perfil:S.perfil,bloco:S.bloco,estudo:S.estudo,mapa:S.mapa,lac:S.lac,rasc:S.rasc||{},motivo:S.motivo,incom:S.incom||{},plano:S.plano,listas:S.listas,red:S.red,ciclo:S.ciclo,estFora:S.estFora||{}})}
 /* ================= render e rotas ================= */
 let tick=null,tickF=null;
 const rota=()=>(location.hash||'#hoje').slice(1);
@@ -1823,7 +1844,7 @@ var AJUDA_ABAS={
 "Acabou? Toque em <b>Terminei</b>. Se trocar de aba, o cronômetro continua e aparece no topo.",
 "<b>Compartilhar no story</b> (no Mínimo de hoje) gera a imagem do seu dia ou da semana para o Instagram."
 ],
-"d": "<b>Já estudei</b> conta o que você fez fora do app. <b>Deixar para depois</b> manda a matéria para o fim da volta. <b>Ajustar a roda</b> muda quantas vezes cada área aparece."
+"d": "<b>Já estudei</b> registra o que você fez sem o cronômetro: matéria, minutos e quando foi. Com ele ligado, <b>Esqueci de começar ou de parar</b> acerta o tempo. Registrou errado? Toque na sessão em <b>Últimas sessões</b> para corrigir ou apagar. <b>Deixar para depois</b> manda a matéria para o fim da volta. <b>Ajustar a roda</b> muda quantas vezes cada área aparece."
 },
 "listas": {
 "t": "as Listas",
@@ -2176,7 +2197,17 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='ea-ir'){if(S.foco){location.hash='#hoje';return}const esq=escolhaHoje(),A=esq.A;if(S.bloco==='livre'){const m=Math.round(+(($('#fo-m')||{}).value||0));S.livreMeta=m>0?Math.min(600,m):0}
     if(A==='OU'){const t=(($('#fo-t')||{}).value||'').trim()||'Estudo de fora do app';iniciaFoco(t,'','','OU');return}
     const c=esq.c;if(!c&&A==='RD'&&RD){iniciaFoco(...redFoco());location.hash='#redacao';scrollTo(0,0);return}if(!c)return;(S.ultCont??={})[A]=c;S.eaCont='';mexe(c);iniciaFoco(c,(ASS[c]||{}).disc||(S.mapa[c]||{}).disciplina||'','map:'+c,A);S.trSel=c;save();location.hash='#conteudo';scrollTo(0,0)}
-  else if(a==='ci-ok'||a==='ci-pula'){const cv=cicloVez();if(!cv)return;const m={ts:Date.now(),a:cv.vez.a,t:a==='ci-ok'?'ok':'pulo'};S.ciclo=CI.limpar(Object.assign({},S.ciclo,{marcas:[...S.ciclo.marcas,m]}));S.eaAreaSel='';S.eaCont='';save();render();const n=cicloVez();toast((m.t==='ok'?'Anotado. ':'Fica para o fim da volta. ')+'Agora é '+cicloNome(n.vez)+'.')}
+  else if(a==='je'){const e=escolhaHoje();JE={a:e.A,c:e.c||'',t:($('#fo-t')||{}).value||'',m:30,d:hoje(),h:hhmm(Date.now())};render();const el=$('.je');if(el)el.scrollIntoView({block:'nearest'})}
+  else if(a==='je-ed'){const e=S.estudo.find(x=>CI.chaveSes(x)===v);if(!e)return;const A=areaDaSessao(e)||'OU',f=e.fim||e.ts,t=arvore(),c=t[A]&&Object.values(t[A]).flat().includes(e.titulo)?e.titulo:'';JE={ed:v,a:A,c,t:c?'':e.titulo,m:e.min,d:e.data,h:hhmm(f)};render();const el=$('.je');if(el)el.scrollIntoView({block:'nearest'})}
+  else if(a==='je-del'){if(!confirm('Apagar esta sessão do seu registro?'))return;tiraSes(JE.ed);JE=null;save();render();toast('Sessão apagada.')}
+  else if(a==='je-x'){JE=null;render()}
+  else if(a==='je-m'){JE.m=+v;$('#je-m').value=v;$('#je-av').textContent=jeAviso()}
+  else if(a==='je-ok'){const m=Math.round(+JE.m);if(!(m>0&&m<=600)){toast('Diga quantos minutos, de 1 a 600.');return}
+    const c=JE.c,d=c?discDe(c):'',v0=JE.ed&&S.estudo.find(x=>CI.chaveSes(x)===JE.ed),x={titulo:c||JE.t.trim()||(JE.a==='OU'?'Outro estudo':''),disciplina:d||(v0&&areaDaSessao(v0)===JE.a?v0.disciplina:'')||(JE.a==='MT'?'Matemática':JE.a==='RD'?'Redação':''),area:JE.a,min:m,fim:jeFim()};
+    if(v0){const n=CI.corrige(v0,x,Date.now());tiraSes(JE.ed);S.estudo.push(n);S.estudo.sort((p,q)=>p.ts-q.ts);JE=null;save();render();toast('Sessão corrigida.');return}
+    const e=CI.depois(x,Date.now());logEstudo(e);if(c){if(ASS[c])(S.ultCont??={})[ASS[c].area]=c;if(stOf(c)==='Não iniciado')mexe(c)}JE=null;S.eaAreaSel='';S.eaCont='';save();render();const n=cicloVez();toast('Registrado: '+m+' min'+(e.data===hoje()?'':' em '+br(e.data))+'.'+(n?' A vez é de '+cicloNome(n.vez)+'.':''))}
+  else if(a==='foco-aj'&&S.foco){const an=S.foco.aj||0;S.foco=CI.acerta(S.foco,+v,Date.now());save();render();if((S.foco.aj||0)===an)toast(+v<0?'Não dá para tirar mais do que já passou.':'O máximo é 10 h.')}
+  else if(a==='ci-ok'||a==='ci-pula'){const cv=cicloVez();if(!cv)return;JE=null;const m={ts:Date.now(),a:cv.vez.a,t:a==='ci-ok'?'ok':'pulo'};S.ciclo=CI.limpar(Object.assign({},S.ciclo,{marcas:[...S.ciclo.marcas,m]}));S.eaAreaSel='';S.eaCont='';save();render();const n=cicloVez();toast((m.t==='ok'?'Anotado. ':'Fica para o fim da volta. ')+'Agora é '+cicloNome(n.vez)+'.')}
   else if(a==='ci-volta'){S.eaAreaSel='';S.eaCont='';save();render()}
   else if(a==='ci-mais'||a==='ci-menos'||a==='ci-padrao'){const p=Object.assign({},a==='ci-padrao'?CI.PESOS:CI.limpar(S.ciclo).pesos);if(a!=='ci-padrao')p[v]+=a==='ci-mais'?1:-1;S.ciclo=CI.limpar(Object.assign({},S.ciclo,{pesos:p,ini:Date.now(),u:Date.now()}));S.planoOpen=true;save();render()}
   else if(a==='ci-off'||a==='ci-liga'){S.ciclo=CI.limpar(Object.assign({},S.ciclo,{off:a==='ci-off',uo:Date.now()}));S.eaAreaSel='';S.eaCont='';S.planoOpen=a==='ci-off';save();render()}
@@ -2231,10 +2262,10 @@ $('#app').addEventListener('click',async ev=>{
     let o;try{o=JSON.parse($('#rs').value)}catch(e){o=null}
     if(!o||o.tipo!=='progresso-enem'||!Array.isArray(o.tent)||o.tent.some(t=>!t||typeof t.q!=='string')){toast('Esse texto não é um backup válido.');return}
     if(!restArm){restArm=true;b.textContent='Toque de novo para substituir';return}
-    restArm=false;await copiaAntes('antes de restaurar');Object.assign(S,{tent:o.tent,rev:o.rev||{},fav:o.fav||{},nota:o.nota||{},risc:o.risc||{},sims:Array.isArray(o.sims)?o.sims:[],rep:Array.isArray(o.rep)?o.rep:[]});if(Array.isArray(o.estudo)){S.estudo=o.estudo;S.mapa=o.mapa||{};S.lac=Array.isArray(o.lac)?o.lac:[];S.perfil=o.perfil||S.perfil;S.seedOk=true}if(o.pref)S.pref=Object.assign(S.pref,o.pref);for(const k of ['motivo','incom','plano','rasc'])if(o[k]&&typeof o[k]==='object')S[k]=o[k];if(o.listas)S.listas=LS?LS.limpar(o.listas):o.listas;if(o.red)S.red=RD?RD.limpar(o.red):o.red;if(o.ciclo)S.ciclo=CI?CI.limpar(o.ciclo):o.ciclo;S.lsAt=null;UC=null;save();toast(`Restaurado: ${o.tent.length} respostas.`);render();
+    restArm=false;await copiaAntes('antes de restaurar');Object.assign(S,{tent:o.tent,rev:o.rev||{},fav:o.fav||{},nota:o.nota||{},risc:o.risc||{},sims:Array.isArray(o.sims)?o.sims:[],rep:Array.isArray(o.rep)?o.rep:[]});if(Array.isArray(o.estudo)){S.estudo=o.estudo;if(CI)S.estFora=CI.voltaFora(CI.juntaFora(S.estFora,o.estFora),S.estudo,Date.now());S.mapa=o.mapa||{};S.lac=Array.isArray(o.lac)?o.lac:[];S.perfil=o.perfil||S.perfil;S.seedOk=true}if(o.pref)S.pref=Object.assign(S.pref,o.pref);for(const k of ['motivo','incom','plano','rasc'])if(o[k]&&typeof o[k]==='object')S[k]=o[k];if(o.listas)S.listas=LS?LS.limpar(o.listas):o.listas;if(o.red)S.red=RD?RD.limpar(o.red):o.red;if(o.ciclo)S.ciclo=CI?CI.limpar(o.ciclo):o.ciclo;S.lsAt=null;UC=null;save();toast(`Restaurado: ${o.tent.length} respostas.`);render();
   }
   else if(a==='rest-copia'){const cp=COPIAS[+v];if(!cp)return;if(!confirm('Voltar o progresso para a cópia de '+nomeCopia(cp)+'? O estado atual fica guardado como cópia.'))return;
-    await copiaAntes('antes de restaurar');const keep={packIds:S.packIds};if(!cp.dados.listas&&S.listas)keep.listas=S.listas;if(!cp.dados.red&&S.red)keep.red=S.red;if(!cp.dados.ciclo&&S.ciclo)keep.ciclo=S.ciclo;/* cópia de antes das listas ou da Redação existirem: ficam as atuais */S=Object.assign(novo(),cp.dados,keep);S.filtro=Object.assign(novo().filtro,cp.dados.filtro||{});S.pref=Object.assign(novo().pref,cp.dados.pref||{});S.cfg=Object.assign(novo().cfg,cp.dados.cfg||{});
+    await copiaAntes('antes de restaurar');const keep={packIds:S.packIds};if(!cp.dados.listas&&S.listas)keep.listas=S.listas;if(!cp.dados.red&&S.red)keep.red=S.red;if(!cp.dados.ciclo&&S.ciclo)keep.ciclo=S.ciclo;/* cópia de antes das listas ou da Redação existirem: ficam as atuais */if(CI)keep.estFora=CI.voltaFora(CI.juntaFora(S.estFora,cp.dados.estFora),cp.dados.estudo,Date.now());S=Object.assign(novo(),cp.dados,keep);S.filtro=Object.assign(novo().filtro,cp.dados.filtro||{});S.pref=Object.assign(novo().pref,cp.dados.pref||{});S.cfg=Object.assign(novo().cfg,cp.dados.cfg||{});
     UC=null;reindex();sanFiltro();save();render();toast('Progresso restaurado.')}
   else if(a==='rmpack'){const p=PACKS[+v];if(p){idb.del('pack:'+p.pacoteId);S.packIds=S.packIds.filter(z=>z!==p.pacoteId);PACKS.splice(+v,1);reindex();sanFiltro();if(ses&&ses.ids.some(id=>!IDX.has(id)))endSes();save();render()}}
   else if(a==='copiaRep'){const t=S.rep.map(r=>{const x=porId(r.q);return `- ${x?x.fonte||x.id:r.q} · ${r.tipo}${r.txt?': '+r.txt:''}`}).join('\n');if(!await copiar('Correções a fazer nos pacotes:\n'+t,'Fila copiada.'))toast('Não consegui copiar.')}
@@ -2256,6 +2287,9 @@ $('#app').addEventListener('change',async ev=>{
   if(t.id==='ft-in'&&t.files&&t.files[0]){try{const d=await comprime(t.files[0]);const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await idb.put('foto:'+id,d);const m=mexe(S.trSel);(m.fotos??=[]).push({id,ts:Date.now()});marcaFeito(S.trSel,'foto');FICA='resumo';save();toast('Página guardada.');render()}catch(e){toast('Não consegui ler essa foto.')}return}
   if(t.id==='vibOn'){MV.ligarVibracao(t.checked);if(t.checked)MV.vibrar(20);return}
   if(t.id==='ea-c'){S.eaCont=t.value;save();render();return}
+  if(JE&&/^je-[acdh]$/.test(t.id)){const k=t.id[3];if(!t.value&&k!=='c')return void render();JE[k]=t.value;if(k==='a')JE.c='';
+    /* hora que ainda não chegou hoje: foi ontem (registro feito depois da meia-noite) */
+    if((k==='h'||k==='d')&&JE.d===hoje()&&new Date(JE.d+'T'+JE.h).getTime()>Date.now()+60000)JE.d=mais(-1);render();return}
   if(/^pl-\d$/.test(t.id)){(S.plano??={})[+t.id.slice(3)]=t.value;if(!t.value)delete S.plano[+t.id.slice(3)];save();render();return}
   if(t.id==='f-di'){f.disc=t.value;f.assunto='';save();render()}
   else if(t.id==='f-as'){f.assunto=t.value;save();render()}
@@ -2272,6 +2306,7 @@ $('#app').addEventListener('change',async ev=>{
 });
 $('#app').addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.a){S.trOpen[d.dataset.a]=d.open;save();flush()}},true);
 $('#app').addEventListener('input',ev=>{
+  if(JE&&(ev.target.id==='je-m'||ev.target.id==='je-t')){JE[ev.target.id[3]]=ev.target.value;if(ev.target.id==='je-m')$('#je-av').textContent=jeAviso();return}
   /* exploradores: o controle mexe só no desenho e na legenda (trocar o bloco todo soltaria o dedo do controle) */
   if(VIS&&ev.target.matches('.vis input[type=range]')){const box=ev.target.closest('.vis');let sp;try{sp=JSON.parse(box.dataset.vis)}catch(e){return}
     sp=VIS.atualizar(sp,ev.target.dataset.k,ev.target.value);box.dataset.vis=JSON.stringify(sp);box.querySelector('.vis-d').innerHTML=VIS.desenho(sp);
@@ -2320,6 +2355,8 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,CS:()=>CS,disc:c=>discDe(c),idx:()
       }
     }
     for(const id of S.packIds){const p=await idb.get('pack:'+id);if(p&&Array.isArray(p.questoes))PACKS.push(p)}
+    /* prova que estava instalada e não está aqui (dados trazidos de outro aparelho): baixa de novo, sem travar a abertura */
+    {const f=S.packIds.filter(id=>/^enem-\d{4}$/.test(id)&&!PACKS.some(p=>p.pacoteId===id));if(f.length)setTimeout(()=>baixaFaltantes(f),1500)}
     ses=await idb.get('ses');SESJ=JSON.stringify(ses);
   }
   aplicarSeed();migraMapa();reindex();sanFiltro();

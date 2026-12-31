@@ -59,7 +59,8 @@
 
   /* o que faz a roda andar, em ordem. areaDe(sessão) devolve a área; "Finalizado" sem sessão por perto também vale uma vez */
   function eventos(estudo, areaDe, ci) {
-    const S = (estudo || []).filter(e => e && num(e.ts) && e.ts >= ci.ini).map(e => ({ ts: e.ts, a: areaDe(e), min: +e.min || 0, crono: num(e.ini), ini: num(e.ini) ? e.ini : e.ts - (+e.min || 0) * 60000, fin: /^Finalizado: /.test(e.titulo || "") })).filter(e => AREAS.includes(e.a));
+    /* o que foi anotado depois (reg) vale pela hora em que foi anotado: quem registra hoje o estudo de antes de a roda começar vê a roda andar */
+    const S = (estudo || []).filter(e => e && num(e.ts) && Math.max(e.ts, num(e.reg) ? e.reg : 0) >= ci.ini).map(e => ({ ts: e.ts, a: areaDe(e), min: +e.min || 0, crono: num(e.ini), ini: num(e.ini) ? e.ini : e.ts - (+e.min || 0) * 60000, fin: /^Finalizado: /.test(e.titulo || "") })).filter(e => AREAS.includes(e.a));
     const T = S.filter(e => e.min > 0), o = [], gasto = new Set();
     /* "Finalizado" garante uma vez: se as sessões por perto já chegam lá, vale a delas; se foram curtas, vale ele no lugar delas */
     S.filter(e => e.fin && !e.min).forEach(e => { const perto = T.filter(x => x.a === e.a && e.ts >= x.ini && e.ts <= x.ts + 3 * 36e5); if (perto.reduce((s, x) => s + x.min, 0) >= MIN) return; perto.forEach(x => gasto.add(x)); o.push({ ts: e.ts, a: e.a, t: "ok" }); });
@@ -127,6 +128,37 @@
     return out;
   }
 
-  const C = { AREAS, NOMES, PESOS, MAX_PESO, MIN, QUESTOES, limpar, mesclar, roda, eventos, historico, andar, vistos, conteudo, materia, proximos };
+  /* ---------- esqueci o botão (31/12/2026): o estudo que já aconteceu vale igual ao cronometrado ---------- */
+  const pad = n => (n < 10 ? "0" : "") + n, dia = ts => { const d = new Date(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  /* x = {titulo, disciplina, area, min, fim: quando terminou (ms)}. Nunca no futuro; sem hora, vale agora. reg = quando foi anotado */
+  function depois(x, agora) {
+    const min = Math.max(1, Math.min(600, Math.round(+x.min || 0))), fim = num(x.fim) && x.fim > 0 && x.fim < agora ? Math.min(agora, Math.floor(x.fim / 60000) * 60000 + agora % 60000) : agora;
+    return { ts: fim, data: dia(fim), titulo: x.titulo || NOMES[x.area] || "Estudo", disciplina: x.disciplina || "", area: x.area || "", min, metodo: "Registro", ini: fim - min * 60000, fim, resultado: "", reg: agora };
+  }
+  /* sessão já registrada no mesmo horário, para avisar antes de contar em dobro */
+  function choque(estudo, ini, fim) { return (estudo || []).find(e => e && num(e.ini) && num(e.fim) && e.min > 0 && Math.min(fim, e.fim) - Math.max(ini, e.ini) > 60000) || null; }
+  /* cronômetro ligado tarde ou esquecido ligado: soma ou tira minutos. Somar puxa o começo para trás; tirar conta como pausa. aj = quanto já foi acertado, para dar para desfazer */
+  function acerta(foco, delta, agora) {
+    const f = Object.assign({ pz: 0 }, foco), ms = x => (x.pausa || agora) - x.ini - (x.pz || 0), P = 5 * 60000, s = delta < 0 ? -1 : 1; let aj = num(f.aj) ? f.aj : 0;
+    for (let k = Math.round(Math.abs(delta) / 5); k > 0; k--) {
+      if (s > 0) { if (ms(f) + P > 600 * 60000) break; if (aj < 0) f.pz -= P; else f.ini -= P; } else { if (ms(f) - P < 60000) break; if (aj > 0) f.ini += P; else f.pz += P; }
+      aj += s * 5;
+    }
+    f.aj = aj; return f;
+  }
+
+  /* ---------- corrigir ou apagar uma sessão: fora = {"ts|título": quando} (negativo = voltou), para ela não ressurgir de outro aparelho ---------- */
+  const chaveSes = e => e.ts + "|" + e.titulo;
+  function juntaFora(a, b) { const o = {}; [a, b].forEach(x => { if (x && typeof x === "object" && !Array.isArray(x)) for (const k of Object.keys(x)) if (num(x[k]) && Math.abs(x[k]) > Math.abs(o[k] || 0)) o[k] = x[k]; }); return o; }
+  const semFora = (estudo, fora) => (estudo || []).filter(e => !(e && fora && fora[chaveSes(e)] > 0));
+  /* restaurar uma cópia traz de volta as sessões que estavam nela, mesmo as apagadas depois */
+  function voltaFora(fora, estudo, agora) { const o = juntaFora(fora); (estudo || []).forEach(e => { if (e && o[chaveSes(e)] > 0) o[chaveSes(e)] = -agora; }); return o; }
+  /* a sessão corrigida é uma nova no lugar da antiga: guarda o que já tinha (resultado, método) e muda o que a pessoa disse */
+  function corrige(e, x, agora) {
+    const n = depois(Object.assign({}, x, { fim: x.fim }), agora), o = Object.assign({}, e, n, { metodo: e.metodo || n.metodo, resultado: e.resultado || "", reg: num(e.reg) ? e.reg : e.ts });
+    if (chaveSes(o) === chaveSes(e)) { o.ts = o.fim = e.ts + 1; o.ini++; } return o;
+  }
+
+  const C = { AREAS, NOMES, PESOS, MAX_PESO, MIN, QUESTOES, limpar, mesclar, roda, eventos, historico, andar, vistos, conteudo, materia, proximos, depois, choque, acerta, chaveSes, juntaFora, semFora, voltaFora, corrige };
   if (typeof module !== "undefined" && module.exports) module.exports = C; else raiz.Ciclo = C;
 })(typeof self !== "undefined" ? self : this);

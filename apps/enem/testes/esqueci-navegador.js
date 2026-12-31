@@ -1,0 +1,39 @@
+// Navegador: "Já estudei" com matéria, minutos e hora, e "Esqueci de começar ou de parar" no cronômetro, em 360 px, com dados fictícios.
+// Rodar: node apps/enem/testes/esqueci-navegador.js   (cerca de 10 s; FOTO=pasta salva capturas; sai com 1 se algo falhar)
+const { chromium } = require("playwright"), { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.js");
+const R = relatorio(), ok = (n, c, v) => R.ok(!!c, n + (c || v === undefined ? "" : " · veio " + JSON.stringify(v))), igual = (n, a, b) => ok(n, JSON.stringify(a) === JSON.stringify(b), a);
+(async () => {
+  const { srv, base } = await servidor(), b = await chromium.launch(), fim = c => { srv.close(); process.exit(c); }; setTimeout(() => { console.log("FALHA passou de 1 minuto"); fim(1); }, 58000).unref();
+  const abre = async quando => {
+    const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: "block", timezoneId: "America/Sao_Paulo", locale: "pt-BR" }); await ctx.route(u => u.hostname !== "localhost", r => r.abort()); await ctx.addInitScript(() => { try { localStorage.setItem("quem", "adm"); } catch (e) {} });
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on("pageerror", e => R.erros.push(String(e.stack).slice(0, 300))); await p.clock.setFixedTime(new Date(quando)); await p.goto(base + "apps/enem/#hoje"); await p.waitForFunction(() => window.__t && document.querySelector("#app .ci")); await p.waitForTimeout(250); return p;
+  };
+  const S = (p, f) => p.evaluate(`(()=>{const S=__t.S();return ${f}})()`), toca = async (p, a, v) => { await p.click(`#app [data-act="${a}"]` + (v === undefined ? "" : `[data-v="${v}"]`)); await p.waitForTimeout(80); }, foto = (p, n) => process.env.FOTO && p.screenshot({ path: process.env.FOTO + "/" + n + ".png", fullPage: true });
+  try {
+    let p = await abre("2026-12-30T21:54:20-03:00"); const vez = await S(p, "[cicloVez().vez.a,cicloVez().vez.c]");
+    await toca(p, "je"); igual("Já estudei abre com a vez da roda, 30 min e agora", await p.evaluate(() => ["je-a", "je-c", "je-m", "je-d", "je-h"].map(i => document.getElementById(i).value)), [vez[0], vez[1], "30", "2026-12-30", "21:54"]); await R.semRolagem(p, "Já estudei"); await foto(p, "je");
+    await toca(p, "je-x"); ok("Cancelar não registra nada", await S(p, "S.estudo.length===0&&!S.ciclo.marcas.length") && await p.locator(".je").count() === 0);
+    await toca(p, "je"); await toca(p, "je-m", 45); await p.fill("#je-h", "14:30"); await p.dispatchEvent("#je-h", "change"); ok("os minutos ficam ao mudar a hora", await p.inputValue("#je-m") === "45"); await toca(p, "je-ok");
+    let e = await S(p, "S.estudo.at(-1)"); igual("registra matéria, conteúdo, minutos e dia", [e.area, e.titulo, e.min, e.data, e.metodo], [vez[0], vez[1], 45, "2026-12-30", "Registro"]); ok("terminou às 14h30", new Date(e.fim).toISOString().startsWith("2026-12-30T17:30"), new Date(e.fim).toISOString());
+    igual("a roda anda uma vez", await S(p, "[cicloVez().feitas.length,cicloVez().vez.a]"), [1, "CN"]); ok("o conteúdo passa para Em estudo", await S(p, `S.mapa[${JSON.stringify(vez[1])}].status`) === "Em estudo"); ok("e os minutos contam no dia", await p.getAttribute("[data-contar=min-hoje]", "data-valor") === "45");
+    await p.evaluate(() => __t.flush()); igual("o ATLAS recebe o bloco na hora certa", await p.evaluate(() => JSON.parse(localStorage.getItem("atlas:trilha:resumo")).hoje.b.map(x => (x[1] - x[0]) / 60000)), [45]);
+    /* outra matéria, sem conteúdo, no mesmo horário */
+    await toca(p, "je"); await p.selectOption("#je-a", "CH"); ok("trocar a matéria limpa o conteúdo", await p.inputValue("#je-c") === "" && await p.locator("#je-t").count() === 1); await p.fill("#je-t", "Aula do cursinho"); await p.fill("#je-h", "14:20"); await p.dispatchEvent("#je-h", "change");
+    ok("avisa que já há sessão nesse horário, sem impedir", /Já há uma sessão nesse horário/.test(await p.textContent("#je-av")) && await p.inputValue("#je-t") === "Aula do cursinho"); await p.fill("#je-h", "10:00"); await p.dispatchEvent("#je-h", "change"); await p.fill("#je-m", "10"); ok("menos de 20 min: explica que soma", /Menos de 20 min/.test(await p.textContent("#je-av"))); await p.fill("#je-m", "0"); await toca(p, "je-ok"); ok("zero minuto não registra", await S(p, "S.estudo.length") === 1);
+    await p.fill("#je-m", "25"); await toca(p, "je-ok"); e = await S(p, "S.estudo.at(-1)"); igual("vale o texto e a área escolhida", [e.titulo, e.area, e.min], ["Aula do cursinho", "CH", 25]);
+    for (const a of ["RD", "OU", "LC"]) { await toca(p, "je"); await p.selectOption("#je-a", a); await R.semRolagem(p, "Já estudei " + a); await toca(p, "je-ok"); ok(a + " registra", await S(p, "S.estudo.at(-1).area") === a && await S(p, "S.estudo.at(-1).titulo.length>3")); }
+    await toca(p, "je"); await toca(p, "ci-ok"); ok("Só passar a vez continua existindo, sem minutos", await S(p, "S.ciclo.marcas.length") === 1 && await S(p, "S.estudo.length") === 5);
+    /* depois da meia-noite */
+    p = await abre("2026-12-31T00:10:00-03:00"); await toca(p, "je"); await p.fill("#je-h", "23:50"); await p.dispatchEvent("#je-h", "change"); ok("23h50 dito à 0h10 é ontem", await p.inputValue("#je-d") === "2026-12-30"); await toca(p, "je-ok"); ok("e fica no dia de ontem", await S(p, "S.estudo.at(-1).data") === "2026-12-30");
+    /* cronômetro */
+    await toca(p, "ea-ir"); await p.evaluate(() => { location.hash = "#hoje"; }); await p.waitForTimeout(200); await p.click('#app .go summary:has-text("Esqueci")'); await toca(p, "foco-aj", 30); ok("+30 min soma 30 e a dobra continua aberta", await S(p, "Math.round(((S.foco.pausa||Date.now())-S.foco.ini-(S.foco.pz||0))/60000)") === 30 && await p.isVisible("[data-act=foco-aj]")); await R.semRolagem(p, "acertar o cronômetro"); await foto(p, "aj");
+    await toca(p, "foco-aj", -5); await p.evaluate(() => __t.flush()); await p.reload(); await p.waitForFunction(() => window.__t && document.querySelector("#ft")); ok("o acerto volta depois de recarregar", await S(p, "Math.round(((S.foco.pausa||Date.now())-S.foco.ini-(S.foco.pz||0))/60000)") === 25 && await S(p, "S.foco.aj") === 25); await toca(p, "foco-fim"); ok("Terminei registra o tempo acertado", await S(p, "S.estudo.at(-1).min") === 25);
+    /* corrigir e apagar o que foi registrado errado */
+    const n0 = await S(p, "S.estudo.length"); await p.evaluate(() => { location.hash = "#hoje"; }); await p.click("#app .je-s >> nth=0"); await p.waitForTimeout(80); igual("tocar na sessão abre com os dados dela", await p.evaluate(() => [document.querySelector(".je h3").textContent, document.getElementById("je-m").value]), ["Corrigir a sessão", "25"]); await R.semRolagem(p, "corrigir"); await foto(p, "ed");
+    await p.fill("#je-m", "40"); await toca(p, "je-ok"); igual("corrige sem criar outra", await S(p, "[S.estudo.length,S.estudo.at(-1).min,S.estudo.at(-1).metodo,Object.keys(S.estFora).length]"), [n0, 40, "Foco", 1]);
+    p.on("dialog", d => d.accept()); await p.click("#app .je-s >> nth=0"); await toca(p, "je-del"); igual("apaga só ela", await S(p, "[S.estudo.length,S.estudo.some(e=>e.min===40)]"), [n0 - 1, false]);
+    ok("e ela não volta de outro aparelho", await p.evaluate(() => { const S = __t.S(), k = Object.entries(S.estFora).sort((a, b) => b[1] - a[1])[0][0], [ts, t] = k.split("|"), m = mescla(S, { estudo: [{ ts: +ts, titulo: t, min: 40 }, { ts: 5, titulo: "outra", min: 3 }] }); return m.estudo.some(e => e.titulo === "outra") && !m.estudo.some(e => e.ts === +ts && e.titulo === t); }));
+    await p.evaluate(() => __t.flush()); await p.reload(); await p.waitForFunction(() => window.__t && document.querySelector("#app .ci")); igual("e continua apagada depois de recarregar", await S(p, "[S.estudo.length,Object.keys(S.estFora).length]"), [n0 - 1, 2]);
+  } catch (e) { R.ok(false, "o teste parou: " + String(e.stack).slice(0, 500)); }
+  await b.close(); fim(R.fim());
+})();

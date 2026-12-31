@@ -226,6 +226,13 @@ test("Trilha (30/12/2026): ciclo de estudo (começo, pesos, desligado, marcas e 
   assert.deepEqual(L.limpar(T.backup(a).ciclo), x, "cópia em texto"); assert.ok(T.CAMPOS_SYNC.includes("ciclo"), "vai na sincronização");
 });
 
+test("Trilha (31/12/2026): sessão registrada depois, corrigida ou apagada: vai na sincronização e na cópia; a apagada não volta e nenhuma outra some", () => {
+  const T = trilhaDoFonte(), s = (ts, titulo, x) => Object.assign({ ts, titulo, min: 30, area: "MT" }, x), dep = s(30, "Anotada depois", { reg: 90, ini: 1, fim: 30 }), a = Object.assign(T.novo(), { estudo: [s(20, "B"), dep], estFora: { "10|A": 100 } }), velho = Object.assign(T.novo(), { estudo: [s(10, "A"), s(20, "B"), s(40, "C")] }); delete velho.estFora;
+  for (const m of [T.mescla(a, velho), T.mescla(velho, a)]) { assert.deepEqual(m.estudo, [s(20, "B"), dep, s(40, "C")]); assert.deepEqual(m.estFora, { "10|A": 100 }); }
+  assert.deepEqual(T.mescla(velho, velho).estudo.length, 3, "dois aparelhos antigos: nada some"); assert.deepEqual(T.novo().estFora, {}); assert.deepEqual(T.backup(a).estFora, a.estFora, "cópia em texto"); assert.ok(T.CAMPOS_SYNC.includes("estFora"), "vai na sincronização");
+  const volta = Object.assign(T.novo(), { estudo: [s(10, "A")], estFora: { "10|A": -200 } }); for (const m of [T.mescla(a, volta), T.mescla(volta, a)]) assert.ok(m.estudo.some(e => e.titulo === "A"), "restaurada de uma cópia: volta em todos os aparelhos");
+});
+
 test("Trilha (23/12/2026): listas de Matemática (voltas, respostas, tentativas, rodadas) sobrevivem à validação e à junção", () => {
   const L = require("../../apps/enem/listas-mt.js"), x = LISTAS();
   assert.deepEqual(L.limpar(x), x); assert.deepEqual(ida(L, "limpar", x), x, "validar de novo não muda nada");

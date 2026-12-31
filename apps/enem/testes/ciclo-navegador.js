@@ -29,7 +29,7 @@ function estadoAntigo() {
   const idb = (p, k, v) => p.evaluate(([k, v]) => new Promise((r, x) => { const q = indexedDB.open("enem-questoes", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onerror = x; q.onsuccess = () => { const t = q.result.transaction("kv", "readwrite"), o = t.objectStore("kv"), g = v === null ? o.get(k) : o.put(v, k); t.oncomplete = () => { q.result.close(); r(g.result); }; }; }), [k, v === undefined ? null : v]);
   const recarrega = async p => { await p.evaluate(() => __t.flush()); await w(p, 150); await p.reload(); await pronto(p); };
   /* o que a tela mostra */
-  const tela = p => p.evaluate(() => { const t = s => { const e = document.querySelector("#app .ci " + s); return e ? e.textContent.trim() : ""; }; return { titulo: t("h3"), area: t(".ci-a").split(" · ")[0], materia: t(".ci-a").split(" · ")[1] || "", c: t("h2"), feitas: t(".ci-n"), de: t(".ci-t"), arcos: document.querySelectorAll("#app .ci-roda path").length, prox: [...document.querySelectorAll("#app .ci-l b")].map(e => e.textContent), ok: !!document.querySelector("[data-act=ci-ok]"), pula: !!document.querySelector("[data-act=ci-pula]") }; });
+  const tela = p => p.evaluate(() => { const t = s => { const e = document.querySelector("#app .ci " + s); return e ? e.textContent.trim() : ""; }; return { titulo: t("h3"), area: t(".ci-a").split(" · ")[0], materia: t(".ci-a").split(" · ")[1] || "", c: t("h2"), feitas: t(".ci-n"), de: t(".ci-t"), arcos: document.querySelectorAll("#app .ci-roda path").length, prox: [...document.querySelectorAll("#app .ci-l b")].map(e => e.textContent), ok: !!document.querySelector("[data-act=ci-pula]"), pula: !!document.querySelector("[data-act=ci-pula]") }; });
   const resumo = p => p.evaluate(() => { __t.flush(); return JSON.parse(localStorage.getItem("atlas:trilha:resumo")); });
   const vez = async (p, n, feitas, area) => { const t = await tela(p); igual(n, [t.titulo, t.area, t.feitas], ["A vez é de", NOME[area], String(feitas)]); return t; };
   const estuda = async (p, min) => { await p.evaluate(m => { __t.S().foco.ini -= m * 60000; }, min); await vai(p, "#hoje"); await toca(p, "foco-fim"); };   // adianta o cronômetro e toca em Terminei
@@ -56,7 +56,7 @@ function estadoAntigo() {
     await toca(p, "ea-ir"); await estuda(p, 12); t = await vez(p, "12 min ainda não completam a vez", 1, "CN"); decidir("parou nos 12 min: a vez continua na mesma matéria e no mesmo conteúdo", t.c === antes.c, { antes: [antes.materia, antes.c], depois: [t.materia, t.c] }); await toca(p, "ea-ir"); await estuda(p, 12); await vez(p, "mais 12 min completam", 2, "MT");
 
     /* ---------- Já estudei e Deixar para depois ---------- */
-    await toca(p, "ci-ok"); await vez(p, "Já estudei anda uma vez", 3, "LC"); ok("e avisa de quem é a vez agora", /Anotado\. Agora é /.test(await p.textContent("body")));
+    await toca(p, "je"); await toca(p, "ci-ok"); await vez(p, "Já estudei anda uma vez", 3, "LC"); ok("e avisa de quem é a vez agora", /Anotado\. Agora é /.test(await p.textContent("body")));
     await toca(p, "ci-pula"); await vez(p, "Deixar para depois passa a vez, sem contar como feita", 3, "MT"); igual("Linguagens foi para o fim da volta, e nada sumiu", await S(p, "[cicloVez().fila.at(-1).a,cicloVez().fila.length]"), ["LC", 9]);
     igual("as duas marcas ficam guardadas", await S(p, "S.ciclo.marcas.map(m=>[m.a,m.t])"), [["MT", "ok"], ["LC", "pulo"]]); const m0 = await tela(p); await recarrega(p); igual("recarregar mantém as marcas", await tela(p), m0);
 
@@ -70,7 +70,7 @@ function estadoAntigo() {
     await toca(p, "ci-mais", "RD"); ok("mais uma de Redação", await peso(p, "RD") === 2 && (await tela(p)).arcos === 12); for (let i = 0; i < 4; i++) await toca(p, "ci-mais", "MT"); ok("Matemática para em 8", await peso(p, "MT") === 8 && await p.locator("[data-act=ci-mais][data-v=MT]").isDisabled()); await toca(p, "ci-padrao"); igual("Voltar ao sugerido", await S(p, "S.ciclo.pesos"), C.PESOS);
     for (const [a, n] of [["CN", 3], ["CH", 2], ["LC", 2], ["RD", 1]]) for (let i = 0; i < n; i++) await toca(p, "ci-menos", a); ok("dá para deixar uma área só, sem quebrar", await p.locator("[data-act=ci-menos][data-v=CN]").isDisabled() && (await tela(p)).arcos === 4 && igualJ(await S(p, "cicloVez().seq"), ["MT", "MT", "MT", "MT"]));
     for (let i = 0; i < 3; i++) await toca(p, "ci-menos", "MT"); t = await tela(p); ok("e uma vez só", await p.locator("[data-act=ci-menos][data-v=MT]").isDisabled() && t.area === "Matemática" && await p.locator(".ci-roda circle").count() === 1, t); await R.semRolagem(p, "roda de uma vez só");
-    await toca(p, "ci-padrao"); await toca(p, "ci-menos", "CH"); await toca(p, "ci-ok");
+    await toca(p, "ci-padrao"); await toca(p, "ci-menos", "CH"); await toca(p, "je"); await toca(p, "ci-ok");
     igual("as marcas de antes do ajuste continuam guardadas", await S(p, "S.ciclo.marcas.length"), 3); const cfg = await S(p, "S.ciclo"), ligada = await tela(p);
 
     /* ---------- desligar e religar ---------- */
