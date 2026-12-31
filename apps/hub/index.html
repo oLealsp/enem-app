@@ -455,7 +455,7 @@ body.ini .brand>svg,body.ini .bar .btn.lime{display:none}
 .cer-c{border-top:1px solid var(--line);padding:12px 0 14px}.cer-c>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.cer-c button{min-height:46px;padding:0 2px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-c [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}
 .cer-n{border-top:1px solid var(--line);padding-bottom:8px}.cer-n .cer-p{border-top:0}.cer-n small{color:var(--acc-c)}.cer-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:14px}.cer-h label{display:flex;align-items:center;gap:8px}.cer-h .in{width:auto;min-width:112px;min-height:44px}.cer-h>.in{flex:1;min-width:0}
 .cer-mais{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:56px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.cer-mais small,.cer-j small{color:var(--muted);font-size:13px;font-weight:400}
-.cer-op{display:flex;gap:6px;flex-wrap:wrap}.cer-op button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-op [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}.cer-dia{padding-bottom:10px}
+.cer-op{display:flex;gap:6px;flex-wrap:wrap}.cer-op button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-dia small{display:block;font:500 11px var(--fb);opacity:.7}.cer-op [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}.cer-dia{padding-bottom:10px}
 .cer-j{border-top:1px solid var(--line);margin-bottom:10px}.cer-j>summary{display:flex;align-items:baseline;gap:8px;min-height:56px;padding:16px 0;font-weight:600;cursor:pointer;list-style:none}.cer-j>summary::-webkit-details-marker{display:none}.cer-j>summary::after{content:"+";margin-left:auto;font:650 20px var(--fd)}.cer-j[open]>summary::after{content:"−"}
 .cer-s{margin-top:10px}.cer-s .head b{font:700 22px var(--fd)}.cer-s button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.cer-s button span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cer-s button b{font:650 17px var(--fd)}.cer-s i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.cer-s u{display:block;height:100%;border-radius:3px}
 @media (prefers-reduced-motion:reduce){.cer-cv{transition:none}}
@@ -885,6 +885,8 @@ function iniPronto(){
    CER.toc = o que a pessoa mexeu nesta folha; só isso é gravado. */
 let CER=null, cerJeito=false;
 const cerHm=h=>C.hm(((h%24)+24)%24), cerPor=n=>n==null?"no sono da noite":n<.005?"quase nada agora":"+"+Math.round(n*100)+"%";
+/* o nome do dia pelo calendário: de madrugada, o dia que ainda está aberto é o de ontem */
+const cerDia=d=>["Hoje","Ontem","Anteontem"].find((n,k)=>C.soma(today(),-k)===d)||d.slice(8)+"/"+d.slice(5,7);
 const cerFalta=()=>CER.on?"depois da meia-noite":"conta quando chegar a hora";
 const cerPM=(k,n,v,id)=>'<span class="cer-pm"><button class="ibtn" type="button" data-a="cer-m" data-k="'+k+'" data-n="-1"'+(id?' data-id="'+id+'"':'')+' aria-label="'+esc(n)+': menos">−</button><output id="cer-'+k+(id?"-"+id:"")+'">'+v+'</output><button class="ibtn" type="button" data-a="cer-m" data-k="'+k+'" data-n="1"'+(id?' data-id="'+id+'"':'')+' aria-label="'+esc(n)+': mais">+</button></span>';
 const cerPasso=(k,n,v,d,id)=>'<div class="cer-p"><span><b>'+esc(n)+'</b>'+(d?'<small>'+esc(d)+'</small>':'')+'</span>'+cerPM(k,n,v,id)+'</div>';
@@ -898,7 +900,7 @@ function cerSonos(b){
   return l.map(n=>'<div class="cer-n"><div class="cer-p"><span><b>'+(n.m>90?"Sono extra":"Cochilo")+'</b><small id="cerG-'+n.id+'">'+(g.has(n.id)?cerPor(g.get(n.id)):cerFalta())+'</small></span>'+cerPM("n","Minutos dormidos",C.horas(n.m/60),n.id)+'</div><div class="cer-h"><label>Acordei dele às <input class="in" type="time" data-nap="'+n.id+'" value="'+cerHm(n.f)+'"></label><button class="btn ghost sm" type="button" data-a="cer-nx" data-id="'+n.id+'">Tirar</button></div></div>').join("")+
     '<button class="cer-mais" type="button" data-a="cer-nap">+ '+(l.length?"Outro cochilo":"Cochilei")+'<small>'+(l.length?"":"ou dormi fora da noite")+'</small></button>';
 }
-const cerItens=()=>(CER.cfg.tela===false?"":cerPasso("t",CER.on?"Tela à toa ontem":"Tela à toa hoje",C.horas(CER.t/60),"reels, twitter e parecidos"))+C.itens(CER.cfg).filter(i=>i.n).map(i=>cerPasso("i",i.n,C.horas((CER.i[i.id]||0)/60),i.t===-1?"recarrega":"gasta",i.id)).join("");
+const cerItens=()=>(CER.cfg.tela===false?"":cerPasso("t","Tela à toa "+cerDia(CER.d).toLowerCase(),C.horas(CER.t/60),"reels, twitter e parecidos"))+C.itens(CER.cfg).filter(i=>i.n).map(i=>cerPasso("i",i.n,C.horas((CER.i[i.id]||0)/60),i.t===-1?"recarrega":"gasta",i.id)).join("");
 function cerAjuste(){
   const c=CER.cfg, its=C.itens(c), op=(l,v,a,id)=>'<span class="cer-op">'+l.map(([k,n])=>'<button type="button" data-a="'+a+'" data-id="'+id+'" data-n="'+k+'" aria-pressed="'+(k===v)+'">'+n+'</button>').join("")+'</span>';
   return '<p class="sm muted">Tudo opcional. Em branco, o app segue a sua média.</p><label class="cer-p"><span><b>Costumo acordar às</b></span><input class="in" type="time" id="cerAc" value="'+esc(c.ac||"")+'"></label><label class="cer-p"><span><b>Costumo dormir às</b><small>muda a hora em que ele sugere cama</small></span><input class="in" type="time" id="cerDm" value="'+esc(c.dm||"")+'"></label>'+
@@ -907,10 +909,11 @@ function cerAjuste(){
     (its.length<8?'<button class="cer-mais" type="button" data-a="cer-ia">+ Algo que gasta ou recarrega</button>':'');
 }
 function sheetCerebro(d){
-  const D=iniDados(), dia=d||D.bat.d, on=dia!==D.bat.d, x=S.cerebro.dias[dia]||{}, p=C.palpite(S.cerebro.dias,dia,S.cerebro.cfg), cfg=JSON.parse(JSON.stringify(S.cerebro.cfg||{}));
+  const D=iniDados(), dia=d||D.bat.d, on=dia<D.bat.d, x=S.cerebro.dias[dia]||{}, p=C.palpite(S.cerebro.dias,dia,S.cerebro.cfg), cfg=JSON.parse(JSON.stringify(S.cerebro.cfg||{}));
   CER={d:dia,hj:D.bat.d,on,s:x.s!=null?x.s:Math.round(p.s*2)/2,a:x.a||C.hm(Math.round(p.a*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,n:(x.n||[]).map(n=>Object.assign({},n)),i:Object.assign({},x.i),im:{},cm:{},cfg,toc:{}};
   openSheet('<form data-f="cer" class="cer-f"><div class="head"><h2>Sua bateria: <span id="cerN">'+pctTxt(D.bat.v)+'</span></h2><button class="btn ghost sm" type="button" data-a="close">Fechar</button></div>'+
-    '<div class="cer-op cer-dia" role="group" aria-label="Dia">'+[[D.bat.d,"Hoje"],[C.soma(D.bat.d,-1),"Ontem"]].map(([k,n])=>'<button type="button" data-a="cer-dia" data-d="'+k+'" aria-pressed="'+(k===dia)+'">'+n+'</button>').join("")+'</div>'+
+    '<div class="cer-op cer-dia" role="group" aria-label="Dia">'+(D.bat.d<today()?[today()]:[]).concat(D.bat.d,C.soma(D.bat.d,-1)).map(k=>'<button type="button" data-a="cer-dia" data-d="'+k+'" aria-pressed="'+(k===dia)+'">'+cerDia(k)+'<small>'+k.slice(8)+"/"+k.slice(5,7)+'</small></button>').join("")+'</div>'+
+    (dia===D.bat.d&&dia<today()?'<p class="sm muted">'+cerDia(dia)+' ainda está aberto. Já dormiu e acordou? Toque em Hoje.</p>':'')+
     cerPasso("s","Dormi",C.horas(CER.s),x.s==null?"palpite; acerte se foi diferente":"o sono da noite")+'<label class="cer-p"><span><b>Acordei às</b></span><input class="in" type="time" id="cerA" value="'+CER.a+'"></label><div id="cerNs">'+cerSonos()+'</div><div id="cerIs">'+cerItens()+'</div>'+
     (on?'':'<div class="cer-c"><b>A cabeça agora</b><div>'+C.CABECA.map((c,i)=>'<button type="button" data-a="cer-c" data-n="'+i+'" aria-pressed="'+(i===CER.c0)+'">'+c[0]+'</button>').join("")+'</div></div>')+
     '<details class="cer-j" id="cerJ"'+(cerJeito?" open":"")+'><summary>Do meu jeito<small>horários, tela e itens seus</small></summary><div id="cerJs">'+cerAjuste()+'</div></details><button class="btn lime" type="submit">Salvar</button></form>'+
@@ -924,7 +927,9 @@ const cerU=z=>Math.max(Date.now(),((z||{}).u||0)+1);
 /* só "Do meu jeito" mudou: o dia não é criado, nem na prévia nem ao salvar */
 const cerSo=()=>!!CER.toc.cfg&&Object.keys(CER.toc).every(k=>k==="cfg");
 function cerEscreve(x){
-  const o=Object.assign({},x,{u:cerU(x)}), nada=!Object.keys(CER.toc).length; if(CER.toc.s||nada||x.s!=null) o.s=CER.s; if(CER.toc.a||nada||x.a) o.a=CER.a; if(CER.t||x.t!=null) o.t=CER.t;
+  const o=Object.assign({},x,{u:cerU(x)}), nada=!Object.keys(CER.toc).length; 
+  /* só o que foi tocado: o sono, a hora ou a tela que chegaram de outro aparelho com a folha aberta continuam valendo. Salvar sem tocar em nada confirma o palpite do que está vazio */
+  if(CER.toc.s||(nada&&x.s==null)) o.s=CER.s; if(CER.toc.a||(nada&&!x.a)) o.a=CER.a; if(CER.toc.t) o.t=CER.t;
   /* junta com o que já existe: um cochilo que chegou de outro aparelho com a folha aberta não some */
   if(CER.toc.n) o.n=L.juntaIds(x.n,CER.n); if(CER.toc.i){o.i=Object.assign({},x.i); Object.keys(CER.im).forEach(k=>{o.i[k]=CER.i[k]})}
   if(CER.v!=null){const d=new Date(); o.c={h:Math.round((d.getHours()+d.getMinutes()/60+(CER.d<today()?24:0))*100)/100,v:CER.v}} return o;
@@ -934,7 +939,7 @@ function cerGrava(){
   if(!cerSo()) S.cerebro.dias[CER.d]=cerEscreve(S.cerebro.dias[CER.d]||{});
   if(CER.toc.cfg){
     /* só o que foi mexido aqui: um horário que chegou de outro aparelho com a folha aberta continua valendo */
-    const at=S.cerebro.cfg||{}, a=at.it||[], c=Object.assign({},at,{u:cerU(at)}); Object.keys(CER.cm).forEach(k=>{c[k]=CER.cfg[k]}); if(CER.cfg.it) c.it=L.juntaIds(a,CER.cfg.it); if(c.it){c.it.forEach(i=>{i.n=(i.n||"").trim(); if(!i.n) i.x=1}); c.it=c.it.filter(i=>i.n||a.some(y=>y.id===i.id)); if(!c.it.length) delete c.it} S.cerebro.cfg=c}
+    const at=S.cerebro.cfg||{}, a=at.it||[], c=Object.assign({},at,{u:cerU(at)}); Object.keys(CER.cm).forEach(k=>{c[k]=CER.cfg[k]}); if(CER.cfg.it) c.it=L.juntaIds(a,CER.cfg.it); if(c.it){/* nome em branco não apaga: volta o que estava; só Tirar apaga */ c.it.forEach(i=>{i.n=(i.n||"").trim(); if(!i.n){const p=a.find(y=>y.id===i.id); if(p&&p.n) i.n=p.n; else i.x=1}}); c.it=c.it.filter(i=>i.n||a.some(y=>y.id===i.id)); if(!c.it.length) delete c.it} S.cerebro.cfg=c}
 }
 function cerPrevia(){
   const b=cerBat(); $("cerN").textContent=pctTxt(b.hoje.v); $("cer-s").textContent=C.horas(CER.s); if($("cer-t")) $("cer-t").textContent=C.horas(CER.t/60);

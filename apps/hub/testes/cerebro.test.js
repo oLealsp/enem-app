@@ -300,9 +300,9 @@ test("bug: cochilos que se sobrepõem, ou o mesmo anotado nos dois aparelhos, n�
   assert.ok(v([na(14, 60, "a"), na(14.5, 60, "b")]) >= v([na(14.5, 60, "b")]) - 1e-9, "metade por cima");
 });
 
-test("turno da noite: o dia vira 2 h antes de acordar, a madrugada é o meio do dia e a cama vem de manhã", () => {
+test("turno da noite: o dia vira no meio do sono da pessoa, a madrugada é o meio do dia e a cama vem de manhã", () => {
   const b = (dia, h) => C.bateria({ dias: { [D]: { s: 7, a: "15:00" } }, cfg: TURNO }, em(h, 0, dia)), s = (dia, h) => sug({ h, bat: b(dia, h).v, dorme: 8, acorda: 15, dow: 4 }).t;
-  assert.deepEqual([[30, 16], [31, 0], [31, 7], [31, 12], [31, 13]].map(([d, h]) => b(d, h).d), [D, D, D, D, "2026-12-31"]); assert.equal(b(31, 3).h, 27);
+  assert.deepEqual([[30, 16], [31, 0], [31, 7], [31, 9], [31, 10], [31, 13]].map(([d, h]) => b(d, h).d), [D, D, D, D, "2026-12-31", "2026-12-31"]); assert.equal(b(31, 3).h, 27);
   let antes = 2; for (const [d, h] of [[30, 16], [30, 23], [31, 0], [31, 4], [31, 7]]) { const v = b(d, h).v; assert.ok(v < antes, d + " " + h + "h"); antes = v; }
   for (const [d, h] of [[30, 16], [30, 23], [31, 0], [31, 3], [31, 6]]) assert.notEqual(s(d, h), "Cama", h + "h"); for (const h of [7.5, 8, 12]) assert.equal(sug({ h, dorme: 8, acorda: 15 }).t, "Cama", h + "h"); assert.notEqual(sug({ h: 15, dorme: 8, acorda: 15 }).t, "Cama");
   assert.deepEqual(C.palpite({}, D, TURNO), { s: 7, a: 15 }); assert.equal(C.palpite({ [ONTEM]: { s: 5, a: "13:00" } }, D, TURNO).s, 5, "sono anotado vale mais que a janela"); assert.equal(C.palpite({ [ONTEM]: { s: 5, a: "13:00" } }, D, TURNO).a, 15, "a hora que a pessoa disse vale mais que a média");
@@ -314,7 +314,7 @@ test("turno da noite: o dia vira 2 h antes de acordar, a madrugada é o meio do 
 test("horários da pessoa: quem dorme cedo recebe cama cedo; janela de sono entre 3 h e 10 h; treino e estudo seguem os avisos", () => {
   assert.equal(sug({ h: 20.5, dorme: 21, acorda: 5 }).t, "Cama"); assert.notEqual(sug({ h: 20.4, dorme: 21, acorda: 5 }).t, "Cama"); assert.notEqual(sug({ h: 5, dorme: 21, acorda: 5 }).t, "Cama"); assert.notEqual(sug({ h: 0, dorme: 2, acorda: 10 }).t, "Cama"); assert.equal(sug({ h: 1.5, dorme: 2, acorda: 10 }).t, "Cama");
   assert.deepEqual([["22:00", "05:00"], ["23:00", "23:30"], ["20:00", "12:00"], ["00:30", "07:15"]].map(([dm, ac]) => C.palpite({}, D, { dm, ac }).s), [7, 3, 10, 6.75]);
-  assert.deepEqual([[undefined, 4.5], [{ ac: "05:00" }, 3], [{ ac: "00:30" }, 0], [{ ac: "15:00" }, 13], [{ ac: "" }, 4.5]].map(([c, v]) => C.virada(c) === v), [true, true, true, true, true]);
+  assert.deepEqual([[undefined, 4.5], [{ ac: "05:00" }, 3], [{ ac: "00:30" }, 0], [{ ac: "15:00" }, 9.5], [{ ac: "" }, 4.5], [{ ac: "09:00" }, 4.5], [{ dm: "02:00" }, 4.5], [{ dm: "05:00", ac: "12:00" }, 6.5], [{ dm: "03:00", ac: "06:00" }, 4.25]].map(([c, v]) => C.virada(c)), [4.5, 3, 0, 9.5, 4.5, 4.5, 4.5, 6.5, 4.25]);
   const t = o => sug(Object.assign({ h: 7, feitos: ["estudo"] }, o)).t; assert.equal(t({ hTreino: 7 }), "Hora do treino"); assert.notEqual(t({ hTreino: 7, h: 18 }), "Hora do treino", "quem treina de manhã não é cobrado à noite"); assert.equal(t({ hTreino: 23, h: 0.5, dorme: 3, acorda: 11 }), "Hora do treino", "treino tarde passa da meia-noite");
   const m = sug({ h: 6.5, hTreino: 6.5, hEstudo: 8, ciclo: MT }); assert.equal(m.t, "Hora do treino"); assert.ok(m.s.startsWith("Primeiro o corpo")); assert.notEqual(sug({ h: 8, hTreino: 6.5, hEstudo: 8, ciclo: MT }).t, "Hora do treino", "na hora do estudo, o estudo"); assert.notEqual(sug({ h: 6.5, hTreino: 6.5, hEstudo: 8, feitos: ["treino"] }).t, "Hora do treino");
 });
@@ -388,4 +388,8 @@ test("trocaCerebro: arquivo sem horários, ou sem dias, mantém o que já existe
 test("apagado continua apagado: nem uma edição mais nova, feita em outro aparelho que ainda não sabia, traz o cochilo de volta", () => {
   const L = require("../logica.js"), a = [{ id: "k1", f: 15, m: 30, u: 10, x: 1 }], b = [{ id: "k1", f: 15, m: 60, u: 99 }];
   for (const r of [L.juntaIds(a, b), L.juntaIds(b, a)]) { assert.equal(r.length, 1); assert.equal(r[0].x, 1); } assert.equal(L.juntaIds([{ id: "k1", m: 30, u: 5 }], b)[0].m, 60, "sem apagar, vale o mais recente");
+});
+
+test("quem diz que acorda às 9h e um dia acorda às 6h anota em hoje, não por cima de ontem", () => {
+  for (const cfg of [{ ac: "09:00" }, { dm: "02:00" }, { ac: "08:00", dm: "01:00" }]) assert.equal(C.bateria({ dias: { [ONTEM]: { s: 8, a: "09:00" } }, cfg }, em(6, 30)).d, D, JSON.stringify(cfg));
 });
