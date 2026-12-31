@@ -1,0 +1,74 @@
+// Navegador: casos de borda do "Esqueci o botão" (31/12/2026): hora errada, minutos absurdos, pausa, virada do dia, corrigir, apagar, restaurar e juntar, com dados fictícios.
+// Rodar: node apps/enem/testes/esqueci-bordas-navegador.js   (cerca de 15 s; SO=nome roda só um pedaço; sai com 1 se algo falhar)
+const { chromium } = require("playwright"), { servidor, relatorio } = require("../../../shared/testes/apoio-navegador.js");
+const R = relatorio(), ok = (n, c, v) => R.ok(!!c, n + (c || v === undefined ? "" : " · veio " + JSON.stringify(v))), igual = (n, a, b) => ok(n, JSON.stringify(a) === JSON.stringify(b), a), Z = s => new Date(s + "-03:00").getTime();
+(async () => {
+  const { srv, base } = await servidor(), b = await chromium.launch(), fim = c => { srv.close(); process.exit(c); }; setTimeout(() => { console.log("FALHA passou de 1 minuto"); fim(1); }, 58000).unref();
+  const pronto = p => p.waitForFunction(() => window.__t && document.querySelector("#app").children.length).then(() => p.waitForTimeout(250));
+  const abre = async (quando, seed) => {
+    const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: "block", timezoneId: "America/Sao_Paulo", locale: "pt-BR" }); await ctx.route(u => u.hostname !== "localhost", r => r.abort()); await ctx.addInitScript(() => { try { localStorage.setItem("quem", "adm"); } catch (e) { } });
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on("pageerror", e => R.erros.push(String(e.stack).slice(0, 300))); p.on("dialog", d => d.accept()); await p.clock.setFixedTime(new Date(quando + "-03:00")); await p.goto(base + "apps/enem/#hoje"); await pronto(p);
+    if (seed) { await p.evaluate(x => { Object.assign(__t.S(), x); save(); __t.flush(); }, seed).catch(async () => { await p.evaluate(x => { Object.assign(__t.S(), x); logEstudo({ titulo: "Finalizado: nada", min: 0 }); __t.S().estudo.pop(); __t.flush(); }, seed); }); await p.waitForTimeout(150); await p.reload(); await pronto(p); } return p;
+  };
+  const S = (p, f) => p.evaluate(`(()=>{const S=__t.S();return ${f}})()`), toca = async (p, a, v) => { await p.click(`#app [data-act="${a}"]` + (v === undefined ? "" : `[data-v="${v}"]`)); await p.waitForTimeout(80); }, poe = async (p, id, v) => { await p.fill(id, v); await p.dispatchEvent(id, "change"); await p.waitForTimeout(40); }, vai = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(200); };
+  const ses = (id, ini, fi, min, x) => Object.assign({ ts: Z(fi), ini: Z(ini), fim: Z(fi), data: fi.slice(0, 10), titulo: id, disciplina: "Matemática", area: "MT", min, metodo: "Foco", resultado: "" }, x), CICLO = { ini: Z("2026-12-28T00:00:00"), u: 0, off: false, pesos: { MT: 4, CN: 3, CH: 2, LC: 2, RD: 1 }, marcas: [] };
+  const feitas = p => S(p, "(cicloVez().volta-1)*cicloVez().n+cicloVez().feitas.length"), abreSes = async (p, t) => { await p.click(`#app .je-s:has-text(${JSON.stringify(t)}) >> nth=0`); await p.waitForTimeout(80); };
+
+  const partes = {
+    async hora() {
+      const p = await abre("2026-12-30T10:05:00"); await toca(p, "je"); await poe(p, "#je-h", "22:00"); igual("22h dito às 10h05: vira ontem", [await p.inputValue("#je-d"), await p.inputValue("#je-h")], ["2026-12-29", "22:00"]);
+      await poe(p, "#je-h", "09:00"); igual("hora corrigida para 9h: o dia volta para hoje (foi o app que mudou, não a pessoa)", await p.inputValue("#je-d"), "2026-12-30"); await toca(p, "je-x");
+      await toca(p, "je"); await poe(p, "#je-d", "2027-03-01"); await toca(p, "je-ok"); igual("dia no futuro nunca é gravado no futuro", await S(p, "[S.estudo.length,S.estudo.at(-1).data,S.estudo.at(-1).fim<=Date.now()]"), [1, "2026-12-30", true]);
+      await toca(p, "je"); await poe(p, "#je-d", ""); await poe(p, "#je-h", ""); igual("dia e hora apagados voltam ao que estava", [await p.inputValue("#je-d"), await p.inputValue("#je-h")], ["2026-12-30", "10:05"]);
+      for (const m of ["", "0", "-5", "601", "99999999", "0.3"]) { await p.fill("#je-m", m); await toca(p, "je-ok"); } igual("minutos absurdos não registram", await S(p, "S.estudo.length"), 1); ok("e o formulário continua aberto", await p.locator(".je").count() === 1); await p.fill("#je-m", "600"); await toca(p, "je-ok"); igual("600 é o máximo", await S(p, "S.estudo.at(-1).min"), 600);
+      await toca(p, "je"); await p.fill("#je-m", "20"); await p.selectOption("#je-a", "OU"); await p.fill("#je-t", 'Lista "difícil" <b>&\'x\''); await toca(p, "je-ok"); ok("título com aspas e sinais fica como foi escrito", await S(p, "S.estudo.at(-1).titulo") === 'Lista "difícil" <b>&\'x\''); await abreSes(p, "difícil"); ok("e abre para corrigir", await p.inputValue("#je-t") === 'Lista "difícil" <b>&\'x\''); await toca(p, "je-del"); igual("e apaga", await S(p, "S.estudo.length"), 2); await p.context().close();
+    },
+    async pausa() {
+      const p = await abre("2026-12-30T23:30:00"), min = () => S(p, "Math.round(((S.foco.pausa||Date.now())-S.foco.ini-(S.foco.pz||0))/60000)"), em = q => p.clock.setFixedTime(new Date(q + "-03:00")); await toca(p, "ea-ir"); await vai(p, "#hoje");
+      await em("2026-12-30T23:50:00"); await toca(p, "foco-pausa"); await em("2026-12-30T23:58:00"); await p.click('#app .go summary:has-text("Esqueci")'); await toca(p, "foco-aj", 30); igual("parado com 20 min, +30 dá 50", await min(), 50); ok("e continua parado", await S(p, "!!S.foco.pausa")); await toca(p, "foco-aj", -5); await p.evaluate(() => __t.flush()); await p.reload(); await pronto(p); igual("volta igual depois de recarregar", [await min(), await S(p, "S.foco.aj")], [45, 25]);
+      await toca(p, "foco-pausa"); await em("2026-12-31T00:08:00"); igual("continuar conta só o tempo depois da pausa", await min(), 55); await toca(p, "foco-fim"); igual("Terminei depois da meia-noite: 55 min no dia em que terminou", await S(p, "[S.estudo.at(-1).min,S.estudo.at(-1).data]"), [55, "2026-12-31"]);
+      /* corrigir para o dia de ontem */
+      await p.click("#app .je-s >> nth=0"); await poe(p, "#je-d", "2026-12-30"); await poe(p, "#je-h", "23:59"); await toca(p, "je-ok"); igual("corrigida para ontem: sai de hoje", [await S(p, "S.estudo.map(e=>e.data)"), await p.getAttribute("[data-contar=min-hoje]", "data-valor")], [["2026-12-30"], "0"]); await p.context().close();
+    },
+    async semana() {
+      /* foco das 10h às 12h com 1 h de pausa; seis questões de 5 min respondidas dentro dele */
+      const tent = [0, 1, 2, 3, 4, 5].map(i => ({ q: "ficticia-" + i, d: "2026-12-30", ts: Z("2026-12-30T10:05:00") + i * 3e5, r: "A", ok: true, c: "", t: 300, m: "treino" })), p = await abre("2026-12-30T20:00:00", { ciclo: CICLO, tent, estudo: [ses("Aula do cursinho", "2026-12-30T10:00:00", "2026-12-30T12:00:00", 60)] }), sem = async () => { await vai(p, "#desempenho"); const t = await p.locator(".kpi:has-text('de estudo em 7 dias') b").textContent(); await vai(p, "#hoje"); return t; };
+      const antes = await sem(); igual("a semana conta só a sessão", antes, "1h"); const f0 = await feitas(p); await abreSes(p, "Aula do cursinho"); await p.fill("#je-t", "Aula do cursinho, funções"); await toca(p, "je-ok"); igual("trocar só o nome não muda o tempo da semana", await sem(), antes); igual("nem a roda", await feitas(p), f0); await p.context().close();
+    },
+    async parar() {
+      const p = await abre("2026-12-30T20:00:00", { ciclo: CICLO, estudo: [{ ts: Z("2026-12-30T10:40:00"), data: "2026-12-30", titulo: "Treino: somar", disciplina: "Matemática", min: 25, metodo: "Exercícios", resultado: "18/20 certos" }, ses("Esquecida ligada", "2026-12-30T10:00:00", "2026-12-30T18:00:00", 480)] }); igual("esqueceu de parar: 8 h contam uma vez na roda", await feitas(p), 1);
+      await abreSes(p, "Esquecida ligada"); await p.fill("#je-m", "50"); await toca(p, "je-ok"); igual("corrigir para 50 min não faz a roda andar mais uma", await feitas(p), 1); await p.context().close();
+      const q = await abre("2026-12-30T20:00:00", { ciclo: CICLO, estudo: [{ ts: Z("2026-12-30T10:40:00"), data: "2026-12-30", titulo: "Treino: somar", disciplina: "Matemática", min: 25, metodo: "Exercícios", resultado: "18/20 certos" }, ses("Foco certo", "2026-12-30T10:00:00", "2026-12-30T11:00:00", 60)] }); await abreSes(q, "Treino: somar"); await toca(q, "je-ok"); igual("abrir o treino e salvar sem mudar nada não faz a roda andar", await feitas(q), 1); await q.context().close();
+    },
+    async vez() {
+      const p = await abre("2026-12-30T20:00:00", { ciclo: CICLO }), cs = await S(p, "[cicloVez().vez.c].concat(cicloVez().p.filter(x=>x.a==='MT').map(x=>x.c))"), l = await p.evaluate(() => Object.values(arvore().MT).flat().slice(0, 2)); ok("há conteúdo de Matemática para testar", l.length === 2 && cs[0]);
+      /* ontem A; hoje B; agora anota um estudo antigo de B: o que está em andamento continua sendo o mais recente */
+      const mapa = Object.fromEntries(l.map(c => [c, { status: "Em estudo" }])), pes = { MT: 4, CN: 0, CH: 0, LC: 0, RD: 0 }; await p.evaluate(x => { Object.assign(__t.S(), x); logEstudo({ titulo: "x", min: 0 }); __t.S().estudo.pop(); }, { mapa, ciclo: Object.assign({}, CICLO, { pesos: pes }), estudo: [ses(l[1], "2026-12-29T19:00:00", "2026-12-29T19:30:00", 30), ses(l[0], "2026-12-30T09:00:00", "2026-12-30T09:30:00", 30)] }); await vai(p, "#trilha"); await vai(p, "#hoje");
+      igual("a vez traz o conteúdo mais recente", await S(p, "cicloVez().vez.c"), l[0]); await toca(p, "je"); await p.selectOption("#je-c", l[0]); await poe(p, "#je-d", "2026-12-28"); await poe(p, "#je-h", "08:00"); await toca(p, "je-ok"); igual("anotar um estudo antigo do mesmo conteúdo não troca o conteúdo da vez", await S(p, "cicloVez().vez.c"), l[0]);
+      /* registrou no conteúdo errado e corrigiu */
+      const novo = await p.evaluate(() => Object.values(arvore().MT).flat()[4]); await p.click("#app .je-s >> nth=0"); await p.selectOption("#je-c", novo); await toca(p, "je-ok"); ok("corrigir para outro conteúdo: ele passa para Em estudo, como ao registrar", await S(p, `(S.mapa[${JSON.stringify(novo)}]||{}).status`) === "Em estudo", await S(p, `(S.mapa[${JSON.stringify(novo)}]||{}).status||"nada"`)); await p.context().close();
+    },
+    async revisao() {
+      const c = "Funções", mapa = { [c]: { status: "Em revisão", revs: 1, revEm: "2026-12-30", fim: "2026-12-29", inicio: "2026-12-20" } }, p = await abre("2026-12-30T20:00:00", { ciclo: CICLO, mapa, estudo: [ses("B", "2026-12-30T08:00:00", "2026-12-30T08:30:00", 30), { ts: Z("2026-12-30T19:00:00"), data: "2026-12-30", titulo: "Revisão 1: " + c, disciplina: "Matemática", min: 15 }] }), m0 = await S(p, "JSON.stringify(S.mapa)");
+      await abreSes(p, "Revisão 1"); await p.fill("#je-m", "10"); await toca(p, "je-ok"); igual("corrigir a sessão de revisão não mexe na revisão espaçada", await S(p, "JSON.stringify(S.mapa)"), m0); ok("e ela continua sendo revisão", await S(p, "S.estudo.some(e=>e.titulo==='Revisão 1: Funções'&&e.min===10)")); await abreSes(p, "Revisão 1"); await toca(p, "je-del"); igual("apagar também não", await S(p, "JSON.stringify(S.mapa)"), m0); igual("os minutos do dia acompanham", await p.getAttribute("[data-contar=min-hoje]", "data-valor"), "30"); await p.context().close();
+    },
+    async copia() {
+      const p = await abre("2026-12-30T20:00:00", { ciclo: CICLO, estudo: [ses("Fica", "2026-12-30T08:00:00", "2026-12-30T08:30:00", 30), ses("Sai", "2026-12-30T09:00:00", "2026-12-30T10:00:00", 60)] }), nuvem = await S(p, "JSON.stringify({estudo:S.estudo})"); await p.evaluate(() => __t.flush()); await p.clock.setFixedTime(new Date("2026-12-31T08:00:00-03:00")); await p.reload(); await pronto(p); const f0 = await feitas(p);
+      await abreSes(p, "Sai"); await toca(p, "je-del"); await p.evaluate(() => __t.flush()); await p.waitForTimeout(150); igual("apagou: a roda volta uma casa", [await S(p, "S.estudo.length"), await feitas(p)], [1, f0 - 1]);
+      await p.clock.setFixedTime(new Date("2026-12-31T08:05:00-03:00")); await vai(p, "#dados"); await p.evaluate(() => document.querySelectorAll("#app details,#app .etp").forEach(d => { d.open = true; })); if (!await p.locator('[data-act="rest-copia"]').count()) await p.click('#app :text("Cópias automáticas")'); await p.waitForTimeout(150);
+      const k = await p.evaluate(() => [...document.querySelectorAll('[data-act="rest-copia"]')].map(x => x.dataset.v)); await p.click(`#app [data-act="rest-copia"][data-v="${k[0]}"]`); await p.waitForTimeout(400); igual("restaurar a cópia do dia traz a apagada", await S(p, "S.estudo.map(e=>e.titulo)"), ["Fica", "Sai"]);
+      const j = await p.evaluate(n => { const S = __t.S(), k = Object.keys(S.estFora)[0], r = Object.assign(JSON.parse(n), { estFora: { [k]: Date.now() - 3e5 } }); return [mescla(S, r).estudo.length, mescla(r, S).estudo.length, mescla(S, Object.assign(r, { estudo: [] })).estudo.length]; }, nuvem); igual("e ela não some na sincronização seguinte", j, [2, 2, 2]); await vai(p, "#hoje"); igual("a roda volta ao que era", await feitas(p), f0);
+      await p.evaluate(() => __t.flush()); await p.waitForTimeout(150); await p.reload(); await pronto(p); igual("e continua depois de recarregar", await S(p, "S.estudo.length"), 2); await p.context().close();
+    },
+    async meio() {
+      /* a sincronização traz a correção do outro aparelho com o formulário aberto aqui */
+      const e = ses("Aula", "2026-12-30T10:00:00", "2026-12-30T18:00:00", 480), p = await abre("2026-12-30T20:00:00", { ciclo: CICLO, estudo: [e] }); await abreSes(p, "Aula"); await p.fill("#je-m", "50");
+      await p.evaluate(x => { const S = __t.S(), k = Ciclo.chaveSes(x), n = Ciclo.corrige(x, { titulo: x.titulo, disciplina: x.disciplina, area: x.area, min: 45, fim: x.fim }, Date.now() - 6e4); Object.assign(S, mescla(S, { estudo: [n], estFora: { [k]: Date.now() - 6e4 } })); }, e); await toca(p, "je-ok"); igual("salvar a correção que o outro aparelho já fez não cria uma segunda sessão", await S(p, "S.estudo.map(e=>e.min)").then(l => l.length), 1); await p.context().close();
+      /* abriu "Já estudei", desistiu e ligou o cronômetro */
+      const q = await abre("2026-12-30T20:00:00"); await toca(q, "je"); await toca(q, "ea-ir"); await vai(q, "#hoje"); await q.clock.setFixedTime(new Date("2026-12-30T20:50:00-03:00")); await toca(q, "foco-fim"); igual("Terminei registra 50 min", await S(q, "S.estudo.at(-1).min"), 50); ok("e o formulário esquecido aberto não reaparece com a hora velha", await q.locator(".je").count() === 0, await q.locator("#je-h").count() ? await q.inputValue("#je-h") : ""); await q.context().close();
+    }
+  };
+  const so = process.env.SO, lista = Object.entries(partes).filter(([n]) => !so || so === n);
+  await Promise.all(lista.map(([n, f]) => f().catch(e => R.ok(false, n + " parou: " + String(e.stack).slice(0, 400)))));
+  await b.close(); fim(R.fim());
+})();

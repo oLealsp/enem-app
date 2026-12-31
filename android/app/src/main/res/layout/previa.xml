@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- como o widget aparece na lista do celular: com fundo, porque o traço claro some na lista clara -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/previa_fundo" android:padding="14dp">
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/previa" android:scaleType="fitCenter" android:contentDescription="@string/widget" />
+</FrameLayout>

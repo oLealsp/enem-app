@@ -14,18 +14,18 @@
   async function guarda(x) {
     if (x === undefined) return { $t: "u" }; if (typeof x === "number" && !isFinite(x)) return { $t: "n", v: String(x) }; if (typeof x === "bigint") return { $t: "i", v: String(x) };
     if (x === null || typeof x !== "object") return x;
-    if (x instanceof Date) return { $t: "d", v: x.getTime() };
+    if (x instanceof Date) return { $t: "d", v: isNaN(x) ? null : x.getTime() };
     if (typeof Blob !== "undefined" && x instanceof Blob) return { $t: "b", m: x.type, n: x.name, v: b64(new Uint8Array(await x.arrayBuffer())) };
     if (ehBin(x)) return { $t: "a", c: x.constructor.name, v: b64(x instanceof ArrayBuffer ? new Uint8Array(x) : new Uint8Array(x.buffer, x.byteOffset, x.byteLength)) };
     if (x instanceof Map) return { $t: "m", v: await guarda([...x]) }; if (x instanceof Set) return { $t: "s", v: await guarda([...x]) };
     if (Array.isArray(x)) { const o = []; for (let i = 0; i < x.length; i++) o.push(await guarda(x[i])); return o; }
-    const o = {}; for (const k of Object.keys(x)) o[k] = await guarda(x[k]); return "$t" in x ? { $t: "o", v: o } : o;
+    const o = {}; for (const k of Object.keys(x)) Object.defineProperty(o, k, { value: await guarda(x[k]), enumerable: true, configurable: true, writable: true }); return "$t" in x ? { $t: "o", v: o } : o;
   }
   function abreValor(x) {
     if (x === null || typeof x !== "object") return x; if (Array.isArray(x)) return x.map(abreValor);
     const plano = y => { const o = {}; for (const k of Object.keys(y)) Object.defineProperty(o, k, { value: abreValor(y[k]), enumerable: true, configurable: true, writable: true }); return o; };
     switch (x.$t) {
-      case undefined: return plano(x); case "u": return undefined; case "n": return Number(x.v); case "i": return BigInt(x.v); case "d": return new Date(x.v); case "o": return plano(x.v);
+      case undefined: return plano(x); case "u": return undefined; case "n": return Number(x.v); case "i": return BigInt(x.v); case "d": return new Date(x.v === null ? NaN : x.v); case "o": return plano(x.v);
       case "b": { const u = deB64(x.v); return x.n ? new File([u], x.n, { type: x.m }) : new Blob([u], { type: x.m }); }
       case "a": { const u = deB64(x.v); return x.c === "ArrayBuffer" ? u.buffer : new (({ Uint8Array, Int8Array, Uint8ClampedArray, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, DataView })[x.c] || Uint8Array)(u.buffer); }
       case "m": return new Map(abreValor(x.v)); case "s": return new Set(abreValor(x.v)); default: throw new Error("tipo desconhecido no arquivo");
@@ -64,7 +64,7 @@
   async function destrancar(blob, cod) {
     const u = new Uint8Array(await blob.arrayBuffer()), n = MARCA.length; if (u.length < n + 44 || new TextDecoder().decode(u.subarray(0, n)) !== MARCA) throw new Error("Este não é um arquivo de mudança do ATLAS.");
     let z; try { z = await cr().subtle.decrypt({ name: "AES-GCM", iv: u.subarray(n + 16, n + 28) }, await chave(cod, u.subarray(n, n + 16)), u.subarray(n + 28)); } catch (e) { throw new Error("O código não confere, ou o arquivo chegou incompleto."); }
-    const d = JSON.parse(new TextDecoder().decode(await passa(new Uint8Array(z), new DecompressionStream("gzip")))); if (!d || d.tipo !== "atlas-mudanca" || !d.ls || !Array.isArray(d.bancos)) throw new Error("O arquivo não tem os dados do ATLAS."); if (d.v > 1) throw new Error("Este arquivo é de uma versão mais nova. Atualize o ATLAS e tente de novo."); return d;
+    const d = JSON.parse(new TextDecoder().decode(await passa(new Uint8Array(z), new DecompressionStream("gzip")))); if (d && d.tipo === "atlas-mudanca" && d.v > 1) throw new Error("Este arquivo é de uma versão mais nova. Atualize o ATLAS e tente de novo."); if (!d || d.tipo !== "atlas-mudanca" || !d.ls || !Array.isArray(d.bancos)) throw new Error("O arquivo não tem os dados do ATLAS."); return d;
   }
 
   /* põe no aparelho. O que o arquivo não traz fica como está; o que ele traz substitui (a tela guarda antes uma cópia do que havia) */
@@ -79,7 +79,28 @@
     } else b = await pr(idb.open(d.nome));
     try { for (const l of d.lojas) for (const [k, x] of l.itens) { const t = b.transaction(l.nome, "readwrite"), s = t.objectStore(l.nome), v2 = abreValor(x); if (l.chave == null) s.put(v2, abreValor(k)); else s.put(v2); await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || new Error("Falta espaço no aparelho.")); }); } } finally { b.close(); }
   }
-  async function aplicar(d, ls, idb) { for (const b of d.bancos) await gravarBanco(idb, b); for (const k of Object.keys(d.ls)) if (!FICA(k)) ls.setItem(k, d.ls[k]); }
+  /* textos: tira o que sai e grava primeiro o que diminui, para caber mesmo com o armazenamento quase cheio */
+  function gravarLs(ls, novo, sai) { (sai || []).forEach(k => ls.removeItem(k)); const c = Object.keys(novo).filter(k => !FICA(k)).map(k => [k, novo[k].length - (ls.getItem(k) || "").length]); c.sort((a, b) => a[1] - b[1]).forEach(([k]) => { if (ls.getItem(k) !== novo[k]) ls.setItem(k, novo[k]); }); }
+  /* os textos primeiro, porque têm o limite menor (5 MB): se não couberem, volta tudo como estava e os bancos nem são tocados */
+  async function aplicar(d, ls, idb, sai) {
+    const era = {}, novos = []; for (const k of Object.keys(d.ls).concat(sai || [])) if (!FICA(k)) { const v = ls.getItem(k); if (v === null) novos.push(k); else era[k] = v; }
+    try { gravarLs(ls, d.ls, sai); } catch (e) { gravarLs(ls, era, novos); throw new Error("Falta espaço no aparelho. Nada mudou aqui: libere espaço e tente de novo."); }
+    for (const b of d.bancos) await gravarBanco(idb, b);
+  }
+  /* voltar a uma cópia: fica exatamente o que havia nela. O que chegou depois sai, menos a ligação dos avisos e as provas baixadas do site */
+  async function restaurar(d, ls, idb) {
+    const sai = []; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (!FICA(k) && !(k in d.ls)) sai.push(k); }
+    await aplicar(d, ls, idb, sai);
+    for (const x of await idb.databases()) {
+      if (x.name === "atlas-mudanca") continue; const c = d.bancos.find(b => b.nome === x.name), b = await pr(idb.open(x.name));
+      try {
+        for (const s of [...b.objectStoreNames]) {
+          const tem = new Set((((c && c.lojas.find(l => l.nome === s)) || {}).itens || []).map(i => JSON.stringify(i[0]))), t = b.transaction(s, "readonly"), fora = []; for (const k of await pr(t.objectStore(s).getAllKeys())) if (!BAIXA_DE_NOVO(x.name, s, k)) fora.push(k);
+          for (const k of fora) if (!tem.has(JSON.stringify(await guarda(k)))) await pr(b.transaction(s, "readwrite").objectStore(s).delete(k));
+        }
+      } finally { b.close(); }
+    }
+  }
   /* confere item por item o que ficou gravado com o que veio no arquivo; devolve o que não bateu */
   async function conferir(d, ls, idb) {
     const ruim = []; let n = 0; for (const k of Object.keys(d.ls)) if (!FICA(k)) { n++; if (ls.getItem(k) !== d.ls[k]) ruim.push(k); }
@@ -95,6 +116,11 @@
     const midia = d.bancos.reduce((s, b) => s + b.lojas.reduce((t, l) => t + (l.nome === "fotos" || l.nome === "gravacoes" ? l.itens.length : l.itens.filter(i => /^foto:/.test(String(i[0]))).length), 0), 0); p(midia, "foto ou áudio", "fotos e áudios");
     return o;
   }
-  const M = { juntar, trancar, destrancar, aplicar, conferir, resumo, codigo, limpaCodigo, guarda, abreValor, FICA };
+  /* há dados da pessoa aqui? Aplicativo recém-aberto só tem o esqueleto: isso não conta. Só olha se existe; não lê o que é */
+  function temDados(d) {
+    let h = {}; try { h = JSON.parse(d.ls["atlas:hub"]) || {}; } catch (e) { /* sem hub */ } const n = x => (x && typeof x === "object" ? Object.keys(x).length : 0);
+    return resumo(d).length > 0 || "atlas:financeiro" in d.ls || "atlas:diario" in d.ls || n(h.destino) > 0 || n(h.contagens) > 0 || n(h.semanas) > 0 || n(h.cerebro && h.cerebro.dias) > 0;
+  }
+  const M = { juntar, trancar, destrancar, aplicar, restaurar, conferir, resumo, temDados, codigo, limpaCodigo, guarda, abreValor, FICA };
   if (typeof module !== "undefined" && module.exports) module.exports = M; else raiz.Mudanca = M;
 })(typeof window !== "undefined" ? window : globalThis);

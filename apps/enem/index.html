@@ -790,7 +790,7 @@ function mescla(L,Rm){ // nunca apaga: une o que veio dos dois aparelhos
   o.sims=unir(L.sims,Rm.sims,x=>x.id).sort((a,b)=>a.ts-b.ts);
   o.rep=unir(L.rep,Rm.rep,x=>JSON.stringify(x));
   o.estudo=unir(L.estudo,Rm.estudo,e=>e.ts+'|'+e.titulo).sort((a,b)=>a.ts-b.ts);
-  if(window.Ciclo){o.estFora=Ciclo.juntaFora(L.estFora,Rm.estFora);o.estudo=Ciclo.semFora(o.estudo,o.estFora)}
+  if(window.Ciclo){o.estFora=Ciclo.juntaFora(L.estFora,Rm.estFora);o.estudo=Ciclo.semFora(Ciclo.juntaSes(L.estudo,Rm.estudo),o.estFora)}
   o.mapa=mesclaMapa(L.mapa||{},Rm.mapa||{});
   o.lac=unir(L.lac,Rm.lac,l=>l.duvida);for(const l of o.lac){const r=(Rm.lac||[]).find(z=>z.duvida===l.duvida);if(r&&r.status==='Resolvida')l.status='Resolvida'}
   o.packIds=[...new Set([...(L.packIds||[]),...(Rm.packIds||[])])];
@@ -819,6 +819,7 @@ function junta3(b,m,d,c){
   if(c==='status')return m==='Resolvida'||d==='Resolvida'?'Resolvida':STI(d)>STI(m)?d:m;
   if(ehObj(m)&&ehObj(d)){const o={},B=ehObj(b)?b:{};
     for(const k of new Set([...Object.keys(m),...Object.keys(d)])){const r=junta3(B[k],m[k],d[k],c==='rev'?'rev:item':c==='nota'||c==='rasc'?'texto':c==='mapa'?'mapa:item':k);if(r!==undefined)o[k]=r}
+    if(o.estFora&&Array.isArray(o.estudo)&&window.Ciclo)o.estudo=Ciclo.semFora(o.estudo,o.estFora); // sessão corrigida ou apagada numa aba não volta pela outra
     return o}
   if(Array.isArray(m)&&Array.isArray(d)){
     if(![...m,...d].every(x=>ehObj(x)||typeof x==='string')){const u=a=>+a[a.length-1]||0;return u(d)>u(m)?d:m} // registro curto, como [acertou, vezes, quando]: o mais novo inteiro
@@ -843,7 +844,7 @@ async function sincronizar(manual){
       else if(r.status===401||r.status===403){throw new Error('A chave não tem acesso ao repositório '+SY.repo()+'. Confira a chave e a permissão Contents: Read and write.')}
       else if(r.status!==404)throw new Error('GitHub respondeu '+r.status);
       if(rem){const m=mescla(S,rem);const antes=S.tent.length+S.estudo.length+Object.keys(S.mapa).length;Object.assign(S,m);UC=null;gravaEstado();/* grava já: se o envio falhar, o que chegou do outro aparelho fica aqui */
-        const faltam=S.packIds.filter(id=>!PACKS.some(p=>p.pacoteId===id)&&/^enem-\d{4}$/.test(id));if(faltam.length)baixaFaltantes(faltam);
+        baixaFaltantes();
         if(S.tent.length+S.estudo.length+Object.keys(S.mapa).length!==antes){reindex();}}
       const corpo={};for(const k of CAMPOS_SYNC)corpo[k]=S[k];if(rem)for(const k of Object.keys(rem))if(!(k in corpo))corpo[k]=rem[k];/* campo de uma versão mais nova: devolve como veio */corpo.atualizado=new Date().toISOString();corpo.aparelho=navigator.userAgent.slice(0,80);
       const put=await ghReq('progresso.json',{m:'PUT',body:Object.assign({message:'progresso '+corpo.atualizado,content:b64e(JSON.stringify(corpo))},sha?{sha}:{})});
@@ -858,7 +859,19 @@ async function sincronizar(manual){
   }catch(e){SY.st=String(e.message||e);if(manual)toast(SY.st)}
   SY.busy=false;pintaSync();if(rota()!=='questao')render();
 }
-async function baixaFaltantes(ids){for(const id of ids){try{const r=await fetch('packs/'+id+'.json');if(!r.ok)continue;const p=await r.json();if(!validar(p).erros.length)await guardarPack(p)}catch(e){}}reindex();sanFiltro();render()}
+/* provas que já estavam instaladas e não estão aqui (dados trazidos de outro aparelho): baixam sozinhas no Wi-Fi; na internet móvel, só se a pessoa pedir (31/12/2026) */
+const provasFaltam=()=>S.packIds.filter(id=>/^enem-\d{4}$/.test(id)&&!PACKS.some(p=>p.pacoteId===id));
+const redeMovel=()=>{const c=navigator.connection;return !!c&&(!!c.saveData||c.type==='cellular')};
+const esperada=(id,l)=>!IDX.has(id)&&(l||provasFaltam()).some(p=>String(id).startsWith(p.replace('-','')+'-'));
+const sesEspera=x=>{const l=x&&x.fase==='fazendo'?provasFaltam():[];return !!l.length&&x.ids.some(id=>esperada(id,l))};
+let BXF=false;
+async function baixaFaltantes(quer){
+  if(BXF||!quer&&redeMovel())return;let l=provasFaltam();if(!l.length)return;BXF=true;let n=0;
+  if(ses)l=l.sort((a,b)=>ses.ids.some(id=>esperada(id,[b]))-ses.ids.some(id=>esperada(id,[a]))); // primeiro a prova da sessão em andamento
+  for(const id of l){const era=sesEspera(ses);try{const r=await fetch('packs/'+id+'.json');if(!r.ok)continue;const p=await r.json();if(!validar(p).erros.length&&S.packIds.includes(id)){await guardarPack(p);n++;if(era&&!sesEspera(ses)){ses=sesValida(ses);if(rota()==='questao'||podePintar())render()}}}catch(e){}}
+  BXF=false;sanFiltro();if(quer&&!n)toast('Não consegui baixar. Confira a internet.');if(podePintar()||rota()==='questao'&&!ses)render()}
+const faltaTxt=()=>{const l=provasFaltam(),mb=OFI?Math.round(l.reduce((a,id)=>a+((OFI.find(o=>'enem-'+o.ano===id)||{}).mb||0),0)):0;return {n:l.length,t:(l.length===1?'Falta 1 prova que você já tinha':'Faltam '+l.length+' provas que você já tinha')+' em outro aparelho.',b:'Baixar agora'+(mb?' · '+mb+' MB':'')}};
+const cartaoFalta=()=>{const f=faltaTxt();return !f.n?'':`<div class="card" id="faltam"><p style="margin:0 0 10px">${f.t} ${BXF?'Baixando…':redeMovel()?'No Wi-Fi, elas baixam sozinhas.':''}</p>${BXF?'':`<button data-act="ofi-faltam">${f.b}</button>`}</div>`};
 function agendaSync(){if(!SY.tok())return;clearTimeout(SY.t);SY.t=setTimeout(()=>sincronizar(false),20000)}
 function pintaSync(){const el=$('#sy-st');if(el)el.textContent=SY.st||(SY.ult?'Última sincronização: '+new Date(SY.ult).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.')}
 async function enviaFotos(){const pend=[];for(const [c,m] of Object.entries(S.mapa))for(const f of m.fotos||[])if(!f.up)pend.push(f);
@@ -948,7 +961,8 @@ async function puxaSes(){if(!db||NQ||ses&&ses.fase!=='fazendo')return;const d=aw
   ses=sesValida(d);if(rota()==='questao'||podePintar())render()}
 /* a mesma prova pode ter sido feita em outro aparelho: vale o início da sessão; nos simulados de antes de 24/12/2026, sem 'ini', ele é calculado pela duração */
 const jaEntregue=x=>x.tipo==='simulado'&&S.sims.some(s=>(s.ini?s.ini===x.ini:s.ts>=x.ini&&(s.seg>=s.lim||Math.abs(s.ts-s.seg*1000-x.ini)<3000))&&Array.isArray(s.det)&&s.det.length===x.ids.length&&s.det.every((q,i)=>q[0]===x.ids[i]));
-const sesValida=d=>{if(!d)return null;d.ids=(d.ids||[]).filter(id=>IDX.has(id));if(!d.ids.length||d.fase!=='fazendo'||jaEntregue(d))return null;d.i=Math.min(d.i||0,d.ids.length-1);d.qIni=Date.now();delete d.ent;return d};
+/* questão de prova que ainda vai baixar fica na sessão: cortar aqui perderia a resposta */
+const sesValida=d=>{if(!d)return null;const l=provasFaltam();d.ids=(d.ids||[]).filter(id=>IDX.has(id)||esperada(id,l));if(!d.ids.length||d.fase!=='fazendo'||jaEntregue(d))return null;d.i=Math.min(d.i||0,d.ids.length-1);d.qIni=Date.now();delete d.ent;return d};
 /* a aba voltou para a tela: traz o que a outra fez */
 let volta=null,ABRIU=false;
 const voltou=()=>!ABRIU?null:volta||(volta=(async()=>{if(db){await puxaEstado();await pegaPacotes();await puxaSes()}volta=null})());
@@ -1066,6 +1080,7 @@ function marcaTempo(){
 }
 function entregar(){
   if(!ses||ses.tipo!=='simulado'||ses.fase!=='fazendo')return;
+  if(sesEspera(ses)){toast('Falta baixar uma prova deste simulado. Baixe antes de entregar.');return} // sem a prova, a resposta contaria como em branco
   marcaTempo();
   const det=[];let ok=0,bl=0;
   for(const id of ses.ids){
@@ -1083,7 +1098,7 @@ function entregar(){
 /* o tempo acabou, talvez com o simulado aberto em duas abas: só uma entrega, com as respostas das duas */
 let ENTR=null;
 async function entregaTempo(){
-  const x=ses;if(!x||ENTR===x)return;ENTR=x;let caso='minha';
+  const x=ses;if(!x||ENTR===x||sesEspera(x))return;ENTR=x;let caso='minha';
   const ok=await trocaSes((d,fim)=>{
     if(fim.includes(x.ini)){caso=d&&d.ini===x.ini?'conferir':'ja';return undefined} // retomada depois de encerrada: continua no aparelho e vale
     if(d&&d.ini===x.ini){if(d.ent&&d.ent.a!==ABA&&Date.now()-d.ent.t<5000){caso='espera';return undefined} // a outra aba está entregando, ou fechou no meio: o relógio tenta de novo
@@ -1096,7 +1111,7 @@ async function entregaTempo(){
   toast('Tempo esgotado. Simulado entregue.');entregar();
 }
 function encerrarTreino(){
-  marcaTempo();
+  marcaTempo();if(sesEspera(ses))ses.ids=ses.ids.filter(id=>IDX.has(id));
   ses.seg=ses.ids.reduce((a,id)=>a+Math.round(((ses.resp[id]||{}).t||0)/1000),0);
   ses.fase='revisao';ses.fim=Date.now();ses.i=0;
   apagaSes(ses);
@@ -4455,7 +4470,7 @@ function focoTxt(){const el=focoMs(),mt=(S.foco.min||0)*60000;
   if(mt&&el<mt)return {t:mmss(mt-el),s:'para completar '+S.foco.min+' min',pc:Math.round(100*el/mt)};
   if(mt)return {t:'+'+mmss(el-mt),s:'além dos '+S.foco.min+' min · total '+mmss(el)+'. O tempo extra também conta.',pc:100};
   return {t:mmss(el),s:'sessão livre, sem limite',pc:0}}
-function iniciaFoco(rot,disc,ref,area,min){const c=ref&&ref.startsWith('map:')?ref.slice(4):'';S.foco={ini:Date.now(),min:min||metaFoco(),rot:rot||'Sessão de estudo',disc:disc||'',ref:ref||'',livre:!min&&S.bloco==='livre',pz:0,area:area||(c&&ASS[c]?ASS[c].area:'')||areaDeDisc(disc),feito:[]};save();render()}
+function iniciaFoco(rot,disc,ref,area,min){JE=null;const c=ref&&ref.startsWith('map:')?ref.slice(4):'';S.foco={ini:Date.now(),min:min||metaFoco(),rot:rot||'Sessão de estudo',disc:disc||'',ref:ref||'',livre:!min&&S.bloco==='livre',pz:0,area:area||(c&&ASS[c]?ASS[c].area:'')||areaDeDisc(disc),feito:[]};save();render()}
 const AREA_DISC={'Matemática básica':'MT','Matemática':'MT','Biologia':'CN','Física':'CN','Química':'CN','História':'CH','Geografia':'CH','Filosofia':'CH','Sociologia':'CH','Português':'LC','Literatura':'LC','Inglês':'LC','Espanhol':'LC','Artes':'LC','Educação Física':'LC','Geral':'LC','Redação':'RD'};
 const areaDeDisc=d=>AREA_DISC[d]||'';
 const EA=[['MT','Matemática'],['LC','Linguagens'],['CH','Humanas'],['CN','Natureza'],['RD','Redação'],['OU','Outro']];
@@ -4480,7 +4495,7 @@ function cicloVez(){
   for(const a of ['MT','CN','CH','LC']){arv[a]=a==='MT'?[{d:'Matemática',l:Object.values(t[a]||{}).flat()}]:Object.entries(t[a]||{}).map(([d,l])=>({d,l}));for(const x of arv[a])for(const c of x.l)disc[c]=[a,x.d]}
   const fin=Object.keys(S.mapa).filter(c=>FIN.includes(stOf(c))),abertos=new Set(Object.keys(S.mapa).filter(c=>stOf(c)==='Em estudo')),and={};
   /* andamento de verdade: sessão cronometrada no app (5 min ou mais), e não só a marca "Em estudo" que veio de fora */
-  for(const x of est){const d=disc[x.titulo];if(x.ini&&x.min>=5&&d&&!FIN.includes(stOf(x.titulo)))and[x.titulo]=x.ts}
+  for(const x of est){const d=disc[x.titulo];if(x.ini&&x.min>=5&&d&&!FIN.includes(stOf(x.titulo)))and[x.titulo]=Math.max(and[x.titulo]||0,x.ts)}
   const hist=CI.historico(est,areaDaSessao,x=>{const d=disc[(x.titulo||'').replace(/^Finalizado: /,'')];return d?d[1]:x.disciplina});
   const acerto={};for(const q of S.tent){const x=IDX.get(q.q);if(!x||!x.disciplina)continue;const g=acerto[x.disciplina]??={n:0,ok:0};g.n++;if(q.ok)g.ok++}
   const p=CI.proximos(e,Math.max(4,e.fila.length),{arv,fin,vis:CI.vistos(fin,(LIGA&&LIGA.antes)||{}),est:abertos,and,antes:(LIGA&&LIGA.antes)||{},hist,acerto});
@@ -4499,7 +4514,7 @@ function escolhaHoje(){
 }
 /* "Já estudei": o que foi feito sem o cronômetro, com matéria, tempo e quando terminou (31/12/2026). JE = o formulário aberto */
 let JE=null;
-const tiraSes=k=>{S.estudo=S.estudo.filter(e=>CI.chaveSes(e)!==k);(S.estFora??={})[k]=Date.now()};
+const tiraSes=(k,t)=>{const e=S.estudo.find(x=>CI.chaveSes(x)===k);if(!e)return;S.estFora=CI.tira(S.estFora,e,t);S.estudo=S.estudo.filter(x=>x!==e)};
 const hhmm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const jeFim=()=>{const f=new Date(JE.d+'T'+(JE.h||'12:00')).getTime();return isFinite(f)?Math.min(f+59999,Date.now()):Date.now()};
 function jeAviso(){const m=Math.round(+JE.m)||0,fim=jeFim(),x=m>0?CI.choque(JE.ed?S.estudo.filter(e=>CI.chaveSes(e)!==JE.ed):S.estudo,fim-m*60000,fim):null;
@@ -4633,7 +4648,7 @@ function vInicio(){
     cont1=`<div class="card go"><h3>${ses.tipo==='simulado'?'Simulado':'Treino'} em andamento</h3><p class="mut" style="margin:0 0 10px">Questão ${ses.i+1} de ${ses.ids.length}${ses.tipo==='simulado'?' · '+(left>0?'restam '+mmss(left):'tempo esgotado'):''}</p><div class="row"><button class="pri" data-act="continuar">${left<=0&&ses.tipo==='simulado'?'Ver resultado':'Continuar'}</button><button data-act="descartar">Descartar</button></div></div>`;
   }
   const pxq=PACKS.length?'treinar':'provas',nf=(f.disc?1:0)+(f.assunto?1:0)+(f.prova?1:0)+(f.ano?1:0)+(f.aplic?1:0)+(f.q?1:0)+(f.dif?1:0)+(f.status!=='todas'?1:0)+(f.ord==='facil'?1:0);
-  return `${semBk?`<div class="card warn"><b>Faça um backup do progresso.</b> <span class="mut">Seu histórico fica só neste aparelho.</span> <a href="#dados">Ir para Dados</a></div>`:''}${cont1}
+  return `${semBk?`<div class="card warn"><b>Faça um backup do progresso.</b> <span class="mut">Seu histórico fica só neste aparelho.</span> <a href="#dados">Ir para Dados</a></div>`:''}${cont1}${cartaoFalta()}
   ${pend?`<div class="card"><h3>${pend} questão(ões) para revisar hoje</h3><button class="pri" data-act="revisar">Revisar agora</button></div>`:''}
   ${(()=>{const fz=faceisErradas();return fz.length?`<div class="card" id="faceis"><h3>Recuperar as fáceis <span class="mut">${fz.length}</span></h3><p class="mut" style="margin:0 0 10px">Pela TRI, errar questão fácil derruba mais a nota do que errar difícil. Estas são as fáceis e médias que você errou da última vez, da mais fácil à mais difícil.</p><button class="pri" data-act="faceis">Refazer ${Math.min(fz.length,FACEIS_N)}</button></div>`:''})()}
   <div class="card etps">${etp('q','treinar',pxq,1,false,'Treinar',`${n} ${n===1?'questão':'questões'} · correção na hora`,`<label style="margin-top:0">Área</label><div class="row">${Object.entries(AREAS).map(([k,v])=>`<button class="chip ${f.areas.includes(k)?'on':''}" data-act="area" data-v="${k}">${v}</button>`).join('')}</div>
@@ -4661,6 +4676,8 @@ function vInicio(){
 function vQuestao(){
   if(!ses)return vInicio();
   const id=ses.ids[ses.i],x=porId(id);
+  if(!x&&sesEspera(ses))return `<div class="qbar"><span class="n">${ses.i+1}<span class="mut"> / ${ses.ids.length}</span></span></div><p class="mut">A prova desta questão ainda não está neste aparelho. Suas respostas estão guardadas.</p>${cartaoFalta()}
+    <div class="row"><button data-act="prev" ${ses.i?'':'disabled'}>Anterior</button><button data-act="next" ${ses.i<ses.ids.length-1?'':'disabled'}>Próxima</button></div>`;
   if(!x)return '<p>Questão não encontrada.</p>';
   const r=ses.resp[id]||{},sim=ses.tipo==='simulado',rev=ses.fase==='revisao';
   const feito=rev||(!sim&&!!r.conf&&!!r.alt),risc=S.risc[id]||[];
@@ -5199,12 +5216,13 @@ $('#app').addEventListener('click',async ev=>{
     const c=esq.c;if(!c&&A==='RD'&&RD){iniciaFoco(...redFoco());location.hash='#redacao';scrollTo(0,0);return}if(!c)return;(S.ultCont??={})[A]=c;S.eaCont='';mexe(c);iniciaFoco(c,(ASS[c]||{}).disc||(S.mapa[c]||{}).disciplina||'','map:'+c,A);S.trSel=c;save();location.hash='#conteudo';scrollTo(0,0)}
   else if(a==='je'){const e=escolhaHoje();JE={a:e.A,c:e.c||'',t:($('#fo-t')||{}).value||'',m:30,d:hoje(),h:hhmm(Date.now())};render();const el=$('.je');if(el)el.scrollIntoView({block:'nearest'})}
   else if(a==='je-ed'){const e=S.estudo.find(x=>CI.chaveSes(x)===v);if(!e)return;const A=areaDaSessao(e)||'OU',f=e.fim||e.ts,t=arvore(),c=t[A]&&Object.values(t[A]).flat().includes(e.titulo)?e.titulo:'';JE={ed:v,a:A,c,t:c?'':e.titulo,m:e.min,d:e.data,h:hhmm(f)};render();const el=$('.je');if(el)el.scrollIntoView({block:'nearest'})}
-  else if(a==='je-del'){if(!confirm('Apagar esta sessão do seu registro?'))return;tiraSes(JE.ed);JE=null;save();render();toast('Sessão apagada.')}
+  else if(a==='je-del'){if(!confirm('Apagar esta sessão do seu registro?'))return;tiraSes(JE.ed,Date.now());JE=null;save();render();toast('Sessão apagada.')}
   else if(a==='je-x'){JE=null;render()}
   else if(a==='je-m'){JE.m=+v;$('#je-m').value=v;$('#je-av').textContent=jeAviso()}
   else if(a==='je-ok'){const m=Math.round(+JE.m);if(!(m>0&&m<=600)){toast('Diga quantos minutos, de 1 a 600.');return}
     const c=JE.c,d=c?discDe(c):'',v0=JE.ed&&S.estudo.find(x=>CI.chaveSes(x)===JE.ed),x={titulo:c||JE.t.trim()||(JE.a==='OU'?'Outro estudo':''),disciplina:d||(v0&&areaDaSessao(v0)===JE.a?v0.disciplina:'')||(JE.a==='MT'?'Matemática':JE.a==='RD'?'Redação':''),area:JE.a,min:m,fim:jeFim()};
-    if(v0){const n=CI.corrige(v0,x,Date.now());tiraSes(JE.ed);S.estudo.push(n);S.estudo.sort((p,q)=>p.ts-q.ts);JE=null;save();render();toast('Sessão corrigida.');return}
+    if(JE.ed&&!v0){JE=null;render();toast('Esta sessão já foi corrigida ou apagada em outro aparelho.');return}
+    if(v0){const t=Date.now(),n=CI.corrige(v0,x,t,S.estFora);tiraSes(JE.ed,t);S.estudo.push(n);S.estudo.sort((p,q)=>p.ts-q.ts);if(c&&stOf(c)==='Não iniciado')mexe(c);JE=null;save();render();toast('Sessão corrigida.');return}
     const e=CI.depois(x,Date.now());logEstudo(e);if(c){if(ASS[c])(S.ultCont??={})[ASS[c].area]=c;if(stOf(c)==='Não iniciado')mexe(c)}JE=null;S.eaAreaSel='';S.eaCont='';save();render();const n=cicloVez();toast('Registrado: '+m+' min'+(e.data===hoje()?'':' em '+br(e.data))+'.'+(n?' A vez é de '+cicloNome(n.vez)+'.':''))}
   else if(a==='foco-aj'&&S.foco){const an=S.foco.aj||0;S.foco=CI.acerta(S.foco,+v,Date.now());save();render();if((S.foco.aj||0)===an)toast(+v<0?'Não dá para tirar mais do que já passou.':'O máximo é 10 h.')}
   else if(a==='ci-ok'||a==='ci-pula'){const cv=cicloVez();if(!cv)return;JE=null;const m={ts:Date.now(),a:cv.vez.a,t:a==='ci-ok'?'ok':'pulo'};S.ciclo=CI.limpar(Object.assign({},S.ciclo,{marcas:[...S.ciclo.marcas,m]}));S.eaAreaSel='';S.eaCont='';save();render();const n=cicloVez();toast((m.t==='ok'?'Anotado. ':'Fica para o fim da volta. ')+'Agora é '+cicloNome(n.vez)+'.')}
@@ -5215,13 +5233,14 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='foco-pausa'&&S.foco){if(S.foco.pausa){S.foco.pz=(S.foco.pz||0)+(Date.now()-S.foco.pausa);S.foco.pausa=0}else S.foco.pausa=Date.now();save();render()}
   else if(a==='foco-ir'){location.hash='#hoje';render();scrollTo(0,0)}
   else if(a==='foco'){if(S.foco){toast('Já há uma sessão em andamento.');location.hash='#hoje';render();return}const ehC=(v||'').startsWith('map:');iniciaFoco(b.dataset.rot||'Sessão de estudo',b.dataset.disc||'',v);if(ehC){const c=v.slice(4);if(ASS[c])(S.ultCont??={})[ASS[c].area]=c;toast('Sessão iniciada. O cronômetro fica no topo.');render()}else if(location.hash!=='#hoje'){location.hash='#hoje'}}
-  else if(a==='foco-fim'&&S.foco){const ms=focoMs(),mm=Math.max(1,Math.min(480,Math.round(ms/60000)));const rsm=resumoSessao();logEstudo({titulo:S.foco.rot,disciplina:S.foco.disc,area:S.foco.area||'',min:mm,metodo:S.foco.livre?'Sessão livre':'Foco',ini:S.foco.ini,fim:Date.now(),resultado:rsm});S.focoArm=false;const ref=S.foco.ref||'';if(ref.startsWith('map:')&&S.mapa[ref.slice(4)]&&S.mapa[ref.slice(4)].status==='Não iniciado')S.mapa[ref.slice(4)].status='Em estudo';S.foco=null;S.eaAreaSel='';S.eaCont='';save();toast(ms>480*60000?'Registrado o máximo de 8 h. Se estudou menos, ajuste no Diário.':'Registrado: '+mm+' min'+(rsm?' · '+rsm:'')+(mm>blocoRef().min?'. Além do mínimo, boa.':'. Boa.'));render();MV.celebrar(CORES_TRILHA,true)}
+  else if(a==='foco-fim'&&S.foco){const ms=focoMs(),mm=Math.max(1,Math.min(600,Math.round(ms/60000)));JE=null;const rsm=resumoSessao();logEstudo({titulo:S.foco.rot,disciplina:S.foco.disc,area:S.foco.area||'',min:mm,metodo:S.foco.livre?'Sessão livre':'Foco',ini:S.foco.ini,fim:Date.now(),resultado:rsm});S.focoArm=false;const ref=S.foco.ref||'';if(ref.startsWith('map:')&&S.mapa[ref.slice(4)]&&S.mapa[ref.slice(4)].status==='Não iniciado')S.mapa[ref.slice(4)].status='Em estudo';S.foco=null;S.eaAreaSel='';S.eaCont='';save();toast(ms>600*60000?'Registrado o máximo de 10 h. Se estudou menos, toque na sessão para corrigir.':'Registrado: '+mm+' min'+(rsm?' · '+rsm:'')+(mm>blocoRef().min?'. Além do mínimo, boa.':'. Boa.'));render();MV.celebrar(CORES_TRILHA,true)}
   else if(a==='foco-cancela'){if(!S.focoArm){S.focoArm=true;render();setTimeout(()=>{if(S.focoArm){S.focoArm=false;if(rota()==='hoje')render()}},4000);return}S.foco=null;S.focoArm=false;save();toast('Sessão descartada.');render()}
   else if(a==='lac-ok'){const l=S.lac[+v];if(l){l.status='Resolvida';l.resolvida=hoje();save();toast('Lacuna resolvida.');render()}}
   else if(a==='treinar-ass'){const l=LIST.filter(x=>x.assunto===v);iniciar('treino',ordena(l).slice(0,10))}
   else if(a==='livre'){iniciar('treino',ordena(LIST).slice(0,10))}
   else if(a==='revisar')iniciar('treino',embaralha(pendentes()));
   else if(a==='continuar'){location.hash='#questao';render()}
+  else if(a==='ofi-faltam'){const p=baixaFaltantes(true);render();await p;render()}
   else if(a==='descartar'){endSes();render()}
   else if(a==='trAss'){const l=LIST.filter(x=>x.assunto===v),u=ultima(),pri=l.filter(x=>!u[x.id]||!u[x.id].ok||u[x.id].c!=='confiante');iniciar('treino',ordena(pri.length?pri:l))}
   else if(a==='perf'){S.perf=+v;save();render()}
@@ -5267,7 +5286,7 @@ $('#app').addEventListener('click',async ev=>{
   else if(a==='rest-copia'){const cp=COPIAS[+v];if(!cp)return;if(!confirm('Voltar o progresso para a cópia de '+nomeCopia(cp)+'? O estado atual fica guardado como cópia.'))return;
     await copiaAntes('antes de restaurar');const keep={packIds:S.packIds};if(!cp.dados.listas&&S.listas)keep.listas=S.listas;if(!cp.dados.red&&S.red)keep.red=S.red;if(!cp.dados.ciclo&&S.ciclo)keep.ciclo=S.ciclo;/* cópia de antes das listas ou da Redação existirem: ficam as atuais */if(CI)keep.estFora=CI.voltaFora(CI.juntaFora(S.estFora,cp.dados.estFora),cp.dados.estudo,Date.now());S=Object.assign(novo(),cp.dados,keep);S.filtro=Object.assign(novo().filtro,cp.dados.filtro||{});S.pref=Object.assign(novo().pref,cp.dados.pref||{});S.cfg=Object.assign(novo().cfg,cp.dados.cfg||{});
     UC=null;reindex();sanFiltro();save();render();toast('Progresso restaurado.')}
-  else if(a==='rmpack'){const p=PACKS[+v];if(p){idb.del('pack:'+p.pacoteId);S.packIds=S.packIds.filter(z=>z!==p.pacoteId);PACKS.splice(+v,1);reindex();sanFiltro();if(ses&&ses.ids.some(id=>!IDX.has(id)))endSes();save();render()}}
+  else if(a==='rmpack'){const p=PACKS[+v];if(p){idb.del('pack:'+p.pacoteId);S.packIds=S.packIds.filter(z=>z!==p.pacoteId);PACKS.splice(+v,1);reindex();sanFiltro();if(ses&&ses.ids.some(id=>!IDX.has(id)&&!esperada(id)))endSes();save();render()}}
   else if(a==='copiaRep'){const t=S.rep.map(r=>{const x=porId(r.q);return `- ${x?x.fonte||x.id:r.q} · ${r.tipo}${r.txt?': '+r.txt:''}`}).join('\n');if(!await copiar('Correções a fazer nos pacotes:\n'+t,'Fila copiada.'))toast('Não consegui copiar.')}
   else if(a==='limpaRep'){S.rep=[];save();render()}
   else if(a==='zerar'){if(!zerarArm){zerarArm=true;render()}else{zerarArm=false;await copiaAntes('antes de zerar');Object.assign(S,{tent:[],rev:{},fav:{},nota:{},risc:{},sims:[],rep:[]});UC=null;endSes();save();toast('Progresso apagado.');render()}}
@@ -5287,9 +5306,9 @@ $('#app').addEventListener('change',async ev=>{
   if(t.id==='ft-in'&&t.files&&t.files[0]){try{const d=await comprime(t.files[0]);const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await idb.put('foto:'+id,d);const m=mexe(S.trSel);(m.fotos??=[]).push({id,ts:Date.now()});marcaFeito(S.trSel,'foto');FICA='resumo';save();toast('Página guardada.');render()}catch(e){toast('Não consegui ler essa foto.')}return}
   if(t.id==='vibOn'){MV.ligarVibracao(t.checked);if(t.checked)MV.vibrar(20);return}
   if(t.id==='ea-c'){S.eaCont=t.value;save();render();return}
-  if(JE&&/^je-[acdh]$/.test(t.id)){const k=t.id[3];if(!t.value&&k!=='c')return void render();JE[k]=t.value;if(k==='a')JE.c='';
+  if(JE&&/^je-[acdh]$/.test(t.id)){const k=t.id[3];if(!t.value&&k!=='c')return void render();JE[k]=t.value;if(k==='h'&&JE.on)JE.d=hoje();if(k==='h'||k==='d')JE.on=false;if(k==='a')JE.c='';
     /* hora que ainda não chegou hoje: foi ontem (registro feito depois da meia-noite) */
-    if((k==='h'||k==='d')&&JE.d===hoje()&&new Date(JE.d+'T'+JE.h).getTime()>Date.now()+60000)JE.d=mais(-1);render();return}
+    if((k==='h'||k==='d')&&JE.d===hoje()&&new Date(JE.d+'T'+JE.h).getTime()>Date.now()+60000){JE.d=mais(-1);JE.on=true}/* on = foi o app que pôs ontem: acertou a hora, volta para hoje */render();return}
   if(/^pl-\d$/.test(t.id)){(S.plano??={})[+t.id.slice(3)]=t.value;if(!t.value)delete S.plano[+t.id.slice(3)];save();render();return}
   if(t.id==='f-di'){f.disc=t.value;f.assunto='';save();render()}
   else if(t.id==='f-as'){f.assunto=t.value;save();render()}
@@ -5355,8 +5374,7 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,CS:()=>CS,disc:c=>discDe(c),idx:()
       }
     }
     for(const id of S.packIds){const p=await idb.get('pack:'+id);if(p&&Array.isArray(p.questoes))PACKS.push(p)}
-    /* prova que estava instalada e não está aqui (dados trazidos de outro aparelho): baixa de novo, sem travar a abertura */
-    {const f=S.packIds.filter(id=>/^enem-\d{4}$/.test(id)&&!PACKS.some(p=>p.pacoteId===id));if(f.length)setTimeout(()=>baixaFaltantes(f),1500)}
+    setTimeout(()=>baixaFaltantes(),1500); // sem travar a abertura
     ses=await idb.get('ses');SESJ=JSON.stringify(ses);
   }
   aplicarSeed();migraMapa();reindex();sanFiltro();
@@ -5370,7 +5388,7 @@ window.__t={S:()=>S,LIST:()=>LIST,ses:()=>ses,CS:()=>CS,disc:c=>discDe(c),idx:()
 })();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)voltou()});addEventListener('focus',voltou);addEventListener('pageshow',e=>{if(e.persisted)voltou()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SY.tok()&&SY.t){clearTimeout(SY.t);SY.t=null;sincronizar(false)}else if(!document.hidden&&SY.tok()){const u=SY.ult?Date.now()-new Date(SY.ult).getTime():1e12;if(u>60000)sincronizar(false)}});
-addEventListener('online',()=>{if(SY.tok())sincronizar(false)});
+addEventListener('online',()=>{if(SY.tok())sincronizar(false);baixaFaltantes()});
 /* versão nova do app: nunca recarrega sozinha (poderia interromper uma lição ou sessão). Procura ao abrir e ao voltar para a tela; mostra um aviso; ao tocar, salva e atualiza. */
 window.avisoVersao=()=>{if(document.getElementById('nova-versao'))return;const b=document.createElement('button');b.id='nova-versao';b.type='button';b.textContent='Versão nova pronta · Atualizar';
   b.onclick=()=>{try{flush()}catch(e){}setTimeout(()=>location.reload(),300)};document.body.appendChild(b)};
