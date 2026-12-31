@@ -42,25 +42,30 @@ const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open("atlas-mudanca",1);
 const noBanco=async(modo,f)=>{const b=await banco();try{return await new Promise((ok,no)=>{const t=b.transaction("antes",modo),r=f(t.objectStore("antes"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error("Falta espaço no aparelho."))})}finally{b.close()}};
 const guardadas=async()=>(await noBanco("readonly",o=>o.getAllKeys())).filter(k=>typeof k==="number"),igual=(a,b)=>!!a&&JSON.stringify([a.ls,a.bancos])===JSON.stringify([b.ls,b.bancos]);
 const tem=d=>Object.keys(d.ls).length>0||d.bancos.some(b=>b.lojas.some(l=>l.itens.length));
-async function guardaAntes(d){if(!tem(d))return;const l=await guardadas(),u=l[l.length-1];if(u!==undefined&&igual(await noBanco("readonly",o=>o.get(u)),d))return;
-  await noBanco("readwrite",o=>{o.put(d,Math.max(Date.now(),(u||0)+1))});for(const k of l.slice(1,-2))await noBanco("readwrite",o=>{o.delete(k)})}
+/* marca: {k: a cópia que o botão principal traz, meio: há troca que parou no meio}. Enquanto há, o que se guarda é a mistura: fica na lista, mas o principal continua sendo o que havia antes de começar, e ele nunca sai da lista */
+const marca=async()=>await noBanco("readonly",o=>o.get("marca"))||{};
+async function guardaAntes(d){const m=await marca(),l=await guardadas(),u=l[l.length-1],meio=!!m.meio&&l.includes(m.k);if(!tem(d))return meio;
+  const ja=u!==undefined&&igual(await noBanco("readonly",o=>o.get(u)),d),k=ja?u:Math.max(Date.now(),(u||0)+1),pri=meio?m.k:k;
+  await noBanco("readwrite",o=>{if(!ja)o.put(d,k);o.put({k:pri,meio:true},"marca")});if(!ja)l.push(k);
+  for(const x of l.slice(1,-3))if(x!==pri)await noBanco("readwrite",o=>{o.delete(x)});return meio}
+const fecha=async meio=>{const m=await marca();if(m.k)await noBanco("readwrite",o=>{o.put({k:m.k,meio},"marca")})};
 /* dá para voltar a qualquer hora, mesmo depois de sair desta tela ou de uma troca que parou no meio */
-async function lista(){const l=(await indexedDB.databases()).some(x=>x.name==="atlas-mudanca")?(await guardadas()).reverse():[];
+async function lista(){const l=(await indexedDB.databases()).some(x=>x.name==="atlas-mudanca")?(await guardadas()).reverse():[],pri=l.length?(await marca()).k:0;if(l.includes(pri))l.unshift(...l.splice(l.indexOf(pri),1));
   $("copias").replaceChildren(...l.map((k,i)=>{const b=document.createElement("button");b.className="g-btn";b.type="button";if(!i)b.id="volta";b.textContent=i?"Voltar para "+quando(k):"Voltar ao que estava antes";const s=document.createElement("span");s.className="m";s.style.cssText="display:block;font-size:13px;font-weight:400";s.textContent=i?"":quando(k);b.append(s);b.onclick=()=>volta(k);return b}));$("copias").hidden=!l.length||location.hash==="#levar"}
 const quando=k=>new Date(k).toLocaleString("pt-BR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 let D=null,A=null,indo=false;addEventListener("beforeunload",e=>{if(indo)e.preventDefault()});
 $("f").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;st("Abrindo…");try{D=await M.destrancar($("arq").files[0],$("cod").value);A=await M.juntar(localStorage,indexedDB,Date.now());$("vData").textContent=new Date(D.gerado).toLocaleString("pt-BR",{dateStyle:"long",timeStyle:"short"});$("vLista").replaceChildren(...(M.resumo(D).length?M.resumo(D):["Seus ajustes"]).map(t=>{const l=document.createElement("li");l.textContent=t;return l}));$("vJa").hidden=!tem(A);$("f").hidden=true;$("ver").hidden=false;st("")}catch(x){erro(x)}b.disabled=false};
 $("nao").onclick=()=>{$("ver").hidden=true;$("f").hidden=false;D=null};
 /* parou no meio (faltou espaço nas fotos, por exemplo): volta tudo ao que era, para não ficar metade de cada */
-async function poe(d,txt,f,era){indo=true;st("Guardando. Não feche o aplicativo…");try{await f(d,localStorage,indexedDB);const c=await M.conferir(d,localStorage,indexedDB);if(c.ruim.length)throw new Error(c.ruim.length+" de "+c.n+" itens não ficaram iguais.");$("fTxt").textContent=txt(c.n);$("ver").hidden=true;$("fim").hidden=false;st("")}
-  catch(e){let ok=false;try{await M.restaurar(era,localStorage,indexedDB);ok=!(await M.conferir(era,localStorage,indexedDB)).ruim.length}catch(x){/* avisa abaixo */}
+async function poe(d,txt,f,era,meio){indo=true;st("Guardando. Não feche o aplicativo…");try{await f(d,localStorage,indexedDB);const c=await M.conferir(d,localStorage,indexedDB);if(c.ruim.length)throw new Error(c.ruim.length+" de "+c.n+" itens não ficaram iguais.");await fecha(false).catch(()=>{});$("fTxt").textContent=txt(c.n);$("ver").hidden=true;$("fim").hidden=false;st("")}
+  catch(e){let ok=false;try{await M.restaurar(era,localStorage,indexedDB);ok=!(await M.conferir(era,localStorage,indexedDB)).ruim.length;if(ok)await fecha(meio)}catch(x){/* avisa abaixo */}
     const p=e.name==="QuotaExceededError"||/quota|espaço/i.test(e.message)?"Falta espaço no aparelho.":"Não deu certo: "+e.message;
     throw new Error(p+(ok?" Nada mudou aqui: "+(/espaço/.test(p)?"libere espaço e tente de novo.":"tente de novo."):" Parou no meio. "+(tem(era)?"Toque em Voltar ao que estava antes.":"Tente de novo.")))}finally{indo=false}}
 /* o que está aqui agora é lido de novo na hora: a pessoa pode ter mexido em outra aba enquanto lia a lista */
 const agora=()=>M.juntar(localStorage,indexedDB,Date.now());
-$("poe").onclick=async()=>{$("poe").disabled=true;try{const a=await agora();await guardaAntes(a);await poe(D,n=>"Pronto. Conferi "+n+" itens, um por um, e todos chegaram iguais.",M.aplicar,a)}catch(e){erro(e)}await lista().catch(()=>{});$("poe").disabled=false};
+$("poe").onclick=async()=>{$("poe").disabled=true;try{const a=await agora(),meio=await guardaAntes(a);await poe(D,n=>"Pronto. Conferi "+n+" itens, um por um, e todos chegaram iguais.",M.aplicar,a,meio)}catch(e){erro(e)}await lista().catch(()=>{});$("poe").disabled=false};
 async function volta(k){if(!confirm("Voltar aos dados de "+quando(k)+"? O que está aqui agora também fica guardado."))return;const l=[...$("copias").children];l.forEach(b=>{b.disabled=true});
-  try{const c=await noBanco("readonly",o=>o.get(k));if(!c)throw new Error("Não encontrei essa cópia.");const a=await agora();await guardaAntes(a);$("f").hidden=true;mostra("trazer");await poe(c,()=>"Voltou ao que estava antes, em "+quando(k)+".",M.restaurar,a)}catch(e){erro(e)}await lista().catch(()=>{});l.forEach(b=>{b.disabled=false})}
+  try{const c=await noBanco("readonly",o=>o.get(k));if(!c)throw new Error("Não encontrei essa cópia.");const a=await agora(),meio=await guardaAntes(a);$("f").hidden=true;mostra("trazer");await poe(c,()=>"Voltou ao que estava antes, em "+quando(k)+".",M.restaurar,a,meio)}catch(e){erro(e)}await lista().catch(()=>{});l.forEach(b=>{b.disabled=false})}
 abre();
 }
 </script></body></html>

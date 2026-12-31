@@ -154,12 +154,15 @@
   /* ---------- corrigir ou apagar uma sessão: fora = {"ts|título": quando} (negativo = voltou), para ela não ressurgir de outro aparelho.
      A sessão corrigida guarda de qual veio (org = a chave da primeira) e quando (cor). De uma mesma sessão fica uma só: vale a última coisa que a pessoa fez com ela, em qualquer aparelho ---------- */
   const chaveSes = e => e.ts + "|" + e.titulo;
-  function juntaFora(a, b) { const o = {}; [a, b].forEach(x => { if (x && typeof x === "object" && !Array.isArray(x)) for (const k of Object.keys(x)) if (num(x[k]) && Math.abs(x[k]) > Math.abs(o[k] || 0)) o[k] = x[k]; }); return o; }
+  /* no empate de datas (dois aparelhos sem internet) vale a restauração, que não perde nada: assim todos chegam ao mesmo resultado */
+  function juntaFora(a, b) { const o = {}; [a, b].forEach(x => { if (x && typeof x === "object" && !Array.isArray(x)) for (const k of Object.keys(x)) if (num(x[k])) { const d = Math.abs(x[k]) - Math.abs(o[k] || 0); if (d > 0 || (d === 0 && x[k] < 0)) o[k] = x[k]; } }); return o; }
   const peso = (e, f) => Math.max(num(e.cor) ? e.cor : 0, -(f[chaveSes(e)] || 0)), saiu = (e, f) => f[chaveSes(e)] > 0 && f[chaveSes(e)] >= (e.cor || 0), passou = (e, f) => !!e.org && Math.abs(f[e.org] || 0) > peso(e, f);
+  /* a primeira versão não tem org: entra no grupo quando a corrigida dela está na lista (arquivo de versão antiga traz as duas) */
   function semFora(estudo, fora) {
-    const f = fora || {}, l = (estudo || []).filter(e => !(e && (saiu(e, f) || passou(e, f)))), m = new Map();
-    l.forEach(e => { if (!e || !e.org) return; const v = m.get(e.org), d = v ? peso(e, f) - peso(v, f) : 1; if (d > 0 || (d === 0 && chaveSes(e) > chaveSes(v))) m.set(e.org, e); });
-    return l.filter(e => !e || !e.org || m.get(e.org) === e);
+    const f = fora || {}, l = (estudo || []).filter(e => !(e && (saiu(e, f) || passou(e, f)))), tem = new Set(l.filter(e => e && e.org).map(e => e.org)), m = new Map();
+    const grupo = e => (e ? e.org || (tem.has(chaveSes(e)) ? chaveSes(e) : "") : ""), volta = e => (f[chaveSes(e)] < 0 && -f[chaveSes(e)] === peso(e, f) ? 1 : 0);
+    l.forEach(e => { const g = grupo(e); if (!g) return; const v = m.get(g), d = v ? peso(e, f) - peso(v, f) || volta(e) - volta(v) : 1; if (d > 0 || (d === 0 && chaveSes(e) > chaveSes(v))) m.set(g, e); });
+    return l.filter(e => !grupo(e) || m.get(grupo(e)) === e);
   }
   /* quando vale o que a pessoa faz agora com a sessão: sempre depois de tudo que já se sabe dela, mesmo que o relógio de um aparelho esteja (ou tenha estado) adiantado */
   const depoisDeTudo = (fora, e, agora) => Math.max(agora, ...[e.cor, (fora || {})[chaveSes(e)], e.org && (fora || {})[e.org]].map(x => (num(x) ? Math.abs(x) + 1 : 0)));
@@ -167,11 +170,13 @@
   function tira(fora, e, agora) { const t = depoisDeTudo(fora, e, agora), o = Object.assign({}, fora, { [chaveSes(e)]: t }); if (e.org) o[e.org] = t; return o; }
   /* junta as sessões de dois aparelhos; a mesma chave nos dois: fica a corrigida por último */
   function juntaSes(a, b) { const m = new Map(); [...(b || []), ...(a || [])].forEach(e => { if (!e) return; const k = chaveSes(e), v = m.get(k); if (!v || !((v.cor || 0) > (e.cor || 0))) m.set(k, e); }); return [...m.values()].sort((x, y) => x.ts - y.ts); }
-  /* restaurar uma cópia traz de volta as sessões que estavam nela, mesmo as apagadas depois. Arquivo de versão antiga pode trazer a primeira e a corrigida juntas: volta só a última */
-  function voltaFora(fora, estudo, agora) {
-    const o = juntaFora(fora), g = new Map(); (estudo || []).forEach(e => { if (e) { const k = e.org || chaveSes(e); g.set(k, (g.get(k) || []).concat(e)); } });
-    g.forEach(l => {
-      if (l.some(e => !saiu(e, o) && !passou(e, o))) return; const e = l.reduce((x, y) => ((y.cor || 0) > (x.cor || 0) ? y : x)), t = depoisDeTudo(o, e, agora); o[chaveSes(e)] = -t; if (e.org) o[e.org] = t;
+  /* restaurar uma cópia traz de volta as sessões que estavam nela, mesmo as apagadas depois. Arquivo de versão antiga pode trazer a primeira e a corrigida juntas: volta só a última.
+     atuais = as sessões que havia aqui: a versão que fica para trás também sai, e a chave dela não é usada de novo */
+  function voltaFora(fora, estudo, agora, atuais) {
+    const o = juntaFora(fora), g = new Map(), grupo = e => e.org || chaveSes(e); (estudo || []).forEach(e => { if (e) g.set(grupo(e), (g.get(grupo(e)) || []).concat(e)); });
+    g.forEach((l, k) => {
+      if (l.some(e => !saiu(e, o) && !passou(e, o))) return; const e = l.reduce((x, y) => ((y.cor || 0) > (x.cor || 0) ? y : x)), aqui = (atuais || []).filter(x => x && grupo(x) === k && chaveSes(x) !== chaveSes(e)), t = Math.max(...[e, ...aqui].map(x => depoisDeTudo(o, x, agora)));
+      aqui.forEach(x => { o[chaveSes(x)] = t; }); if (e.org) o[e.org] = t; o[chaveSes(e)] = -t;
     });
     return o;
   }

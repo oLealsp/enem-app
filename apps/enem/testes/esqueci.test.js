@@ -163,3 +163,80 @@ test("corrigir o fim ou o dia: o começo de verdade fica, ou anda junto; treino 
 test("cronômetro que ficou esquecido e foi corrigido não acusa choque com o que foi estudado depois", () => {
   const e = foco(D(30, 10), D(30, 18), 480), n = C.corrige(e, dados(e, { min: 50 }), AGORA); assert.equal(C.choque([n], D(30, 14), D(30, 15)), null); assert.equal(C.choque([n], D(30, 10, 20), D(30, 11)), n); assert.equal(C.choque([e], D(30, 14), D(30, 15)), e, "sem corrigir, avisa");
 });
+
+/* ---------- relógio errado (31/12/2026): "a última coisa feita" não depende da hora do aparelho ---------- */
+const ANO = 365 * 24 * H, ADIANTADO = [["10 min", 10 * M], ["1 dia", 24 * H], ["1 ano", ANO]], mins = l => l.map(x => x.min), chega = (s, de) => Object.assign({}, s, copia(T.mescla(s, de)));
+/* o que a tela faz ao restaurar uma cópia ou importar um arquivo */
+const voltaEm = (s, c, t) => { const estFora = C.voltaFora(C.juntaFora(s.estFora, c.estFora), c.estudo, t, s.estudo); return Object.assign({}, s, copia(c), { estFora, estudo: C.semFora(copia(c.estudo), estFora) }); };
+
+test("relógio de A adiantado: A corrige, B recebe e corrige depois, com a hora certa: vale a de B, nos dois sentidos", () => {
+  const e = foco(D(30, 10), D(30, 18), 480); for (const [q, d] of ADIANTADO) {
+    const s = est({ estudo: [e] }), a = cor2(s, e, { min: 50 }, AGORA + d), b = chega(s, a); assert.deepEqual(mins(b.estudo), [50], q); const b2 = cor2(b, b.estudo[0], { min: 70 }, AGORA + 3 * M);
+    assert.deepEqual(mins(b2.estudo), [70]); ambos(b2, a, l => assert.deepEqual(mins(l), [70], q)); ambos(b2, s, l => assert.deepEqual(mins(l), [70], q + ", com quem ainda tem a original"));
+    /* e de volta: A, ainda adiantado ou já com a hora certa, corrige por cima */
+    for (const t of [AGORA + d + 5 * M, AGORA + 5 * M]) { const a2 = chega(a, b2), a3 = cor2(a2, a2.estudo[0], { min: 65 }, t); ambos(a3, b2, l => assert.deepEqual(mins(l), [65], q)); }
+  }
+});
+test("relógio de A adiantado: A corrige, B recebe e apaga com a hora certa: continua apagada, também para quem tem a original", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), o = foco(D(30, 7), D(30, 8), 60, { titulo: "B" }); for (const [q, d] of ADIANTADO) {
+    const s = est({ estudo: [o, e] }), a = cor2(s, e, { min: 50 }, AGORA + d), b = chega(s, a), b2 = tiraEm(b, b.estudo.find(x => x.min === 50), AGORA + 3 * M); for (const outro of [a, s]) ambos(b2, outro, l => assert.deepEqual(mins(l), [60], q));
+  }
+});
+test("relógio de A adiantado: A apaga, B recebe e restaura a cópia: continua restaurada depois de juntar, e A ainda pode apagar de novo", () => {
+  const e = foco(D(30, 10), D(30, 11), 60), o = foco(D(30, 7), D(30, 8), 30, { titulo: "B" }); for (const [q, d] of ADIANTADO) {
+    const s = est({ estudo: [o, e] }), a = tiraEm(s, e, AGORA + d), b = chega(s, a); assert.deepEqual(mins(b.estudo), [30], q); const b2 = voltaEm(b, s, AGORA + 3 * M);
+    assert.deepEqual(mins(b2.estudo), [30, 60], q + ", na hora"); ambos(b2, a, l => assert.deepEqual(mins(l), [30, 60], q)); const a2 = chega(a, b2), a3 = tiraEm(a2, a2.estudo.find(x => x.min === 60), AGORA + 5 * M); ambos(a3, b2, l => assert.deepEqual(mins(l), [30], q + ", apagada de novo"));
+    /* a mesma coisa com uma sessão que já tinha sido corrigida */
+    const c = cor2(s, e, { min: 40 }, AGORA), ca = tiraEm(c, c.estudo.find(x => x.min === 40), AGORA + d), cb = voltaEm(chega(c, ca), c, AGORA + 3 * M); for (const outro of [ca, s, c]) ambos(cb, outro, l => assert.deepEqual(mins(l).sort(), [30, 40], q + ", corrigida, apagada e restaurada"));
+  }
+});
+test("um aparelho só, 1 ano adiantado e depois acertado: corrigir, apagar e restaurar valem na ordem em que foram feitos", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), s = est({ estudo: [e] }), a = cor2(s, e, { min: 50 }, AGORA + ANO), b = cor2(a, a.estudo[0], { min: 70 }, AGORA + 3 * M), c = tiraEm(b, b.estudo[0], AGORA + 4 * M), r = voltaEm(c, a, AGORA + 5 * M), f = cor2(r, r.estudo[0], { min: 45 }, AGORA + 6 * M);
+  [[b, [70], [a, s]], [c, [], [b, a, s]], [r, [50], [c, b, a, s]], [f, [45], [r, c, b, a, s]]].forEach(([x, quer, antes], i) => { assert.deepEqual(mins(x.estudo), quer, "passo " + i); for (const v of antes) ambos(x, v, l => assert.deepEqual(mins(l), quer, "passo " + i + ", com a nuvem de antes")); });
+  assert.equal(f.estudo[0].data, "2026-12-30", "o dia da sessão continua o de verdade"); assert.ok(f.estudo[0].fim < AGORA && f.estudo[0].ini === e.ini, "e as horas também");
+});
+test("várias ações no mesmo milissegundo: vale a última, e nenhuma versão anterior volta", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), l = [est({ estudo: [e] })], faz = x => l.push(x), u = () => l[l.length - 1], so = () => u().estudo[0]; faz(cor2(u(), so(), { min: 50 }, AGORA)); faz(cor2(u(), so(), { min: 40 }, AGORA)); faz(tiraEm(u(), so(), AGORA)); faz(voltaEm(u(), l[1], AGORA)); faz(cor2(u(), so(), { min: 35 }, AGORA)); faz(tiraEm(u(), so(), AGORA)); faz(voltaEm(u(), l[0], AGORA)); faz(cor2(u(), so(), { min: 30 }, AGORA));
+  const quer = [[480], [50], [40], [], [50], [35], [], [480], [30]]; l.forEach((x, i) => { assert.deepEqual(mins(x.estudo), quer[i], "passo " + i); for (let k = 0; k < i; k++) ambos(x, l[k], y => assert.deepEqual(mins(y), quer[i], "passo " + i + " com o " + k)); });
+});
+test("mesmo milissegundo: corrigir, voltar à versão de antes e corrigir de novo cria outra sessão, não reaproveita a chave da que ficou para trás", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), a = cor2(est({ estudo: [e] }), e, { min: 50 }, AGORA), b = cor2(a, a.estudo[0], { min: 40 }, AGORA), c = voltaEm(b, a, AGORA), d = cor2(c, c.estudo[0], { min: 35 }, AGORA), f = voltaEm(d, b, AGORA); assert.deepEqual([a, b, c, d, f].map(x => mins(x.estudo)), [[50], [40], [50], [35], [40]]); ambos(f, d, l => assert.deepEqual(mins(l), [40], "restaurou a de 40 min; a de 35 não pode voltar ao sincronizar"));
+});
+test("hora adiantada no passado da sessão e dois aparelhos sem internet: um apaga ou corrige, o outro restaura; depois de juntar os dois mostram o mesmo, sem duas versões", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), s = est({ estudo: [e] }), a = cor2(s, e, { min: 50 }, AGORA + ANO), b = chega(s, a), v = b.estudo[0], apagou = tiraEm(b, v, AGORA + H), corrigiu = cor2(b, v, { min: 45 }, AGORA + H), voltou = voltaEm(b, s, AGORA + 2 * H);
+  for (const [q, x] of [["apagou", apagou], ["corrigiu", corrigiu]]) { const l = [T.mescla(x, voltou), T.mescla(voltou, x)].map(m => mins(m.estudo)); assert.deepEqual(l[0], l[1], q + " e restaurou: cada aparelho ficou com uma coisa, e a cada sincronização o arquivo troca"); assert.ok(l[0].length <= 1, q + ": duas versões"); }
+});
+/* histórias ao acaso (sempre as mesmas: o sorteio tem semente): três aparelhos com relógios diferentes, uma sessão, ações em qualquer ordem */
+const acaso = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function historia(n, sempreJunta) {
+  const r = acaso(n), um = l => l[Math.floor(r() * l.length)], desvio = [0, um([10 * M, 24 * H, ANO]), um([-ANO, -10 * M, 5000])], e = foco(D(30, 10), D(30, 18), 480), ap = desvio.map(() => est({ estudo: [e] })), copias = [copia(ap[0])], log = []; let nuvem = copia(ap[0]), t = AGORA, quer = [480], m = 100;
+  const junta = i => { ap[i] = chega(ap[i], nuvem); nuvem = copia(ap[i]); };
+  for (let p = 0; p < 7; p++) {
+    const i = Math.floor(r() * 3), s = () => ap[i]; t += um([0, 1, 40 * 1000, 5 * M]) + Math.floor(r() * 977); if (sempreJunta) junta(i); const x = s().estudo[0], o = um(["corrige", "corrige", "apaga", "restaura"]), q = t + desvio[i];
+    if (x && o === "corrige") ap[i] = cor2(s(), x, { min: ++m }, q); else if (x && o === "apaga") ap[i] = tiraEm(s(), x, q); else if (o === "restaura") ap[i] = voltaEm(s(), um(copias.filter(c => c.estudo.length)), q); else continue;
+    quer = mins(s().estudo); log.push("aparelho " + i + " " + o + " → " + quer); copias.push(copia(s())); if (sempreJunta || r() < .4) junta(i);
+  }
+  for (const i of [0, 1, 2, 2, 1, 0]) junta(i); return { quer, fim: ap.map(a => mins(a.estudo)), log: "história " + n + ", relógios " + desvio.map(d => d / M + " min").join(" · ") + "\n" + log.join("\n") };
+}
+test("400 histórias com relógios errados, sincronizando a cada ação: os três aparelhos terminam com a última coisa feita", () => { for (let n = 1; n <= 400; n++) { const h = historia(n, true); assert.deepEqual(h.fim, [h.quer, h.quer, h.quer], h.log); } });
+test("400 histórias com aparelhos sem internet no meio: os três terminam iguais, com uma versão só ou nenhuma", () => { for (let n = 1; n <= 400; n++) { const h = historia(n, false); assert.ok(h.fim[0].length <= 1, h.log); assert.deepEqual(h.fim, [h.fim[0], h.fim[0], h.fim[0]], h.log); } });
+
+/* ---------- arquivo exportado pela versão antiga (v83): sem estFora, com a sessão original e a corrigida juntas ---------- */
+const v83 = estudo => ({ tipo: "progresso-enem", v: 2, tent: [], mapa: {}, estudo: copia(estudo) }), OUTRAS = [foco(D(29, 7), D(29, 8), 61, { titulo: "Funções", data: "2026-12-29" }), foco(D(30, 7), D(30, 8), 62, { titulo: "Matrizes" }), treino(D(30, 9), 25)];
+test("arquivo da v83 com a original e a corrigida, importado em quem fez a correção: fica só a corrigida, logo ao importar", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), s = est({ estudo: OUTRAS.concat(e) }), a = cor2(s, e, { min: 50 }, AGORA), n = a.estudo.at(-1), arq = v83(OUTRAS.concat(e, n)); for (const l of [arq, v83(OUTRAS.concat(n, e))]) { const i = voltaEm(a, l, AGORA + H); assert.deepEqual(mins(i.estudo), [61, 62, 25, 50]); for (const o of [a, s]) ambos(i, o, x => assert.deepEqual(mins(x).sort(), [25, 50, 61, 62])); }
+  /* apagou a corrigida e depois importou o arquivo: volta só ela */
+  const ap = tiraEm(a, n, AGORA + M), i = voltaEm(ap, arq, AGORA + H); assert.deepEqual(mins(i.estudo), [61, 62, 25, 50]); for (const o of [ap, a, s]) ambos(i, o, x => assert.deepEqual(mins(x).sort(), [25, 50, 61, 62]));
+});
+test("o mesmo arquivo da v83 num aparelho novo, que nunca soube da correção: também fica só a corrigida, antes e depois de sincronizar", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), s = est({ estudo: [e] }), a = cor2(s, e, { min: 50 }, AGORA), b = cor2(a, a.estudo[0], { min: 45 }, AGORA + M), novo = voltaEm(est({}), v83(OUTRAS.concat(e, a.estudo)), AGORA + H);
+  assert.deepEqual(mins(novo.estudo), [61, 62, 25, 50], "ao importar"); ambos(novo, est({}), l => assert.deepEqual(mins(l).sort(), [25, 50, 61, 62], "com a nuvem vazia")); ambos(novo, s, l => assert.ok(!l.some(x => x.min === 480), "com quem ainda tem a original"));
+  assert.deepEqual(mins(voltaEm(est({}), v83(OUTRAS.concat(e, a.estudo, b.estudo)), AGORA + H).estudo), [61, 62, 25, 45], "corrigida duas vezes: só a última");
+});
+test("importar um arquivo de antes da correção traz de volta a original, e ela não some ao sincronizar; as outras ficam", () => {
+  const e = foco(D(30, 10), D(30, 18), 480), s = est({ estudo: OUTRAS.concat(e) }), a = cor2(s, e, { min: 50 }, AGORA), b = cor2(a, a.estudo.at(-1), { min: 45 }, AGORA + M); for (const de of [a, b, tiraEm(b, b.estudo.at(-1), AGORA + 2 * M)]) { const i = voltaEm(de, v83(s.estudo), AGORA + H); assert.deepEqual(mins(i.estudo), [61, 62, 25, 480]); for (const o of [a, b, de, s]) ambos(i, o, l => assert.deepEqual(mins(l).sort(), [25, 480, 61, 62])); }
+});
+test("arquivo da v83: sessões sem relação não somem, nem com o mesmo título, sem campos ou com lixo no meio", () => {
+  const velha = { ts: 5, titulo: "Aula", min: 30 }, i = voltaEm(est({ estFora: { "9|Aula": AGORA } }), v83([velha, { ts: 6, titulo: "Aula", min: 31 }, null, { ts: 9, titulo: "Aula", min: 32 }].concat(OUTRAS)), AGORA + H); assert.deepEqual(mins(i.estudo.filter(Boolean)), [30, 31, 32, 61, 62, 25], "a apagada que está no arquivo volta, como em qualquer restauração");
+  assert.deepEqual(voltaEm(est({}), v83([]), AGORA).estudo, []); assert.deepEqual(C.voltaFora({ "9|Aula": 7 }, undefined, AGORA), { "9|Aula": 7 }); const f = { "9|Aula": 7 }; C.voltaFora(f, [{ ts: 9, titulo: "Aula" }], AGORA); assert.deepEqual(f, { "9|Aula": 7 }, "não muda o original");
+});
