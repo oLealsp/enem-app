@@ -109,9 +109,3 @@ test("voltar a uma cópia: fica exatamente o que havia nela, sem tocar na ligaç
   const ls = lsCheio({ "atlas:hub": "de fora", "atlas:dieta": "chegou depois", "atlas:avisos": "daqui", "atlas:avisos:ult": "1" }, 1e6); await M.restaurar(dados({ ls: { "atlas:hub": "de antes", "atlas:treino": "de antes", "atlas:avisos": "velho" } }), ls, idbFalso({}));
   assert.deepEqual(ls.todos(), { "atlas:hub": "de antes", "atlas:treino": "de antes", "atlas:avisos": "daqui", "atlas:avisos:ult": "1" });
 });
-
-test("temDados: conta o que o resumo não mostra (Destino, datas, revisões, cérebro, Diário, Financeiro), e aparelho vazio é vazio", () => {
-  const t = hub => M.temDados({ ls: { "atlas:hub": JSON.stringify(hub) }, bancos: [] }); for (const h of [{}, null, 5, [], { tasks: [], destino: [], contagens: [], semanas: [], cerebro: { dias: {} } }]) assert.equal(t(h), false, JSON.stringify(h));
-  for (const h of [{ destino: [{ id: "x" }] }, { contagens: [{ id: "x" }] }, { semanas: [{ w: "2026-12-28" }] }, { cerebro: { dias: { "2026-12-31": { s: 7 } } } }, { tasks: [{ id: "a" }] }]) assert.equal(t(h), true, JSON.stringify(h));
-  assert.equal(M.temDados({ ls: {}, bancos: [] }), false); assert.equal(M.temDados({ ls: { "atlas:hub": "{" }, bancos: [] }), false); for (const k of ["atlas:diario", "atlas:financeiro"]) assert.equal(M.temDados({ ls: { [k]: "x" }, bancos: [] }), true, k);
-});

@@ -116,11 +116,6 @@
     const midia = d.bancos.reduce((s, b) => s + b.lojas.reduce((t, l) => t + (l.nome === "fotos" || l.nome === "gravacoes" ? l.itens.length : l.itens.filter(i => /^foto:/.test(String(i[0]))).length), 0), 0); p(midia, "foto ou áudio", "fotos e áudios");
     return o;
   }
-  /* há dados da pessoa aqui? Aplicativo recém-aberto só tem o esqueleto: isso não conta. Só olha se existe; não lê o que é */
-  function temDados(d) {
-    let h = {}; try { h = JSON.parse(d.ls["atlas:hub"]) || {}; } catch (e) { /* sem hub */ } const n = x => (x && typeof x === "object" ? Object.keys(x).length : 0);
-    return resumo(d).length > 0 || "atlas:financeiro" in d.ls || "atlas:diario" in d.ls || n(h.destino) > 0 || n(h.contagens) > 0 || n(h.semanas) > 0 || n(h.cerebro && h.cerebro.dias) > 0;
-  }
-  const M = { juntar, trancar, destrancar, aplicar, restaurar, conferir, resumo, temDados, codigo, limpaCodigo, guarda, abreValor, FICA };
+  const M = { juntar, trancar, destrancar, aplicar, restaurar, conferir, resumo, codigo, limpaCodigo, guarda, abreValor, FICA };
   if (typeof module !== "undefined" && module.exports) module.exports = M; else raiz.Mudanca = M;
 })(typeof window !== "undefined" ? window : globalThis);

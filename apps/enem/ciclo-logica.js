@@ -161,16 +161,24 @@
     l.forEach(e => { if (!e || !e.org) return; const v = m.get(e.org), d = v ? peso(e, f) - peso(v, f) : 1; if (d > 0 || (d === 0 && chaveSes(e) > chaveSes(v))) m.set(e.org, e); });
     return l.filter(e => !e || !e.org || m.get(e.org) === e);
   }
+  /* quando vale o que a pessoa faz agora com a sessão: sempre depois de tudo que já se sabe dela, mesmo que o relógio de um aparelho esteja (ou tenha estado) adiantado */
+  const depoisDeTudo = (fora, e, agora) => Math.max(agora, ...[e.cor, (fora || {})[chaveSes(e)], e.org && (fora || {})[e.org]].map(x => (num(x) ? Math.abs(x) + 1 : 0)));
   /* tira uma sessão (apagada ou trocada pela corrigida), com as outras versões dela que possam vir de outro aparelho */
-  function tira(fora, e, agora) { const o = Object.assign({}, fora, { [chaveSes(e)]: agora }); if (e.org) o[e.org] = agora; return o; }
+  function tira(fora, e, agora) { const t = depoisDeTudo(fora, e, agora), o = Object.assign({}, fora, { [chaveSes(e)]: t }); if (e.org) o[e.org] = t; return o; }
   /* junta as sessões de dois aparelhos; a mesma chave nos dois: fica a corrigida por último */
   function juntaSes(a, b) { const m = new Map(); [...(b || []), ...(a || [])].forEach(e => { if (!e) return; const k = chaveSes(e), v = m.get(k); if (!v || !((v.cor || 0) > (e.cor || 0))) m.set(k, e); }); return [...m.values()].sort((x, y) => x.ts - y.ts); }
-  /* restaurar uma cópia traz de volta as sessões que estavam nela, mesmo as apagadas depois */
-  function voltaFora(fora, estudo, agora) { const o = juntaFora(fora); (estudo || []).forEach(e => { if (!e || !(saiu(e, o) || passou(e, o))) return; o[chaveSes(e)] = -agora; if (e.org) o[e.org] = agora; }); return o; }
+  /* restaurar uma cópia traz de volta as sessões que estavam nela, mesmo as apagadas depois. Arquivo de versão antiga pode trazer a primeira e a corrigida juntas: volta só a última */
+  function voltaFora(fora, estudo, agora) {
+    const o = juntaFora(fora), g = new Map(); (estudo || []).forEach(e => { if (e) { const k = e.org || chaveSes(e); g.set(k, (g.get(k) || []).concat(e)); } });
+    g.forEach(l => {
+      if (l.some(e => !saiu(e, o) && !passou(e, o))) return; const e = l.reduce((x, y) => ((y.cor || 0) > (x.cor || 0) ? y : x)), t = depoisDeTudo(o, e, agora); o[chaveSes(e)] = -t; if (e.org) o[e.org] = t;
+    });
+    return o;
+  }
   /* a sessão corrigida é uma nova no lugar da antiga: guarda o que já tinha (resultado, método) e muda o que a pessoa disse.
      Com cronômetro, o começo de verdade continua: o que sobra entre começo e fim é pausa, e o treino feito ali dentro não conta duas vezes. Treino (sem começo) continua sem */
   function corrige(e, x, agora, fora) {
-    const era = num(e.fim) ? e.fim : e.ts, n = depois(x, agora), o = Object.assign({}, e, n, { metodo: e.metodo || n.metodo, resultado: e.resultado || "", reg: num(e.reg) ? e.reg : e.ts, org: e.org || chaveSes(e), cor: agora });
+    const era = num(e.fim) ? e.fim : e.ts, n = depois(x, agora), o = Object.assign({}, e, n, { metodo: e.metodo || n.metodo, resultado: e.resultado || "", reg: num(e.reg) ? e.reg : e.ts, org: e.org || chaveSes(e), cor: depoisDeTudo(fora, e, agora) });
     if (Math.floor(n.fim / 60000) === Math.floor(era / 60000)) o.ts = o.fim = era + 1 + agora % 1000;
     while (chaveSes(o) === chaveSes(e) || (fora && fora[chaveSes(o)] > 0)) o.ts = ++o.fim;
     if (!num(e.ini)) { delete o.ini; delete o.fim; }
