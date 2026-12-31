@@ -31,8 +31,8 @@
   const mod = x => ((x % 24) + 24) % 24;
   /* quem diz só um dos dois horários: o outro sai dele, com uma noite comum de sono no meio */
   const horarios = cfg => { cfg = obj(cfg); const a = hDe(cfg.ac), d = hDe(cfg.dm); return { ac: a == null && d != null ? mod(d + SONO) : a, dm: d == null && a != null ? mod(a - SONO) : d }; };
-  /* a hora em que o dia vira para quem ainda não anotou nada: 4h30, ou 2 h antes de quando a pessoa costuma acordar */
-  const virada = cfg => { const a = horarios(cfg).ac; return a == null ? 4.5 : Math.max(0, a - 2); };
+  /* a hora em que o dia vira para quem ainda não anotou nada: 4h30, ou o mais perto disso dentro do sono da pessoa (1h30 depois de dormir a 2 h antes de acordar) */
+  const virada = cfg => { const { ac, dm } = horarios(cfg); if (ac == null) return 4.5; const de = ac - mod(ac - dm) + 1.5, ate = ac - 2; return Math.max(0, de > ate ? (de + ate) / 2 : lim(4.5, de, ate)); };
   const itens = cfg => (Array.isArray(obj(cfg).it) ? cfg.it : []).filter(x => x && x.id && !x.x);
   const cochilos = x => (Array.isArray(obj(x).n) ? x.n : []).filter(n => n && !n.x && num(n.f) && num(n.m) && n.m > 0).sort((a, b) => a.f - b.f);
   const carga = (antes, sono) => 1 - (1 - antes) * Math.exp(-sono / CARGA) - Math.max(0, SONO - sono) * .04;
@@ -74,7 +74,7 @@
     const nv = (q, l) => lim(v(q, l), .04, 1), coch = cs.map(n => { const k = dia.indexOf(n); return { id: n.id, m: n.m, g: k < 0 ? null : Math.max(0, nv(n.f, dia.slice(0, k + 1)) - nv(n.f, dia.slice(0, k))) }; });
     return { v: nv(h, dia), sono, acorda, dito: num(x.s), tela, coch };
   }
-  /* agora: Date. ex: { estudo (min de hoje), treino (feito hoje) }. Antes da virada (4h30, ou 2 h antes de quando costuma acordar), sem nada anotado, ainda é o dia de ontem. */
+  /* agora: Date. ex: { estudo (min de hoje), treino (feito hoje) }. Antes da virada, sem nada anotado, ainda é o dia de ontem. */
   function bateria(cer, agora, ex) {
     const dias = obj(obj(cer).dias), cfg = obj(obj(cer).cfg), vir = virada(cfg), dm = horarios(cfg).dm; let d = iso(agora), h = agora.getHours() + agora.getMinutes() / 60;
     if (h < vir && !dias[d]) { d = soma(d, -1); h += 24; }
