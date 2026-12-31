@@ -73,5 +73,12 @@
     if (cena) vai(); else setTimeout(() => carrega().then(vai), 60);
   }
   function marca(i, realce) { E.sel = i; if (realce) E.realce = realce; if (!cena) return; pinta(); acorda(1500); }
-  raiz.CerebroTela = { poe, marca, estado: () => ({ pronto: !!cena && visto, parado: !quadro, falhou, sel: E.sel }) };
+  /* cópia do cérebro só com o traço, sem fundo (widget do aplicativo). escuro = tinta escura, para papel de parede claro. Desenha, copia e volta ao normal no mesmo instante */
+  function traco(lado, escuro) {
+    if (!cena || !visto) return null; const w = cv.width, h = cv.height, c = document.createElement("canvas"); c.width = lado; c.height = Math.round(lado * h / w);
+    try { cv.width = c.width; cv.height = c.height; cena.desenha(Object.assign({}, E, { bat: P.bat, vao: 0, sel: -1, giro: -1.4, folego: 0, dpr: lado / 340, passo: 1 }, escuro ? { papel: 1, fundo: [.93, .875, .745], tinta: [.102, .098, .09] } : {})); c.getContext("2d").drawImage(cv, 0, 0); }
+    finally { cv.width = w; cv.height = h; cena.desenha(E); acorda(100); }
+    return c;
+  }
+  raiz.CerebroTela = { poe, marca, traco, estado: () => ({ pronto: !!cena && visto, parado: !quadro, falhou, sel: E.sel }) };
 })(window);

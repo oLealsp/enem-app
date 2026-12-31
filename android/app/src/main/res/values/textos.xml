@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">ATLAS</string>
+  <string name="widget">Cérebro do ATLAS</string>
+  <string name="widget_texto">Seu cérebro e a bateria por cima do papel de parede.</string>
+  <color name="fundo">#1A1917</color>
+  <color name="verde">#123B22</color>
+  <style name="Atlas" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/fundo</item>
+    <item name="android:colorBackground">@color/fundo</item>
+    <item name="android:statusBarColor">@color/fundo</item>
+    <item name="android:navigationBarColor">@color/fundo</item>
+  </style>
+  <style name="AtlasFolha" parent="android:Theme.Material.Dialog.NoActionBar">
+    <item name="android:windowBackground">@drawable/folha</item>
+    <item name="android:windowMinWidthMinor">92%</item>
+  </style>
+</resources>

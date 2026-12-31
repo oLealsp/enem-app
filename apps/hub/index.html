@@ -455,7 +455,7 @@ body.ini .brand>svg,body.ini .bar .btn.lime{display:none}
 .cer-c{border-top:1px solid var(--line);padding:12px 0 14px}.cer-c>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.cer-c button{min-height:46px;padding:0 2px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-c [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}
 .cer-n{border-top:1px solid var(--line);padding-bottom:8px}.cer-n .cer-p{border-top:0}.cer-n small{color:var(--acc-c)}.cer-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:14px}.cer-h label{display:flex;align-items:center;gap:8px}.cer-h .in{width:auto;min-width:112px;min-height:44px}.cer-h>.in{flex:1;min-width:0}
 .cer-mais{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:56px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.cer-mais small,.cer-j small{color:var(--muted);font-size:13px;font-weight:400}
-.cer-op{display:flex;gap:6px;flex-wrap:wrap}.cer-op button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.cer-dia small{display:block;font:500 11px var(--fb);opacity:.7}.cer-op [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}.cer-dia{padding-bottom:10px}
+.cer-op{display:flex;gap:6px;flex-wrap:wrap}.cer-op button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}.appc{margin:14px 0;padding:16px;text-align:left}.appc p{margin:4px 0 12px}.cer-dia small{display:block;font:500 11px var(--fb);opacity:.7}.cer-op [aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#1A1917}.cer-dia{padding-bottom:10px}
 .cer-j{border-top:1px solid var(--line);margin-bottom:10px}.cer-j>summary{display:flex;align-items:baseline;gap:8px;min-height:56px;padding:16px 0;font-weight:600;cursor:pointer;list-style:none}.cer-j>summary::-webkit-details-marker{display:none}.cer-j>summary::after{content:"+";margin-left:auto;font:650 20px var(--fd)}.cer-j[open]>summary::after{content:"−"}
 .cer-s{margin-top:10px}.cer-s .head b{font:700 22px var(--fd)}.cer-s button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.cer-s button span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cer-s button b{font:650 17px var(--fd)}.cer-s i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.cer-s u{display:block;height:100%;border-radius:3px}
 @media (prefers-reduced-motion:reduce){.cer-cv{transition:none}}
@@ -852,6 +852,8 @@ function iniLinhas(){
   /* na ordem do dia: com hora em cima */
   o=o.slice(0,rev?4:3); return o.filter(x=>x.startsWith("<button")).concat(o.filter(x=>x.startsWith("<div"))).join("");
 }
+/* primeira vez no aplicativo Android, sem nada anotado: convida a trazer os dados do Chrome. "Começar vazio" não pergunta de novo */
+function appVazio(){if(!window.AtlasApp||S.tasks.length||S.habits.length||S.events.length||S.goals.length||Object.keys(S.cerebro.dias).length) return false; try{return localStorage.getItem("atlas:app:convite")!=="nao"}catch(e){return true}}
 function vInicio(){
   const t=today(), D=iniDados(), evs=eventsOn(t), th=S.tasks.filter(x=>x.l==="hoje"&&(!x.done||x.doneAt===t));
   const g=S.goals.find(x=>x.destaque&&!x.lista)||S.goals.find(x=>x.hz==="sonho"&&!x.lista)||S.goals.find(x=>!x.lista);
@@ -859,6 +861,7 @@ function vInicio(){
   let o='<section id="ini"><div class="ini-at" id="iniAt">'+iniFigura(D.bat.v)+'<div class="palco" id="iniPalco"></div></div><div class="ini-dito" id="iniDito" aria-live="polite"></div>';
   o+='<div class="apps ini-apps" style="--n:'+(nA<=6?nA:4)+'">'+ap.map(appTile).join("")+(editApps?'<button class="app addapp" type="button" data-a="app-add"><span class="ico">'+ICON.plus+'</span>Adicionar</button>':'')+'</div>';
   if(editApps) o+='<button class="btn sm" type="button" data-a="apps-edit">Pronto</button>';
+  if(appVazio()) o+='<div class="card appc"><b>Seus dados ainda estão no Chrome</b><p class="sm muted">Traga tudo de uma vez: estudos, treinos, dieta, fotos e áudios.</p><div class="grid2"><button class="btn pri" type="button" data-a="app-trazer">Trazer agora</button><button class="btn" type="button" data-a="app-nao">Começar vazio</button></div></div>';
   o+='<div class="ini-l">'+iniLinhas()+'</div><button class="ini-mal" type="button" data-a="mal">Não estou bem</button></section>';
   o+='<details class="dia" id="diaTodo"'+(iniAberto?" open":"")+'><summary>O dia todo<span>'+evs.length+' na agenda · '+L.plural(th.filter(x=>!x.done).length,"tarefa","tarefas")+' · '+L.plural(hab.length,"hábito","hábitos")+'</span></summary>';
   o+='<div class="two"><section class="card"><div class="head"><h2>Hoje</h2>'+(focoTask()?'':'<button class="btn ghost sm" data-a="pick-foco">Escolher foco</button>')+'</div><div class="list">'+
@@ -910,7 +913,7 @@ function cerAjuste(){
 }
 function sheetCerebro(d){
   const D=iniDados(), dia=d||D.bat.d, on=dia<D.bat.d, x=S.cerebro.dias[dia]||{}, p=C.palpite(S.cerebro.dias,dia,S.cerebro.cfg), cfg=JSON.parse(JSON.stringify(S.cerebro.cfg||{}));
-  CER={d:dia,hj:D.bat.d,on,s:x.s!=null?x.s:Math.round(p.s*2)/2,a:x.a||C.hm(Math.round(p.a*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,n:(x.n||[]).map(n=>Object.assign({},n)),i:Object.assign({},x.i),im:{},cm:{},cfg,toc:{}};
+  CER={d:dia,on,s:x.s!=null?x.s:Math.round(p.s*2)/2,a:x.a||C.hm(Math.round(p.a*4)/4),t:x.t||0,v:null,c0:x.c?x.c.v:null,n:(x.n||[]).map(n=>Object.assign({},n)),i:Object.assign({},x.i),im:{},cm:{},cfg,toc:{}};
   openSheet('<form data-f="cer" class="cer-f"><div class="head"><h2>Sua bateria: <span id="cerN">'+pctTxt(D.bat.v)+'</span></h2><button class="btn ghost sm" type="button" data-a="close">Fechar</button></div>'+
     '<div class="cer-op cer-dia" role="group" aria-label="Dia">'+(D.bat.d<today()?[today()]:[]).concat(D.bat.d,C.soma(D.bat.d,-1)).map(k=>'<button type="button" data-a="cer-dia" data-d="'+k+'" aria-pressed="'+(k===dia)+'">'+cerDia(k)+'<small>'+k.slice(8)+"/"+k.slice(5,7)+'</small></button>').join("")+'</div>'+
     (dia===D.bat.d&&dia<today()?'<p class="sm muted">'+cerDia(dia)+' ainda está aberto. Já dormiu e acordou? Toque em Hoje.</p>':'')+
@@ -956,7 +959,7 @@ const cerToca={
   "cer-c":b=>{CER.toc.c=1; CER.v=+b.dataset.n; $("panel").querySelectorAll("[data-a=cer-c]").forEach(x=>x.setAttribute("aria-pressed",x===b)); cerPrevia()},
   "cer-nap":()=>{const a=new Date(), f=CER.on?15:Math.floor((a.getHours()+a.getMinutes()/60+(CER.d<today()?24:0))*1000)/1000; CER.toc.n=1; CER.n.push({id:L.uid(),f,m:30,u:Date.now()}); $("cerNs").innerHTML=cerSonos(); cerPrevia()},
   "cer-nx":b=>{const z=CER.n.find(y=>y.id===b.dataset.id); if(z){CER.toc.n=1; z.x=1; z.u=cerU(z); $("cerNs").innerHTML=cerSonos(); cerPrevia()}},
-  "cer-dia":b=>{if(b.dataset.d===CER.d) return; if(Object.keys(CER.toc).length){cerGrava(); commit()} cerJeito=$("cerJ").open; sheetCerebro(b.dataset.d===CER.hj?undefined:b.dataset.d)},
+  "cer-dia":b=>{if(b.dataset.d===CER.d) return; if(Object.keys(CER.toc).length){cerGrava(); commit()} cerJeito=$("cerJ").open; sheetCerebro(b.dataset.d)},
   "cer-tela":b=>{CER.cm.tela=1; CER.cfg.tela=b.dataset.n==="1"; cerCfg()},
   "cer-ia":()=>{(CER.cfg.it=CER.cfg.it||[]).push({id:L.uid(),n:"",t:1,f:1,u:Date.now()}); cerCfg(); const l=$("cerJs").querySelectorAll("[data-item]"); l[l.length-1].focus()},
   "cer-ix":b=>{const i=CER.cfg.it.find(y=>y.id===b.dataset.id); i.x=1; i.u=cerU(i); cerCfg()},
@@ -1382,6 +1385,8 @@ function sheetAjustes(){
   else h+='<p class="sm muted">Cole a chave do GitHub (a mesma da Trilha serve). Ela fica só neste aparelho.</p><form data-f="sy" class="quick"><input class="in" name="tk" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave do GitHub"><button class="btn pri" type="submit">Ligar</button></form>';
   h+='<h3 class="ajh">Avisos no celular</h3><p class="sm muted">'+(window.AtlasAvisos&&AtlasAvisos.ligado()?"Ligados neste aparelho.":"Lembretes de estudo, treino, comida e hábitos, só do que faltar.")+'</p><button class="btn" type="button" data-a="avisos">Abrir Avisos</button>';
   h+='<h3 class="ajh">Seus dados</h3><p class="sm muted">Tudo fica neste aparelho. Exporte de vez em quando para ter uma cópia.</p><div class="grid2"><button class="btn" type="button" data-a="exportar">Exportar JSON</button><button class="btn" type="button" data-a="importar">Importar JSON</button></div><input type="file" id="impF" accept="application/json,.json" hidden>';
+  h+=window.AtlasApp?'<h3 class="ajh">Aplicativo</h3><div class="grid2"><button class="btn" type="button" data-a="app-widget">Pôr o cérebro na tela inicial</button><button class="btn" type="button" data-a="app-trazer">Trazer os dados do Chrome</button></div>':
+    '<h3 class="ajh">Mudar de aparelho</h3><p class="sm muted">Um arquivo trancado com código, com tudo dos sete apps, fotos e áudios.</p><button class="btn" type="button" data-a="app-levar">Levar meus dados</button>';
   const cps=window.AtlasSeguranca?AtlasSeguranca.copias(KEY):[];
   h+='<h3 class="ajh">Toque</h3><label class="chkl"><input type="checkbox" id="vibOn"'+(window.AtlasMovimento&&AtlasMovimento.vibracaoAtiva()?' checked':'')+'> Vibração ao tocar (Android)</label>';
   h+='<h3 class="ajh">Cópias automáticas</h3><p class="sm muted">Uma por dia, dos últimos 3 dias, neste aparelho. Se algo der errado, volte para uma delas; o estado atual também vira cópia.</p>'+(cps.length?'<div class="list">'+cps.map((c,i)=>'<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span>'+esc(AtlasSeguranca.nome(c))+'</span><button class="btn sm" type="button" data-a="rest-copia" data-i="'+i+'">Restaurar</button></div>').join("")+'</div>':'<p class="sm muted">A primeira cópia aparece amanhã.</p>');
@@ -1399,7 +1404,10 @@ const avResumo=a=>a.h+' · '+L.diasTxt(a.dias);
 function sheetAvisos(){
   const c=avLigacao(), pode="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window, dieta=AV.dados().dieta;
   let h='<h2 id="avTela">Avisos</h2>';
-  if(!pode) h+='<p class="sm">Este navegador não recebe avisos. Abra o ATLAS pelo Chrome do Android.</p>';
+  /* no aplicativo Android quem avisa é o próprio celular: sem servidor, sem endereço e sem senha */
+  if(AV.nativo()) h+=c.on?'<p class="sm">Ligados. Só chega o que ainda não foi feito, mesmo sem internet. Se os do Chrome também estão ligados, desligue lá, em Ajustes › Avisos, para não chegar em dobro.</p><div class="grid2"><button class="btn pri" type="button" data-a="av-teste">Mandar um teste</button><button class="btn" type="button" data-a="av-desligar">Desligar aqui</button></div><button class="btn ghost" type="button" data-a="av-celular">Som e silêncio, no Android</button>':
+    '<p class="sm muted">Quem avisa é o próprio aplicativo: funciona sem internet e nada sai do celular.</p><button class="btn pri" type="button" data-a="av-ligar">Ligar avisos</button>';
+  else if(!pode) h+='<p class="sm">Este navegador não recebe avisos. Abra o ATLAS pelo Chrome do Android.</p>';
   else if(c.on) h+='<p class="sm">Ligados neste aparelho. Só chega o que ainda não foi feito.</p><div class="grid2"><button class="btn pri" type="button" data-a="av-teste">Mandar um teste</button><button class="btn" type="button" data-a="av-desligar">Desligar aqui</button></div>';
   else h+='<p class="sm muted">Os avisos saem de um servidor seu, grátis, na Cloudflare. Ele só sabe os horários, os textos e o que já foi feito ("almoço: feito"), nunca calorias, peso ou dinheiro.</p>'+
     '<details class="avd"><summary><b>Primeira vez: criar o servidor</b></summary><ol class="avp"><li>Melhor no notebook, com o ATLAS aberto nele. Crie uma conta grátis em cloudflare.com.</li><li>Em <b>Workers</b>, crie um Worker chamado <b>atlas-avisos</b>, abra o editor, apague tudo, cole o código e publique (Deploy).</li><li>Em <b>KV</b>, crie um espaço chamado <b>atlas-avisos</b>. No Worker, em <b>Bindings</b>, ligue esse KV com o nome <b>DADOS</b>.</li><li>No Worker, em <b>Variables and Secrets</b>, crie um <b>Secret</b> chamado <b>SENHA</b> e cole a senha.</li><li>Em <b>Triggers</b>, adicione um <b>Cron</b>: <b>* * * * *</b></li><li>Copie o endereço do Worker (termina em workers.dev) e cole abaixo.</li><li>No celular, abra esta mesma tela e use <b>o mesmo endereço e a mesma senha</b>.</li></ol><p class="xs muted">Os nomes dos menus podem mudar um pouco.</p><div class="grid2"><button class="btn" type="button" data-a="av-codigo">Copiar código</button><button class="btn" type="button" data-a="av-senha">Copiar senha</button></div></details>'+
@@ -1426,12 +1434,21 @@ async function avEnviar(){
   const c=AV.ligacao(), d=avDados(), sig=JSON.stringify(d);
   if(c.sig!==sig){await AV.pedir("config",d); const n=AV.ligacao(); if(n){n.sig=sig; AV.guardar(n)}}
   AV.guardaPacote(avBase());
+  if(AV.nativo()) return;
   if(Notification.permission!=="granted") return;
   const r=await navigator.serviceWorker.ready; let s=await r.pushManager.getSubscription();
   if(!s) s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:c.chave});
   if(s.endpoint!==c.end){await AV.pedir("ligar",{sub:s.toJSON()}); const n=AV.ligacao(); if(n){n.end=s.endpoint; AV.guardar(n)}}
 }
 const avDepois=()=>{clearTimeout(avT); avT=setTimeout(()=>avEnviar().catch(()=>{}),1200)};
+async function avLigarApp(){
+  try{
+    try{await AtlasApp.pede("avisos-pode")}catch(e){toast("O Android bloqueou os avisos. Libere na tela que vai abrir.",null); AtlasApp.pede("avisos-abrir").catch(()=>{}); return}
+    const c=avLigacao(), d=avDados(); await AV.pedir("config",d); await AV.pedir("ligar",{}); AV.guardaPacote(avBase());
+    AV.guardar(Object.assign(c,{on:true,sig:JSON.stringify(d)})); try{localStorage.removeItem("atlas:avisos:ult")}catch(e){}
+    AV.contar(); avRedesenha(); toast("Avisos ligados. Mande um teste.",null);
+  }catch(e){toast(e&&e.message?e.message:"Não deu para ligar agora.",null)}
+}
 async function avLigar(url,senha){
   let u; try{u=new URL(url)}catch(e){u=null}
   if(!u||(u.protocol!=="https:"&&u.hostname!=="localhost")){toast("O endereço precisa começar com https://",null); return}
@@ -1452,7 +1469,7 @@ async function avLigar(url,senha){
 async function avDesligar(){
   const c=avLigacao();
   try{await AV.pedir("desligar",{},c)}catch(e){}
-  try{const r=await navigator.serviceWorker.ready, s=await r.pushManager.getSubscription(); if(s) await s.unsubscribe()}catch(e){}
+  if(!AV.nativo()) try{const r=await navigator.serviceWorker.ready, s=await r.pushManager.getSubscription(); if(s) await s.unsubscribe()}catch(e){}
   AV.guardar(Object.assign(c,{on:false,end:"",sig:""})); avRedesenha(); toast("Avisos desligados neste aparelho",null);
 }
 const copiar=(t,ok)=>navigator.clipboard.writeText(t).then(()=>toast(ok,null)).catch(()=>toast("Não deu para copiar.",null));
@@ -1901,6 +1918,12 @@ function onClick(e){
     case "avisos": sheetAvisos(); break;
     case "av-teste": AV.pedir("teste",{url:location.href.split("#")[0]}).then(()=>toast("Teste enviado. Chega em alguns segundos.",null)).catch(e=>toast(e.message,null)); break;
     case "av-desligar": avDesligar(); break;
+    case "av-ligar": avLigarApp(); break;
+    case "av-celular": AtlasApp.pede("avisos-abrir").catch(()=>{}); break;
+    case "app-trazer": guardar(); location.replace("mudanca.html#trazer"); break;
+    case "app-levar": guardar(); location.href="mudanca.html#levar"; break;
+    case "app-widget": AtlasApp.pede("widget-por").catch(()=>toast("Segure um espaço vazio da tela inicial, toque em Widgets e escolha ATLAS.",null)); break;
+    case "app-nao": try{localStorage.setItem("atlas:app:convite","nao")}catch(e){} render(); break;
     case "av-senha": copiar(avLigacao().senha,"Senha copiada"); break;
     case "av-codigo": fetch("servidor/worker.js",{cache:"no-store"}).then(r=>{if(!r.ok) throw 0; return r.text()}).then(t=>copiar(t,"Código copiado")).catch(()=>toast("Sem internet agora.",null)); break;
     case "exportar": exportar(); break;
@@ -2116,6 +2139,8 @@ try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha) avisoVersao()});
 }}catch(e){}
 window.__atlas={S:()=>S,sincronizar,importar};
+/* dentro do aplicativo Android: manda a figura e a bateria ao widget */
+if(window.AtlasApp){const s=document.createElement("script"); s.src="nativo.js"; document.body.append(s)}
 }
 </script>
 </body></html>

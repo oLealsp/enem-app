@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1A1917"><title>Mudança · ATLAS</title>
+<link rel="icon" href="icone.svg"><link rel="stylesheet" href="../../shared/fontes.css"><link rel="stylesheet" href="../../shared/gravura.css">
+<style>
+main{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 48px}
+h1{font-size:30px;line-height:1.12;margin:10px 0 8px!important}p{margin:0 0 14px}.m{color:var(--g-muted)}
+.g-btn{width:100%;box-sizing:border-box;min-height:52px;font-size:16px}.g-btn+.g-btn{margin-top:10px}.g-btn[disabled]{opacity:.5}
+.cod{font:700 27px/1.2 var(--g-fd);letter-spacing:.05em;text-align:center;padding:18px 8px;border:1.5px dashed var(--g-line);border-radius:18px;margin:0 0 12px;user-select:all}
+label{display:block;font-weight:600;margin:16px 0 6px}#pronto{margin-top:16px}ul{margin:0 0 14px;padding:0;list-style:none}li{padding:9px 0;border-bottom:1px solid var(--g-line)}
+input[type=file]{padding:9px 10px}#cod{text-transform:uppercase;font-size:20px;letter-spacing:.06em}.er{color:var(--g-bad)}[hidden]{display:none!important}
+</style></head>
+<body class="g-body"><main>
+<a class="g-voltar" href="./">← ATLAS</a>
+<section id="escolha"><h1>Mudar de aparelho</h1><p class="m">Um arquivo só, com tudo o que os sete apps guardam neste aparelho. Nada sai daqui sozinho.</p><button class="g-btn" id="eLevar">Levar meus dados daqui</button><button class="g-btn" id="eTrazer">Trazer meus dados para cá</button></section>
+<section id="levar" hidden><h1>Levar meus dados</h1><p class="m">O arquivo sai trancado: só abre com um código que aparece aqui. O que está neste aparelho continua onde está.</p>
+<button class="g-btn pri" id="gera">Criar o arquivo</button>
+<div id="pronto" hidden><p id="lTam"></p><p><b>Anote o código.</b> Você digita ele no aplicativo.</p><div class="cod" id="lCod"></div><button class="g-btn" id="copia">Copiar o código</button><button class="g-btn" id="denovo">Baixar o arquivo de novo</button><p class="m" style="margin-top:14px">Perdeu o código ou o arquivo? Crie outro. Depois da mudança, apague o arquivo da pasta Downloads.</p></div></section>
+<section id="trazer" hidden><h1>Trazer meus dados</h1><p class="m">Escolha o arquivo criado em <b>Levar meus dados</b> e digite o código.</p>
+<div id="ch" hidden><button class="g-btn" id="chrome">1. Criar o arquivo no Chrome</button><p class="m" style="margin:10px 0 0">O Chrome abre com tudo pronto: crie o arquivo, copie o código e volte aqui.</p></div><p id="abas" class="m" hidden>Antes, feche as outras abas do ATLAS.</p>
+<form id="f"><label for="arq">Arquivo</label><input class="g-in" type="file" id="arq" required><label for="cod">Código</label><input class="g-in" id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM" required><button class="g-btn pri" style="margin-top:18px">Abrir o arquivo</button></form>
+<div id="ver" hidden><p>No arquivo, de <span id="vData"></span>:</p><ul id="vLista"></ul><p id="vJa" hidden>Este aparelho já tem dados. O que o arquivo traz entra no lugar deles, e o estado de agora fica guardado para você poder voltar.</p><button class="g-btn pri" id="poe">Trazer tudo</button><button class="g-btn" id="nao">Agora não</button></div>
+<div id="fim" hidden><p id="fTxt"></p><a class="g-btn pri" href="./">Abrir o ATLAS</a><button class="g-btn" id="volta" hidden>Voltar ao que estava antes</button></div></section>
+<p id="st" role="status" class="m" style="margin-top:14px"></p>
+</main><script src="mudanca-logica.js"></script><script>
+{
+const $=i=>document.getElementById(i),M=window.Mudanca,st=(t,er)=>{$("st").textContent=t||"";$("st").className=er?"er":"m"},mostra=i=>["escolha","levar","trazer"].forEach(x=>{$(x).hidden=x!==i});
+const abre=()=>{const h=location.hash.slice(1);mostra(["levar","trazer"].includes(h)?h:"escolha");st("")};addEventListener("hashchange",abre);abre();
+$("eLevar").onclick=()=>{location.hash="levar"};$("eTrazer").onclick=()=>{location.hash="trazer"};
+let blob=null,nome="";
+const baixa=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+const tam=n=>n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1).replace(".",",")+" MB";
+const erro=e=>st(e&&e.message||"Não deu certo. Tente de novo.",true);
+$("gera").onclick=async()=>{$("gera").disabled=true;st("Juntando tudo…");try{const d=await M.juntar(localStorage,indexedDB,Date.now());if(!Object.keys(d.ls).length&&!d.bancos.length)throw new Error("Não há dados do ATLAS neste aparelho.");const c=M.codigo();blob=await M.trancar(d,c);
+  /* abre o que acabou de criar: um arquivo com defeito é percebido aqui, e não no outro aparelho */
+  if(JSON.stringify(await M.destrancar(blob,c))!==JSON.stringify(d))throw new Error("O arquivo não saiu inteiro. Tente de novo.");
+  const h=new Date(),p=n=>String(n).padStart(2,"0");nome="atlas-mudanca-"+h.getFullYear()+"-"+p(h.getMonth()+1)+"-"+p(h.getDate())+".atlas";$("lCod").textContent=c;$("lTam").textContent="Arquivo "+nome+", "+tam(blob.size)+", na pasta Downloads. Traz "+(M.resumo(d).join(", ")||"os seus ajustes")+".";$("pronto").hidden=false;$("gera").textContent="Criar outro";st("");baixa()}catch(e){erro(e)}$("gera").disabled=false};
+if(window.AtlasApp){$("ch").hidden=false;$("chrome").onclick=()=>AtlasApp.pede("chrome").catch(()=>st("Abra o ATLAS no Chrome, toque na engrenagem e em Levar meus dados.",true))}else $("abas").hidden=false;
+$("copia").onclick=()=>navigator.clipboard.writeText($("lCod").textContent).then(()=>st("Código copiado."),()=>st("Não deu para copiar. Anote o código.",true));$("denovo").onclick=baixa;
+/* cópia do que havia antes de trazer, num banco só dela */
+const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open("atlas-mudanca",1);r.onupgradeneeded=()=>r.result.createObjectStore("antes");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const antes=async v=>{const b=await banco();try{return await new Promise((ok,no)=>{const t=b.transaction("antes",v?"readwrite":"readonly"),r=v?t.objectStore("antes").put(v,"ult"):t.objectStore("antes").get("ult");t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error||new Error("Falta espaço no aparelho."))})}finally{b.close()}};
+/* aplicativo recém-aberto só tem o esqueleto: isso não conta como dado seu */
+const temDados=d=>M.resumo(d).length>0||["atlas:financeiro","atlas:diario"].some(k=>k in d.ls);
+let D=null,A=null,indo=false;addEventListener("beforeunload",e=>{if(indo)e.preventDefault()});
+$("f").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;st("Abrindo…");try{D=await M.destrancar($("arq").files[0],$("cod").value);A=await M.juntar(localStorage,indexedDB,Date.now());$("vData").textContent=new Date(D.gerado).toLocaleString("pt-BR",{dateStyle:"long",timeStyle:"short"});$("vLista").replaceChildren(...(M.resumo(D).length?M.resumo(D):["Seus ajustes"]).map(t=>{const l=document.createElement("li");l.textContent=t;return l}));$("vJa").hidden=!temDados(A);$("f").hidden=true;$("ver").hidden=false;st("")}catch(x){erro(x)}b.disabled=false};
+$("nao").onclick=()=>{$("ver").hidden=true;$("f").hidden=false;D=null};
+async function poe(d,txt){indo=true;st("Guardando. Não feche o aplicativo…");try{await M.aplicar(d,localStorage,indexedDB);const c=await M.conferir(d,localStorage,indexedDB);if(c.ruim.length)throw new Error(c.ruim.length+" de "+c.n+" itens não ficaram iguais. Nada foi apagado do arquivo: tente de novo.");$("fTxt").textContent=txt(c.n);$("ver").hidden=true;$("fim").hidden=false;st("")}finally{indo=false}}
+$("poe").onclick=async()=>{$("poe").disabled=true;try{const havia=Object.keys(A.ls).length>0||temDados(A);if(havia)await antes(A);await poe(D,n=>"Pronto. Conferi "+n+" itens, um por um, e todos chegaram iguais.");$("volta").hidden=!temDados(A)}catch(e){erro(e)}$("poe").disabled=false};
+$("volta").onclick=async()=>{if(!confirm("Voltar aos dados que estavam aqui antes?"))return;$("volta").disabled=true;try{const a=await antes();if(!a)throw new Error("Não encontrei a cópia de antes.");await poe(a,()=>"Voltou ao que estava antes.");/* chaves que só existiam no arquivo saem; continuam no arquivo */if(D)Object.keys(D.ls).forEach(k=>{if(!(k in a.ls))localStorage.removeItem(k)});$("volta").hidden=true}catch(e){erro(e)}$("volta").disabled=false};
+}
+</script></body></html>

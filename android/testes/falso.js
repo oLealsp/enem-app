@@ -1,0 +1,2 @@
+// Android de mentira para os testes no navegador: anota os pedidos em PED e responde que deu certo (RESP troca a resposta de um pedido)
+module.exports = `if(window.top===window){window.PED=[];window.AtlasNativo={postMessage(t){const j=JSON.parse(t);PED.push(j);const r=(window.RESP&&RESP[j.op])||{ok:true,onde:"Downloads",texto:"olá do ditado"};setTimeout(()=>AtlasNativo.onmessage({data:JSON.stringify(Object.assign({},r,{n:j.n}))}),1)}};delete window.speechSynthesis;try{delete Window.prototype.speechSynthesis}catch(e){}}`;

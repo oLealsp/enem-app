@@ -82,5 +82,6 @@ Se um agente encontra algo fora da função dele, não resolve: descreve em "Pen
 - financeiro: veja apps/financeiro/CLAUDE.md (substitui o artefato do claude.ai)
 - diario: veja apps/diario/CLAUDE.md (diário e cadernos, só no aparelho, com senha)
 - dieta: veja apps/dieta/CLAUDE.md (dieta e calorias, cardápio da semana, peso)
+- android: o ATLAS como aplicativo (APK), com avisos próprios e o widget do cérebro. Veja android/CLAUDE.md
 - Estética: Gravura do ATLAS em todos os apps (tema escuro; área da Fátima no claro). Kit e guia em shared/gravura.css e shared/GRAVURA.md.
 - Projetos (Valdória, Barbearia, Bar, Garagem, Curso de IA) não entram no repositório: são só links no hub.

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+  <cloud-backup><exclude domain="root" /><exclude domain="file" /><exclude domain="database" /><exclude domain="sharedpref" /></cloud-backup>
+  <!-- troca de celular por cabo ou wi-fi direto: os dados vão junto -->
+  <device-transfer><include domain="root" path="." /><include domain="sharedpref" path="." /><include domain="file" path="." /></device-transfer>
+</data-extraction-rules>

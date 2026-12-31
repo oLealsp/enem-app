@@ -57,12 +57,15 @@
   /* ---------- navegador ---------- */
   const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const por = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-  A.ligacao = () => { const c = ler(K); return c && c.url && c.senha && c.id ? c : null; };
+  /* dentro do aplicativo Android (pasta android/) quem avisa é o próprio celular: os mesmos pedidos vão para ele, e nada sai do aparelho */
+  A.nativo = () => !!raiz.AtlasApp;
+  A.ligacao = () => { const c = ler(K); return c && c.id && (A.nativo() || (c.url && c.senha)) ? c : null; };
   A.guardar = c => por(K, c);
   A.ligado = () => { const c = A.ligacao(); return !!(c && c.on); };
   A.dados = () => ({ hub: ler("atlas:hub"), dieta: ler("atlas:dieta"), treino: ler("atlas:treino"), ingles: ler("atlas:ingles"), trilha: ler("atlas:trilha:resumo") });
   /* texto simples: assim o navegador não precisa de um pedido extra (preflight) e o envio sai mesmo com o app fechando */
   A.pedir = async function (acao, extra, c) {
+    if (A.nativo()) return raiz.AtlasApp.pede(acao, extra);
     c = c || A.ligacao(); if (!c) throw new Error("Os avisos não estão ligados.");
     let r; try { r = await fetch(c.url, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(Object.assign({ acao, senha: c.senha, id: c.id }, extra)) }); }
     catch (e) { throw new Error("Não consegui falar com o servidor. Confira o endereço e a internet."); }

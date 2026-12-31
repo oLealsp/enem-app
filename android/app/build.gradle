@@ -1,0 +1,45 @@
+plugins { id "com.android.application" }
+
+/* cópia do site dentro do aplicativo: abre sem internet já na primeira vez. As questões (packs, 115 MB) continuam vindo do site */
+def site = tasks.register("copiaSite", Sync) {
+  from("$rootDir/../") {
+    include "index.html", "apps/**", "shared/**"
+    exclude "**/testes/**", "**/fonte/**", "apps/enem/packs/**", "**/servidor/**", "**/*.md"
+  }
+  into layout.buildDirectory.dir("site/site")
+}
+
+/* a chave de assinatura nunca entra no repositório: vem de um arquivo fora dele (ATLAS_ASSINATURA = caminho do .properties) */
+def assina = new Properties()
+def arq = System.getenv("ATLAS_ASSINATURA")
+if (arq && file(arq).exists()) file(arq).withInputStream { assina.load(it) }
+
+android {
+  namespace "io.github.olealsp.atlas"
+  compileSdk 36
+  defaultConfig {
+    applicationId "io.github.olealsp.atlas"   // nunca mudar: outro id vira outro aplicativo, sem os dados
+    minSdk 26
+    targetSdk 36
+    versionCode 1
+    versionName "1.0"
+    buildConfigField "String", "SITE", "\"https://olealsp.github.io/enem-app/\""
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+  }
+  buildFeatures { buildConfig true }
+  signingConfigs { if (assina.arquivo) { dono { storeFile file(assina.arquivo); storePassword assina.senha; keyAlias assina.nome; keyPassword assina.senha } } }
+  buildTypes {
+    release { minifyEnabled false; if (assina.arquivo) signingConfig signingConfigs.dono }
+    debug { applicationIdSuffix ".teste" }
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  sourceSets.main.assets.srcDir layout.buildDirectory.dir("site")
+  androidResources { noCompress "webp", "png", "woff2" }
+}
+tasks.named("preBuild") { dependsOn site }
+
+dependencies {
+  implementation "androidx.webkit:webkit:1.14.0"
+  implementation "androidx.core:core:1.17.0"
+  testImplementation "junit:junit:4.13.2"
+}
